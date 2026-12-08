@@ -8,7 +8,6 @@ description: Structured hiring makes senior candidates easier to compare. Over t
 category: Leadership
 tags:
   - Engineering Leadership
-  - Hiring
   - Careers
 ---
 
