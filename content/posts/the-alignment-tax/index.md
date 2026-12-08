@@ -4,7 +4,7 @@ title: The Alignment Tax
 slug: /posts/the-alignment-tax/
 draft: false
 date: '2026-09-02T00:00:00.000Z'
-description: Alignment helps teams move together, but it becomes expensive when shared context turns into shared control and every stakeholder becomes an approver.
+description: Alignment helps growing companies avoid expensive mistakes. It becomes a tax when people who should give input start acting as approvers, and teams wait weeks to learn from customers.
 category: Leadership
 tags:
   - engineering leadership
@@ -14,164 +14,144 @@ tags:
   - software engineering
 ---
 
-Somewhere inside a growing product company, a team has a change that should take about a week to build. Engineering understands the work, Product understands the customer problem, and nobody thinks the change is especially controversial. That is usually when the alignment starts.
+I once worked on a parametric weather protection product that had stalled before I joined. Getting it moving meant evaluating third-party partners, building a booking-to-fulfillment pipeline while a risk-data provider built their API alongside us, working out how to sell it through partners, and waiting on Legal to decide whether the product even counted as insurance.
 
-The engineering manager wants confidence in the delivery plan. A senior engineer raises an architectural concern. Support wants to understand what customers will see. Go-to-market wants to know how the change will be explained. A partner team might be affected, so someone from Partnerships should probably take a look. Each request makes sense on its own, and nobody is deliberately trying to slow the work down.
+Every one of those groups had a good reason to be involved. But the list of people pulled into decisions kept growing. Settled questions came back up in new threads, scope shifted to satisfy another part of the business, and small product calls started waiting on the same people who owned the big legal and commercial risks.
 
-A week later, someone who missed the first discussion asks a question the group already answered. The proposal shifts. Someone else wants leadership to see it first. By the time everyone is comfortable, the small experiment has grown into a larger release, because after all that process, shipping something small feels like a waste.
+That is the alignment tax. Legal had to answer the insurance question, because that decision would be hard to undo. Most of the calls queued behind it were not like that. Alignment is how growing companies avoid expensive mistakes. It turns into a tax when people who should be giving input start acting like approvers, and the company spends so long getting comfortable internally that it gets slower at learning from customers.
 
-I have seen this pattern often enough to give it a name: **the alignment tax**.
+## Alignment has diminishing returns
 
-I am not calling collaboration a tax. Large companies have real dependencies: existing customers, security requirements, contracts, shared platforms, regulatory obligations, and teams that affect each other in ways no single squad can see. Alignment prevents expensive mistakes. The tax starts when shared context turns into shared control. People who should give input become informal approvers, and the organization spends so long getting comfortable internally that it gets slower at learning from customers.
+The alignment tax is hard to push back on because every individual review sounds sensible. The mistake is assuming that if some alignment helps, more alignment must help more.
 
-## It starts reasonably
-
-The difficult thing about the alignment tax is that almost every individual step can be defended. A support lead should explain how a change might affect customers. A security engineer should identify a security risk. A partner manager should surface a commitment made to a customer. A senior engineer should challenge an architectural choice that creates a long-term problem.
-
-Growing companies need those perspectives. The mistake is assuming that because some alignment creates value, more alignment must create more value.
-
-Alignment has diminishing returns. Early on, it exposes dependencies, clarifies the customer problem, and stops teams from moving in opposite directions. Past a certain point, each new participant brings less new information and one more opportunity for delay, disagreement, context switching, and rework.
+Early on, bringing in another perspective catches real dependencies and stops teams from stepping on each other. Past a point, each extra person adds less new information and more delay, context switching, and rework.
 
 ![Conceptual alignment value curve](./images/alignment-value-curve.svg)
 
-Where that point sits depends on the decision. A payment migration, an A/B test, a pricing change, and a new internal tool deserve different amounts of attention. Give them all the same treatment and the low-risk work ends up paying for scrutiny it never needed.
+Where that point sits depends on the stakes. A payment migration, a pricing change, an A/B test, and an internal tool shouldn't go through the same review. When they do, low-risk work ends up paying for scrutiny it never needed.
 
-There is some evidence for this at the organizational level. McKinsey's 2018 global survey on decision-making covered 1,259 participants in 91 countries. Respondents at organizations with fewer reporting layers were more likely to say decisions were both high quality and quick. Seventy percent of respondents in organizations with one to three layers said decisions were high quality, compared with 53% at four to six layers and 45% at seven or more. For quick decisions, the numbers were 61%, 47%, and 38%.[1]
+McKinsey's 2018 global decision-making survey (1,259 respondents across 91 countries) hints at how this plays out at scale. At companies with one to three reporting layers, 70% of respondents said decisions were high quality and 61% said they were quick. At four to six layers, those numbers dropped to 53% and 47%. At seven or more layers, they fell to 45% and 38%.[1]
 
 ![Decision quality and speed by reporting layers](./images/decision-speed-quality.svg)
 
-*McKinsey's result is correlational, not proof that layers alone caused slower or weaker decisions. It still shows why adding decision distance should not be treated as free.*
+*This is a correlation, and layers alone don't explain slower or worse decisions. It's still a reminder that putting another layer between a team and its decisions isn't free.*
 
-The same survey found that respondents spent an average of 37% of their time making decisions, and 61% said most of their decision-making time was used ineffectively.[1] Companies still need to decide things together. But deciding consumes real capacity, and organizations rarely count that cost when they add another review, another stakeholder, or another layer of approval.
+Respondents in the same survey spent 37% of their time making decisions, and 61% said most of that time was used ineffectively.[1] Deciding takes real capacity, and companies rarely count that cost when they add another reviewer or another sign-off.
 
-## When input becomes permission
+## Input is not approval
 
-Many alignment problems start with loose language. We use alignment, consultation, coordination, approval, and consensus as though they mean the same thing. They do not. A person can be consulted without owning the decision. Two teams can understand each other's direction without agreeing on every implementation detail. Someone can disagree strongly with a choice and still have no authority to block it.
+A lot of this mess comes from sloppy vocabulary. We throw around alignment, consultation, coordination, approval, and consensus as if they're interchangeable, but they give people very different amounts of control. You can consult someone without giving them a vote. Two teams can understand each other's plans without agreeing on every detail. Someone can strongly disagree with a call and still have no authority to block it.
 
-An approver should exist because they own a specific risk or responsibility, not because they were invited into the discussion early and gradually acquired veto power.
+An approver should exist because they own a specific risk, not because they got added to a doc early and slowly inherited a veto.
 
-The difference matters more as the stakeholder list grows. Two people have one possible communication path between them. Five people have ten. Ten have 45. Fifteen have 105. Twenty have 190.
+This gets ugly fast as the stakeholder list grows. Two people have one communication path between them. Five have 10. Ten have 45. Fifteen have 105. Twenty have 190.
 
 ![Possible communication paths as stakeholder count grows](./images/coordination-paths.svg)
 
-Those numbers do not mean every possible relationship becomes a meeting. They show why "let's just include these three people" changes the coordination problem faster than it appears to. A well-designed organization stops those paths from turning into required approvals. It gives one person ownership, names the people whose input matters, and makes it clear when a decision is closed.
+You won't hold 190 meetings, but the math explains why "let's just add these three people" blows up coordination faster than anyone expects. If nobody makes clear who owns the call, who is only giving input, and when the decision closes, people protect themselves. They CC more stakeholders, pre-wire decisions before the real meeting, and learn which kinds of changes attract scrutiny, then quietly stop proposing them.
 
-Without that structure, the safest behaviour is predictable. People copy more stakeholders. Teams socialize decisions before the real decision meeting. Product managers learn who must be comfortable before anything can move, and engineers learn which changes attract organizational attention and start avoiding them. Nobody built the bureaucracy in one step, but everyone has a reason to keep feeding it.
+## Most of the cost is waiting
 
-## The hidden cost is waiting
+Engineering teams are good at tracking effort and bad at tracking elapsed time. The alignment tax is paid mostly in elapsed time.
 
-Engineering teams find it easier to measure effort than elapsed time. A security review may take thirty minutes of work and sit in a queue for four days. A platform team might need one hour to confirm an integration constraint but cannot get to it until next week. Product updates the proposal, then waits for another calendar slot to get everyone back in the room. A release can hold five days of engineering effort and still take a month to reach a customer.
+A security review takes thirty minutes of actual work and sits in a queue for four days. A platform team needs an hour to check an integration constraint, but can't look until next week. Product tweaks the doc, then waits for a calendar slot that fits six people. Five days of engineering work can take a month to reach a customer.
 
-DORA's research on change approval challenges the assumption that more approval makes software safer. DORA reports that heavyweight external approvals, such as change advisory boards or senior-management gates, hurt software delivery performance. It also found no evidence that these formal reviews were associated with lower change failure rates.[2]
+You'd hope all that waiting at least makes releases safer. DORA's research on change approval doesn't support that. Heavyweight external approvals, such as change advisory boards and senior-management sign-offs, hurt delivery performance, and DORA found no evidence that they were associated with lower change failure rates.[2]
 
-DORA also describes the mechanism. Slower approvals push teams to release less often and in larger batches. Larger batches raise the impact of each release, which can increase the very risk the approval process was meant to reduce.[2]
+DORA also explains why. When approvals are slow, teams ship less often and bundle more changes into each release. Bigger batches mean a wider blast radius, which can increase the very risk the approval process was supposed to reduce.[2]
 
 ![The approval paradox](./images/approval-loop.svg)
 
-That loop is a better test than the usual argument about whether a company has too much process. Ask whether a control reduces risk, or whether it creates waiting that makes teams batch more work, widen the blast radius, and then ask for even more control.
+That loop is a better lens than debating whether a company has "too much process." For any review gate, ask one question: does it actually reduce risk, or does it create queues that force larger batches and trigger calls for even more gates?
 
-## The alignment tax becomes a product tax
+## Customers pay for it
 
-Too much alignment is usually discussed as an employee problem: engineers complain about meetings, Product managers complain about stakeholder management, and leaders complain that decisions take too long. The more expensive part is that the customer eventually pays the tax.
+We usually complain about alignment as an internal annoyance. Engineers hate the meetings, PMs hate the stakeholder wrangling, and leaders hate the slow pace. The bigger cost shows up in the product.
 
-Imagine a team that can build an experiment in four days, but internal discussion and approval take three weeks. The experiment then needs two weeks in production before the team learns anything. On paper, the company runs two-week experiments. In practice, each learning cycle takes closer to six weeks.
+Every release can test an assumption. Does this flow reduce drop-off? Will people use this feature? Does the pricing hold up? Every unnecessary week a safe experiment sits in review is a week you don't know the answer.
 
-A competitor that makes the same reversible decision in two days finishes a loop in about three weeks. Over a year, that is roughly eighteen loops against nine. The gap is not only in features shipped. The two companies now know different amounts about what customers want, what they ignore, what they will pay for, and which assumptions were wrong. That knowledge compounds.
+Say a team can build an experiment in four days, but internal review takes three weeks. Then it needs two weeks in production to collect data. On paper, you run two-week experiments. In reality, each learning loop takes nearly six weeks.
 
-DORA's research on user focus backs this up. Teams with a strong user focus were associated with 40% higher organizational performance, and the research emphasizes short feedback loops, visible user metrics, and reprioritizing work based on what teams learn.[3]
+A competitor that makes the same reversible call in two days finishes a loop in about three weeks, which works out to roughly eighteen loops a year against your nine. By the end of the year, the two companies know different amounts about what customers want and which of their own assumptions were wrong.
 
-Release speed matters because every release can be a question asked of the market. Does this workflow reduce drop-off? Will customers use the new capability? Does the pricing make sense? Did the change improve conversion? Can we remove a step completely? Every unnecessary week before a safe experiment reaches customers is another week before the company can know the answer.
+DORA's research on user focus points in the same direction. Teams with a strong user focus were associated with 40% higher organizational performance, and the research stresses short feedback loops and changing priorities based on what teams learn.[3]
 
-## The customer can disappear from the room
+There's a subtler side effect, too. When shipping to customers is expensive and internal consensus is mandatory, smart people optimize for internal consensus. They get great at writing docs that neutralize political risk. Slowly, internal confidence replaces customer evidence. Instead of asking, "What's the cheapest way to test if customers want this?" teams ask, "How do we get everyone comfortable with this?"
 
-An organization teaches people what to optimize for, even when nobody writes those incentives down. If getting a small change in front of customers is expensive, but internal agreement is mandatory, people become good at internal agreement. They learn who should see the proposal before a meeting, which objections are likely to stop it, and how to write documents that solve the customer problem while also reducing the political risk of moving forward.
+Customers never see the alignment work. They just get a product that arrives late, feels watered down, or never made it past the review doc.
 
-None of this requires bad people or bad intentions. It is a rational response to the system. The danger is that internal confidence starts to replace external evidence. Instead of asking, "How cheaply can we test whether customers want this?" teams spend their energy asking, "How do we get everyone comfortable with this direction?" The questions sound related, but they produce different behaviours.
+## Startups aren't magically better at this
 
-The customer never sees the alignment work. They only experience what eventually ships, what arrives too late, what gets diluted on the way through the organization, and what never survives long enough to be tested.
+It's tempting to point at a five-person startup that makes a decision over lunch and ships by 4 p.m. Startups often are faster, but part of that comes from their situation: fewer existing customers to break, fewer integrations, and a founder who holds the product context and the final say in one head.
 
-## Startups are not magically better at this
+Plenty of that speed is also borrowed from the future, in the form of weak controls, undocumented calls, and messy architecture that eventually come due. A 500-person company can't fix the alignment tax by acting like a seed-stage startup. It needs controls that scale without grinding decisions to a halt, and that is an organizational design problem. I'd start with four changes: give each decision one owner, match the review to the stakes, put repeat checks into the platform, and measure the wait.
 
-The obvious comparison is a startup where five people can make a product decision around one table and ship the change the same afternoon. Startups often are faster, but part of that speed comes from structural advantages: fewer existing customers to disrupt, fewer integrations, fewer contracts, fewer reporting layers, fewer shared systems, and much less organizational history. The same founder may also hold product context, customer context, and final decision authority at the same time.
+## Give each decision one owner
 
-Some startup speed is deferred cost. Teams can move quickly while accumulating security problems, weak controls, undocumented decisions, duplicated infrastructure, architectural fragmentation, and founder bottlenecks that become painful later.
+Good alignment should reduce how much teams have to talk once they start building. If a team knows the customer problem, the business goal, the technical boundaries, and what success looks like, they shouldn't have to pull the whole org back into a room for every implementation call.
 
-Large companies cannot fix this by pretending to be ten-person startups. The better question is how to keep decision speed while adding the controls that scale requires. That is an organizational design problem, not a meeting problem.
+Netflix frames this as "context, not control," pairing broad context with a single "informed captain" on big calls rather than committees.[4] GitLab pushes decisions as low as possible and assigns a directly responsible individual (DRI).[5] Whatever label you use, the rule is the same: wide input, single owner.
 
-## Alignment should buy autonomy
-
-The purpose of alignment should be to reduce the amount of coordination a team needs during execution. If a team understands the customer problem, the business objective, the technical boundaries, the acceptable risks, and the success metrics, it should be able to make many implementation decisions without bringing the whole organization back into the room.
-
-Netflix describes a similar idea as "context, not control." Its culture memo says managers should give teams enough context and clarity to make good decisions, while significant decisions have an "informed captain" rather than being made by committee.[4] GitLab makes the ownership principle even more explicit by pushing decisions to the lowest possible level and assigning a directly responsible individual, or DRI.[5]
-
-The details will not transfer perfectly to every company, but the pattern holds. Broad input does not require broad decision authority. Before a discussion gets large, a scalable decision system should answer a few questions:
+Before a discussion sprawls, write down the answers to six questions:
 
 - What decision are we actually making?
 - Who owns it?
-- Who has information that the owner needs?
-- Who owns a risk that can genuinely block the decision?
+- Who has context the owner needs?
+- Who owns a risk that can genuinely block it?
 - When does the decision close?
-- What new evidence would justify reopening it?
+- What new evidence would reopen it?
 
-The questions are simple, but they remove a surprising amount of ambiguity before that ambiguity turns into coordination work.
+It feels almost too basic, but putting these answers at the top of a doc cuts a lot of back-and-forth before it starts.
 
-## Treat different decisions differently
+## Match the review to the stakes
 
-Amazon's one-way-door and two-way-door model still works because it starts with reversibility rather than hierarchy. One-way-door decisions have significant and difficult-to-reverse consequences, while two-way-door decisions can be reversed or corrected with relatively limited cost.[6]
+Amazon's one-way-door and two-way-door framing has lasted because it sorts decisions by reversibility rather than job title. Hard-to-reverse calls deserve heavy scrutiny, and easily reversible ones don't.[6]
 
-A payment architecture migration, a major contract, or a change with regulatory consequences deserves more scrutiny than an experiment behind a feature flag. Treating both as though they carry the same risk wastes organizational attention and slows learning where the downside is already contained.
-
-A practical version looks something like this:
+On the weather product, the insurance question was a one-way door, and Legal was right to own it. The small product calls waiting behind it didn't need the same treatment. A payment migration or a regulatory commitment isn't the same as a feature-flagged UI test. A workable default looks like this:
 
 | Decision | Useful default |
 | --- | --- |
-| Local and reversible | One owner decides after getting the context they need |
+| Local and reversible | One owner decides after gathering the context they need |
 | Cross-team but reversible | One owner, time-boxed input, parallel dependency checks |
-| Difficult to reverse | Formal review with clearly named approvers and one final decider |
+| Difficult to reverse | Formal review with named approvers and one final decider |
 | Regulated, security-sensitive, or financially material | Mandatory specialist controls, automated where possible |
 
-Spend alignment where a wrong decision is expensive to undo, and use experiments where the organization can learn safely.
+Spend your alignment budget where a mistake is expensive to undo, and run experiments everywhere else.
 
-## Move recurring alignment into the system
+## Put repeat checks into the platform
 
-Engineering already has a mental model for this. If every service had to understand the implementation details of every other service before changing, software would be almost impossible to evolve. So we create interfaces, contracts, ownership boundaries, automated tests, observability, and deployment controls, and parts of the system can change without coordinating with everything around them.
+Engineers already know how to avoid constant coordination in code. If every service had to know the internals of every other service before changing, nothing would ship. So we use interfaces, contracts, automated tests, and deployment controls, and teams can move independently.
 
-Organizations can apply the same idea. If every team must remember the same security requirements, logging standards, deployment steps, rollback expectations, access controls, and service metadata before shipping, those requirements do not all need to stay conversations. Some belong in templates, CI checks, platform tooling, policies, feature flags, automated rollbacks, and paved roads.
+Organizations can do the same thing. If every team has to remember the same security rules, logging standards, and rollback steps before shipping, those shouldn't live in review meetings. Move them into templates, CI checks, feature flags, and paved roads.
 
-Spotify's experience with Golden Paths is a good example. As autonomous teams grew, Spotify found that fragmented developer tooling and what it called "rumour-driven development" no longer scaled. Golden Paths provided opinionated, supported routes for common engineering work without removing the ability to leave the path when a team had a good reason.[7]
+Spotify ran into this as its autonomous teams grew. Fragmented tooling and what it called "rumour-driven development" stopped working. Its answer was Golden Paths, opinionated and supported defaults for common work that teams could still step off when they had a good reason.[7] DORA recommends the same shift for change approval: push validation into peer review, automated testing, and the platform instead of relying on manual sign-offs from people far from the code.[2]
 
-DORA makes a similar recommendation for change management: move validation into peer review, continuous testing, monitoring, and the development platform rather than relying on people far from the change to manually inspect every release.[2]
+The distinction matters even more in regulated environments. Payments, banking, and healthcare teams can't wave away compliance or auditability, and some changes genuinely need specialist sign-off. But many requirements define controls and audit trails without demanding a manual ticket queue for every routine deploy. Pre-approve standard architectures, encode policy checks in CI, generate audit evidence automatically, and save human reviewers for changes that actually alter the risk. The control stays in place, and nobody has to enforce it by hand on every change.
 
-Regulated environments make the distinction more important, not less. A payments, banking, healthcare, or insurance team cannot treat compliance, privacy, segregation of duties, or auditability as an implementation preference. Some changes will genuinely require specialist review or explicit sign-off. But many requirements define controls, evidence, and accountability without requiring every change to pass through the same manual sequence. Teams can pre-approve common architectures, encode policy checks into CI and infrastructure, generate audit evidence automatically, and reserve additional human review for changes that leave the approved path or materially change the risk profile.
+## Measure the wait
 
-The organization keeps the control but changes its form. Instead of asking a person for permission every time, it encodes repeatable knowledge into the system and saves human attention for cases that require judgment. In engineering organizations, some of the most scalable alignment will look less like another meeting and more like better infrastructure.
+Companies often track engineering output closely while the time spent deciding stays invisible. If a change takes five days of engineering work and forty calendar days to reach production, something ate the other thirty-five. If nobody measures that gap, leadership keeps asking engineering to move faster while the real bottleneck sits untouched.
 
-## Measure the wait, not only the build
-
-Companies often have detailed engineering metrics while decision friction remains mostly invisible. If a feature takes five engineering days but forty calendar days to reach production, something consumed the other thirty-five. Without measuring that gap, the organization can keep pushing engineering teams to move faster while leaving the real bottleneck untouched.
-
-Standard delivery measures such as lead time for changes and cycle time are still useful, but they can miss part of this problem when the largest delay happens before implementation starts or while work is waiting outside the engineering workflow. I would pair them with a small set of measures that show where the elapsed time goes:
+Lead time for changes and cycle time help, but they often start the clock too late, after the weeks of pre-build alignment are already over. I'd pair them with a few diagnostic metrics that show where the calendar time goes:
 
 | Metric | What it reveals |
 | --- | --- |
 | Decision latency | First serious proposal to a decision that lets the team proceed |
-| Approval wait time | Time spent waiting for required reviewers, separate from the time they spend reviewing |
-| Code-complete-to-production | How long ready work waits before customers can use it |
-| Experiment lead time | Product hypothesis to the first usable customer evidence |
-| Decision reopen rate | How often closed decisions are reopened without material new evidence |
+| Approval wait time | Time spent waiting for reviewers, separate from time spent reviewing |
+| Code-complete-to-production | How long ready work sits before customers can use it |
+| Experiment lead time | Product hypothesis to first usable customer evidence |
+| Decision reopen rate | How often closed decisions get reopened without new evidence |
 | Wait share | Calendar days with no active work, as a share of total elapsed days |
 
-These do not need to become another dashboard that teams optimize for. They are diagnostic measures. Count a day as active if anyone worked on the change that day. Parallel work does not add extra days. In the earlier example, five active days out of forty gives a wait share of nearly 90%. That tells a very different story from a change where most of the forty days went into building and testing the product.
+Don't turn these into OKRs people game. Use them to find where work stalls. Count a day as active if anyone worked on the change that day, so parallel work doesn't double-count. Five active days out of forty is a wait share of nearly 90%, which is a very different story from forty days of hard engineering.
 
-Those measures tell you whether the organization is becoming easier or harder to move through, and they change the conversation. Instead of "Engineering needs to deliver faster," leaders can ask why a five-day implementation took forty days to reach customers. Sometimes the answer will be a legitimate constraint. Other times it will expose approval queues, unclear ownership, serial reviews, or a control that exists because nobody has revisited why it was created.
+Once those numbers are visible, the conversation shifts. Instead of "Why is engineering so slow?", leaders start asking why a five-day build took forty days to ship. Sometimes there's a real constraint. More often, you'll find a serial review queue, fuzzy ownership, or a gate nobody remembers why you added.
 
-## A better definition of alignment
+---
 
-As companies grow, alignment matters more, because independent decisions carry bigger consequences. I do not think the answer is fewer conversations for their own sake, and I do not think every company should copy startup informality. The better goal is to make alignment produce autonomy.
+As a company grows, alignment matters more because mistakes cost more. I don't think the answer is fewer conversations for their own sake. The point of alignment is to let teams act without coming back for permission at every step. Share the problem, the constraints, and the stakes, challenge assumptions where the downside is real, and then get out of the way.
 
-Teams should share the mission, the customer problem, the constraints, the interfaces, and the measures of success. People with relevant expertise should challenge assumptions and surface risks. Decisions with large or irreversible consequences should get the scrutiny they deserve. Once that context is in place, let people act.
-
-Alignment has done its job when the next decision can be made without everyone in the room. If every decision needs another round of alignment, the company has not reduced uncertainty. It has spread decision authority so widely that nobody can move without permission.
+If every next decision still needs another round of alignment, the organization has spread veto power so thin that nobody can move.
 
 ## References
 
