@@ -3,7 +3,7 @@ template: post
 title: The Alignment Tax
 slug: /posts/the-alignment-tax/
 draft: false
-date: '2026-09-02T00:00:00.000Z'
+date: '2026-12-07T00:00:00.000Z'
 description: Alignment helps growing companies avoid expensive mistakes. It becomes a tax when people who should give input start acting as approvers, and teams wait weeks to learn from customers.
 category: Leadership
 tags:
