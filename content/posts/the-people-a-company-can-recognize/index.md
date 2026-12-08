@@ -3,7 +3,7 @@ template: post
 title: The People a Company Can Recognize
 slug: /posts/the-people-a-company-can-recognize/
 draft: false
-date: '2026-12-07T00:00:00.000Z'
+date: '2026-12-10T00:00:00.000Z'
 description: Structured hiring makes senior candidates easier to compare. Over time, it can also narrow the kinds of people a company knows how to value.
 category: Leadership
 tags:
