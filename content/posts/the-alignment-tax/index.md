@@ -14,23 +14,17 @@ tags:
   - software engineering
 ---
 
-A team at a growing product company has a change that should take about a week to build. Engineering understands the work, Product understands the customer problem, and nobody thinks the change is especially controversial. That is usually when the alignment starts.
+I've seen this often at growing product companies. A team has a change that should take about a week to build. Engineering understands the work, Product understands the customer problem, and nobody thinks it is especially controversial. Then the engineering manager wants more confidence in the delivery plan, a senior engineer raises an architectural concern, Support wants to know what customers will see, Go-to-market wants to know how it will be explained, and someone suggests Partnerships should probably take a look in case a partner is affected.
 
-The engineering manager wants confidence in the delivery plan. A senior engineer raises an architectural concern. Support wants to understand what customers will see. Go-to-market wants to know how the change will be explained. A partner team might be affected, so someone from Partnerships should probably take a look. Each request makes sense on its own, and nobody is trying to slow the work down.
+I understand every one of those requests, and nobody is trying to slow the work down. But a week later, someone who missed the first discussion asks a question the group already answered, the proposal changes, and someone else wants leadership to see it first. By the time everyone is comfortable, the small experiment has turned into a larger release, because after all that process, shipping something small feels like a waste.
 
-A week later, someone who missed the first discussion asks a question the group already answered. The proposal shifts. Someone else wants leadership to see it first. By the time everyone is comfortable, the small experiment has grown into a larger release, because after all that process, shipping something small feels like a waste.
+I call this the alignment tax. Some alignment is necessary. Large companies have real dependencies: existing customers, security requirements, contracts, shared platforms, regulatory obligations, and teams that affect each other in ways no single team can see. Alignment is how they avoid expensive mistakes. It becomes a tax when people who should be giving input start acting as approvers, and the company spends so long getting comfortable internally that it gets slower at learning from customers.
 
-I have seen this often enough that I call it the alignment tax.
+## Alignment has diminishing returns
 
-I am not calling collaboration a tax. Large companies have real dependencies: existing customers, security requirements, contracts, shared platforms, regulatory obligations, and teams that affect each other in ways no single squad can see. Alignment prevents expensive mistakes. The tax starts when shared context turns into shared control. People who should give input become informal approvers, and the company spends so long getting comfortable internally that it gets slower at learning from customers. Most of that cost shows up as waiting, and customers are the ones who end up paying it.
+The alignment tax is hard to argue against because almost every step can be defended, and growing companies do need those perspectives. The mistake is assuming that if some alignment is good, more must be better.
 
-## Every step makes sense on its own
-
-The alignment tax is hard to push back on because almost every step can be defended. A support lead should explain how a change might affect customers. A security engineer should flag a security risk. A partner manager should raise a commitment made to a customer. A senior engineer should challenge an architectural choice that creates a long-term problem.
-
-Growing companies need all of those perspectives. The mistake is assuming that if some alignment is good, more must be better.
-
-Alignment has diminishing returns. Early on, it exposes dependencies, clarifies the customer problem, and stops teams from pulling in opposite directions. Past a certain point, each new person brings less new information and one more chance for delay, disagreement, context switching, and rework.
+Early on, alignment exposes dependencies, clarifies the customer problem, and stops teams from pulling in opposite directions. Past a certain point, each new person brings less new information and one more chance for delay, disagreement, context switching, and rework.
 
 ![Conceptual alignment value curve](./images/alignment-value-curve.svg)
 
