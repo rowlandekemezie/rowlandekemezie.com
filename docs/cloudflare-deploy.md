@@ -37,7 +37,7 @@ Outstanding DNS work:
 - Node.js version: `22`
 
 The repo now includes `wrangler.jsonc` so direct `wrangler pages deploy` commands use the same build output contract.
-The repo also includes `.nvmrc` pinned to `22` so local, CI, and Pages builds resolve the same Node major version by default.
+The repo also includes `.nvmrc` pinned to `22.23`. Astro requires Node `>=22.23.4`, so a bare `22` lets `nvm use` pick an older installed 22.x that cannot build the site. CI reads the same file through `node-version-file`, so local and CI builds stay on one version.
 
 ## Headers and caching
 
