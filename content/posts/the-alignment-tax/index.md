@@ -7,11 +7,7 @@ date: '2026-12-07T00:00:00.000Z'
 description: Alignment helps growing companies avoid expensive mistakes. It becomes a tax when people who should give input start acting as approvers, and teams wait weeks to learn from customers.
 category: Leadership
 tags:
-  - engineering leadership
-  - product management
-  - decision making
-  - organizational design
-  - software engineering
+  - Engineering Leadership
 ---
 
 I once worked on a parametric weather protection product that had stalled before I joined. Getting it moving meant evaluating third-party partners, building a booking-to-fulfillment pipeline while a risk-data provider built their API alongside us, working out how to sell it through partners, and waiting on Legal to decide whether the product even counted as insurance.
