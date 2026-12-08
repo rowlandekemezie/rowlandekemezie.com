@@ -7,16 +7,17 @@ date: '2026-06-02T00:00:00.000Z'
 description: External systems do not fail only during outages. They drift, evolve, and quietly violate the assumptions your product has turned into invariants.
 category: Software
 tags:
-  - integrations
-  - distributed systems
-  - software architecture
-  - backend systems
+  - Integrations
+  - Distributed Systems
+  - Software Architecture
 series:
   title: Building Integration Systems
   slug: building-integration-systems
   order: 2
 image: ./images/external-systems-lie.webp
----![External Systems Lie Image](./images/external-systems-lie.webp)
+---
+
+![External Systems Lie Image](./images/external-systems-lie.webp)
 
 [In the first article of this series,](https://rowlandekemezie.com/posts/integrations-start-where-api-documentation-ends/) I argued that integrations begin at the point where API documentation ends. Once your product depends on a third‑party system, the work becomes less about making API calls and more about owning the boundary between your domain and theirs. This second installment expands on that idea. It is about what happens when external systems quietly diverge from the world your code believes in.
 

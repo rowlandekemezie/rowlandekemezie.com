@@ -10,13 +10,13 @@ const requiredFiles = [
   'rss.xml',
   'robots.txt',
   'sitemap.xml',
-  'page/1/index.html',
-  'page/2/index.html',
+  'post-search.json',
+  'about/index.html',
   'pages/about/index.html',
   'series/index.html',
   'series/ai-and-professional-practice/index.html',
   'tags/index.html',
-  'tags/software-engineering/index.html',
+  'tags/software-architecture/index.html',
   'categories/index.html',
   'categories/software/index.html',
   'posts/top-30-things-i-learnt-at-gitstart/index.html',
@@ -32,18 +32,24 @@ for (const relativePath of requiredFiles) {
 }
 
 const home = readFileSync(resolve(distDir, 'index.html'), 'utf8');
-const pageOne = readFileSync(
-  resolve(distDir, 'page', '1', 'index.html'),
+const notFound = readFileSync(resolve(distDir, '404.html'), 'utf8');
+const cdnPost = readFileSync(
+  resolve(distDir, 'posts', 'building-a-cdn-on-s3-compatible-object-storage', 'index.html'),
   'utf8'
 );
-const pageTwo = readFileSync(
-  resolve(distDir, 'page', '2', 'index.html'),
+const ajaxPost = readFileSync(
+  resolve(distDir, 'posts', 'handling-ajax-in-your-react-application-with-agility', 'index.html'),
   'utf8'
 );
 const about = readFileSync(
+  resolve(distDir, 'about', 'index.html'),
+  'utf8'
+);
+const legacyAbout = readFileSync(
   resolve(distDir, 'pages', 'about', 'index.html'),
   'utf8'
 );
+const tagIndex = readFileSync(resolve(distDir, 'tags', 'index.html'), 'utf8');
 const seriesIndex = readFileSync(
   resolve(distDir, 'series', 'index.html'),
   'utf8'
@@ -68,10 +74,9 @@ const percy = readFileSync(
 const rss = readFileSync(resolve(distDir, 'rss.xml'), 'utf8');
 const sitemap = readFileSync(resolve(distDir, 'sitemap.xml'), 'utf8');
 const robots = readFileSync(resolve(distDir, 'robots.txt'), 'utf8');
+const postSearch = readFileSync(resolve(distDir, 'post-search.json'), 'utf8');
 const builtOutput = [
   home,
-  pageOne,
-  pageTwo,
   about,
   seriesIndex,
   aiSeries,
@@ -104,18 +109,82 @@ const assertions = [
     home.includes('/_astro/')
   ],
   [
-    'Page 1 archive includes pagination navigation',
-    pageOne.includes('aria-label="Pagination"')
+    'Home page leads with the writing index',
+    home.includes('<h1 id="writing-heading"') &&
+      home.includes('>Writing</h1>') &&
+      !home.includes('class="about-avatar"')
   ],
   [
-    'Page 2 archive renders the previous-page navigation',
-    pageTwo.includes('← Prev')
+    'Home page includes client-side post search',
+    home.includes('data-post-search') &&
+      home.includes('>Search writing</summary>') &&
+      home.includes('placeholder="Search all essays"')
   ],
   [
-    'About page is published under /pages/about/',
+    'Home page does not repeat a read call to action for every post',
+    !home.includes('class="post-card-read"') && !home.includes('>Read...</a>')
+  ],
+  [
+    'Post search catalog includes article metadata',
+    postSearch.includes('Improving your Visual Review with Percy') &&
+      postSearch.includes('/posts/improving-your-visual-review-with-percy/')
+  ],
+  [
+    'Home page lists earlier writing in a year-grouped archive',
+    home.includes('id="post-archive-heading"') &&
+      home.includes('/posts/improving-your-visual-review-with-percy/')
+  ],
+  [
+    'Paginated archive pages are no longer generated',
+    !existsSync(resolve(distDir, 'page')) && !sitemap.includes('/page/')
+  ],
+  [
+    'Pages include a skip link to the main content',
+    home.includes('class="skip-link" href="#main"') && home.includes('id="main"')
+  ],
+  [
+    'Primary navigation marks the current page',
+    home.includes('href="/" aria-current="page"') && about.includes('href="/about/" aria-current="page"')
+  ],
+  [
+    'Posts without their own image fall back to the logo with a summary card',
+    cdnPost.includes('<meta property="og:image" content="https://rowlandekemezie.com/logos/logo-1024.png">') &&
+      cdnPost.includes('<meta name="twitter:card" content="summary">')
+  ],
+  [
+    'Article end links to newer and older essays',
+    percy.includes('id="keep-reading-heading"')
+  ],
+  [
+    'Archived posts show an archived note',
+    ajaxPost.includes('class="archived-note"') && !topThirty.includes('class="archived-note"')
+  ],
+  [
+    'Article dates use machine-readable time elements',
+    topThirty.includes('<time datetime="')
+  ],
+  [
+    '404 page is noindex and has no canonical URL',
+    notFound.includes('<meta name="robots" content="noindex">') && !notFound.includes('rel="canonical"')
+  ],
+  [
+    'Sitemap lists the about page exactly once',
+    sitemap.split('<loc>https://rowlandekemezie.com/about/</loc>').length === 2
+  ],
+  [
+    'Build output contains no Google Tag Manager script',
+    !builtOutput.includes('googletagmanager.com')
+  ],
+  [
+    'About page is published under /about/',
     about.includes(
       'Engineering leader, systems builder, and product-minded technologist'
     )
+  ],
+  [
+    'Legacy About URL redirects to the canonical page',
+    legacyAbout.includes('http-equiv="refresh"') &&
+      legacyAbout.includes('/about')
   ],
   [
     'About page keeps an email contact link placeholder',
@@ -124,6 +193,11 @@ const assertions = [
   [
     'About page does not expose the raw contact email in HTML',
     !about.includes('hello@rowlandekemezie.com')
+  ],
+  [
+    'About page owns the profile portrait and social links',
+    about.includes('class="about-avatar"') &&
+      about.includes('class="about-socials"')
   ],
   [
     'Series index is published under /series/',
@@ -148,14 +222,14 @@ const assertions = [
     )
   ],
   [
-    'Top 30 article keeps the Disqus thread container',
-    topThirty.includes('id="disqus_thread"')
+    'Top 30 article offers a direct email reply',
+    topThirty.includes('data-article-reply') &&
+      topThirty.includes('data-email-link') &&
+      topThirty.includes('Reply by email')
   ],
   [
-    'Top 30 article keeps the slug-based Disqus identifier',
-    topThirty.includes(
-      'this.page.identifier = "/posts/top-30-things-i-learnt-at-gitstart/";'
-    )
+    'Top 30 article no longer loads Disqus',
+    !topThirty.includes('disqus.com') && !topThirty.includes('disqus_thread')
   ],
   [
     'Top 30 article does not leak raw frontmatter image paths',
@@ -202,7 +276,8 @@ const assertions = [
   ],
   [
     'Sitemap contains the about page URL',
-    sitemap.includes('<loc>https://rowlandekemezie.com/pages/about/</loc>')
+    sitemap.includes('<loc>https://rowlandekemezie.com/about/</loc>') &&
+      !sitemap.includes('<loc>https://rowlandekemezie.com/pages/about/</loc>')
   ],
   [
     'Sitemap contains the imported GitStart post URL',
@@ -211,10 +286,16 @@ const assertions = [
     )
   ],
   [
-    'Sitemap contains the software engineering tag URL',
+    'Sitemap contains the software architecture tag URL',
     sitemap.includes(
-      '<loc>https://rowlandekemezie.com/tags/software-engineering/</loc>'
+      '<loc>https://rowlandekemezie.com/tags/software-architecture/</loc>'
     )
+  ],
+  [
+    'Tag index exposes the curated ten-topic taxonomy',
+    (tagIndex.match(/href="\/tags\/[^"]+\/"/g) ?? []).length === 10 &&
+      tagIndex.includes('Engineering Leadership') &&
+      tagIndex.includes('Software Quality')
   ],
   [
     'Sitemap contains the AI series URL',

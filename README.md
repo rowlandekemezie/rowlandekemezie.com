@@ -8,7 +8,6 @@ Personal site and writing archive built with Astro and deployed to Cloudflare Pa
 - TypeScript
 - Markdown/MDX content collections
 - Cloudflare Pages
-- Disqus comments
 
 ## Local development
 
@@ -37,6 +36,12 @@ pnpm lighthouse:preview
 - `public/`: static assets shipped as-is
 - `scripts/`: verification and audit scripts
 - `docs/`: migration and deployment notes
+
+## Local secrets
+
+The newsletter endpoint in `public/_worker.js` needs `KIT_API_KEY` and `KIT_FORM_ID`. Put them in
+`.dev.vars` for local Wrangler runs and in the Cloudflare Pages dashboard for deployments. Never commit
+them; `.env*` and `.dev.vars` are git-ignored.
 
 ## Deployment
 

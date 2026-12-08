@@ -13,15 +13,12 @@ Phase 1 targets a static Astro deploy on Cloudflare Pages.
 
 ## Current production state
 
-As verified on `2026-05-03`, the live site is still served by Netlify.
+As verified on `2026-10-09`, the apex domain is served by Cloudflare Pages (`server: cloudflare`).
 
-- Response headers show `server: Netlify`
-- Edge cache headers show `cache-status: "Netlify Edge"`
-- Current apex DNS resolves to:
-  - `52.52.192.191`
-  - `13.52.188.95`
-- Current `www` DNS resolves to:
-  - `rowlandbits.netlify.com.`
+Outstanding DNS work:
+
+- `www.rowlandekemezie.com` still resolves to `rowlandbits.netlify.com.`, so HTTPS on `www` fails with a certificate mismatch.
+- Fix: in the Cloudflare dashboard, point `www` at the Pages project (add it as a custom domain, or use a proxied CNAME to `rowlandekemezie.com`). `public/_worker.js` already 301-redirects any `www` request it receives to the apex domain.
 
 ## Repository wiring
 
@@ -58,7 +55,6 @@ The static response policy is defined in `public/_headers`.
 
 If a future phase adds a strict CSP, it must account for:
 
-- Disqus embed and asset domains
 - Cloudflare Web Analytics beacon domains
 - remote post cover images
 
@@ -80,8 +76,8 @@ Phase 1 replaces Universal Analytics with Cloudflare Web Analytics.
 ## Cutover checklist
 
 1. Keep the existing site live while the migration branch is in preview.
-2. Verify route parity for `/`, `/posts/:slug/`, `/page/:number/`, `/pages/about/`, `/tags/*`, and `/categories/*`.
-3. Confirm RSS, sitemap, `robots.txt`, image assets, comment embeds, and analytics behavior in preview.
+2. Verify route parity for `/`, `/posts/:slug/`, `/page/:number/`, `/about/`, `/tags/*`, and `/categories/*`, including the `/pages/about/` redirect.
+3. Confirm RSS, sitemap, `robots.txt`, image assets, article email links, and analytics behavior in preview.
 4. Confirm the Cloudflare Pages project is configured for the custom domain and TLS is active.
 5. Change DNS only after parity sign-off:
    - move the apex from the current Netlify IPs to the Cloudflare-managed target
@@ -89,7 +85,7 @@ Phase 1 replaces Universal Analytics with Cloudflare Web Analytics.
 6. Validate the production domain after DNS propagation:
    - home, post, page, tag, and category routes
    - feed and sitemap endpoints
-   - comment embed load
+   - article email links
    - expected response-header policy from `_headers`
 7. Enable Cloudflare Web Analytics after the domain is proxied, or confirm the manual beacon token is set.
 
