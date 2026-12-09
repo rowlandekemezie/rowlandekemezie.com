@@ -17,6 +17,7 @@ interface Props {
   markdownAlternate?: string;
   noindex?: boolean;
   publishedTime?: string;
+  socialTitle?: string;
   socialType?: 'article' | 'website';
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
   title?: string;
@@ -33,20 +34,21 @@ const {
   markdownAlternate,
   noindex = false,
   publishedTime,
+  socialTitle,
   socialType = 'website',
   structuredData,
   title = site.title,
 } = Astro.props;
 
-// Pages without their own image fall back to the square site logo, which only
-// suits the small "summary" card rather than "summary_large_image".
+// Pages without their own image fall back to the branded 1200x630 card.
 const hasOwnImage = Boolean(image);
-const socialImageSource = image ?? site.logo;
+const socialImageSource = image ?? site.socialCard;
 const socialImage = socialImageSource.startsWith('http')
   ? socialImageSource
   : new URL(socialImageSource, site.url).toString();
-const socialImageAlt = hasOwnImage ? (imageAlt ?? title) : `${site.title} logo`;
-const twitterCard = hasOwnImage ? 'summary_large_image' : 'summary';
+const socialImageAlt = hasOwnImage ? (imageAlt ?? title) : site.title;
+// Link previews already show og:site_name, so the shared title can omit it.
+const sharedTitle = socialTitle ?? title;
 
 const navItems = [
   { href: '/', label: 'Writing', match: (path: string) => path === '/' || path.startsWith('/posts/') },
@@ -98,7 +100,7 @@ const themeInitScript =
     <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS Feed`} href="/rss.xml" />
     {markdownAlternate && <link rel="alternate" type="text/markdown" href={markdownAlternate} />}
     <meta property="og:type" content={socialType} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={sharedTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.title} />
@@ -106,8 +108,8 @@ const themeInitScript =
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:alt" content={socialImageAlt} />
-    <meta name="twitter:card" content={twitterCard} />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={sharedTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:creator" content={`@${site.author.twitter}`} />
     <meta name="twitter:image" content={socialImage} />

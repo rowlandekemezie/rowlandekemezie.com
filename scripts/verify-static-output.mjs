@@ -7,6 +7,7 @@ const requiredFiles = [
   'index.html',
   'logos/logo-1024.png',
   'logos/logo-48.png',
+  'social/card.png',
   'rss.xml',
   'robots.txt',
   'sitemap.xml',
@@ -147,9 +148,13 @@ const assertions = [
     home.includes('href="/" aria-current="page"') && about.includes('href="/about/" aria-current="page"')
   ],
   [
-    'Posts without their own image fall back to the logo with a summary card',
-    cdnPost.includes('<meta property="og:image" content="https://rowlandekemezie.com/logos/logo-1024.png">') &&
-      cdnPost.includes('<meta name="twitter:card" content="summary">')
+    'Posts without their own image fall back to the branded social card',
+    cdnPost.includes('<meta property="og:image" content="https://rowlandekemezie.com/social/card.png">') &&
+      cdnPost.includes('<meta name="twitter:card" content="summary_large_image">')
+  ],
+  [
+    'Shared post titles leave the site name to og:site_name',
+    cdnPost.includes('<meta property="og:title" content="How Far Can You Get Building a CDN on Top of S3-Compatible Object Storage?">')
   ],
   [
     'Article end links to newer and older essays',

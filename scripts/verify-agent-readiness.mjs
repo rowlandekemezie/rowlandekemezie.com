@@ -60,7 +60,7 @@ assert(
 assert('homepage has Open Graph type', home.includes('<meta property="og:type" content="website">'));
 assert(
   'homepage has Open Graph image',
-  home.includes('<meta property="og:image" content="https://rowlandekemezie.com/logos/logo-1024.png">')
+  home.includes('<meta property="og:image" content="https://rowlandekemezie.com/social/card.png">')
 );
 assert('homepage exposes Organization JSON-LD', home.includes('"@type":"Organization"'));
 assert('Organization schema has contactPoint', home.includes('"contactPoint"'));
