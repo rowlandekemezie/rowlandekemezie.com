@@ -41,6 +41,7 @@ float sdBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+mi
 float sdRing(vec3 p){p-=RING_C;return length(vec2(length(p.xy)-RING_R,p.z))-RING_W;}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 vec3 plate(vec3 q,float i){q-=vec3(PLATE_LEAN*i,PLATE_Y0+PLATE_PITCH*i,0.);q.xz*=rot(PLATE_TWIST0+PLATE_TWIST*i);return q;}
+vec3 slab(vec3 p){return vec3(PLATE.x,clamp(pix*length(p-uCamPos),PLATE.y,PLATE_PITCH*.5),PLATE.z);}
 `;
 
 // The scene. Plates: limited domain repetition over the two plates that bracket p.y, so an
@@ -53,11 +54,19 @@ if(!hub)return r;
 vec3 q=p-cStack;
 float d=sdBox(q-vec3(.035,.2,0.),vec3(.54,.22,.55),0.);
 if(d<.04){
+#if TIER==0
+float i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1)),h=PLATE_PITCH*float(PLATES-1)*.5;
+vec3 c=plate(q,i);c.y=q.y-PLATE_Y0-h;
+d=sdBox(c,vec3(PLATE.x,h+PLATE.y,PLATE.z),PLATE_ROUND)*.7;
+if(d<r.x)r=vec2(d,10.+floor(i+.5));
+#else
 float i=clamp(floor((q.y-PLATE_Y0)/PLATE_PITCH),0.,float(PLATES-1));
 float j=min(i+1.,float(PLATES-1));
-float a=sdBox(plate(q,i),PLATE,PLATE_ROUND),b=sdBox(plate(q,j),PLATE,PLATE_ROUND);
+vec3 e=slab(p);
+float a=sdBox(plate(q,i),e,PLATE_ROUND),b=sdBox(plate(q,j),e,PLATE_ROUND);
 d=min(a,b);
 if(d<r.x)r=vec2(d,10.+(a<b?i:j));
+#endif
 }else r.x=min(r.x,d);
 q=p-BLOCK_C;
 d=sdBox(q,BLOCK_H,BLOCK_ROUND);
@@ -154,7 +163,9 @@ vec3 q=p-RING_C;
 float l=dot(n,normalize(-q));
 a=sqrt(uSteel);m=1.;g=.22;
 a*=.88+.24*abs(sin(atan(q.y,q.x)*180.));
-e=mix(uEmit,uEmitCore,smoothstep(.85,.95,l))*LIP*uRingGain*smoothstep(.45,.65,l);
+float u=smoothstep(.45,.65,l);
+e=mix(uEmit,uEmitCore,smoothstep(.85,.95,l))*LIP*uRingGain*u;
+a*=1.-LIP_MATTE*lit*u;
 }else if(id<3.5){
 a=sqrt(uMetal);m=1.;g=ROUGH_ALU;
 float u=(abs(n.x)>abs(n.z)?p.z:p.x)*40.;
@@ -162,11 +173,11 @@ a*=.92+.1*fract(sin(floor(u)*91.7)*4375.)+.06*fract(sin(floor(u*3.7)*47.3)*2113.
 }else if(id<4.5){
 a=sqrt(uMetal);m=1.;g=.3;e=uEmit*LATTICE_GAIN;v=lit;
 }else if(id<5.5){
-a=sqrt(uBronze)*(1.+BRONZE_HOVER*uHover.z);m=1.;g=ROUGH_BRONZE;
+a=mix(sqrt(uBronze),uBronze*1.3,lit)*(1.+BRONZE_HOVER*uHover.z);m=1.;g=ROUGH_BRONZE;
 }else{
 float i=id-10.;
-vec3 q=PLATE-abs(plate(p-cStack,i));
-float edge=1.-smoothstep(.002,PLATE_EDGE,min(q.x,q.z));
+vec3 q=slab(p)-abs(plate(p-cStack,i));
+float w=max(PLATE_EDGE,1.5*pix*length(p-uCamPos)),edge=(1.-smoothstep(.002,w,min(q.x,q.z)))*PLATE_EDGE/w;
 e=edge*(uEmit*((i>float(PLATES)-1.5?PLATE_TOP:0.)+PLATE_TOP*PLATE_HOVER*uHover.x)+(uKey*.4+uGlass*8.)*uKeyGain*EDGE_KEY*(.25+.75*max(dot(n,KEY),0.))*(1.-lit));
 v=edge*lit*INK;ink=uGlass*INK_TONE;
 }
@@ -177,7 +188,12 @@ float s=full?shadow(p+n*.003,l):1.;
 vec3 F=mix(vec3(f0),a,m);
 F+=(1.-F)*pow(1.-c,5.)*(1.-g);
 vec3 dif=a*(1.-m)*(uKey*uKeyGain*max(dot(n,l),0.)*s+ringLight(p,n)+mix(uFloor*.5,uHaze,.5+.5*n.y)*AMB*o);
-return mix(dif*(1.-F)+env(p,reflect(rd,n),g)*F*mix(o,1.,.4)*mix(s,1.,.6),ink,v)+e;
+vec3 r=reflect(rd,n),E=env(p,r,g);
+if(id>1.5){
+E=mix(E,uSteel*FLAG,lit*max(max(smoothstep(.5,.8,abs(r.x))*smoothstep(-.3,.1,r.y)*smoothstep(.7,.3,r.y),HORIZON*smoothstep(.08,0.,abs(r.y-.02))),FLOOR_CARD*smoothstep(.2,.6,r.z)*smoothstep(.1,-.15,r.y)));
+E+=uKey*uKeyGain*RIM_STRIP*(1.-lit)*(1.-abs(n.y))*smoothstep(.45,.75,-r.z)*smoothstep(.35,0.,abs(r.y-.15));
+}
+return mix(dif*(1.-F)+E*F*mix(o,1.,.4)*mix(s,1.,.6),ink,v)+e;
 }
 `;
 
@@ -225,7 +241,7 @@ float g2=0.;
 solid=false;
 vec2 k=trace(p,r,30.,REFL_STEPS,.01,g2);
 solid=true;
-if(k.y>0.){vec3 q=p+r*k.x;ref=mix(min(shade(q,nrm(q),r,k.y,false),1.),uHaze,1.-exp(-FOG*k.x));}
+if(k.y>0.){vec3 q=p+r*k.x;ref=shade(q,nrm(q),r,k.y,false);ref=mix(ref*min(1.,mix(REFL_CLAMP,1.,lit)/max(max(ref.r,ref.g),max(ref.b,1e-4))),uHaze,1.-exp(-FOG*k.x));}
 else ref=env(p,r,ROUGH_FLOOR);
 hub=inHub;
 #else
@@ -295,6 +311,12 @@ const EXTRA = `#define SOFTBOX 2.4
 #define MARK_HOVER 1.
 #define INK .8
 #define INK_TONE .1
+#define FLAG 1.
+#define HORIZON .8
+#define FLOOR_CARD .9
+#define RIM_STRIP .6
+#define REFL_CLAMP .3
+#define LIP_MATTE .8
 `;
 
 /**

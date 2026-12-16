@@ -1566,3 +1566,28 @@ Done means:
 - New copy beyond section 1: role, outcomes, numbers, testimonials, client names.
 - Changing `content/**`, essay prose, the reading-state storage format, the subscribe flow or the theme toggle contract.
 - Moving the post scroll model to a custom container, or adding smooth-scroll libraries.
+
+## Implementation notes
+
+Deviations from the sections above that were made during verification, with the reason for each. The code is the reference where they differ.
+
+- **4.2 stage margin.** `.world-stage` has no `margin-bottom: -100lvh`. Sticky positioning is bounded by the margin box, so with a zero-height margin box the stage stayed stuck until the world's bottom passed the viewport top and covered "Latest writing" and the footer. The `-100lvh` moved to `.gateway` as `margin-top`, so the stage unsticks when `.world` ends and the engine's `stageTop()` (`worldBottom - cssH`) holds. `check:portal` asserts it.
+- **4.2 and 6.6 phone header.** Below 40rem, the header over the world is one row: the brand keeps its ring glyph as the home link and its wordmark is visually hidden (the H1 below repeats the name), and `.gateway` uses `--head: 4rem`. This keeps the name clear of the ring at 375×667 and 390×844.
+- **4.2 motto.** The motto is a small plaque chip (`--world-plaque`) rather than text on a radial scrim. In the phone grid it is in the flow under the ring (`position: static`, rows 1 to 3, top margin to the ring's bottom), so it pushes the lede down instead of overprinting it when text spacing grows (WCAG 1.4.12). On phones and short screens its two clauses break onto two lines. The copy is unchanged.
+- **4.2 scrims.** The landscape `.gateway::before` and `#realms-heading::before` scrims fade out while `data-portal-phase` is `crossing`, where the field is even and they read as smudges. The light `#realms-heading::before` is weaker.
+- **4.5 Still image button.** When the button hides while it has focus, focus moves to Enter.
+- **4.6 tracked plaques.** Each plaque's box is kept 12px inside the stage edges. A focus re-aim (5.4, 25% capped at 10°) could push an unfocused plaque past an edge at 1024×768 to 1440×900. When a plaque is held in, its pin leaves the object by the overshoot until the camera comes back. Boxes are measured from the DOM on resize (ResizeObserver), not per frame.
+- **4.6 keyboard.** Focusing a tracked plaque from outside the hub scrolls `#realms` into view, as Enter does.
+- **5.2 and 5.9 `forced-colors`.** A new `FallbackReason`, `'forced-colors'`. Under `forced-colors: active` the scene cannot follow the user's palette, so the poster (which the browser recolours) stays, and the Still image button is hidden.
+- **5.4 camera.** The portrait hub lens shift eases from 0.6 at aspect 0.5 to 0.3 at aspect 0.8, so portrait tablets (768×1024) keep the block in frame. Phones (aspect about 0.46) keep 0.6, so the oracle table is unchanged. The bob blend `BOB_K` is 0.08 (was 0.03), which removes the lip between the sphere and the cone.
+- **5.4 interaction.** The picking guard ignores interactive ancestors outside `[data-world]`: `main#main[tabindex=-1]` matched `[tabindex]` and disabled every hover, pick and click.
+- **5.4 look-dev, light theme.** Emissive tokens are scaled by 0.45 on the white cyc (`LIGHT_EMIT`), and the ring lip's albedo is matted there, so the umber does not roll off to pastel. Metals reflect lit-weighted dark flags (side cards, a horizon band and a floor card) so the block and the bob show form against the cyc. Bronze uses `mix(sqrt(token), token × 1.3, lit)` for F0. The light poster lip stop moved to a 50% mix to match.
+- **5.4 look-dev, dark theme.** Metals that face away from the camera reflect a warm rim strip, so the bob and the block's edges do not read as holes.
+- **5.4 plates.** Plate thickness and the top-edge width grow with the pixel footprint (the edge is energy-preserving), which removes the dotted edge and most of the moiré at hub distance. T0 draws the stack as one continuous twisted solid instead of 18 thin plates, which 32 steps cannot resolve.
+- **5.5 floor reflection.** Traced reflection hits are clamped to 0.3 in the dark theme (hue-preserving), which removes the fireflies under the stack and the block's edge.
+- **5.5 context.** `powerPreference` is `'default'`, not `'high-performance'`: the scene converges and sleeps, and a high-performance context keeps a dual-GPU laptop's discrete GPU powered for as long as the page is open.
+- **5.5 target size.** The accumulation target is sized from the stage's CSS size × the tier's DPR cap, rounded up to 128px buckets, not from the screen. It still only grows.
+- **5.7 compile.** Without `KHR_parallel_shader_compile`, the next lower tier is compiled and linked once in `requestIdleCallback` after the scene first settles at rest. A tier drop under load then swaps to a linked program instead of linking synchronously mid-scroll. Drivers that build the pipeline at its first draw still pay that at the drop: on SwiftShader the link is about 11 ms and the first T0 frame about 300 ms. A one-pixel warm-up draw at rest was tried and dropped, because SwiftShader defers it to the next frame, which moved the hitch to the first scroll of every page view.
+- **6.2 `/projects/`.** The meta description no longer claims an essay series about the projects; it lists the three projects only.
+- **6.3 `/about/`.** The avatar goes through `astro:assets` as a 264px WebP (2× its 132px display size).
+- **9.2 CSS budgets.** `verify:launch-gates` also gates render-blocking CSS on `/` (10,240 bytes gzip -9) and the shared BaseLayout stylesheet (6,200 bytes); see `docs/launch-gates.md`.

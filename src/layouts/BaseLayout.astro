@@ -741,7 +741,7 @@ const pageRevealScript =
     {!isGateway && <ScrollProgress />}
     <header class="site-header" data-over-world={isGateway ? '' : undefined}>
       <div class="site-header-bar">
-        <a class="site-brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}>{site.title}</a>
+        <a class="site-brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}><span class="site-brand-name">{site.title}</span></a>
         <nav class="site-nav" aria-label="Primary">
           {
             navItems.map((item) => (

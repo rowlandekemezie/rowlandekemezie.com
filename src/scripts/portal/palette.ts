@@ -25,6 +25,8 @@ export const EXPOSURE = 33;
 export const KEY_GAIN = 34;
 /** Vignette strength: the white cyc takes half of 5.5's vignette, so its corners stay white. */
 export const VIGNETTE = 35;
+/** Emitter strength on the white cyc, relative to the dark studio. */
+const LIGHT_EMIT = 0.45;
 
 const linear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
@@ -56,9 +58,12 @@ export function readPalette(world: HTMLElement): Float32Array {
   const css = getComputedStyle(world);
   const out = new Float32Array(36);
   const exposure = Number.parseFloat(css.getPropertyValue('--world-exposure')) || 1;
+  const light = document.documentElement.dataset.theme === 'light';
   PALETTE_TOKENS.forEach((name, i) => {
     const rgb = parseColor(css.getPropertyValue(`--world-${name}`)).map(linear);
-    let k = 1;
+    // On the white cyc the emitters are tuned for the black studio: at full strength the tone
+    // curve rolls them off toward white and the umber reads as pastel peach.
+    let k = light && name.startsWith('emissive') ? LIGHT_EMIT : 1;
     if (name === 'void' || name === 'haze' || name === 'field') {
       const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
       k = lum > 0 ? untone(lum) / lum / exposure : 1;
@@ -66,7 +71,6 @@ export function readPalette(world: HTMLElement): Float32Array {
     out.set([rgb[0] * k, rgb[1] * k, rgb[2] * k], i * 3);
   });
   out[EXPOSURE] = exposure;
-  const light = document.documentElement.dataset.theme === 'light';
   out[KEY_GAIN] = light ? 3.0 : 2.2;
   out[VIGNETTE] = light ? 0.5 : 1;
   return out;

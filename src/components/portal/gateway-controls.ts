@@ -40,11 +40,13 @@ export function bindGatewayControls(world: HTMLElement, boot: PortalBoot): void 
   });
 
   if (still) {
-    // A stored preference comes back pressed; boot has already applied it.
-    still.ariaPressed = String(world.dataset.portalReason == 'still');
+    // A stored preference comes back pressed; boot has already applied it. The attribute, not the
+    // ariaPressed property, which older browsers (Firefox before 119) do not reflect.
+    const press = (on: boolean): void => still.setAttribute('aria-pressed', String(on));
+    press(world.dataset.portalReason == 'still');
     still.addEventListener('click', () => {
-      const on = still.ariaPressed != 'true';
-      still.ariaPressed = String(on);
+      const on = still.getAttribute('aria-pressed') != 'true';
+      press(on);
       if (on) {
         try {
           localStorage['rowland.motion'] = 'still';

@@ -33,7 +33,9 @@ export function createContext(canvas: HTMLCanvasElement, force: boolean): WebGL2
     stencil: false,
     premultipliedAlpha: false,
     preserveDrawingBuffer: force,
-    powerPreference: 'high-performance',
+    // Not 'high-performance': the scene converges and sleeps, and that would keep the discrete GPU
+    // of a dual-GPU laptop powered for as long as the page is open. The tiers absorb slower GPUs.
+    powerPreference: 'default',
   });
 }
 

@@ -17,6 +17,9 @@ type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: stri
 export function bootPortal(world: HTMLElement): PortalBoot {
   const data = world.dataset;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // Forced colours (Windows high contrast) cannot recolour a rendered scene: the poster, which
+  // the browser does recolour, stays.
+  const forced = matchMedia('(forced-colors: active)');
   const button = world.querySelector<HTMLElement>('[data-portal-still]');
   // ?gl=force | off | t0 | t1 | t2, combinable as ?gl=force,t2 or ?gl=force&gl=t2.
   const gl = new URLSearchParams(location.search).getAll('gl') + '';
@@ -34,6 +37,13 @@ export function bootPortal(world: HTMLElement): PortalBoot {
     world.dispatchEvent(new CustomEvent('portal:state', { detail: { state, reason } }));
   };
 
+  // A button that hides while it has focus would drop focus to <body>: hand it to Enter.
+  const hide = (on: boolean): void => {
+    if (!button) return;
+    if (on && button.contains(document.activeElement)) world.querySelector<HTMLElement>('[data-portal-enter]')?.focus();
+    button.hidden = on;
+  };
+
   // Every stop bumps `run`, which cancels a scheduled or in-flight load. destroy() removes the
   // canvas, and the engine destroys itself before it reports a fallback. Any stop other than
   // 'still' means the scene cannot run here, so the Still image button goes too (4.5).
@@ -41,7 +51,7 @@ export function bootPortal(world: HTMLElement): PortalBoot {
     run++;
     handle?.destroy();
     handle = null;
-    if (button && reason != 'still') button.hidden = true;
+    if (reason != 'still') hide(true);
     set('static', reason);
   };
 
@@ -53,7 +63,9 @@ export function bootPortal(world: HTMLElement): PortalBoot {
     } catch {}
     const reason: FallbackReason | '' = reduce.matches
       ? 'reduced-motion'
-      : stored || gl.includes('off')
+      : forced.matches
+        ? 'forced-colors'
+        : stored || gl.includes('off')
         ? 'still'
         : !('WebGL2RenderingContext' in window)
           ? 'no-webgl2'
@@ -65,7 +77,7 @@ export function bootPortal(world: HTMLElement): PortalBoot {
                 ? 'low-memory'
                 : '';
     // Still shows when the scene could run, or when a stored 'still' can be undone.
-    if (button) button.hidden = reduce.matches || (!!reason && !stored);
+    hide(reduce.matches || forced.matches || (!!reason && !stored));
     if (reason) return stop(reason);
 
     const id = ++run;
@@ -96,6 +108,9 @@ export function bootPortal(world: HTMLElement): PortalBoot {
 
   reduce.addEventListener('change', () => {
     if (reduce.matches) stop('reduced-motion');
+  });
+  forced.addEventListener('change', () => {
+    if (forced.matches) stop('forced-colors');
   });
 
   start();

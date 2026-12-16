@@ -5,6 +5,7 @@ import {
   distRelative,
   fileGzipSize,
   fullClosure,
+  gzipSize,
   pageJsGzip,
   staticImports,
 } from './dist-modules.mjs';
@@ -39,6 +40,11 @@ const gzipBudgetBytes = {
   homeJsBeforeIdle: 7_500,
   portalPageChunk: 1_800,
   portalEngineGraph: 14_336,
+  // Render-blocking CSS: every stylesheet a page links plus its inline <style> blocks, each
+  // gzipped on its own as a server sends them.
+  homeCss: 10_240,
+  // The BaseLayout stylesheet that every page links.
+  sharedCss: 6_200,
 };
 
 function readRoute(route) {
@@ -67,6 +73,30 @@ const portalPageChunk = bootChunks.length === 1 ? fileGzipSize(bootChunks[0]) : 
 const engineGraph = [...fullClosure(engineChunks)].filter((file) => !homeJs.files.has(file));
 const portalEngineGraph = engineGraph.reduce((total, file) => total + fileGzipSize(file), 0);
 
+const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/gi;
+const INLINE_STYLE = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+
+/** The first-party stylesheets an HTML page links, as absolute dist paths. */
+function linkedStylesheets(html) {
+  return [...html.matchAll(STYLESHEET)]
+    .map(([tag]) => tag.match(/\bhref="(\/[^"/][^"]*)"/)?.[1])
+    .filter(Boolean)
+    .map((href) => resolve(distDir, `.${href.split(/[?#]/)[0]}`));
+}
+
+function renderBlockingCssGzip(html) {
+  const inline = [...html.matchAll(INLINE_STYLE)].reduce((total, [, css]) => total + gzipSize(css), 0);
+  return linkedStylesheets(html).reduce((total, file) => total + fileGzipSize(file), inline);
+}
+
+const homeCss = renderBlockingCssGzip(home);
+// The stylesheet(s) linked by every representative page: BaseLayout's.
+const sharedStylesheets = [about, writing, projects, topThirty, percy].reduce(
+  (shared, html) => shared.filter((file) => linkedStylesheets(html).includes(file)),
+  linkedStylesheets(home)
+);
+const sharedCss = sharedStylesheets.reduce((total, file) => total + fileGzipSize(file), 0);
+
 const assertions = [
   ['Home HTML stays within the size budget', routeSize(routes.home) <= sizeBudgetBytes.home],
   ['Writing HTML stays within the size budget', routeSize(routes.writing) <= sizeBudgetBytes.writing],
@@ -90,6 +120,10 @@ const assertions = [
   ],
   ['Portal page chunk stays within the gzip budget', portalPageChunk <= gzipBudgetBytes.portalPageChunk],
   ['Portal engine graph stays within the gzip budget', portalEngineGraph <= gzipBudgetBytes.portalEngineGraph],
+  ['Home links at least one stylesheet', linkedStylesheets(home).length > 0],
+  ['Home render-blocking CSS stays within the gzip budget', homeCss <= gzipBudgetBytes.homeCss],
+  ['Exactly one stylesheet is shared by every representative page', sharedStylesheets.length === 1],
+  ['The shared stylesheet stays within the gzip budget', sharedCss <= gzipBudgetBytes.sharedCss],
   ['Home emits a canonical URL', home.includes('<link rel="canonical" href="https://rowlandekemezie.com/">')],
   ['Writing index emits a canonical URL', writing.includes('<link rel="canonical" href="https://rowlandekemezie.com/writing/">')],
   ['Projects page emits a canonical URL', projects.includes('<link rel="canonical" href="https://rowlandekemezie.com/projects/">')],
@@ -116,7 +150,9 @@ console.log(
     `(${[...homeJs.files].map(distRelative).join(', ')}); ` +
     `portal page chunk ${portalPageChunk}/${gzipBudgetBytes.portalPageChunk} ` +
     `(+${helperShare} in its static imports); ` +
-    `portal engine graph ${portalEngineGraph}/${gzipBudgetBytes.portalEngineGraph}.`
+    `portal engine graph ${portalEngineGraph}/${gzipBudgetBytes.portalEngineGraph}; ` +
+    `home render-blocking CSS ${homeCss}/${gzipBudgetBytes.homeCss}; ` +
+    `shared stylesheet ${sharedCss}/${gzipBudgetBytes.sharedCss} (${sharedStylesheets.map(distRelative).join(', ')}).`
 );
 
 for (const [description, passed] of assertions) {

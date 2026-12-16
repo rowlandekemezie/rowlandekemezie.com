@@ -450,6 +450,29 @@ await attempt('3 Default load: static with software-renderer, page usable', asyn
     data.stillHidden === true,
     `data-portal-reason=${data.portalReason}; [data-portal-still].hidden=${data.stillHidden}`
   );
+  // 4.2: Latest writing and the footer are a reading surface on --bg. The sticky stage must let go
+  // with .world, never overhang it, and the footer's links must be the topmost element.
+  const bottom = await page.evaluate(() => {
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    const stage = document.querySelector('[data-world-stage]').getBoundingClientRect();
+    const world = document.querySelector('[data-world]').getBoundingClientRect();
+    const links = [...document.querySelectorAll('footer a')].filter((link) => {
+      const box = link.getBoundingClientRect();
+      return box.width > 0 && box.top >= 0 && box.bottom <= innerHeight;
+    });
+    const covered = links.filter((link) => {
+      const box = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return !hit || !link.contains(hit);
+    });
+    return { stage: Math.round(stage.bottom), world: Math.round(world.bottom), links: links.length, covered: covered.length };
+  });
+  check(
+    '3 The world stage ends with .world; the footer is not under the scene (4.2)',
+    bottom.stage <= bottom.world && bottom.links > 0 && bottom.covered === 0,
+    `at max scroll: stage bottom ${bottom.stage}px, .world bottom ${bottom.world}px; ` +
+      `${bottom.links} footer links in view, ${bottom.covered} covered`
+  );
   await context.close();
 });
 
@@ -536,6 +559,28 @@ await attempt('4 Forced engine at 1440x900', async () => {
   }));
   check('4 Reload inside the hub: CLS <= 0.02', restored.portalPhase === 'hub' && restored.portalLabels === 'tracked' && restored.cls <= 0.02,
     `scrollY=${restored.scrollY}, phase=${restored.portalPhase}, labels=${restored.portalLabels}; CLS ${restored.cls.toFixed(4)}`);
+
+  // 4.5: the scene is pickable. Hovering the projects block lights it and shows the pointer, and a
+  // click on it goes to /projects/. main#main carries tabindex="-1", which must not count as a
+  // control that blocks picking.
+  await page.mouse.move(700, 300);
+  await page.mouse.move(720, 330, { steps: 4 });
+  await page.waitForFunction(() => document.querySelector('[data-world]').dataset.portalHover === 'projects', null, { timeout: 15_000 })
+    .catch(() => {});
+  const hovered = await page.evaluate(() => {
+    const world = document.querySelector('[data-world]');
+    return { hover: world.dataset.portalHover ?? '', cursor: world.style.cursor };
+  });
+  await Promise.all([
+    page.waitForURL(`${origin}/projects/`, { timeout: 15_000 }).catch(() => {}),
+    page.mouse.click(720, 330),
+  ]);
+  const landed = new URL(page.url()).pathname;
+  check(
+    '4 Scene picking: hover over the projects block, then a click on it opens /projects/ (4.5)',
+    hovered.hover === 'projects' && hovered.cursor === 'pointer' && landed === '/projects/',
+    `at (720, 330) in the hub: data-portal-hover="${hovered.hover}", cursor "${hovered.cursor}"; after the click: ${landed}`
+  );
   await context.close();
 });
 

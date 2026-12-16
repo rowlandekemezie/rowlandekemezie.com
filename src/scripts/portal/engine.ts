@@ -39,6 +39,8 @@ export interface PortalHandle {
 
 const REALMS: readonly RealmId[] = ['writing', 'projects', 'about', 'contact'];
 const DEG = Math.PI / 180;
+// Controls that keep their own pointer meaning; scene picking skips them. Only matches inside the
+// world count: main#main carries tabindex="-1" (the skip link target) and wraps everything.
 const INTERACTIVE = 'a, button, input, summary, [tabindex]';
 
 /** Yaw (toward +x) and pitch of a direction. */
@@ -52,6 +54,8 @@ const fromAngles = (yaw: number, pitch: number, len: number): Vec3 => [
 const approach = (x: number, target: number, step: number): number =>
   x < target ? Math.min(target, x + step) : Math.max(target, x - step);
 const half = (x: number): number => Math.round(x * 2) / 2;
+// Tracked plaques keep this far inside the stage edges, in CSS px.
+const EDGE = 12;
 
 export function mount(world: HTMLElement, options: MountOptions): PortalHandle | null {
   const stage = world.querySelector<HTMLElement>('[data-world-stage]');
@@ -91,7 +95,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     handheld: layout.mode === 'portrait' && !finePointer.matches,
   });
 
-  // One target at the largest size the canvas can reach (the screen at the start tier's DPR cap).
+  // One target that only grows: the stage at the start tier's DPR cap, in 128 px steps so a window
+  // dragged larger reallocates rarely. Sizing it to the screen held 63 MB on a 4K display.
   const s: GLState = {
     gl,
     accumulate: false,
@@ -104,10 +109,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     height: 0,
   };
   const maxDpr = Math.min(devicePixelRatio || 1, TIERS[startTier].dpr);
-  const targetSize = (): [number, number] => [
-    Math.ceil(Math.max(screen.width, cssW) * maxDpr),
-    Math.ceil(Math.max(screen.height, cssH) * maxDpr),
-  ];
+  const bucket = (x: number): number => Math.ceil((x * maxDpr) / 128) * 128;
+  const targetSize = (): [number, number] => [bucket(cssW), bucket(cssH)];
   if (!initGL(s, ...targetSize())) return refuse('no-webgl2');
 
   const programs: (Program | undefined)[] = [];
@@ -192,8 +195,30 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   let captionAt = 0;
   let captionTimer = 0;
   const written: string[] = [];
+  // Each tracked plaque's box at scale 1, relative to its anchor: [left, top, width, height]. CSS
+  // places the box (translate in % of its own size and in lvh), so it is read back on resize,
+  // from the box centre: the plaque-in scale leaves the centre in place but also scales the
+  // translate3d written last, hence s.
+  const boxes: number[][] = [];
+  const at: number[][] = REALMS.map(() => [0, 0]);
+  const measureBoxes = (): void => {
+    const o = realms?.getBoundingClientRect();
+    if (tracked && o)
+      plaques.forEach((el, i) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const s = w && r.width / w;
+        boxes[i] = [r.left + r.width / 2 - o.left - w / 2 - s * at[i][0], r.top + r.height / 2 - o.top - h / 2 - s * at[i][1], w, h];
+      });
+  };
 
   const emit = (type: string, detail?: object): boolean => world.dispatchEvent(new CustomEvent(type, { detail }));
+  const interactive = (el: Element): boolean => {
+    const hit = el.closest(INTERACTIVE);
+    return !!hit && world.contains(hit);
+  };
   const running = (): boolean =>
     !destroyed && !lost && !paused && !pageHidden && inView && document.visibilityState === 'visible';
   const wake = (): void => {
@@ -223,9 +248,11 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   const setLabels = (): void => {
     tracked = live && trackedQuery.matches;
     world.dataset.portalLabels = tracked ? 'tracked' : 'flow';
+    measureBoxes();
     if (!tracked)
       plaques.forEach((el, i) => {
         written[i] = '';
+        at[i] = [0, 0];
         if (el) {
           el.style.transform = '';
           el.style.visibility = '';
@@ -240,11 +267,21 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     REALMS.forEach((id, i) => {
       const el = plaques[i];
       const P = project(anchorOf(id, layout), camera, cssW, cssH);
+      const b = boxes[i];
+      // The whole box stays on the stage: a focus re-aim can push an unfocused plaque past an
+      // edge. Its pin then leaves the object by the overshoot, until the camera comes back.
+      if (P && b) {
+        P.x = clamp(P.x, EDGE - b[0], cssW - EDGE - b[2] - b[0]);
+        P.y = clamp(P.y, EDGE - b[1], cssH - EDGE - b[3] - b[1]);
+      }
       const value = P ? `translate3d(${half(P.x)}px, ${half(P.y + offset)}px, 0)` : 'hidden';
       if (!el || value === written[i]) return;
       written[i] = value;
       el.style.visibility = P ? '' : 'hidden';
-      if (P) el.style.transform = value;
+      if (P) {
+        el.style.transform = value;
+        at[i] = [half(P.x), half(P.y + offset)];
+      }
     });
   };
 
@@ -301,6 +338,13 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     sleep();
     if (converged) return;
     converged = true;
+    // Without parallel compile, a tier drop would link the lower program synchronously in the
+    // middle of a scroll, when the device is already struggling. Link it now, while the image rests.
+    const lower = (activeTier - 1) as Tier;
+    if (!s.parallel && !pinned && lower >= 0 && !programs[lower])
+      (window.requestIdleCallback ?? setTimeout)(() => {
+        if (!destroyed && !lost) poll(s, program(lower));
+      });
     if (!everConverged) performance.mark('portal:converged');
     everConverged = true;
     emit('portal:converged', { samples: target, tier: activeTier });
@@ -484,12 +528,15 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       }
     }
     measure();
+    measureBoxes();
     wake();
   });
   observer.observe(stage);
   observer.observe(world);
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  plaques.forEach((el) => el && observer.observe(el));
+  // Only the stage is observed; a batch can hold it twice, and the last entry is the current one.
+  const visibility = new IntersectionObserver((entries) => {
+    inView = entries[entries.length - 1].isIntersecting;
     wake();
   });
   visibility.observe(stage);
@@ -546,7 +593,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       pointerType = event.pointerType;
       if (pointerType === 'touch' || !finePointer.matches) return;
       pointer = [event.clientX, event.clientY];
-      pickPending = !(event.target as Element).closest(INTERACTIVE);
+      pickPending = !interactive(event.target as Element);
       wake();
     },
     passive,
@@ -590,8 +637,12 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     (event) => {
       const el = event.target as Element;
       const id = el.closest<HTMLElement>('[data-realm-link]')?.dataset.realmLink as RealmId | undefined;
-      if (id) handle.focus(id);
-      else if (el.closest('[data-portal-enter]')) setHot('portal');
+      if (id) {
+        handle.focus(id);
+        // Tracked plaques belong to the hub: tabbing into them from outside enters it, as Enter
+        // does, rather than showing a plaque at its gateway projection over the copy.
+        if (tracked && phase !== 'hub') realms?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      } else if (el.closest('[data-portal-enter]')) setHot('portal');
     },
     on,
   );
@@ -623,7 +674,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
         if (plain) handle.depart(link.dataset.realmLink as RealmId);
         return;
       }
-      if (!plain || !live || pointerType === 'touch' || target.closest(INTERACTIVE)) return;
+      if (!plain || !live || pointerType === 'touch' || interactive(target)) return;
       const id = pick(event.clientX - stageLeft, event.clientY - stageTop(), cssW, cssH, camera, layout);
       if (id === 'portal') {
         if (phase === 'outside') enter?.click();
