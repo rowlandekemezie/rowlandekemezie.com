@@ -209,7 +209,7 @@ const watchlist = [
   {
     signal: 'Software development postings index',
     now: `${softwareDev.index.toFixed(0)} (Feb 2020 = 100)`,
-    why: 'The cleanest test of whether coding agents reduce hiring. A return to 100 would say no.',
+    why: 'Tests whether coding agents reduce hiring. A return to 100 would argue against it.',
     sources: ['indeed-postings'],
   },
   {
@@ -221,19 +221,19 @@ const watchlist = [
   {
     signal: 'Businesses paying for AI',
     now: '57.8% (Nov 2026)',
-    why: 'It rose 1.0 point in November. A flattening line means the easy adopters are done.',
+    why: 'It rose 1.0 point in November. A flat line would mean adoption among Ramp’s customers is leveling off.',
     sources: ['ramp-ai-index'],
   },
   {
     signal: 'Workers using AI every day',
     now: '16% (Aug 2026); 44% in tech',
-    why: 'Daily use is the best sign of whether AI changes how work is done, not just whether it is tried. Watch whether other industries follow tech.',
+    why: 'Daily use says more than occasional use about whether AI has changed how work gets done. Watch whether other industries follow tech.',
     sources: ['gallup-ai-use', 'gallup-ai-industry'],
   },
   {
     signal: 'Employment gap for 22- to 25-year-olds in AI-exposed jobs',
     now: `${canaries.gapNow}% (${canaries.gapNowVintage}), up from ${canaries.gapBefore}%`,
-    why: 'Stanford updates its Canaries dashboard monthly. A gap that keeps widening while older workers hold steady says AI is closing the entry door first.',
+    why: 'Stanford updates its Canaries dashboard monthly. A gap that keeps widening while older workers hold steady would fit AI cutting entry-level hiring first.',
     sources: ['stanford-canaries-2026'],
   },
   {
@@ -245,7 +245,7 @@ const watchlist = [
   {
     signal: 'AI pay premium at entry level',
     now: '6.2% (2025), down from 10.7%',
-    why: 'If it keeps shrinking while the staff-level premium grows, AI is rewarding experience and squeezing the first rung.',
+    why: 'If it keeps shrinking while the staff-level premium grows, AI skills are worth more to experienced engineers than to new ones.',
     sources: ['levels-ai-premium'],
   },
 ];
@@ -253,7 +253,7 @@ const watchlist = [
 const watchWords: Record<number, string> = { 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
 
 const chapters = [
-  { id: 'explorer', label: 'Your job' },
+  { id: 'explorer', label: 'Job lookup' },
   { id: 'demand', label: 'Demand' },
   { id: 'roles', label: 'Roles & pay' },
   { id: 'industries', label: 'Industries' },
@@ -305,8 +305,9 @@ const structuredData = {
           Indeed's US job postings are {absPct(usFacts.market)} below the same weeks of {explorer.baseYear}, when
           ChatGPT launched. In the jobs GPT-4 rates most exposed to AI they fell further: software development{' '}
           {signedPct(usChangeOf('Software Development'))}, data and analytics {signedPct(usChangeOf('Data & Analytics'))}. Most
-          of the drop hit every kind of job, and tech postings were falling before ChatGPT arrived. Find your job in the
-          chart, then read the evidence on hiring, pay, layoffs and first jobs. Every number links to its source.
+          of the drop hit every kind of job, and tech postings were falling before ChatGPT arrived. Start with your own job
+          category in the chart, then read the evidence on hiring, pay, layoffs and first jobs. Every number links to its
+          source.
         </p>
         <ul class="ledger-meta">
           <li><strong>{sources.length}</strong> sources</li>
@@ -434,7 +435,7 @@ const structuredData = {
       >
         <header class="explorer-head">
           <div>
-            <h2 id="explorer-title">Find your job</h2>
+            <h2 id="explorer-title">Look up a job category</h2>
             <p>
               Pick one of {explorer.categories.length} job categories to see its postings since 2020, how exposed its work
               is, which of its tasks GPT-4 rated exposed, and how the same job is doing in five other countries.
@@ -598,7 +599,7 @@ const structuredData = {
             share went from 9% to 28% between October 2025 and May 2026. The rest of Canada went from 4% to 12%.
           </p>
           <p>
-            Tech postings tell a different story. Software development listings rose {softwareChange.toFixed(0)}% over the
+            Tech postings have not caught up. Software development listings rose {softwareChange.toFixed(0)}% over the
             past year, yet Indeed's index for them stood at <strong>{softwareDev.index.toFixed(0)}</strong> on {longDate(sectorDate)},
             about a fifth below February 2020. All US postings were at {totalPostings.latest.v.toFixed(0)}.
           </p>
@@ -618,7 +619,7 @@ const structuredData = {
         />
         <ChartFigure
           id="chart-tech-postings"
-          title="Tech postings are recovering from a deep hole"
+          title="Tech postings are up on the year but below February 2020"
           subtitle="Indeed US postings index, Feb 1, 2020 = 100, monthly average"
           spec={techPostings}
           sources={['indeed-postings']}
@@ -676,7 +677,7 @@ const structuredData = {
           <p class="chapter-kicker">Roles & pay</p>
         </div>
         <div class="chapter-copy">
-          <h2 id="roles-title">The fastest-growing jobs are AI jobs, and the premium favors seniority</h2>
+          <h2 id="roles-title">The fastest-growing jobs are AI jobs, and the pay premium favors seniority</h2>
           <p>
             AI engineer is the fastest-growing job on LinkedIn in both the US and Canada. It has also overtaken machine
             learning engineer as the most-posted AI occupation, and postings for a vice president of AI rose about
@@ -725,8 +726,8 @@ const structuredData = {
           </div>
           <figcaption class="viz-caption">
             <p class="viz-note">
-              Four of the top six in the US are AI roles. Canada's list also rewards the physical build-out: power systems
-              engineers rank third.
+              Four of the top six in the US are AI roles. Canada's list also has engineering jobs outside software: power
+              systems engineers rank third and commissioning managers fifth.
             </p>
             <SourceLinks ids={['linkedin-jor-2026-us', 'linkedin-jor-2026-ca']} />
           </figcaption>
@@ -789,16 +790,17 @@ const structuredData = {
           <p class="chapter-kicker">Industries</p>
         </div>
         <div class="chapter-copy">
-          <h2 id="industries-title">Most businesses pay for AI. Far fewer say they use it to do the work</h2>
+          <h2 id="industries-title">Most businesses on Ramp pay for AI, but the Census Bureau finds a fifth using it</h2>
           <p>
             By November 2026, <strong>57.8%</strong> of US businesses on Ramp paid for an AI tool. The Census Bureau, which
-            asks whether a business used AI at all in its operations, found <strong>19.8%</strong> in May 2026. Both are
-            right: buying a subscription is not the same as changing how the work gets done.
+            asks whether a business used AI at all in its operations, found <strong>19.8%</strong> in May 2026. They measure
+            different things: Ramp counts which of its own customers pay for a tool, while the Census Bureau surveys a
+            national sample.
           </p>
           <p>
             Information and finance sit at or near the top on every measure here; health care, hospitality and government
-            sit near the bottom. The more interesting shift is in job titles: <strong>63%</strong> of the US job titles AI
-            has touched are outside tech, and the count of those titles rose from 159 in 2023 to 822 in early 2026.
+            sit near the bottom. AI is also spreading into job titles: <strong>63%</strong> of the US job titles AI has
+            touched are outside tech, and the count of those titles rose from 159 in 2023 to 822 in early 2026.
           </p>
           <SourceLinks ids={['ramp-ai-index', 'census-btos-2026', 'hiringlab-ai-titles']} />
         </div>
@@ -807,7 +809,7 @@ const structuredData = {
       <div class="viz-row">
         <ChartFigure
           id="chart-ramp"
-          title="Paid AI adoption crossed half of US businesses in 2026"
+          title="Paid AI adoption on Ramp crossed half of businesses in 2026"
           subtitle="Share of US businesses on Ramp paying for AI tools, monthly"
           spec={rampSeries}
           sources={['ramp-ai-index']}
@@ -834,7 +836,7 @@ const structuredData = {
         />
         <BarList
           id="chart-adoption-lenses"
-          title="Who you ask changes the answer"
+          title="US adoption runs from 18% to 78%, depending on what is counted"
           subtitle="Three measures of AI adoption in the US, late 2025"
           rows={adoptionLenses}
           fmt="pct0"
@@ -887,7 +889,7 @@ const structuredData = {
           <SourceLinks ids={['mckinsey-2025', 'mckinsey-2026']} />
         </article>
         <article class="ledger-card">
-          <h3>Productivity is moving. Jobs and pay, not yet</h3>
+          <h3>Productivity is up in exposed industries, with no effect yet on jobs or pay</h3>
           <p class="card-stat">+20%</p>
           <p>
             Labor productivity in AI-exposed industries is up more than 20% since late 2022, against 3% in less exposed
@@ -906,7 +908,7 @@ const structuredData = {
           <p class="chapter-kicker">Layoffs</p>
         </div>
         <div class="chapter-copy">
-          <h2 id="layoffs-title">Total layoffs fell in 2026. Layoffs blamed on AI nearly tripled</h2>
+          <h2 id="layoffs-title">Total layoffs fell in 2026 while layoffs blamed on AI nearly tripled</h2>
           <p>
             US employers announced {int(challengerTotals.ytd2026)} job cuts from January to November 2026, down{' '}
             {Math.abs(challengerTotals.ytdChange)}% from a year earlier. Yet the cuts they attributed to AI rose to{' '}
@@ -941,7 +943,7 @@ const structuredData = {
         />
         <ChartFigure
           id="chart-tech-cuts"
-          title="Tech-sector cuts already beat 2025"
+          title="Tech-sector cuts already exceed all of 2025"
           subtitle="Announced US job cuts in technology companies, all reasons"
           spec={challengerTech}
           sources={['challenger-nov-2026', 'challenger-dec-2025']}
@@ -1028,7 +1030,7 @@ const structuredData = {
           <p class="chapter-kicker">Early career</p>
         </div>
         <div class="chapter-copy">
-          <h2 id="early-title">The squeeze is on the first rung. Whether AI is the cause is still argued</h2>
+          <h2 id="early-title">Young workers in AI-exposed jobs are losing ground, and the cause is still argued</h2>
           <p>
             Stanford's Digital Economy Lab follows ADP payroll records. In the jobs most exposed to AI, employment of 22- to
             25-year-olds is now {canaries.gapNow}% below where it would be had it kept pace with people the same age in
@@ -1064,7 +1066,7 @@ const structuredData = {
           note="Stanford ranks occupations into fifths by the same GPT-4 exposure scores as the chart at the top of this page. Figures are from ADP payroll data, not a national sample."
         />
         <article class="ledger-card">
-          <h3>The gap for 22- to 25-year-olds keeps widening</h3>
+          <h3>The gap for 22- to 25-year-olds widened over the past year</h3>
           <p class="card-stat">{canaries.gapNow}%</p>
           <p>
             Employment of 22- to 25-year-olds in highly AI-exposed jobs, below where it would be had it kept pace with
@@ -1115,10 +1117,10 @@ const structuredData = {
             <SourceLinks ids={['yale-tracker', 'yale-not-yet']} />
           </article>
           <article class="ledger-card">
-            <h3>Why the two don't contradict each other</h3>
+            <h3>Stanford looks at one age group, Yale at the whole labor market</h3>
             <p>
-              Both find no displacement across the whole economy. Stanford's finding is about one small group, 22- to
-              25-year-olds in the most exposed jobs, where a real change would barely move economy-wide figures. Watch whether
+              Both find no displacement across the whole economy. Stanford's finding is about 22- to 25-year-olds in the most
+              exposed jobs, a group small enough that a real change there would barely move economy-wide figures. Watch whether
               Stanford's gap keeps widening and whether it reaches older workers.
             </p>
             <SourceLinks ids={['stanford-canaries-2026', 'yale-tracker']} />
@@ -1134,7 +1136,7 @@ const structuredData = {
           <p class="chapter-kicker">Skills</p>
         </div>
         <div class="chapter-copy">
-          <h2 id="skills-title">Using AI at work went from novelty to habit. Trusting it did not</h2>
+          <h2 id="skills-title">Daily AI use at work is climbing, but more developers distrust its output than trust it</h2>
           <p>
             In August 2026, <strong>16%</strong> of US employees used AI every day and 53% used it at least a few times a
             year. In technology jobs, 44% used it daily. Among developers, 84% use or plan to use AI tools, yet 46% say
@@ -1142,8 +1144,7 @@ const structuredData = {
           </p>
           <p>
             By September 2026, developers started more than <strong>40%</strong> of pull requests on GitHub with an agent,
-            up from 17% in March. The skill that rises with that is not prompting. It is reviewing, testing and owning work
-            you did not type.
+            up from 17% in March.
           </p>
           <SourceLinks ids={['gallup-ai-use', 'stackoverflow-2025', 'github-octoverse-2026']} />
         </div>
@@ -1209,7 +1210,7 @@ const structuredData = {
           <SourceLinks ids={['coursera-2026']} />
         </article>
         <article class="ledger-card">
-          <h3>People use AI more to help than to hand off</h3>
+          <h3>More Claude conversations were augmentation than automation</h3>
           <p class="card-stat">52%</p>
           <p>
             of conversations on Claude were augmentation, where a person works with the model. 45% were automation, where
@@ -1229,7 +1230,7 @@ const structuredData = {
         <div class="chapter-copy">
           <h2 id="outlook-title">What the forecasters expect, and what to watch</h2>
           <p>
-            Forecasts are not data. They are listed here with who made them so you can weigh them yourself. Gartner expects
+            Each forecast below names who made it, so you can weigh it against the data above. Gartner expects
             AI to start creating more jobs than it removes in 2028; the World Economic Forum expects a net gain by 2030.
           </p>
         </div>
@@ -1293,16 +1294,15 @@ const structuredData = {
             <div>
               <p>
                 <strong>Add AI to the job you have.</strong> For every posting with an AI title there are about 23 asking for
-                AI skills, and most AI job titles are now outside tech. The demand is for a nurse, analyst or salesperson who
-                uses AI well.
+                AI skills, and most job titles with AI postings are now outside tech. The demand is for a sales associate,
+                physical therapist or account manager who uses AI well.
               </p>
               <p>
                 <strong>Get good at checking the output.</strong> 46% of developers distrust the accuracy of AI output, and
-                only 7% trust it with important decisions, while agents now start four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
-                scarce skill.
+                only 7% trust it with important decisions, while agents now start four in ten pull requests on GitHub.
               </p>
               <p>
-                <strong>Look at the build-out, not only the software.</strong> Mechanical engineering postings sit at{' '}
+                <strong>Look beyond software jobs.</strong> Mechanical engineering postings sit at{' '}
                 {mechanical ? mechanical.index.toFixed(0) : '—'} on Indeed's index and electrical engineering at{' '}
                 {electrical ? electrical.index.toFixed(0) : '—'}, against {softwareDev.index.toFixed(0)} for software.
                 Power systems engineers made Canada's top three.
@@ -1318,8 +1318,9 @@ const structuredData = {
             <h4 id="read-employers">For employers</h4>
             <div>
               <p>
-                <strong>Blaming AI for cuts is now on the record.</strong> Challenger counts it every month. Klarna's
-                reversal and Amazon's denial show the claim gets tested in public.
+                <strong>If you cite AI for cuts, expect it to be checked.</strong> Challenger tallies AI-cited cuts every
+                month, and the claims get tested in public: Klarna went back to hiring human agents, and Amazon's CEO said
+                its cuts were about culture.
               </p>
               <p>
                 <strong>Train before you cut.</strong> 85% of employers plan to upskill staff for AI and Gartner expects 80%
@@ -1330,10 +1331,9 @@ const structuredData = {
                 projects to be canceled by the end of 2027. Large firms are scaling agents; smaller ones haven't moved.
               </p>
               <p>
-                <strong>Protect the first rung.</strong> Stanford finds employment of 22- to 25-year-olds in the most
+                <strong>Keep hiring juniors.</strong> Stanford finds employment of 22- to 25-year-olds in the most
                 exposed jobs {canaries.gapNow}% behind their less-exposed peers, mostly through fewer hires. The AI pay
-                premium is shrinking at entry level and growing for staff engineers. Without junior hiring there are no
-                seniors in five years.
+                premium is shrinking at entry level and growing for staff engineers.
               </p>
             </div>
           </section>

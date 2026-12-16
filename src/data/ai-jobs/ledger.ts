@@ -442,7 +442,7 @@ export const layoffEvents: LayoffEvent[] = [
     headcount: null,
     headcountLabel: 'Hundreds',
     link: 'reskill',
-    said: 'Laid off hundreds of IT workers in order to hire people with stronger AI skills.',
+    said: 'Laid off hundreds of IT workers to hire people with stronger AI skills.',
     source: 'press-gm',
     roles: ['IT Infrastructure, Operations & Support', 'IT Systems & Solutions'],
   },
