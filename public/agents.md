@@ -10,6 +10,7 @@ For canonical identity and resource links, prefer the read-only [public profile 
 
 ## Retrieval and attribution
 
+- The writing index is [/writing/](https://rowlandekemezie.com/writing/): every essay, newest first.
 - Follow canonical URLs and the [XML sitemap](https://rowlandekemezie.com/sitemap.xml) for discovery.
 - Use the [RSS feed](https://rowlandekemezie.com/rss.xml) for published writing updates.
 - Request the homepage, `/about/` or any essay URL with `Accept: text/markdown` when Markdown is easier to process than HTML. Essays are also available at `/posts/<name>.md`, and the About page at `/about.md`.
@@ -23,6 +24,8 @@ For canonical identity and resource links, prefer the read-only [public profile 
 
 ## Useful links
 
+- [Writing](https://rowlandekemezie.com/writing/)
+- [Projects](https://rowlandekemezie.com/projects/)
 - [About](https://rowlandekemezie.com/about/)
 - [Developer resources](https://rowlandekemezie.com/developers/)
 - [OpenAPI](https://rowlandekemezie.com/openapi.json)

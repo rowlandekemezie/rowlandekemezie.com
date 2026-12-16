@@ -1,0 +1,302 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPostPath, getPublishedPosts, groupPostsBySeries } from '../../lib/content';
+import { projects, writtenDown, type Project, type WrittenDownRef } from '../../lib/projects';
+import { postRouteFromSlug, seriesRoute, site } from '../../lib/site';
+
+// docs/portal/DESIGN.md 6.2.
+const posts = await getPublishedPosts();
+const series = groupPostsBySeries(posts);
+
+// Resolve each writtenDown ref from the content collection. A ref that matches no published
+// series or post throws here, which fails the build.
+function resolve(ref: WrittenDownRef) {
+  if (ref.kind === 'series') {
+    const group = series.find((candidate) => candidate.slug === ref.slug);
+
+    if (!group || group.posts.length === 0) {
+      throw new Error(`projects.ts: writtenDown series "${ref.slug}" does not match a published series.`);
+    }
+
+    return {
+      href: seriesRoute(group.slug),
+      title: group.title,
+      state: `Series · ${group.posts.length} parts`,
+      description: group.posts[0].data.description,
+    };
+  }
+
+  const href = postRouteFromSlug(ref.slug);
+  const post = posts.find((candidate) => getPostPath(candidate) === href);
+
+  if (!post) {
+    throw new Error(`projects.ts: writtenDown post "${ref.slug}" does not match a published post.`);
+  }
+
+  return { href, title: post.data.title, state: 'Essay', description: post.data.description };
+}
+
+const casebook = writtenDown.map(resolve);
+const state = `${projects.length} projects · ${writtenDown.length} systems written down`;
+// The widened type lets optional fields (relation, role) be read on every entry.
+const builtProjects: readonly Project[] = projects;
+---
+
+<BaseLayout
+  title={`Projects — ${site.title}`}
+  description="object-edge, swfactory and Proofworks, and the essay series where the systems behind them are written down."
+>
+  <div class="page-flow realm-page" data-realm-page="projects">
+    <header class="realm-head">
+      <h1 id="projects-heading">Projects</h1>
+      <p class="lede">Turn ambiguous business problems into maintainable software with clear architecture and explicit tradeoffs.</p>
+      <p class="realm-state">{state}</p>
+    </header>
+
+    <section class="realm-section" aria-labelledby="built-heading">
+      <h2 id="built-heading">Built</h2>
+      <ol class="project-list">
+        {
+          builtProjects.map((project) => (
+            <li class="project" id={project.id}>
+              <svg class="project-glyph" aria-hidden="true" width="40" height="40"><use href="#cutaway" /></svg>
+              <h3>{project.name}</h3>
+              <blockquote class="project-line"><p>{project.line}</p></blockquote>
+              <p class="project-source">
+                From <a href={project.lineSource.href}>{project.lineSource.label}</a>
+              </p>
+              {project.relation && <p class="project-relation">{project.relation}</p>}
+              <ul class="project-links">
+                {project.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="realm-section" aria-labelledby="written-heading">
+      <h2 id="written-heading">Systems I've written down</h2>
+      <ol class="casebook">
+        {
+          casebook.map((entry) => (
+            <li>
+              <a href={entry.href}>{entry.title}</a>
+              <span class="realm-state">{entry.state}</span>
+              {entry.description && <p>{entry.description}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+  <svg width="0" height="0" display="none" aria-hidden="true">
+    <symbol id="cutaway" viewBox="0 0 40 40">
+      <g fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+        <path stroke="currentColor" d="M6.5 37.5h20l7-7v-28h-20l-7 7ZM6.5 9.5h10v14h10v14M26.5 23.5 30 20V6l3.5-3.5M16.5 9.5 20 6h10M20 6v14h10M16.5 23.5 20 20" />
+        <path d="M16.5 16.5 20 13h10M25 6v14l-3.5 3.5" />
+      </g>
+    </symbol>
+  </svg>
+</BaseLayout>
+
+<style is:global>
+  /* The H1 is the morph target for the Projects label on the gateway (DESIGN.md 6.5). */
+  #projects-heading {
+    view-transition-name: realm-projects;
+  }
+
+  .realm-page {
+    max-width: 50rem;
+  }
+
+  .realm-head .lede {
+    margin: var(--space-4) 0 0;
+    max-width: 40rem;
+  }
+
+  .realm-state {
+    margin: 0;
+    color: var(--muted);
+    font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+  }
+
+  .realm-head .realm-state {
+    margin-top: var(--space-5);
+  }
+
+  .realm-section h2 {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+  }
+
+  .project-list,
+  .casebook {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project,
+  .casebook li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-5) 0 var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  /* Below 60rem the glyph sits beside the name; from 60rem it moves into the gutter. */
+  .project {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .project > * {
+    grid-column: 1 / -1;
+  }
+
+  .project > .project-glyph {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .project > h3 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .project-glyph {
+    color: var(--heading);
+    stroke: var(--accent);
+  }
+
+  .project h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+
+  .project-line {
+    margin: 0;
+    max-width: 46rem;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
+
+  .project-line p {
+    margin: 0;
+  }
+
+  .project-source,
+  .project-relation {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+  }
+
+  .project-relation {
+    font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  }
+
+  .project-source a,
+  .casebook a {
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+
+  .project-source a:hover,
+  .casebook a:hover {
+    color: var(--accent);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Link chips: crisp title cards, a full touch target tall. */
+  .project-links a {
+    display: inline-flex;
+    min-height: var(--tap);
+    align-items: center;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-hair);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      border-color var(--dur-fast) var(--ease-light),
+      color var(--dur-fast) var(--ease-light);
+  }
+
+  .project-links a:hover {
+    border-color: var(--accent);
+    color: var(--heading);
+  }
+
+  .casebook li {
+    gap: var(--space-2);
+  }
+
+  .casebook a {
+    color: var(--heading);
+    font-family: var(--font-serif);
+    font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .casebook p {
+    max-width: 42rem;
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .realm-page a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (min-width: 60rem) {
+    .project,
+    .casebook li {
+      grid-template-columns: 2.5rem minmax(0, 46rem);
+      column-gap: var(--space-4);
+    }
+
+    .project > *,
+    .casebook li > * {
+      grid-column: 2;
+    }
+
+    .project > .project-glyph {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      align-self: start;
+      margin-top: 0.1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-links a {
+      transition: none;
+    }
+  }
+</style>

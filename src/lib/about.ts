@@ -36,7 +36,7 @@ export function renderAboutMarkdown() {
     `## How I work\n\n${howIWork.map((item) => `- ${item}`).join('\n')}`,
     `## What I write about\n\n${whatIWriteAbout.map((item) => `- ${item}`).join('\n')}`,
     `## Elsewhere\n\n${links.join('\n')}`,
-    `---\n\nFor writing, start at ${site.url}/ or ${site.url}/llms.txt.`,
+    `---\n\nFor writing, start at ${site.url}/writing/ or ${site.url}/llms.txt.`,
   ]
     .join('\n\n')
     .concat('\n');

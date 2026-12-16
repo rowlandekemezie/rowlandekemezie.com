@@ -10,17 +10,26 @@ The migration branch is ready to merge into `develop` only when all of these are
 
 ## Build-artifact thresholds
 
-These thresholds are enforced by `pnpm verify:launch-gates` against representative built routes.
+These thresholds are enforced by `pnpm verify:launch-gates` against representative built routes. Raw
+HTML sizes are bytes on disk; JS sizes are gzip level 9.
 
-- `/` raw HTML must stay at or below `18 KB`
-- `/about/` raw HTML must stay at or below `17 KB`
-- representative post pages must stay at or below `35 KB` raw HTML
+- `/` raw HTML must stay at or below `18,000` bytes
+- `/writing/` raw HTML must stay at or below `31,000` bytes
+- `/projects/` raw HTML must stay at or below `16,000` bytes
+- `/about/` raw HTML must stay at or below `17,000` bytes
+- the Percy post must stay at or below `34,000` bytes and Top 30 at or below `47,000` bytes raw HTML
+- `/post-search.json` must stay at or below `10,000` bytes
+- JS that `/` loads before idle (every first-party script it references plus their static imports) must stay at or below `7,500` bytes
+- the portal page chunk (the module containing `rowland-portal-boot`) must stay at or below `1,800` bytes. Vite 8 puts its preload helper (about `880` bytes) in a separate shared chunk that the page chunk imports; that helper is counted once, in the JS-before-idle budget above
+- the portal engine graph (everything reachable only through the engine's dynamic import) must stay at or below `14,336` bytes
 - representative post pages must emit canonical, Open Graph, Twitter image, and `BlogPosting` metadata
 
 ## Route and content parity
 
-- Home feed renders at `/`
-- Archive pagination renders at `/page/:number/`
+- The gateway renders at `/`: server-rendered links to every realm and the three newest essays, with no canvas in the HTML
+- The writing index renders at `/writing/`: search, the five newest essays and the year-grouped archive
+- Projects render at `/projects/`
+- `/page/:number/` redirects permanently to `/writing/` (the worker handles it; no paginated pages are built)
 - Posts render at `/posts/:slug/`
 - About page renders at `/about/`, with `/pages/about/` redirecting permanently
 - Tag, category, and series indexes and detail pages render
@@ -32,8 +41,28 @@ These thresholds are enforced by `pnpm verify:launch-gates` against representati
 - Post pages emit `og:type=article`
 - Post pages emit `BlogPosting` JSON-LD
 - Post pages emit social image metadata that resolves to generated site assets
-- Sitemap includes home, posts, taxonomies, series, pagination, and `/about/`
+- Sitemap includes home, `/writing/`, `/projects/`, posts, taxonomies, series, and `/about/`
 - The build output contains no Universal Analytics identifiers or Google Analytics embed assets
+
+## Portal
+
+These run in `pnpm verify:dist`:
+
+- the engine chunks (`rowland-portal-boot`, `rowland-portal-engine`) never ship on any page but `/`
+- the Mermaid renderer is referenced only by posts that contain a Mermaid diagram
+- `/` keeps the world contract from `docs/portal/DESIGN.md` 4.1, prefetches the realm pages with speculation rules, and is the only page that does
+- no built HTML, Markdown, text, XML or JSON file contains `TODO(owner)`
+
+`pnpm check:portal` is a dev-only headless check (not in `verify:all`). Run it after `pnpm build`. It
+needs a global Playwright install and prints `SKIP` without one. It covers the no-JS, reduced-motion
+and software-renderer fallbacks, the forced engine (`?gl=force`: first frame, convergence, zero
+frames at rest, the lip hue in both themes, hub labels against the projection oracle, no layout
+shift when the page reloads inside the hub, and the Still image button hidden when the scene
+cannot run), keyboard order, script counts on reading pages, a T0 timing tripwire, and axe-core
+when it can be resolved.
+
+Lighthouse on mobile `/` is run by hand with `pnpm lighthouse:local`: the LCP element is
+`#gateway-heading` with LCP at or below 1.2 s, TBT at or below 150 ms and CLS at or below 0.02.
 
 ## Article replies
 

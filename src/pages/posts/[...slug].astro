@@ -53,6 +53,8 @@ const socialImagePath = post.data.image
   : undefined;
 const socialImage = socialImagePath ? new URL(socialImagePath, site.url).toString() : undefined;
 const description = post.data.description ?? getPostExcerpt(post);
+// Only posts with a Mermaid fence load the renderer (DESIGN.md 6.4).
+const loadMermaid = /^[ \t]*(?:`{3,}|~{3,})[ \t]*mermaid\b/m.test(post.body ?? '');
 const articleStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -92,6 +94,7 @@ const articleStructuredData = {
   canonical={canonical}
   image={socialImage}
   layout="article"
+  loadMermaid={loadMermaid}
   markdownAlternate={getPostMarkdownPath(post)}
   socialTitle={post.data.title}
   socialType="article"
