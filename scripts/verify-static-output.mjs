@@ -134,10 +134,28 @@ const shipsPortal = (html, path) => {
   );
 };
 const homeModuleGraph = pageScripts(home, 'index.html').moduleFiles;
-// The spec names writing, projects, about, Percy, Top 30 and the CDN post; every page but the
-// gateway is checked.
+// The engine ships only on the gateway and the two realm pages that carry the world in a column
+// or band (DESIGN-2.md 2.3 amendment 2 and 11.2). Every other page is checked.
+const portalPages = ['index.html', 'writing/index.html', 'projects/index.html'];
 const pagesShippingPortal = [...htmlByPath]
-  .filter(([path, html]) => path !== 'index.html' && shipsPortal(html, path))
+  .filter(([path, html]) => !portalPages.includes(path) && shipsPortal(html, path))
+  .map(([path]) => path);
+// A realm page that carries the world markup must also load the boot chunk, or the world would
+// stay a poster for every visitor.
+const realmPagesMissingBoot = portalPages
+  .filter((path) => path !== 'index.html' && htmlByPath.has(path))
+  .filter((path) => /\sdata-world[\s>=]/.test(htmlByPath.get(path)))
+  .filter((path) => !bootChunks.every((file) => pageScripts(htmlByPath.get(path), path).moduleFiles.has(file)));
+
+// Search loads on intent: no page may reference the palette chunk statically (DESIGN-2.md 11.2).
+const paletteChunks = distFiles(['.js'], resolve(distDir, '_astro')).filter((file) =>
+  basename(file).startsWith('search-palette.')
+);
+const pagesReferencingPalette = [...htmlByPath]
+  .filter(([path, html]) => {
+    const { files } = pageScripts(html, path);
+    return paletteChunks.some((file) => files.has(file) || html.includes(basename(file)));
+  })
   .map(([path]) => path);
 
 // Mermaid is loaded by the MermaidRenderer chunk, which only posts with a mermaid block may reference.
@@ -173,6 +191,12 @@ const globalCss = linkedStylesheets(percy)
 const textOutputs = distFiles(['.html', '.md', '.txt', '.xml', '.json']);
 const filesWithOwnerTodos = textOutputs
   .filter((file) => readFileSync(file, 'utf8').includes('TODO(owner)'))
+  .map(distRelative);
+// Banned strings in any built text file, scripts included (DESIGN-2.md 0.2 and 11.2): the private
+// deployment host and the unconfirmed projects.
+const BANNED = /TODO\(owner\)|workers\.dev|instaxiv|marginalia|isomorphism\.xyz/i;
+const filesWithBannedStrings = distFiles(['.html', '.md', '.txt', '.xml', '.json', '.js', '.mjs', '.css', '.svg', '.webmanifest'])
+  .filter((file) => BANNED.test(readFileSync(file, 'utf8')))
   .map(distRelative);
 
 const assertions = [
@@ -462,6 +486,18 @@ const assertions = [
       pagesShippingPortal.length === 0
   ],
   [
+    'Realm pages with a world load the boot chunk',
+    realmPagesMissingBoot.length === 0
+  ],
+  [
+    'Search palette loads on intent only',
+    paletteChunks.length <= 1 && pagesReferencingPalette.length === 0
+  ],
+  [
+    'No banned strings shipped',
+    filesWithBannedStrings.length === 0
+  ],
+  [
     'Mermaid loads only where needed',
     mermaidChunks.length === 1 &&
       mermaidPosts.every((path) => pagesReferencingMermaid.includes(path)) &&
@@ -529,7 +565,10 @@ for (const [description, passed] of assertions) {
       'No owner TODOs shipped': `files: ${filesWithOwnerTodos.join(', ')}`,
       'Home prefetches realm pages': `pages with speculation rules: ${pagesWith((html) => html.includes('type="speculationrules"')).join(', ')}`,
       'Home exposes the world contract': `realm links: ${realmLinkIds.join(', ')}`,
-      'Engine never ships on reading pages': `pages: ${pagesShippingPortal.join(', ')}`
+      'Engine never ships on reading pages': `pages: ${pagesShippingPortal.join(', ')}`,
+      'Realm pages with a world load the boot chunk': `pages: ${realmPagesMissingBoot.join(', ')}`,
+      'Search palette loads on intent only': `pages: ${pagesReferencingPalette.join(', ')}`,
+      'No banned strings shipped': `files: ${filesWithBannedStrings.join(', ')}`
     }[description];
     throw new Error(`Static output verification failed: ${description}${detail ? ` (${detail})` : ''}`);
   }

@@ -18,8 +18,16 @@
     "verify:reading-experience": "node scripts/verify-reading-experience.mjs",
     "verify:agent-readiness": "node scripts/verify-agent-readiness.mjs",
     "verify:launch-gates": "node scripts/verify-launch-gates.mjs",
+    "verify:lines": "node scripts/verify-lines.mjs",
+    "verify:positioning": "node scripts/verify-positioning.mjs",
+    "verify:cards": "node scripts/verify-cards.mjs",
+    "verify:reading-speed": "node scripts/verify-reading-speed.mjs",
     "check:portal": "node scripts/check-portal.mjs",
+    "check:world": "node scripts/check-world.mjs",
+    "check:world:all": "node scripts/check-world.mjs --browser chromium && node scripts/check-world.mjs --browser webkit && node scripts/check-world.mjs --browser firefox",
+    "cards:render": "node scripts/render-cards.mjs",
     "lighthouse:local": "node scripts/run-lighthouse.mjs",
+    "lighthouse:ci": "node scripts/run-lighthouse.mjs --ci",
     "lighthouse:preview": "node scripts/run-lighthouse.mjs https://concept-signal-desk.rowlandekemezie-com.pages.dev",
     "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates",
     "clean": "rm -rf .astro dist"
@@ -47,6 +55,7 @@
     "@astrojs/check": "0.9.12",
     "lighthouse": "^13.3.0",
     "oxlint": "^1.65.0",
+    "playwright": "1.63.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.14.1"
   }
