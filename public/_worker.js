@@ -10,8 +10,9 @@ const SUBSCRIBE_ERROR = 'Unable to subscribe right now. Please try again later.'
 
 const PROFILE = {
   name: 'Rowland I. Ekemezie',
+  // site.positioning in src/lib/site.ts, verbatim (scripts/verify-positioning.mjs).
   description:
-    'Engineering leader, systems builder, and technical writer focused on reliable software, integrations, AI-enabled products, and engineering leadership.',
+    'Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.',
   url: 'https://rowlandekemezie.com',
   location: 'Vancouver, BC, Canada',
   topics: [
