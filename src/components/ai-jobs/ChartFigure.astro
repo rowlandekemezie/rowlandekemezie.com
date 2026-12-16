@@ -1,0 +1,92 @@
+---
+import { formatPeriod, formatValue, type ChartSpec } from '../../lib/ai-jobs/format';
+import { sourceById } from '../../data/ai-jobs';
+import SourceLinks from './SourceLinks.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  spec: ChartSpec;
+  sources: string[];
+  note?: string;
+  wide?: boolean;
+}
+
+const { id, title, subtitle, spec, sources, note, wide = false } = Astro.props;
+
+for (const sourceId of sources) sourceById(sourceId);
+
+const legend = spec.kind === 'line' && spec.series.length > 1 ? spec.series : [];
+
+// The table view is the accessible twin of the chart: every value, no hover needed.
+let columns: string[];
+let rows: string[][];
+if (spec.kind === 'line') {
+  const periods = [...new Set(spec.series.flatMap((s) => s.points.map((p) => p.t)))].sort();
+  columns = ['Period', ...spec.series.map((s) => s.label)];
+  rows = periods.map((period) => [
+    formatPeriod(period),
+    ...spec.series.map((s) => {
+      const point = s.points.find((p) => p.t === period);
+      return point ? formatValue(point.v, spec.fmt) : '—';
+    }),
+  ]);
+} else {
+  columns = ['Period', 'Value', 'Note'];
+  rows = spec.rows.map((row) => [row.label, formatValue(row.v, spec.fmt), row.note ?? '']);
+}
+const hasNotes = spec.kind === 'columns' && spec.rows.some((row) => row.note);
+if (spec.kind === 'columns' && !hasNotes) {
+  columns = columns.slice(0, 2);
+  rows = rows.map((row) => row.slice(0, 2));
+}
+const minHeight = spec.height ?? (spec.kind === 'line' ? 320 : 300);
+---
+
+<figure class:list={['viz', { 'viz-wide': wide }]} id={id} data-chart>
+  <header class="viz-head">
+    <h3 class="viz-title">{title}</h3>
+    {subtitle && <p class="viz-sub">{subtitle}</p>}
+    {
+      legend.length > 0 && (
+        <ul class="viz-legend" aria-label="Legend">
+          {legend.map((s) => (
+            <li>
+              <span class={`viz-key viz-key-line tone-${s.tone}`} aria-hidden="true" />
+              {s.label}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+  <div class="viz-plot" style={`min-height:${minHeight}px`}>
+    <noscript><p class="viz-noscript">The chart needs JavaScript. Every value is in the table below.</p></noscript>
+  </div>
+  <script is:inline type="application/json" set:html={JSON.stringify(spec)} />
+  <figcaption class="viz-caption">
+    {note && <p class="viz-note">{note}</p>}
+    <SourceLinks ids={sources} />
+  </figcaption>
+  <details class="viz-table">
+    <summary>Show the numbers</summary>
+    <div class="viz-table-scroll">
+      <table>
+        <caption class="visually-hidden">{title}</caption>
+        <thead>
+          <tr>{columns.map((column) => <th scope="col">{column}</th>)}</tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                {row.map((cell, index) => (index === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

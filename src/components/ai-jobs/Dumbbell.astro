@@ -1,0 +1,89 @@
+---
+import { formatValue, type DumbbellRow, type Fmt, type Tone } from '../../lib/ai-jobs/format';
+import DumbbellRows from './DumbbellRows.astro';
+import SourceLinks from './SourceLinks.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  rows: DumbbellRow[];
+  /** Rows past this count are tucked behind a "show all" disclosure. */
+  visible?: number;
+  min: number;
+  max: number;
+  ref?: { v: number; label: string };
+  fmt: Fmt;
+  fromLabel: string;
+  toLabel: string;
+  sources: string[];
+  note?: string;
+  legend?: { tone: Tone; label: string }[];
+  moreLabel?: string;
+  /** Scale ticks; defaults to min, the reference value and max. */
+  ticks?: number[];
+  /** Show change as a relative % (default) or in percentage points. */
+  changeAs?: 'relative' | 'points';
+}
+
+const {
+  id,
+  title,
+  subtitle,
+  rows,
+  visible = rows.length,
+  min,
+  max,
+  ref,
+  fmt,
+  fromLabel,
+  toLabel,
+  sources,
+  note,
+  legend = [],
+  moreLabel = `Show all ${rows.length}`,
+  ticks: tickValues,
+  changeAs = 'relative',
+} = Astro.props;
+const pos = (value: number) => `${(((value - min) / (max - min)) * 100).toFixed(2)}%`;
+const ticks = tickValues ?? [...new Set([min, ...(ref ? [ref.v] : []), max])];
+const tickFmt: Fmt = fmt === 'index' ? 'int' : fmt === 'pct1' ? 'pct0' : fmt;
+const shared = { min, max, refValue: ref?.v, fmt, fromLabel, toLabel, changeAs };
+---
+
+<figure class="viz viz-dumbbell" id={id}>
+  <header class="viz-head">
+    <h3 class="viz-title">{title}</h3>
+    {subtitle && <p class="viz-sub">{subtitle}</p>}
+    <ul class="viz-legend" aria-label="Legend">
+      <li><span class="db-key db-key-from" aria-hidden="true"></span>{fromLabel}</li>
+      <li><span class="db-key db-key-to" aria-hidden="true"></span>{toLabel}</li>
+      {
+        legend.map((item) => (
+          <li>
+            <span class={`viz-key viz-key-swatch tone-${item.tone}`} aria-hidden="true" />
+            {item.label}
+          </li>
+        ))
+      }
+    </ul>
+  </header>
+  <div class="db-scale" aria-hidden="true">
+    <span class="db-scale-track">
+      {ticks.map((tick) => <span class="db-scale-tick" style={`left:${pos(tick)}`}>{formatValue(tick, tickFmt)}</span>)}
+    </span>
+  </div>
+  <DumbbellRows rows={rows.slice(0, visible)} {...shared} />
+  {
+    rows.length > visible && (
+      <details class="db-more">
+        <summary>{moreLabel}</summary>
+        <DumbbellRows rows={rows.slice(visible)} {...shared} />
+      </details>
+    )
+  }
+  <figcaption class="viz-caption">
+    {note && <p class="viz-note">{note}</p>}
+    <SourceLinks ids={sources} />
+  </figcaption>
+</figure>

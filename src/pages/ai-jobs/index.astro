@@ -1,0 +1,1078 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BarList from '../../components/ai-jobs/BarList.astro';
+import ChartFigure from '../../components/ai-jobs/ChartFigure.astro';
+import Dumbbell from '../../components/ai-jobs/Dumbbell.astro';
+import SourceLinks from '../../components/ai-jobs/SourceLinks.astro';
+import { sourceById, sources } from '../../data/ai-jobs';
+import { verificationLabel } from '../../data/ai-jobs/sources';
+import {
+  aiShareByCountry,
+  contextCountries,
+  countryLatest,
+  sectorChanges,
+  sectorDate,
+  softwareDev,
+  techPostings,
+  totalPostings,
+  usAiShare,
+  usAiShareMonthly,
+} from '../../data/ai-jobs/demand';
+import {
+  adoptionLenses,
+  advertisedPay,
+  aiLinkLabels,
+  censusSeries,
+  challengerAiAnnual,
+  challengerAiMonthly,
+  challengerTech,
+  challengerTotals,
+  countingAiJobs,
+  countryAiSkillShare,
+  devToolUse2026,
+  employerPlans,
+  gallupUse,
+  jobsOnTheRiseCanada,
+  jobsOnTheRiseUS,
+  kpis,
+  layoffEvents,
+  layoffsFyiAnnual,
+  levelsPremium,
+  nonTechAiTitles,
+  premiumRange,
+  pwcPremium,
+  pwcSectorShare,
+  rampBySector,
+  rampSeries,
+  skillVsTitle,
+  wefOutlook2032,
+  type AiLink,
+} from '../../data/ai-jobs/ledger';
+import { formatPeriod } from '../../lib/ai-jobs/format';
+import '../../styles/ai-jobs.css';
+
+const updated = '2026-12-16';
+const updatedLabel = 'December 16, 2026';
+
+const pct = (value: number, digits = 1) => `${value.toFixed(digits)}%`;
+const int = (value: number) => Math.round(value).toLocaleString('en-US');
+const usLatest = usAiShare.latest;
+const usYearAgo = usAiShare.yearAgo ?? usAiShare.latest;
+const oneIn = Math.round(100 / usLatest.v);
+const canada = countryLatest.find((entry) => entry.code === 'CA');
+const longDate = (date: string) => formatPeriod(date);
+
+// Sparkline geometry for the hero figure (US monthly AI share).
+const sparkW = 320;
+const sparkH = 64;
+const sparkFirst = usAiShareMonthly[0];
+const sparkLast = usAiShareMonthly[usAiShareMonthly.length - 1];
+const sparkMax = Math.max(...usAiShareMonthly.map((p) => p.v));
+const sparkLine = usAiShareMonthly
+  .map((p, i) => {
+    const x = (i / (usAiShareMonthly.length - 1)) * sparkW;
+    const y = sparkH - 4 - (p.v / sparkMax) * (sparkH - 10);
+    return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+  })
+  .join('');
+const sparkArea = `${sparkLine}L${sparkW},${sparkH}L0,${sparkH}Z`;
+
+const softwareChange = ((softwareDev.index - (softwareDev.yearAgo ?? softwareDev.index)) / (softwareDev.yearAgo ?? 1)) * 100;
+const techRows = sectorChanges.filter((row) => row.group === 'tech');
+const risers = [...sectorChanges].filter((row) => row.group === 'other').sort((a, b) => b.change - a.change).slice(0, 6);
+const fallers = [...sectorChanges].filter((row) => row.group === 'other').sort((a, b) => a.change - b.change).slice(0, 4);
+const featured = [...techRows, ...risers, ...fallers].sort((a, b) => b.index - a.index);
+const featuredNames = new Set(featured.map((row) => row.name));
+const rest = sectorChanges.filter((row) => !featuredNames.has(row.name));
+const dumbbellRows = [...featured, ...rest].map((row) => ({
+  label: row.name,
+  from: row.yearAgo,
+  to: row.index,
+  tone: row.group === 'tech' ? ('s1' as const) : ('context' as const),
+}));
+const sector = (name: string) => sectorChanges.find((row) => row.name === name);
+const mechanical = sector('Mechanical Engineering');
+const electrical = sector('Electrical Engineering');
+
+// Layoff ledger: newest first, with a bar scaled to the largest headcount.
+const events = [...layoffEvents].sort((a, b) => b.date.localeCompare(a.date));
+const maxHeadcount = Math.max(...events.map((event) => event.headcount ?? 0));
+const linkOrder: AiLink[] = ['cited', 'reskill', 'funding', 'press', 'denied'];
+const linkCounts = Object.fromEntries(linkOrder.map((link) => [link, events.filter((e) => e.link === link).length]));
+const linkTone: Record<AiLink, string> = {
+  cited: 's1',
+  reskill: 's2',
+  funding: 's3',
+  press: 'context',
+  denied: 'context',
+};
+
+const forecasts = [
+  {
+    when: 'End of 2027',
+    claim: 'More than 40% of agentic AI projects will be canceled, because of cost, unclear business value or weak risk controls.',
+    who: 'Gartner forecast',
+    sources: ['gartner-agentic-2027'],
+  },
+  {
+    when: 'Through 2027',
+    claim: 'Generative AI will require 80% of the engineering workforce to upskill.',
+    who: 'Gartner forecast',
+    sources: ['gartner-upskill-2027'],
+  },
+  {
+    when: '2027',
+    claim: '39% of executives expect AI to reduce their organization’s total headcount over the coming year, up from 32% a year earlier.',
+    who: 'McKinsey survey, mid-2026',
+    sources: ['mckinsey-2026'],
+  },
+  {
+    when: '2028',
+    claim: 'AI starts creating more jobs than it eliminates.',
+    who: 'Gartner forecast',
+    sources: ['gartner-crossover-2028'],
+  },
+  {
+    when: 'By 2030',
+    claim: '10.6 million jobs created and 8.9 million removed worldwide because of AI.',
+    who: 'Gartner forecast',
+    sources: ['gartner-net-jobs-2030'],
+  },
+  {
+    when: 'By 2030',
+    claim: '170 million roles created and 92 million displaced, a net gain of 78 million. 39% of today’s skill sets will be transformed or outdated.',
+    who: 'World Economic Forum employer survey',
+    sources: ['wef-foj-2025'],
+  },
+  {
+    when: 'Now',
+    claim: 'About 40% of jobs worldwide are exposed to AI, and about 60% in advanced economies. Exposure is not the same as replacement.',
+    who: 'IMF estimate',
+    sources: ['imf-exposure'],
+  },
+];
+
+const watchlist = [
+  {
+    signal: 'Share of US job ads that mention AI',
+    now: `${pct(usLatest.v)} (${longDate(usLatest.date)})`,
+    why: 'If it keeps rising while tech postings stay flat, AI is being written into existing jobs, not added as new ones.',
+    sources: ['indeed-ai-tracker'],
+  },
+  {
+    signal: 'Software development postings index',
+    now: `${softwareDev.index.toFixed(0)} (Feb 2020 = 100)`,
+    why: 'The cleanest test of whether coding agents reduce hiring. A return to 100 would say no.',
+    sources: ['indeed-postings'],
+  },
+  {
+    signal: 'Job cuts where employers cite AI',
+    now: `${int(challengerTotals.ai2026)} (Jan–Nov 2026)`,
+    why: 'Monthly totals swing hard: 38,579 in May, 1,265 in October. Watch whether AI stays a top-three reason.',
+    sources: ['challenger-nov-2026'],
+  },
+  {
+    signal: 'Businesses paying for AI',
+    now: '57.8% (Nov 2026)',
+    why: 'It rose 1.0 point in November. A flattening line means the easy adopters are done.',
+    sources: ['ramp-ai-index'],
+  },
+  {
+    signal: 'Workers using AI every day',
+    now: '16% (Aug 2026)',
+    why: 'Daily use quadrupled in two years. It is the best sign of whether AI changes how work is done, not just whether it is tried.',
+    sources: ['gallup-ai-use'],
+  },
+  {
+    signal: 'AI pay premium at entry level',
+    now: '6.2% (2025), down from 10.7%',
+    why: 'If it keeps shrinking while the staff-level premium grows, AI is rewarding experience and squeezing the first rung.',
+    sources: ['levels-ai-premium'],
+  },
+];
+
+const chapters = [
+  { id: 'demand', label: 'Demand' },
+  { id: 'roles', label: 'Roles & pay' },
+  { id: 'industries', label: 'Industries' },
+  { id: 'layoffs', label: 'Layoffs' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'outlook', label: '2027' },
+  { id: 'sources', label: 'Sources' },
+];
+const chapterNum = (id: string) => String(chapters.findIndex((chapter) => chapter.id === id) + 1).padStart(2, '0');
+
+const sourceCounts = {
+  primary: sources.filter((s) => s.verification === 'primary').length,
+  excerpt: sources.filter((s) => s.verification === 'excerpt').length,
+  secondary: sources.filter((s) => s.verification === 'secondary').length,
+};
+
+const description = `What job postings, pay, layoffs and adoption data say about AI work in 2025–26, and the signals to watch in 2027. ${pct(usLatest.v)} of US job postings mentioned AI in ${longDate(usLatest.date)}. Every number is sourced.`;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'The AI jobs ledger, 2025–2027',
+  description,
+  url: 'https://rowlandekemezie.com/ai-jobs/',
+  dateModified: updated,
+  creator: { '@id': 'https://rowlandekemezie.com/#person' },
+  isBasedOn: sources.map((source) => source.url),
+  distribution: [
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/json',
+      contentUrl: 'https://rowlandekemezie.com/ai-jobs/data.json',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="The AI jobs ledger, 2025–2027 — Rowland I. Ekemezie"
+  socialTitle="The AI jobs ledger, 2025–2027"
+  description={description}
+  structuredData={structuredData}
+>
+  <article class="ledger">
+    <header class="ledger-hero">
+      <div>
+        <span class="eyebrow">Data story · Updated {updatedLabel}</span>
+        <h1>The AI jobs ledger</h1>
+        <p class="ledger-dek">
+          One in {oneIn} US job ads now mentions AI. Software postings are still below where they were before the
+          pandemic, and through November employers blamed AI for {int(challengerTotals.ai2026)} US job cuts this year. This page puts
+          hiring, pay, layoffs and adoption side by side for 2025 and 2026, then lists what to watch in 2027. Every
+          number links to its source.
+        </p>
+        <ul class="ledger-meta">
+          <li><strong>{sources.length}</strong> sources</li>
+          <li>Job postings through <strong>{longDate(totalPostings.latest.date)}</strong></li>
+          <li><a href="/ai-jobs/data.json">Download the data (JSON)</a></li>
+        </ul>
+      </div>
+      <figure class="hero-figure">
+        <p class="hero-figure-label">US job postings mentioning AI</p>
+        <p class="hero-figure-value">{pct(usLatest.v)}</p>
+        <p class="hero-figure-text">
+          of Indeed postings on {longDate(usLatest.date)}, up from {pct(usYearAgo.v)} a year earlier.
+        </p>
+        <svg
+          class="sparkline"
+          viewBox={`0 0 ${sparkW} ${sparkH}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Monthly share of US postings mentioning AI, from ${pct(sparkFirst.v)} in ${formatPeriod(sparkFirst.t)} to ${pct(sparkLast.v)} in ${formatPeriod(sparkLast.t)}`}
+        >
+          <path class="spark-area" d={sparkArea}></path>
+          <path class="spark-line" d={sparkLine}></path>
+        </svg>
+        <div class="spark-axis" aria-hidden="true">
+          <span>{formatPeriod(sparkFirst.t)} · {pct(sparkFirst.v)}</span>
+          <span>{formatPeriod(sparkLast.t)} · {pct(sparkLast.v)}</span>
+        </div>
+        <figcaption class="viz-caption"><SourceLinks ids={['indeed-ai-tracker']} /></figcaption>
+      </figure>
+    </header>
+
+    <dl class="kpi-row">
+      {
+        kpis.map((kpi) => (
+          <div class="kpi">
+            <dt>{kpi.label}</dt>
+            <dd>
+              <span class="kpi-value">{kpi.value}</span>
+              <span class="kpi-text">{kpi.text}</span>
+              <span class="kpi-source">
+                <SourceLinks ids={kpi.sources} />
+              </span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <nav class="ledger-index" aria-label="Chapters">
+      <ol>
+        {
+          chapters.map((chapter, index) => (
+            <li>
+              <a href={`#${chapter.id}`} data-chapter-link={chapter.id}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                {chapter.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <!-- 01 Demand -->
+    <section class="chapter" id="demand" aria-labelledby="demand-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('demand')}</span>
+          <p class="chapter-kicker">Demand</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="demand-title">AI moved into the job description faster than tech hiring came back</h2>
+          <p>
+            On {longDate(usLatest.date)}, <strong>{pct(usLatest.v)}</strong> of US postings on Indeed mentioned AI, nearly double the{' '}
+            {pct(usYearAgo.v)} of a year earlier. Canada went further, to <strong>{pct(canada?.latest.v ?? 0)}</strong>,
+            but part of that jump is a rule change: Ontario now requires job ads to disclose AI use in hiring, and its
+            share went from 9% to 28% between October 2025 and May 2026. The rest of Canada went from 4% to 12%.
+          </p>
+          <p>
+            Tech postings tell a different story. Software development listings rose {softwareChange.toFixed(0)}% over the
+            past year, yet Indeed's index for them stood at <strong>{softwareDev.index.toFixed(0)}</strong> on {longDate(sectorDate)},
+            about a fifth below February 2020. All US postings were at {totalPostings.latest.v.toFixed(0)}.
+          </p>
+          <SourceLinks ids={['indeed-ai-tracker', 'hiringlab-ontario', 'indeed-postings']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <ChartFigure
+          id="chart-ai-share"
+          title="Share of job postings that mention AI"
+          subtitle={`Monthly average of Indeed's daily series. Gray lines: ${contextCountries.join(', ')}.`}
+          spec={aiShareByCountry}
+          sources={['indeed-ai-tracker', 'hiringlab-ontario']}
+          note="Counts postings whose text mentions AI or GenAI terms, so it measures how often AI shows up in job ads, not how many jobs are AI jobs."
+          wide
+        />
+        <ChartFigure
+          id="chart-tech-postings"
+          title="Tech postings are recovering from a deep hole"
+          subtitle="Indeed US postings index, Feb 1, 2020 = 100, monthly average"
+          spec={techPostings}
+          sources={['indeed-postings']}
+        />
+        <BarList
+          id="chart-counting"
+          title="Three ways to count an “AI job”"
+          subtitle="Share of US job postings, by definition"
+          rows={countingAiJobs}
+          fmt="pct1"
+          valueLabel="Share of postings"
+          sources={['indeed-ai-tracker', 'lightcast-ai-index-2026', 'umd-linkup']}
+          note="The same job market gives a sevenfold spread depending on the definition. Quote the definition with the number."
+        />
+        <Dumbbell
+          id="chart-occupations"
+          title="Where postings grew and shrank over the past year"
+          subtitle={`Indeed US postings index by occupation, ${longDate(sectorDate)} vs a year earlier (Feb 2020 = 100)`}
+          rows={dumbbellRows}
+          visible={featured.length}
+          min={50}
+          max={200}
+          ref={{ v: 100, label: 'Feb 2020 level' }}
+          fmt="index"
+          fromLabel="A year earlier"
+          toLabel={longDate(sectorDate)}
+          legend={[{ tone: 's1', label: 'Tech occupations' }]}
+          moreLabel={`Show all ${dumbbellRows.length} occupations`}
+          sources={['indeed-postings']}
+          note="Shown: tech occupations, the six fastest-growing other occupations and the four fastest-shrinking. Values above 200 are drawn at the edge."
+        />
+      </div>
+
+      <aside class="signal" aria-label="What this means">
+        <span class="signal-label">Read this</span>
+        <div>
+          <p>
+            Employers want AI skills far more than they want AI job titles. In November 2026, CompTIA counted{' '}
+            <strong>{int(skillVsTitle.aiSkillPostings)}</strong> US tech postings asking for AI skills, up{' '}
+            {skillVsTitle.skillGrowth}% in a year, against <strong>{int(skillVsTitle.aiTitlePostings)}</strong> postings
+            with an AI or machine learning title. That is about {skillVsTitle.ratio} to 1.
+          </p>
+          <p>
+            Indeed saw the same split at the end of 2025: tech postings overall were 34% below February 2020, while tech
+            postings that mentioned AI were about 45% above it.
+          </p>
+          <SourceLinks ids={['comptia-nov-2026', 'hiringlab-jan-2026']} />
+        </div>
+      </aside>
+    </section>
+
+    <!-- 02 Roles and pay -->
+    <section class="chapter" id="roles" aria-labelledby="roles-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('roles')}</span>
+          <p class="chapter-kicker">Roles & pay</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="roles-title">The fastest-growing jobs are AI jobs, and the premium favors seniority</h2>
+          <p>
+            AI engineer is the fastest-growing job on LinkedIn in both the US and Canada. It has also overtaken machine
+            learning engineer as the most-posted AI occupation, and postings for a vice president of AI rose about
+            sixfold. The typical AI posting on LinkedIn lists about <strong>$177,000</strong>, against $80,000 for a
+            non-AI role.
+          </p>
+          <p>
+            The premium is not shared evenly. Levels.fyi found the extra pay for AI work fell at entry level, from 10.7% to
+            6.2%, and rose at staff level, from 15.8% to 18.7%. PwC found that entry-level jobs being redesigned with more
+            senior duties grew 35% since 2019, while other entry-level roles shrank 10%.
+          </p>
+          <SourceLinks ids={['linkedin-jor-2026-us', 'linkedin-jor-2026-ca', 'linkedin-ai-hires', 'levels-ai-premium', 'pwc-aijb-2026']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <figure class="viz viz-ranks" id="chart-jobs-rising">
+          <header class="viz-head">
+            <h3 class="viz-title">LinkedIn Jobs on the Rise 2026: the top six</h3>
+            <p class="viz-sub">Ranked by growth in hires over the past three years</p>
+            <ul class="viz-legend" aria-label="Legend">
+              <li><span class="viz-key viz-key-swatch tone-s1" aria-hidden="true"></span>AI role</li>
+              <li><span class="viz-key viz-key-swatch tone-context" aria-hidden="true"></span>Other role</li>
+            </ul>
+          </header>
+          <div class="rank-cols">
+            {
+              [
+                { country: 'United States', list: jobsOnTheRiseUS },
+                { country: 'Canada', list: jobsOnTheRiseCanada },
+              ].map(({ country, list }) => (
+                <div>
+                  <h4 class="rank-country">{country}</h4>
+                  <ol class="rank-list">
+                    {list.map((role) => (
+                      <li class:list={['rank-item', role.ai ? 'tone-s1' : 'tone-context']}>
+                        <span class="rank-num">{role.rank}</span>
+                        <span class="rank-label">{role.label}</span>
+                        <span class="visually-hidden">{role.ai ? '(AI role)' : ''}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))
+            }
+          </div>
+          <figcaption class="viz-caption">
+            <p class="viz-note">
+              Four of the top six in the US are AI roles. Canada's list also rewards the physical build-out: power systems
+              engineers rank third.
+            </p>
+            <SourceLinks ids={['linkedin-jor-2026-us', 'linkedin-jor-2026-ca']} />
+          </figcaption>
+        </figure>
+
+        <BarList
+          id="chart-wef-2032"
+          title="What employers expect to grow and shrink by 2032"
+          subtitle="Net change in jobs expected by employers, 2027–2032, fastest-growing and fastest-declining roles"
+          rows={wefOutlook2032}
+          fmt="pct0"
+          diverging
+          scaleLabels={['Fewer jobs', 'More jobs']}
+          valueLabel="Expected net change"
+          sources={['wef-foj-2027']}
+          note="Web developers and software testers are on the shrinking list. AI and machine learning specialists are third on the growing one."
+        />
+
+        <ChartFigure
+          id="chart-pwc-premium"
+          title="The pay premium for AI skills more than doubled"
+          subtitle="Average wage premium for jobs requiring AI skills over similar jobs that don't, PwC AI Jobs Barometer"
+          spec={pwcPremium}
+          sources={['pwc-aijb-2026', 'pwc-aijb-2025', 'lightcast-beyond-buzz']}
+          note={`The premium ranged from ${premiumRange.high}% in ${premiumRange.highSector} to ${premiumRange.low}% in ${premiumRange.lowSector}. Lightcast, using a different method, puts it at 28%, about $18,000 a year.`}
+        />
+
+        <Dumbbell
+          id="chart-levels-premium"
+          title="The AI premium grew for staff engineers and shrank for juniors"
+          subtitle="Extra total pay for AI-focused software engineers over non-AI peers, US, by level"
+          rows={levelsPremium}
+          min={0}
+          max={20}
+          fmt="pct1"
+          fromLabel="2024"
+          toLabel="2025"
+          ticks={[0, 5, 10, 15, 20]}
+          changeAs="points"
+          sources={['levels-ai-premium']}
+        />
+
+        <BarList
+          id="chart-advertised-pay"
+          title="Agentic AI postings pay the most"
+          subtitle="Median advertised salary, US job postings, 2025"
+          rows={advertisedPay}
+          fmt="usd"
+          valueLabel="Median salary"
+          sources={['lightcast-agentic']}
+          note="Agentic AI skills went from 0.06% of US postings in 2024 to 0.23% in 2025, about 90,000 postings."
+        />
+      </div>
+    </section>
+
+    <!-- 03 Industries -->
+    <section class="chapter" id="industries" aria-labelledby="industries-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('industries')}</span>
+          <p class="chapter-kicker">Industries</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="industries-title">Most businesses pay for AI. Far fewer say they use it to do the work</h2>
+          <p>
+            By November 2026, <strong>57.8%</strong> of US businesses on Ramp paid for an AI tool. The Census Bureau, which
+            asks whether a business used AI at all in its operations, found <strong>19.8%</strong> in May 2026. Both are
+            right: buying a subscription is not the same as changing how the work gets done.
+          </p>
+          <p>
+            Information and finance sit at or near the top on every measure here; health care, hospitality and government
+            sit near the bottom. The
+            more interesting shift is in job titles: <strong>63%</strong> of US job titles that mention AI are now outside
+            tech, and the number of such titles grew from 264 to 822 in three years.
+          </p>
+          <SourceLinks ids={['ramp-ai-index', 'census-btos-2026', 'hiringlab-ai-titles']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <ChartFigure
+          id="chart-ramp"
+          title="Paid AI adoption crossed half of US businesses in 2026"
+          subtitle="Share of US businesses on Ramp with a paid AI subscription or API bill"
+          spec={rampSeries}
+          sources={['ramp-ai-index']}
+          note="Ramp measures what its own customers pay for on its cards and bill pay. It is not a national sample."
+        />
+        <BarList
+          id="chart-ramp-sectors"
+          title="Information and finance lead, hospitality and government trail"
+          subtitle="Share of US businesses on Ramp paying for AI, by sector, November 2026"
+          rows={rampBySector}
+          fmt="pct1"
+          valueLabel="Paying for AI"
+          sources={['ramp-ai-index']}
+        />
+        <ChartFigure
+          id="chart-census"
+          title="The Census Bureau's count is lower, and the question changed"
+          subtitle="Share of US businesses using AI, Census Business Trends and Outlook Survey"
+          spec={censusSeries}
+          sources={['census-btos-2026', 'census-btos-2023']}
+          note="In late 2025 the Census Bureau broadened the question from producing goods and services to any business function. The two lines are not one series."
+        />
+        <BarList
+          id="chart-adoption-lenses"
+          title="Who you ask changes the answer"
+          subtitle="Three measures of AI adoption in the US, late 2025"
+          rows={adoptionLenses}
+          fmt="pct0"
+          valueLabel="Share"
+          sources={['fed-feds-note']}
+          note="Counting firms, workers, or workers weighted by their employer gives three different answers to the same question."
+        />
+        <BarList
+          id="chart-pwc-sectors"
+          title="AI roles as a share of all postings, by industry"
+          subtitle="PwC AI Jobs Barometer, 2025, all countries covered"
+          rows={pwcSectorShare}
+          fmt="pct1"
+          valueLabel="Share of postings"
+          sources={['pwc-aijb-2026-global']}
+        />
+        <BarList
+          id="chart-country-skills"
+          title="Singapore leads on AI skills in job ads"
+          subtitle="Share of job postings asking for at least one AI skill, 2025"
+          rows={countryAiSkillShare}
+          fmt="pct1"
+          valueLabel="Share of postings"
+          sources={['stanford-ai-index-2026']}
+          note="Within the US, California had 17.2% of all AI job postings in 2025 (170,881), Texas 8.1% and New York 6.6%."
+        />
+      </div>
+
+      <div class="ledger-cards">
+        <article class="ledger-card card-wide">
+          <h3>AI is showing up in job titles far from tech</h3>
+          <p class="card-stat">63%</p>
+          <p>
+            of US job titles with AI in the title were outside tech occupations in early 2026. Lightcast found the same
+            pattern in skills: 51% of postings asking for AI skills in 2024 were outside IT and computer science.
+            Non-tech titles that gained AI postings include:
+          </p>
+          <ul class="title-chips">
+            {nonTechAiTitles.map((title) => <li>{title}</li>)}
+          </ul>
+          <SourceLinks ids={['hiringlab-ai-titles', 'hiringlab-ai-titles-table', 'lightcast-beyond-buzz']} />
+        </article>
+        <article class="ledger-card">
+          <h3>Companies report AI use, but agents are still for the big ones</h3>
+          <p class="card-stat">88%</p>
+          <p>
+            of organizations said they use AI regularly in at least one function, up from 78%. The share of large
+            organizations scaling AI agents rose from 27% to 40%. Among smaller organizations it held at 22%.
+          </p>
+          <SourceLinks ids={['mckinsey-2025', 'mckinsey-2026']} />
+        </article>
+        <article class="ledger-card">
+          <h3>The productivity gap is opening by industry</h3>
+          <p class="card-stat">+20%</p>
+          <p>
+            Output per hour in the industries most exposed to AI is more than 20% above its level before ChatGPT. In less
+            exposed industries it is up 3%.
+          </p>
+          <SourceLinks ids={['anthropic-aei-dec-2026']} />
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 Layoffs -->
+    <section class="chapter" id="layoffs" aria-labelledby="layoffs-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('layoffs')}</span>
+          <p class="chapter-kicker">Layoffs</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="layoffs-title">Total layoffs fell in 2026. Layoffs blamed on AI nearly tripled</h2>
+          <p>
+            US employers announced {int(challengerTotals.ytd2026)} job cuts from January to November 2026, down{' '}
+            {Math.abs(challengerTotals.ytdChange)}% from a year earlier. Yet the cuts they attributed to AI rose to{' '}
+            <strong>{int(challengerTotals.ai2026)}</strong>, about one in five. AI was the top reason given every month from
+            March to July. Only “market and economic conditions” ({int(challengerTotals.economic2026)}) was cited more for
+            the year.
+          </p>
+          <p>
+            These are reasons employers give in announcements, not audited causes. Amazon said its 14,000 cuts in October
+            2025 were “not even really AI-driven.” Klarna began hiring human agents again after saying AI could do their work. IBM said AI
+            replaced several hundred HR staff while its total headcount went up.
+          </p>
+          <SourceLinks ids={['challenger-nov-2026', 'press-amazon-2025', 'press-klarna', 'press-ibm']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <ChartFigure
+          id="chart-ai-cuts-annual"
+          title="Job cuts where employers cited AI"
+          subtitle="Announced US job cuts by year, Challenger, Gray & Christmas"
+          spec={challengerAiAnnual}
+          sources={['challenger-nov-2026', 'challenger-dec-2025', 'challenger-sep-2024', 'challenger-dec-2023']}
+          note="2023 covers May to December, when tracking began. 2024 covers January to September; a full-year figure was not found."
+        />
+        <ChartFigure
+          id="chart-ai-cuts-monthly"
+          title="May was the peak month"
+          subtitle="Announced US job cuts citing AI, by month, 2026"
+          spec={challengerAiMonthly}
+          sources={['challenger-monthly', 'challenger-nov-2026']}
+        />
+        <ChartFigure
+          id="chart-tech-cuts"
+          title="Tech-sector cuts already beat 2025"
+          subtitle="Announced US job cuts in technology companies, all reasons"
+          spec={challengerTech}
+          sources={['challenger-nov-2026', 'challenger-dec-2025']}
+        />
+        <ChartFigure
+          id="chart-layoffsfyi"
+          title="Tech layoffs are below the 2023 peak"
+          subtitle="Tech employees laid off per year, tracked from public reports"
+          spec={layoffsFyiAnnual}
+          sources={['layoffsfyi-annual']}
+          note="Layoffs.fyi counts tech companies worldwide; Challenger counts US announcements across sectors. Don't add them."
+        />
+      </div>
+
+      <figure class="viz viz-wide viz-events" id="layoff-ledger">
+        <header class="viz-head">
+          <h3 class="viz-title">The layoff ledger: what companies said about AI</h3>
+          <p class="viz-sub">
+            {events.length} notable cuts, 2025–2026, sorted by date. Bars show headcount where one was announced.
+          </p>
+        </header>
+        <fieldset class="event-filter" data-event-filter>
+          <legend>Filter by what was said</legend>
+          <label>
+            <input type="radio" name="ai-link" value="all" checked />
+            All <span class="filter-count">{events.length}</span>
+          </label>
+          {
+            linkOrder.map((link) => (
+              <label>
+                <input type="radio" name="ai-link" value={link} />
+                {aiLinkLabels[link]} <span class="filter-count">{linkCounts[link]}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <ol class="events" aria-live="polite">
+          {
+            events.map((event) => {
+              const source = sourceById(event.source);
+              const share = event.headcount ? (event.headcount / maxHeadcount) * 100 : 0;
+              const flag = verificationLabel[source.verification];
+              return (
+                <li class="event" data-link={event.link}>
+                  <span class="event-date">{event.dateLabel}</span>
+                  <span class="event-company">
+                    {event.company}
+                    <span class={`pill tone-${linkTone[event.link]}`}>{aiLinkLabels[event.link]}</span>
+                  </span>
+                  <span class="event-size">
+                    <strong>{event.headcount ? int(event.headcount) : event.headcountLabel}</strong>
+                    {event.headcount && <span class="event-size-bar" style={`--share:${share.toFixed(1)}%`} aria-hidden="true" />}
+                  </span>
+                  <p class="event-said">
+                    {event.said}{' '}
+                    <a href={source.url} rel="noopener">
+                      {source.publisher}
+                      {flag ? ` · ${flag}` : ''}
+                    </a>{' '}
+                    <a class="source-anchor" href={`#src-${source.id}`} aria-label={`Source ${source.n} in the source list`}>
+                      [{source.n}]
+                    </a>
+                  </p>
+                </li>
+              );
+            })
+          }
+        </ol>
+        <p class="events-empty" hidden data-events-empty>No events in this group.</p>
+        <figcaption class="viz-caption">
+          <p class="viz-note">
+            Layoffs.fyi's AI tracker counts {int(108371)} people across 131 layoff events tied to AI. Quotes are from the
+            linked reports.
+          </p>
+          <SourceLinks ids={['layoffsfyi-ai']} />
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 05 Skills -->
+    <section class="chapter" id="skills" aria-labelledby="skills-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('skills')}</span>
+          <p class="chapter-kicker">Skills</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="skills-title">Using AI at work went from novelty to habit. Trusting it did not</h2>
+          <p>
+            In August 2026, <strong>16%</strong> of US employees used AI every day, four times the share in mid-2024.
+            Half used it at least a few times a year. Among developers, 84% use or plan to use AI tools, but 46% say they
+            don't trust the accuracy of what they get, up from 31% a year earlier.
+          </p>
+          <p>
+            By September 2026, more than <strong>40%</strong> of pull requests on GitHub started with an agent's first draft,
+            up from 17% in March. The skill that rises with that is not prompting. It is reviewing, testing and owning work
+            you did not type.
+          </p>
+          <SourceLinks ids={['gallup-ai-use', 'stackoverflow-2025', 'github-octoverse-2026']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <ChartFigure
+          id="chart-gallup"
+          title="How often US employees use AI in their job"
+          subtitle="Share of US employees, Gallup workforce panel"
+          spec={gallupUse}
+          sources={['gallup-ai-use']}
+          note="Straight segments join the readings shown; readings between them are not plotted. Daily use starts with the earliest reading found, mid-2024."
+          wide
+        />
+        <BarList
+          id="chart-dev-tools"
+          title="What developers use AI for"
+          subtitle="Share of developers using each kind of AI tool, 2026"
+          rows={devToolUse2026}
+          fmt="pct1"
+          valueLabel="Share of developers"
+          sources={['stackoverflow-2026']}
+          note="48% said they trust AI output when it is easy to check."
+        />
+        <BarList
+          id="chart-employer-plans"
+          title="What employers plan to do about AI"
+          subtitle="Share of employers worldwide planning each response, 2025–2030"
+          rows={employerPlans}
+          fmt="pct0"
+          valueLabel="Share of employers"
+          sources={['wef-foj-2025']}
+          note="The same survey expects 39% of workers' core skills to change by 2030, down from 44% in 2023."
+        />
+      </div>
+
+      <div class="ledger-cards">
+        <article class="ledger-card">
+          <h3>Skills rising fastest on LinkedIn</h3>
+          <ol class="card-list">
+            <li>AI engineering</li>
+            <li>Operational efficiency</li>
+            <li>AI business strategy</li>
+          </ol>
+          <p class="card-meta">US jobs requiring AI literacy grew 70% in a year.</p>
+          <SourceLinks ids={['linkedin-skills-2026', 'linkedin-davos-2026']} />
+        </article>
+        <article class="ledger-card">
+          <h3>Skills employers expect to grow by 2030</h3>
+          <ol class="card-list">
+            <li>AI and big data</li>
+            <li>Networks and cybersecurity</li>
+            <li>Technological literacy</li>
+          </ol>
+          <p class="card-meta">Analytical thinking is still the most-required core skill.</p>
+          <SourceLinks ids={['wef-foj-2025']} />
+        </article>
+        <article class="ledger-card">
+          <h3>Learning demand is still climbing</h3>
+          <p class="card-stat">45+</p>
+          <p>enrollments per minute in generative AI courses across Coursera and Udemy in 2026, up from 25 in 2025.</p>
+          <SourceLinks ids={['coursera-2026']} />
+        </article>
+        <article class="ledger-card">
+          <h3>People use AI more to help than to hand off</h3>
+          <p class="card-stat">52%</p>
+          <p>
+            of conversations on Claude were augmentation, where a person works with the model. 45% were automation, where
+            the model does the task.
+          </p>
+          <SourceLinks ids={['anthropic-aei-jan-2026']} />
+        </article>
+      </div>
+    </section>
+
+    <!-- 06 2027 -->
+    <section class="chapter" id="outlook" aria-labelledby="outlook-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('outlook')}</span>
+          <p class="chapter-kicker">2027</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="outlook-title">What the forecasters expect, and what to watch</h2>
+          <p>
+            Forecasts are not data. They are listed here with who made them so you can weigh them yourself. Gartner expects
+            AI to start creating more jobs than it removes in 2028; the World Economic Forum expects a net gain by 2030.
+          </p>
+        </div>
+      </div>
+
+      <ol class="forecast-list">
+        {
+          forecasts.map((forecast) => (
+            <li class="forecast">
+              <span class="forecast-when">{forecast.when}</span>
+              <p class="forecast-claim">{forecast.claim}</p>
+              <div class="forecast-who">
+                <span class="pill">{forecast.who}</span>
+                <SourceLinks ids={forecast.sources} />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="viz viz-wide">
+        <header class="viz-head">
+          <h3 class="viz-title">Six numbers to watch in 2027</h3>
+          <p class="viz-sub">Where each stands now, and what a change would tell you</p>
+        </header>
+        <div class="watch-scroll">
+          <table class="watchlist">
+            <thead>
+              <tr>
+                <th scope="col">Signal</th>
+                <th scope="col">Latest</th>
+                <th scope="col">Why it matters</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                watchlist.map((row) => (
+                  <tr>
+                    <th scope="row">{row.signal}</th>
+                    <td>
+                      {row.now}
+                      <SourceLinks ids={row.sources} />
+                    </td>
+                    <td>{row.why}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="read-grid">
+        <aside class="signal" aria-labelledby="read-workers">
+          <span class="signal-label" id="read-workers">Our read, for workers</span>
+          <div>
+            <p>
+              <strong>Add AI to the job you have.</strong> For every posting with an AI title there are about 23 asking for
+              AI skills, and most AI job titles are now outside tech. The demand is for a nurse, analyst or salesperson who
+              uses AI well.
+            </p>
+            <p>
+              <strong>Get good at checking the output.</strong> The share of developers who distrust AI accuracy rose from
+              31% to 46% in a year, while agents started drafting four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
+              scarce skill.
+            </p>
+            <p>
+              <strong>Look at the build-out, not only the software.</strong> Mechanical engineering postings sit at{' '}
+              {mechanical ? mechanical.index.toFixed(0) : '—'} on Indeed's index and electrical engineering at{' '}
+              {electrical ? electrical.index.toFixed(0) : '—'}, against {softwareDev.index.toFixed(0)} for software.
+              Power systems engineers made Canada's top three.
+            </p>
+            <p>
+              <strong>If you're early in your career, aim for the redesigned entry roles.</strong> Entry-level jobs with
+              senior duties grew 35% since 2019; the rest shrank 10%.
+            </p>
+          </div>
+        </aside>
+        <aside class="signal" aria-labelledby="read-employers">
+          <span class="signal-label" id="read-employers">Our read, for employers</span>
+          <div>
+            <p>
+              <strong>Blaming AI for cuts is now on the record.</strong> Challenger counts it every month. Klarna's
+              reversal and Amazon's denial show the claim gets tested in public.
+            </p>
+            <p>
+              <strong>Train before you cut.</strong> 85% of employers plan to upskill staff for AI and Gartner expects 80%
+              of engineers will need to.
+            </p>
+            <p>
+              <strong>Keep agent projects small and measured.</strong> Gartner expects more than 40% of agentic AI
+              projects to be canceled by the end of 2027. Large firms are scaling agents; smaller ones haven't moved.
+            </p>
+            <p>
+              <strong>Protect the first rung.</strong> The AI pay premium is shrinking at entry level and growing for
+              staff engineers. Without junior hiring there are no seniors in five years.
+            </p>
+          </div>
+        </aside>
+      </div>
+      <p class="read-note">
+        “Our read” is editorial. Each point draws on figures shown above; see their sources.
+      </p>
+    </section>
+
+    <!-- 07 Sources -->
+    <section class="chapter ledger-end" id="sources" aria-labelledby="sources-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('sources')}</span>
+          <p class="chapter-kicker">Sources</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="sources-title">Sources and method</h2>
+          <p>
+            {sources.length} sources. {sourceCounts.primary} were downloaded or read directly from the publisher.{' '}
+            {sourceCounts.excerpt} are the publisher's own words, captured from search results, and are marked “pending
+            check” until they are re-read on the live page. {sourceCounts.secondary} are another outlet's account of the
+            publisher's figure, marked “as reported”.
+          </p>
+        </div>
+      </div>
+
+      <div class="method">
+        <div>
+          <h3>Job postings</h3>
+          <p>
+            Indeed's AI share and postings indexes come from Indeed Hiring Lab's public data on GitHub (CC BY 4.0). A script
+            in this site's repository downloads the CSVs and averages the daily series by month. Indeed revises past
+            values, so readings can differ slightly from older reports.
+          </p>
+        </div>
+        <div>
+          <h3>Layoffs</h3>
+          <p>
+            Challenger, Gray & Christmas counts job cuts that US employers announce, and the reason they give. A cut
+            “citing AI” means the employer named AI; it does not prove AI caused it. Layoffs.fyi counts tech-company
+            layoffs worldwide from public reports.
+          </p>
+        </div>
+        <div>
+          <h3>Adoption</h3>
+          <p>
+            Ramp measures paid AI subscriptions on its own card and bill-pay customers. The Census Bureau surveys a
+            sample of all US employer businesses and changed its AI question in late 2025.
+          </p>
+        </div>
+        <div>
+          <h3>What's missing</h3>
+          <p>
+            Hiring of people aged 22 to 25 in AI-exposed jobs, unemployment of recent graduates by major, and research
+            arguing AI has not yet changed the overall labor market. These are next to be added.
+          </p>
+        </div>
+      </div>
+
+      <ol class="source-list">
+        {
+          sources.map((source) => (
+            <li class="source-item" id={`src-${source.id}`}>
+              <span class="source-num">{source.n}</span>
+              <div>
+                <a href={source.url} rel="noopener">
+                  {source.title}
+                </a>
+                <p>
+                  {source.publisher} · {source.published}
+                  {verificationLabel[source.verification] && (
+                    <span class="source-flag" data-verification={source.verification}>
+                      {verificationLabel[source.verification]}
+                    </span>
+                  )}
+                </p>
+                {source.note && <p>{source.note}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { initCharts } from '../../scripts/ai-jobs/charts';
+
+  const root = document.querySelector<HTMLElement>('.ledger');
+  if (root) initCharts(root);
+
+  // Layoff ledger filter.
+  const filter = document.querySelector<HTMLFieldSetElement>('[data-event-filter]');
+  const eventItems = [...document.querySelectorAll<HTMLElement>('.event[data-link]')];
+  const empty = document.querySelector<HTMLElement>('[data-events-empty]');
+  filter?.addEventListener('change', (event) => {
+    const value = (event.target as HTMLInputElement).value;
+    let shown = 0;
+    for (const item of eventItems) {
+      const match = value === 'all' || item.dataset.link === value;
+      item.hidden = !match;
+      if (match) shown += 1;
+    }
+    if (empty) empty.hidden = shown > 0;
+  });
+
+  // Mark the chapter in view in the sticky index.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')].map((link) => [link.dataset.chapterLink, link])
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const link of links.values()) link.removeAttribute('aria-current');
+        links.get(entry.target.id)?.setAttribute('aria-current', 'true');
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  for (const id of links.keys()) {
+    const section = id ? document.getElementById(id) : null;
+    if (section) observer.observe(section);
+  }
+</script>
