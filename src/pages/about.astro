@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import avatar from '../assets/rowland-avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
@@ -20,12 +21,13 @@ function iconId(label: string) {
   markdownAlternate="/about.md"
 >
   <div class="about-shell">
-    <img
+    <Image
       class="about-avatar"
-      src={avatar.src}
+      src={avatar}
       alt={site.author.name}
-      width="300"
-      height="300"
+      width={264}
+      height={264}
+      format="webp"
       loading="eager"
       decoding="async"
     />

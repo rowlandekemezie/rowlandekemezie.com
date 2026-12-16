@@ -9,6 +9,7 @@ export type Tier = 0 | 1 | 2; // 0 Workbench, 1 Eevee, 2 Cycles
 export type FallbackReason =
   | 'no-webgl2'
   | 'reduced-motion'
+  | 'forced-colors'
   | 'save-data'
   | 'slow-network'
   | 'low-memory'

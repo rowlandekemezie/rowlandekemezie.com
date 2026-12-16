@@ -11,7 +11,7 @@ The migration branch is ready to merge into `develop` only when all of these are
 ## Build-artifact thresholds
 
 These thresholds are enforced by `pnpm verify:launch-gates` against representative built routes. Raw
-HTML sizes are bytes on disk; JS sizes are gzip level 9.
+HTML sizes are bytes on disk; JS and CSS sizes are gzip level 9.
 
 - `/` raw HTML must stay at or below `18,000` bytes
 - `/writing/` raw HTML must stay at or below `31,000` bytes
@@ -22,6 +22,8 @@ HTML sizes are bytes on disk; JS sizes are gzip level 9.
 - JS that `/` loads before idle (every first-party script it references plus their static imports) must stay at or below `7,500` bytes
 - the portal page chunk (the module containing `rowland-portal-boot`) must stay at or below `1,800` bytes. Vite 8 puts its preload helper (about `880` bytes) in a separate shared chunk that the page chunk imports; that helper is counted once, in the JS-before-idle budget above
 - the portal engine graph (everything reachable only through the engine's dynamic import) must stay at or below `14,336` bytes
+- render-blocking CSS on `/` (every stylesheet it links plus inline `<style>` blocks, each gzipped on its own) must stay at or below `10,240` bytes
+- the BaseLayout stylesheet, the one stylesheet every representative page links, must stay at or below `6,200` bytes
 - representative post pages must emit canonical, Open Graph, Twitter image, and `BlogPosting` metadata
 
 ## Route and content parity
@@ -63,6 +65,8 @@ when it can be resolved.
 
 Lighthouse on mobile `/` is run by hand with `pnpm lighthouse:local`: the LCP element is
 `#gateway-heading` with LCP at or below 1.2 s, TBT at or below 150 ms and CLS at or below 0.02.
+Measure it with the build served compressed (gzip or Brotli, as Cloudflare serves it): the same
+build served uncompressed misses the LCP gate, so an uncompressed run is not a valid result.
 
 ## Article replies
 

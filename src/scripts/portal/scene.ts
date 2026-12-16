@@ -67,15 +67,20 @@ export function layoutFor(width: number, height: number): SceneLayout {
   };
 }
 
-/** The camera path: K0 → K1 on --ease-cross, then K1 → K2 on --ease-settle. */
+/**
+ * The camera path: K0 → K1 on --ease-cross, then K1 → K2 on --ease-settle. The portrait hub's
+ * lens shift is tuned for phones (aspect about 0.46); squarer portrait screens (tablets) have less
+ * height for the same S = width, so it eases off toward 0.3 or the block leaves the top edge.
+ */
 export function cameraAt(p: number, layout: SceneLayout): Camera {
   const [k0, k1, k2] = keys[layout.mode];
   const t = clamp(p, 0, 1);
   const [a, b, e] = t <= CROSS_AT ? [k0, k1, easeCross(t / CROSS_AT)] : [k1, k2, easeSettle((t - CROSS_AT) / (1 - CROSS_AT))];
+  const hubShift = b === k2 && layout.mode === 'portrait' ? lerp(0.6, 0.3, clamp((layout.aspect - 0.5) / 0.3, 0, 1)) : b.shift[1];
   return {
     pos: mix3(a.pos, b.pos, e),
     target: mix3(a.target, b.target, e),
-    shift: [lerp(a.shift[0], b.shift[0], e), lerp(a.shift[1], b.shift[1], e)],
+    shift: [lerp(a.shift[0], b.shift[0], e), lerp(a.shift[1], hubShift, e)],
   };
 }
 
@@ -115,7 +120,7 @@ const constants: Record<string, number | Vec3> = {
   BOB_Z: -5.0,
   BOB_Y: 1.02,
   BOB_R: 0.13,
-  BOB_K: 0.03,
+  BOB_K: 0.08,
   CONE_TOP: 1.0,
   CONE_TIP: 0.62,
   THREAD_Y0: 1.15,

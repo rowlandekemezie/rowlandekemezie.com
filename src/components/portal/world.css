@@ -16,12 +16,15 @@
 
 /* ---- Stage: the sticky viewport the poster and the canvas share ---------------------------- */
 
+/* The stage keeps its full height in the flow and the gateway is pulled up over it. Sticky is
+   bounded by the margin box, so a stage with margin-bottom: -100lvh (4.2) stayed stuck for a
+   viewport past the end of .world, behind Latest writing and the footer. Now it lets go when the
+   world's bottom reaches the viewport's, which is where the engine's stageTop() puts it. */
 .world-stage {
   position: sticky;
   top: 0;
   z-index: 0;
   height: 100lvh;
-  margin-bottom: -100lvh;
   overflow: hidden;
   background: var(--world-void);
   /* The poster measures itself in the stage's own units, as the engine does (cqw, cqh). */
@@ -85,7 +88,7 @@
 
 /* White cyc: an overexposed lip rolls off toward the key light; the lit floor is bright. */
 :root:not([data-theme='dark']) .world-poster {
-  --lip: color-mix(in oklab, var(--world-emissive-core) 40%, var(--world-key));
+  --lip: color-mix(in oklab, var(--world-emissive-core) 50%, var(--world-key));
   --lip-out: var(--lip);
   --steel-lit: color-mix(in oklab, var(--world-steel) 30%, var(--world-void));
   --lip-glow: color-mix(in oklab, var(--lip) 15%, transparent);
@@ -204,9 +207,10 @@
   align-content: space-between;
   gap: var(--space-5);
   min-height: 100svh;
-  /* Room for the header over the world: at 40rem and below it stacks brand over nav and
-     stands about 108px tall, above that one 56px row. */
-  --head: 7.5rem;
+  margin-top: -100lvh;
+  /* Room for the header over the world: one row, about 63px tall at 40rem and below (see the
+     header rules at the end of this file), 56px above that. */
+  --head: 4rem;
   padding: var(--head) var(--inset) var(--space-6);
 }
 
@@ -238,7 +242,9 @@
   text-wrap: balance;
 }
 
-/* Centred under the ring: portrait ring centre 50lvh − 9.38vw, outer radius 21.2vw. */
+/* Centred under the ring: portrait ring centre 50lvh − 9.38vw, outer radius 21.2vw. The motto
+   scrolls up while the ring stays in the sticky stage, so on the way in it crosses the lit lip:
+   it sits on a plaque chip, like the caption, not on a soft scrim that fades where it ends. */
 .gateway-motto {
   position: absolute;
   top: calc(50lvh + 11.82vw + var(--space-3));
@@ -246,22 +252,15 @@
   width: max-content;
   max-width: calc(100% - 2 * var(--inset));
   margin: 0;
+  padding: 0.35em 0.75em;
+  border-radius: var(--radius-hair);
+  background: var(--world-plaque);
   color: var(--world-muted);
   font: var(--text-xs) / var(--leading-ui) var(--font-mono);
   letter-spacing: 0.02em;
   text-align: center;
   text-wrap: balance;
   transform: translateX(-50%);
-}
-
-/* A soft scrim under the motto: in portrait it crosses the top of the floor reflection. */
-.gateway-motto::before {
-  position: absolute;
-  inset: -1em -1.5em;
-  z-index: -1;
-  background: radial-gradient(closest-side, var(--world-plaque) 55%, transparent);
-  content: '';
-  pointer-events: none;
 }
 
 .gateway-actions {
@@ -324,7 +323,8 @@
   gap: var(--space-2);
   min-height: var(--tap);
   padding: 0 var(--space-4);
-  border: 1px solid var(--world-line);
+  /* The pill is the button's only affordance, so its edge is a 3:1 boundary (WCAG 1.4.11). */
+  border: 1px solid var(--world-muted);
   border-radius: var(--radius-pill);
   background: var(--world-plaque);
   color: var(--world-muted);
@@ -376,17 +376,43 @@
 }
 
 /* Phones: kicker and name above the ring, the lede below it with the actions, like a poster.
-   The name block alone fits between the stacked header and the ring's top edge. */
+   The name block alone fits between the header and the ring's top edge. */
 @media (width < 40rem) and (aspect-ratio < 6/5) {
   .gateway {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto auto;
     align-content: stretch;
     gap: 0;
   }
 
   .gateway-copy { display: contents; }
+  .gateway-kicker,
+  #gateway-heading { grid-column: 1; }
+  .gateway-kicker { grid-row: 1; }
+  #gateway-heading { grid-row: 2; }
   .gateway-lede { grid-row: 4; margin: 0 0 var(--space-5); }
   .gateway-actions { grid-row: 5; }
+
+  /* The motto is in the grid, spanning the name block and the ring band from the top, at the
+     same place under the ring as before. In the flow it pushes the lede down when text grows
+     (WCAG 1.4.12 spacing) instead of printing over it. */
+  .gateway-motto {
+    position: static;
+    grid-row: 1 / 4;
+    grid-column: 1;
+    align-self: start;
+    justify-self: center;
+    max-width: 100%;
+    margin: calc(50lvh + 11.82vw + var(--space-3) - var(--head)) 0 var(--space-4);
+    transform: none;
+  }
+
+  /* Two lines, broken after the comma, so the chip fits the words rather than the column. */
+  .gateway-motto span { display: block; }
+
+  /* While the page scrolls, the Latest line passes over the ring's lip: a void halo keeps it
+     legible there. */
+  .gateway-latest { text-shadow: 0 0 0.5em var(--world-void), 0 0 0.15em var(--world-void); }
 }
 
 /* Short phones put the ring's top arc behind the name; a void-coloured halo keeps it clean. */
@@ -417,7 +443,8 @@
   letter-spacing: -0.02em;
 }
 
-/* "Inside" is text over the live scene too, so it gets its own soft scrim (2.3). */
+/* "Inside" is text over the live scene too, so it gets its own soft scrim (2.3). The white cyc
+   needs far less of it: at full strength it showed as a white cloud in the grey corner. */
 #realms-heading::before {
   position: absolute;
   inset: -2.5em -5em;
@@ -426,6 +453,19 @@
   content: '';
   pointer-events: none;
 }
+
+:root:not([data-theme='dark']) #realms-heading::before {
+  inset: -1.5em -3em;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--world-plaque) 60%, transparent), transparent);
+}
+
+/* Mid-crossing the frame is the even field colour, which every text colour clears on its own;
+   the scrims would only show there as smudges. */
+.gateway::before,
+#realms-heading::before { transition: opacity var(--dur-reveal) var(--ease-settle); }
+
+.world[data-portal-phase='crossing'] .gateway::before,
+.world[data-portal-phase='crossing'] #realms-heading::before { opacity: 0; }
 
 .realm-list {
   display: grid;
@@ -582,6 +622,40 @@
     gap: var(--space-4);
     max-width: min(52rem, 50vw + 5.15lvh - var(--inset) - var(--space-6));
   }
+}
+
+/* A landscape phone, or a desktop window at 200% zoom: the column beside the ring holds one
+   plaque across, not two squeezed ones. */
+@media (min-aspect-ratio: 6/5) and (max-width: 40rem) {
+  .realm-list { grid-template-columns: minmax(0, 17rem); }
+}
+
+/* 400% zoom (320 x 256 on a 1280 window): no column clears the ring. The copy and the plaques
+   take the full width over the ring, on a full plaque scrim and on their own fills, and the
+   motto joins the flow (WCAG 1.4.10). */
+@media (min-aspect-ratio: 6/5) and (max-width: 30rem) {
+  .gateway-copy,
+  .gateway-actions,
+  .realm-list { max-width: none; }
+
+  .gateway::before {
+    background: var(--world-plaque);
+    mask-image: none;
+  }
+
+  .gateway-motto {
+    position: static;
+    align-self: start;
+    width: auto;
+    max-width: 100%;
+    margin-top: var(--space-4);
+    transform: none;
+  }
+}
+
+/* Short screens give the motto a narrow column under the ring: two lines broken after the comma. */
+@media (max-height: 40rem) {
+  .gateway-motto span { display: block; }
 }
 
 /* ---- Tracked mode: the engine writes translate3d(); CSS aligns each plaque to its anchor ---- */
@@ -854,4 +928,35 @@
   .gateway-enter,
   .gateway-still,
   .latest-item { transition: none; }
+}
+
+/* ---- The header over the world on phones -------------------------------------------------- */
+
+/* Reading pages stack the brand over the nav below 40rem. Over the world that second row pushed
+   the name into the ring on small phones, and the brand repeated the H1 just below it. Here the
+   header stays one row: the brand keeps its ring and its accessible name, and the wordmark
+   steps back for the H1. */
+@media (max-width: 40rem) {
+  .site-header[data-over-world] .site-header-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .site-header[data-over-world] .site-brand { min-width: 2rem; }
+
+  .site-header[data-over-world] .site-brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-header[data-over-world] .site-nav { width: auto; }
+}
+
+/* The narrowest phones keep the header on one row. */
+@media (width < 24rem) {
+  .site-header[data-over-world] .site-nav { gap: 0.5rem; }
 }
