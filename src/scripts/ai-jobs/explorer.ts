@@ -14,7 +14,7 @@ interface State {
 }
 
 const LABEL_FONT = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
-const CORNER_FONT = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
+const CORNER_FONT = '400 12px system-ui, -apple-system, "Segoe UI", sans-serif';
 const MINUS = '\u2212';
 
 const pctChange = (value: number) => {
@@ -91,6 +91,7 @@ export function initExplorer(root: HTMLElement) {
   let quadrantCounts: SVGTextElement[] = [];
   type Box = { x1: number; y1: number; x2: number; y2: number };
   let cornerBoxes: Box[] = [];
+  let medianBox: Box | null = null;
   let medianExposure = 0;
   let builtFor = '';
   let focusIndex = -1;
@@ -171,6 +172,7 @@ export function initExplorer(root: HTMLElement) {
     const mx = x(medianExposure);
     svgEl('line', { x1: mx, x2: mx, y1: top, y2: bottom, class: 'quadrant-median' }, svg);
     svgText('Median exposure', { x: mx + 6, y: bottom - 8, class: 'quadrant-ref-label' }, svg);
+    medianBox = { x1: mx + 2, y1: bottom - 22, x2: mx + 10 + textWidth('Median exposure', CORNER_FONT), y2: bottom - 2 };
 
     marketLine = svgEl('line', { x1: left, x2: right, y1: 0, y2: 0, class: 'quadrant-market' }, svg);
     marketLabel = svgText('', { x: right, y: 0, class: 'quadrant-ref-label quadrant-market-label', 'text-anchor': 'end' }, svg);
@@ -234,6 +236,7 @@ export function initExplorer(root: HTMLElement) {
         return { x1: d.x - r, y1: d.y - r, x2: d.x + r, y2: d.y + r };
       }),
       ...cornerBoxes,
+      ...(medianBox ? [medianBox] : []),
     ];
     const overlaps = (box: Box) =>
       boxes.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1);
@@ -296,8 +299,7 @@ export function initExplorer(root: HTMLElement) {
     cornerBoxes = quadrantCounts.map((label, index) => {
       const text = `${label.dataset.text} · ${counts[index]}`;
       label.textContent = text;
-      // Uppercase with 0.06em tracking in CSS: measure the uppercase text and add the tracking.
-      const w = textWidth(text.toUpperCase(), CORNER_FONT) + text.length * 0.66;
+      const w = textWidth(text, CORNER_FONT);
       const lx = Number(label.getAttribute('x'));
       const x1 = label.getAttribute('text-anchor') === 'end' ? lx - w : lx;
       const atTop = index < 2;
@@ -643,7 +645,7 @@ export function initExplorer(root: HTMLElement) {
       button.textContent = 'Copy the address bar';
     }
     window.setTimeout(() => {
-      button.textContent = 'Copy a link to this view';
+      button.textContent = 'Copy link';
     }, 2400);
   });
 

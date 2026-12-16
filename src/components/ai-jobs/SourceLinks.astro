@@ -21,7 +21,7 @@ const sources = ids.map((id) => sourceById(id));
         </a>
         {verificationLabel[source.verification] && (
           <span class="source-flag" data-verification={source.verification}>
-            {verificationLabel[source.verification]}
+            ({verificationLabel[source.verification]})
           </span>
         )}
         <a class="source-anchor" href={`#src-${source.id}`} aria-label={`Source ${source.n} in the source list`}>

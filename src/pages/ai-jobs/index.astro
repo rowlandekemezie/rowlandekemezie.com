@@ -33,7 +33,6 @@ import {
   gallupDailyByIndustry,
   jobsOnTheRiseCanada,
   jobsOnTheRiseUS,
-  kpis,
   layoffEvents,
   layoffsFyiAnnual,
   levelsPremium,
@@ -264,7 +263,6 @@ const chapters = [
   { id: 'outlook', label: '2027' },
   { id: 'sources', label: 'Sources' },
 ];
-const chapterNum = (id: string) => String(chapters.findIndex((chapter) => chapter.id === id) + 1).padStart(2, '0');
 
 const sourceCounts = {
   primary: sources.filter((s) => s.verification === 'primary').length,
@@ -467,7 +465,7 @@ const structuredData = {
                 }
               </select>
             </label>
-            <button type="button" class="x-share" data-x-share>Copy a link to this view</button>
+            <button type="button" class="x-share" data-x-share>Copy link</button>
           </div>
         </header>
 
@@ -571,30 +569,12 @@ const structuredData = {
       <script type="application/json" data-explorer-summary set:html={JSON.stringify(explorerSummary).replace(/</g, '\\u003c')} is:inline />
     </section>
 
-    <dl class="kpi-row">
-      {
-        kpis.map((kpi) => (
-          <div class="kpi">
-            <dt>{kpi.label}</dt>
-            <dd>
-              <span class="kpi-value">{kpi.value}</span>
-              <span class="kpi-text">{kpi.text}</span>
-              <span class="kpi-source">
-                <SourceLinks ids={kpi.sources} />
-              </span>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-
     <nav class="ledger-index" aria-label="Chapters">
       <ol>
         {
-          chapters.map((chapter, index) => (
+          chapters.map((chapter) => (
             <li>
               <a href={`#${chapter.id}`} data-chapter-link={chapter.id}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
                 {chapter.label}
               </a>
             </li>
@@ -607,7 +587,6 @@ const structuredData = {
     <section class="chapter" id="demand" aria-labelledby="demand-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('demand')}</span>
           <p class="chapter-kicker">Demand</p>
         </div>
         <div class="chapter-copy">
@@ -674,7 +653,6 @@ const structuredData = {
       </div>
 
       <aside class="signal" aria-label="What this means">
-        <span class="signal-label">Read this</span>
         <div>
           <p>
             Employers want AI skills far more than they want AI job titles. In November 2026, CompTIA counted{' '}
@@ -695,7 +673,6 @@ const structuredData = {
     <section class="chapter" id="roles" aria-labelledby="roles-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('roles')}</span>
           <p class="chapter-kicker">Roles & pay</p>
         </div>
         <div class="chapter-copy">
@@ -809,7 +786,6 @@ const structuredData = {
     <section class="chapter" id="industries" aria-labelledby="industries-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('industries')}</span>
           <p class="chapter-kicker">Industries</p>
         </div>
         <div class="chapter-copy">
@@ -927,7 +903,6 @@ const structuredData = {
     <section class="chapter" id="layoffs" aria-labelledby="layoffs-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('layoffs')}</span>
           <p class="chapter-kicker">Layoffs</p>
         </div>
         <div class="chapter-copy">
@@ -1050,7 +1025,6 @@ const structuredData = {
     <section class="chapter" id="early" aria-labelledby="early-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('early')}</span>
           <p class="chapter-kicker">Early career</p>
         </div>
         <div class="chapter-copy">
@@ -1089,7 +1063,7 @@ const structuredData = {
           sources={['stanford-canaries-2026', 'stanford-canaries-paper']}
           note="Stanford ranks occupations into fifths by the same GPT-4 exposure scores as the chart at the top of this page. Figures are from ADP payroll data, not a national sample."
         />
-        <article class="ledger-card stat-card">
+        <article class="ledger-card">
           <h3>The gap for 22- to 25-year-olds keeps widening</h3>
           <p class="card-stat">{canaries.gapNow}%</p>
           <p>
@@ -1157,7 +1131,6 @@ const structuredData = {
     <section class="chapter" id="skills" aria-labelledby="skills-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('skills')}</span>
           <p class="chapter-kicker">Skills</p>
         </div>
         <div class="chapter-copy">
@@ -1251,7 +1224,6 @@ const structuredData = {
     <section class="chapter" id="outlook" aria-labelledby="outlook-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('outlook')}</span>
           <p class="chapter-kicker">2027</p>
         </div>
         <div class="chapter-copy">
@@ -1270,7 +1242,7 @@ const structuredData = {
               <span class="forecast-when">{forecast.when}</span>
               <p class="forecast-claim">{forecast.claim}</p>
               <div class="forecast-who">
-                <span class="pill">{forecast.who}</span>
+                <span class="forecast-org">{forecast.who}</span>
                 <SourceLinks ids={forecast.sources} />
               </div>
             </li>
@@ -1310,67 +1282,69 @@ const structuredData = {
         </div>
       </div>
 
-      <div class="read-grid">
-        <aside class="signal" aria-labelledby="read-workers">
-          <span class="signal-label" id="read-workers">Our read, for workers</span>
-          <div>
-            <p>
-              <strong>Add AI to the job you have.</strong> For every posting with an AI title there are about 23 asking for
-              AI skills, and most AI job titles are now outside tech. The demand is for a nurse, analyst or salesperson who
-              uses AI well.
-            </p>
-            <p>
-              <strong>Get good at checking the output.</strong> 46% of developers distrust the accuracy of AI output, and
-              only 7% trust it with important decisions, while agents now start four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
-              scarce skill.
-            </p>
-            <p>
-              <strong>Look at the build-out, not only the software.</strong> Mechanical engineering postings sit at{' '}
-              {mechanical ? mechanical.index.toFixed(0) : '—'} on Indeed's index and electrical engineering at{' '}
-              {electrical ? electrical.index.toFixed(0) : '—'}, against {softwareDev.index.toFixed(0)} for software.
-              Power systems engineers made Canada's top three.
-            </p>
-            <p>
-              <strong>If you're early in your career, aim for the redesigned entry roles.</strong> Entry-level jobs with
-              senior duties grew 35% since 2019; the rest shrank 10%. Look up your field in the explorer at the top to
-              see which of its tasks GPT-4 rated exposed and which it didn't.
-            </p>
-          </div>
-        </aside>
-        <aside class="signal" aria-labelledby="read-employers">
-          <span class="signal-label" id="read-employers">Our read, for employers</span>
-          <div>
-            <p>
-              <strong>Blaming AI for cuts is now on the record.</strong> Challenger counts it every month. Klarna's
-              reversal and Amazon's denial show the claim gets tested in public.
-            </p>
-            <p>
-              <strong>Train before you cut.</strong> 85% of employers plan to upskill staff for AI and Gartner expects 80%
-              of engineers will need to.
-            </p>
-            <p>
-              <strong>Keep agent projects small and measured.</strong> Gartner expects more than 40% of agentic AI
-              projects to be canceled by the end of 2027. Large firms are scaling agents; smaller ones haven't moved.
-            </p>
-            <p>
-              <strong>Protect the first rung.</strong> Stanford finds employment of 22- to 25-year-olds in the most
-              exposed jobs {canaries.gapNow}% behind their less-exposed peers, mostly through fewer hires. The AI pay
-              premium is shrinking at entry level and growing for staff engineers. Without junior hiring there are no
-              seniors in five years.
-            </p>
-          </div>
-        </aside>
+      <div class="read">
+        <header class="read-head">
+          <h3>Our read</h3>
+          <p class="read-note">Editorial. Each point draws on figures shown above; see their sources.</p>
+        </header>
+        <div class="read-grid">
+          <section class="read-col" aria-labelledby="read-workers">
+            <h4 id="read-workers">For workers</h4>
+            <div>
+              <p>
+                <strong>Add AI to the job you have.</strong> For every posting with an AI title there are about 23 asking for
+                AI skills, and most AI job titles are now outside tech. The demand is for a nurse, analyst or salesperson who
+                uses AI well.
+              </p>
+              <p>
+                <strong>Get good at checking the output.</strong> 46% of developers distrust the accuracy of AI output, and
+                only 7% trust it with important decisions, while agents now start four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
+                scarce skill.
+              </p>
+              <p>
+                <strong>Look at the build-out, not only the software.</strong> Mechanical engineering postings sit at{' '}
+                {mechanical ? mechanical.index.toFixed(0) : '—'} on Indeed's index and electrical engineering at{' '}
+                {electrical ? electrical.index.toFixed(0) : '—'}, against {softwareDev.index.toFixed(0)} for software.
+                Power systems engineers made Canada's top three.
+              </p>
+              <p>
+                <strong>If you're early in your career, aim for the redesigned entry roles.</strong> Entry-level jobs with
+                senior duties grew 35% since 2019; the rest shrank 10%. Look up your field in the explorer at the top to
+                see which of its tasks GPT-4 rated exposed and which it didn't.
+              </p>
+            </div>
+          </section>
+          <section class="read-col" aria-labelledby="read-employers">
+            <h4 id="read-employers">For employers</h4>
+            <div>
+              <p>
+                <strong>Blaming AI for cuts is now on the record.</strong> Challenger counts it every month. Klarna's
+                reversal and Amazon's denial show the claim gets tested in public.
+              </p>
+              <p>
+                <strong>Train before you cut.</strong> 85% of employers plan to upskill staff for AI and Gartner expects 80%
+                of engineers will need to.
+              </p>
+              <p>
+                <strong>Keep agent projects small and measured.</strong> Gartner expects more than 40% of agentic AI
+                projects to be canceled by the end of 2027. Large firms are scaling agents; smaller ones haven't moved.
+              </p>
+              <p>
+                <strong>Protect the first rung.</strong> Stanford finds employment of 22- to 25-year-olds in the most
+                exposed jobs {canaries.gapNow}% behind their less-exposed peers, mostly through fewer hires. The AI pay
+                premium is shrinking at entry level and growing for staff engineers. Without junior hiring there are no
+                seniors in five years.
+              </p>
+            </div>
+          </section>
+        </div>
       </div>
-      <p class="read-note">
-        “Our read” is editorial. Each point draws on figures shown above; see their sources.
-      </p>
     </section>
 
     <!-- 07 Sources -->
     <section class="chapter ledger-end" id="sources" aria-labelledby="sources-title">
       <div class="chapter-head">
         <div class="chapter-tag">
-          <span class="chapter-num">{chapterNum('sources')}</span>
           <p class="chapter-kicker">Sources</p>
         </div>
         <div class="chapter-copy">
@@ -1441,7 +1415,7 @@ const structuredData = {
                   {source.publisher} · {source.published}
                   {verificationLabel[source.verification] && (
                     <span class="source-flag" data-verification={source.verification}>
-                      {verificationLabel[source.verification]}
+                      ({verificationLabel[source.verification]})
                     </span>
                   )}
                 </p>
