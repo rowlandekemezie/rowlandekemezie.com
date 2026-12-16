@@ -726,6 +726,38 @@ if (!axePath) {
   );
 }
 
+// 10. Cross-page view transitions. Chromium decides a new page's opt-in before external
+// stylesheets apply, so an opt-in that lives only in the shared CSS drops transitions at random
+// and throws "ViewTransition opt-in disabled". Click through the header nav and require every
+// arrival to carry its transition.
+await attempt('10 Every cross-page navigation keeps its view transition', async () => {
+  const { page, context, errors } = await openPage({ theme: 'dark' });
+  await context.addInitScript(() => {
+    addEventListener('pagereveal', (event) => {
+      const seen = JSON.parse(sessionStorage.getItem('check.vt') || '[]');
+      seen.push(location.pathname + ':' + Boolean(event.viewTransition));
+      sessionStorage.setItem('check.vt', JSON.stringify(seen));
+    });
+  });
+  await page.goto(`${origin}/writing/`, { waitUntil: 'load' });
+  const route = ['/projects/', '/about/', '/writing/', '/about/', '/projects/', '/writing/', '/projects/', '/about/'];
+  for (const path of route) {
+    await page.locator(`header nav a[href="${path}"]`).first().click();
+    await page.waitForURL((url) => new URL(url).pathname === path);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(400);
+  }
+  const seen = (await page.evaluate(() => JSON.parse(sessionStorage.getItem('check.vt') || '[]'))).slice(1);
+  const kept = seen.filter((entry) => entry.endsWith(':true')).length;
+  const aborted = errors.filter((message) => /view ?transition/i.test(message));
+  check(
+    '10 Every cross-page navigation keeps its view transition',
+    seen.length === route.length && kept === route.length && aborted.length === 0,
+    `${kept}/${route.length} arrivals had a viewTransition; ${aborted.length} transition errors${aborted[0] ? ` (${aborted[0]})` : ''}`
+  );
+  await context.close();
+});
+
 await browser.close();
 server.close();
 

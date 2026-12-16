@@ -510,7 +510,14 @@ const assertions = [
           source.includes('deviceMemory')
         );
       }) &&
-      globalCss.includes('@view-transition') &&
+      // The opt-in is inline in <head> on every page; Chromium drops it at random from external CSS.
+      requiredFiles
+        .filter((file) => file.endsWith('.html'))
+        .every((file) => {
+          const html = readFileSync(resolve(distDir, file), 'utf8');
+          if (html.includes('http-equiv="refresh"')) return true; // redirect stub, no layout
+          return html.split('</head>')[0].includes('<style>@view-transition{navigation:auto}</style>');
+        }) &&
       /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^@]*?::view-transition-group\(\*\)\s*\{\s*animation:\s*none\s*[;}]/.test(globalCss)
   ]
 ];

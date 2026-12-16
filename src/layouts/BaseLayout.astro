@@ -104,6 +104,8 @@ const pageRevealScript =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The cross-document view-transition opt-in is inline: Chromium decides a new page's opt-in before external stylesheets apply, so in the shared CSS it drops transitions at random. -->
+    <style is:inline>@view-transition{navigation:auto}</style>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
@@ -691,8 +693,8 @@ const pageRevealScript =
       .reveal-delay-2 { animation-delay: 180ms; }
       @keyframes reveal-up { from { transform: translateY(18px); } to { transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { animation: none; } .theme-knob { transition: none; } }
-      /* Cross-document View Transitions (DESIGN.md 6.5). Leaving the gateway irises open; everything else crossfades. */
-      @view-transition { navigation: auto; }
+      /* Cross-document View Transitions (DESIGN.md 6.5). Leaving the gateway irises open; everything else crossfades.
+         The @view-transition opt-in itself is inline at the top of <head> (see there). */
       ::view-transition-old(root),
       ::view-transition-new(root) { animation-duration: var(--dur-fade); }
       html:active-view-transition-type(portal)::view-transition-old(root) { animation: none; }
