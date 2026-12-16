@@ -3,35 +3,17 @@
 // `pnpm check:portal`. It serves dist/ on a local port and drives Chromium through Playwright.
 // Headless Chromium renders WebGL2 on SwiftShader, a software renderer, so the engine only runs
 // on pages opened with ?gl=force; timings there are relative, never real-GPU numbers.
-import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
-import { extname, join, resolve, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { loadPlaywright, resolveAxe } from './lib/harness.mjs';
+import { serveDist } from './lib/serve-dist.mjs';
 
-const require = createRequire(import.meta.url);
 const distDir = resolve(process.cwd(), 'dist');
 
-function npmGlobalRoot() {
-  try {
-    return execSync('npm root -g', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  } catch {
-    return '';
-  }
-}
+// Playwright comes from the repo's devDependency (pinned to the CI version), else a global install.
+const playwright = loadPlaywright();
 
-function resolveFrom(name, paths) {
-  try {
-    return require.resolve(name, { paths });
-  } catch {
-    return null;
-  }
-}
-
-const globalRoot = npmGlobalRoot();
-const playwrightPath = resolveFrom('playwright', [globalRoot]);
-
-if (!playwrightPath) {
+if (!playwright) {
   console.log('SKIP check-portal: playwright not found');
   process.exit(0);
 }
@@ -41,21 +23,7 @@ if (!existsSync(resolve(distDir, 'index.html'))) {
   process.exit(1);
 }
 
-const { chromium } = require(playwrightPath);
-
-// axe-core is not a dependency of this repo. Use a global install if there is one, else the copy
-// Lighthouse (a devDependency) already brings with it; skip the accessibility check otherwise.
-function resolveAxe() {
-  const global = resolveFrom('axe-core/axe.min.js', [globalRoot]);
-  if (global) return global;
-  const lighthouse = resolve(process.cwd(), 'node_modules', 'lighthouse');
-  if (!existsSync(lighthouse)) return null;
-  try {
-    return createRequire(join(realpathSync(lighthouse), 'package.json')).resolve('axe-core/axe.min.js');
-  } catch {
-    return null;
-  }
-}
+const { chromium } = playwright;
 
 // --- Expected values -------------------------------------------------------------------------
 
@@ -69,62 +37,20 @@ const HUB_ORACLE_1440 = {
 // The gateway ring at 1440x900 (p = 0): centre and outer radius.
 const RING_1440 = { x: 975.5, y: 418.1, r: 209.2 };
 // document.scripts.length after load on the pre-redesign build (commit 89bcaa1). /writing/ is
-// measured against the old home page, which it replaces.
+// measured against the old home page, which it replaces, plus the two scripts Boundary II adds
+// there: the realm boot module and the inline handoff script (DESIGN-2.md F17).
 const SCRIPT_BASELINE = {
-  '/writing/': 12,
+  '/writing/': 14,
   '/posts/improving-your-visual-review-with-percy/': 12,
 };
+// Pages that must create no WebGL context. /writing/ carries the realm world since Boundary II
+// (DESIGN-2.md 2.3 amendment 2); every post stays zero-WebGL (check-world AT-4 covers all of them).
+const ZERO_WEBGL = new Set(['/posts/improving-your-visual-review-with-percy/']);
 const TRIPWIRE_MS = 25;
 const PROJECTION_TOLERANCE_PX = 2;
 const HUE_TOLERANCE_DEG = 12;
 
 const newestEssay = JSON.parse(readFileSync(resolve(distDir, 'post-search.json'), 'utf8')).posts[0];
-
-// --- Static server over dist/ ----------------------------------------------------------------
-
-const CONTENT_TYPES = {
-  '.css': 'text/css; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.ico': 'image/x-icon',
-  '.jpeg': 'image/jpeg',
-  '.jpg': 'image/jpeg',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.txt': 'text/plain; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.webp': 'image/webp',
-  '.xml': 'application/xml; charset=utf-8',
-};
-
-function serveDist() {
-  const server = createServer((request, response) => {
-    let path;
-    try {
-      path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-    } catch {
-      response.writeHead(400).end();
-      return;
-    }
-    let file = resolve(distDir, `.${path}`);
-    if (file !== distDir && !file.startsWith(distDir + sep)) {
-      response.writeHead(403).end();
-      return;
-    }
-    if (existsSync(file) && statSync(file).isDirectory()) file = resolve(file, 'index.html');
-    if (!existsSync(file)) {
-      response.writeHead(404, { 'Content-Type': CONTENT_TYPES['.html'] });
-      response.end(readFileSync(resolve(distDir, '404.html')));
-      return;
-    }
-    response.writeHead(200, { 'Content-Type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream' });
-    response.end(readFileSync(file));
-  });
-
-  return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)));
-}
 
 // --- Page instrumentation (runs in the page before any of its scripts) ------------------------
 
@@ -210,8 +136,10 @@ async function attempt(name, body) {
 
 // --- Browser helpers -------------------------------------------------------------------------
 
-const server = await serveDist();
-const origin = `http://127.0.0.1:${server.address().port}`;
+// The shared server (scripts/lib/serve-dist.mjs): port 0, public/_headers applied, 404.html for
+// unknown paths.
+const server = await serveDist({ distDir });
+const origin = server.origin;
 const browser = await chromium.launch();
 
 async function openPage({ width = 1440, height = 900, theme, javaScriptEnabled = true, reducedMotion } = {}) {
@@ -268,7 +196,7 @@ function waitForState(page, states, timeout = 180_000) {
   );
 }
 
-// Canvas pixels at CSS coordinates, read from the default framebuffer (?gl=force keeps it).
+// Canvas pixels at CSS coordinates, read from the default framebuffer (?gl=force,read keeps it).
 function readCanvas(page, points) {
   return page.evaluate((cssPoints) => {
     const canvas = document.querySelector('canvas[data-engine]');
@@ -480,7 +408,8 @@ await attempt('3 Default load: static with software-renderer, page usable', asyn
 
 await attempt('4 Forced engine at 1440x900', async () => {
   const { page, context, errors } = await openPage({ theme: 'dark' });
-  await page.goto(`${origin}/?gl=force`);
+  // `read` keeps the default framebuffer readable (DESIGN-2.md F16f): this check reads pixels.
+  await page.goto(`${origin}/?gl=force,read`);
   await waitForEvent(page, 'portal:firstframe');
   await waitForState(page, ['live'], 10_000);
   const live = await worldData(page);
@@ -636,16 +565,17 @@ await attempt('6 Keyboard: skip link, Enter, newest essay; Enter jumps without a
 // --- 7. Reading pages carry no WebGL and no extra scripts ------------------------------------
 
 for (const [path, baseline] of Object.entries(SCRIPT_BASELINE)) {
-  await attempt(`7 ${path}: zero WebGL contexts, scripts <= ${baseline}`, async () => {
+  const zero = ZERO_WEBGL.has(path);
+  await attempt(`7 ${path}: ${zero ? 'zero WebGL contexts, ' : ''}scripts <= ${baseline}`, async () => {
     const { page, context, errors } = await openPage();
     await page.goto(`${origin}${path}`, { waitUntil: 'load' });
     await page.waitForTimeout(2500);
     const scripts = await page.evaluate(() => document.scripts.length);
     const { contexts } = await probe(page);
     check(
-      `7 ${path}: zero WebGL contexts, scripts <= today's`,
-      contexts === 0 && scripts <= baseline && errors.length === 0,
-      `WebGL contexts=${contexts}; <script> elements=${scripts} (pre-redesign ${baseline}); page errors=${errors.length}`
+      `7 ${path}: ${zero ? 'zero WebGL contexts, ' : ''}scripts <= today's`,
+      (!zero || contexts === 0) && scripts <= baseline && errors.length === 0,
+      `WebGL contexts=${contexts}${zero ? '' : ' (not gated)'}; <script> elements=${scripts} (baseline ${baseline}); page errors=${errors.length}`
     );
     await context.close();
   });
@@ -868,7 +798,7 @@ for (const { label, width, height, query, live } of [
 }
 
 await browser.close();
-server.close();
+await server.close();
 
 const failed = results.filter((result) => result.status === 'FAIL');
 const skipped = results.filter((result) => result.status === 'SKIP');
