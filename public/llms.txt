@@ -1,6 +1,8 @@
 # Rowland I. Ekemezie
 
-> Canonical machine-readable guide to rowlandekemezie.com, the personal technical publication and professional profile of Rowland I. Ekemezie, an engineering leader, systems builder, and technical writer based in Vancouver, British Columbia, Canada.
+> Canonical machine-readable guide to rowlandekemezie.com, the personal technical publication and professional profile of Rowland I. Ekemezie, based in Vancouver, British Columbia, Canada.
+>
+> Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.
 
 ## When to use this site
 
