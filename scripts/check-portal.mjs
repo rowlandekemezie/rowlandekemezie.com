@@ -662,6 +662,9 @@ await attempt(`8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms`,
     window.__portalProbe.timing = true;
     window.__portalProbe.frames = [];
   });
+  // The tripwire times frames at arbitrary points of the crossing, where the page never rests
+  // (check 11): snapping would pull every step back to the gateway.
+  await page.evaluate(() => document.documentElement.style.setProperty('scroll-snap-type', 'none'));
   for (let step = 1; step <= 12; step += 1) {
     const from = await eventCount(page);
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), step * 6);
@@ -757,6 +760,112 @@ await attempt('10 Every cross-page navigation keeps its view transition', async 
   );
   await context.close();
 });
+
+// 11. Rest positions. The crossing is a move, not a place: a scroll that stopped part-way left the
+// camera in the membrane's even field with the gateway half gone and "Inside" alone over it. The
+// page may come to rest only at the gateway or the hub, the engine is never in 'crossing' at rest,
+// and below the hub the reading surface still scrolls freely down to the footer.
+const settle = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let last = -1;
+        let still = 0;
+        const started = performance.now();
+        const poll = () => {
+          still = Math.abs(scrollY - last) < 0.5 ? still + 1 : 0;
+          last = scrollY;
+          if (still >= 6 || performance.now() - started > 10_000) resolve(Math.round(scrollY));
+          else setTimeout(poll, 100);
+        };
+        poll();
+      })
+  );
+
+for (const { label, width, height, query, live } of [
+  { label: '1440x900 live', width: 1440, height: 900, query: '?gl=force', live: true },
+  { label: '390x844 poster', width: 390, height: 844, query: '', live: false },
+]) {
+  const name = `11 Rest positions (${label}): only the gateway or the hub; free below the hub`;
+  await attempt(name, async () => {
+    const { page, context, errors } = await openPage({ width, height, theme: 'dark' });
+    await page.goto(`${origin}/${query}`);
+    await page.waitForFunction((want) => document.querySelector('[data-world]').dataset.portalState === want, live ? 'live' : 'static', { timeout: 180_000 });
+    const hub = await page.evaluate(() => Math.round(document.querySelector('#realms').getBoundingClientRect().top + scrollY));
+    const top = async () => {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      return settle(page);
+    };
+    await page.mouse.move(width / 2, height / 2);
+    const rests = [];
+    // In the live run the engine must agree with where the page rests: outside at the gateway,
+    // hub at the hub, never crossing. It follows scroll on a spring, so give it time. Below the
+    // hub the stage can be off-screen, where the engine sleeps (DESIGN.md 5.9) and does not update.
+    const phases = [];
+    const phaseAt = async (how, y) => {
+      if (!live || y > hub + 1) return;
+      const want = y <= 1 ? 'outside' : 'hub';
+      await page
+        .waitForFunction((expected) => document.querySelector('[data-world]').dataset.portalPhase === expected, want, { timeout: 30_000 })
+        .catch(() => {});
+      const got = await page.evaluate(() => document.querySelector('[data-world]').dataset.portalPhase);
+      if (got !== want) phases.push(`${how}: ${got} at ${y}px`);
+    };
+    const rest = async (how) => {
+      const y = await settle(page);
+      rests.push([how, y]);
+      await phaseAt(how, y);
+      return y;
+    };
+    // Wheel gestures of every size through the crossing, from the gateway down and from the hub up.
+    for (const delta of [60, 150, 0.3 * hub, 0.5 * hub, 0.7 * hub, hub - 40]) {
+      await top();
+      await page.mouse.wheel(0, Math.round(delta));
+      await rest(`down ${Math.round(delta)}`);
+    }
+    for (const delta of [60, 0.5 * hub, hub - 40]) {
+      await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), hub);
+      await settle(page);
+      await page.mouse.wheel(0, -Math.round(delta));
+      await rest(`up ${Math.round(delta)}`);
+    }
+    await top();
+    await page.keyboard.press('PageDown');
+    await rest('PageDown');
+    // One long gesture through the whole crossing, from above and from below, does not rest inside
+    // it either. Where it rests beyond the crossing is reported, not required: the hub carries
+    // scroll-snap-stop: always, but one synthetic wheel event is not a fling, and Chromium resolves
+    // it as an end position, which that property does not govern.
+    await top();
+    await page.mouse.wheel(0, 2 * hub);
+    const longDown = await settle(page);
+    await phaseAt('long down', longDown);
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await settle(page);
+    await page.mouse.wheel(0, -4 * hub);
+    const longUp = await settle(page);
+    await phaseAt('long up', longUp);
+    const stray = rests.filter(([, y]) => Math.abs(y) > 1 && Math.abs(y - hub) > 1);
+    // Below the hub: a short wheel stays where it stops, and the end of the page is reachable.
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), hub);
+    await settle(page);
+    await page.mouse.wheel(0, 260);
+    const reading = await settle(page);
+    await page.keyboard.press('End');
+    const end = await settle(page);
+    const max = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight));
+    check(
+      name,
+      stray.length === 0 && phases.length === 0 && [longDown, longUp].every((y) => y <= 1 || y >= hub - 1) &&
+        reading > hub + 100 && Math.abs(end - max) <= 1 && errors.length === 0,
+      `hub at ${hub}px; rests ${rests.map(([how, y]) => `${how}->${y}`).join(', ')}; ` +
+        `one ${2 * hub}px gesture down rests at ${longDown}, one ${4 * hub}px gesture up from the end at ${longUp}; ` +
+        `${live ? `engine phase matched every rest${phases.length ? ` except ${phases.join(', ')}` : ''}` : 'poster, no engine phase'}; wheel 260 below the hub rests at ${reading} (free if > ${hub + 100}); ` +
+        `End rests at ${end} of ${max}; page errors=${errors.length}`
+    );
+    await context.close();
+  });
+}
 
 await browser.close();
 server.close();
