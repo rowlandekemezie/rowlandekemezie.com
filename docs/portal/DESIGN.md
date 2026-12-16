@@ -2,6 +2,8 @@
 
 Status: final spec for the five parallel builders. This is the only document you need. If this spec and your instinct disagree, follow the spec. If the spec and the codebase disagree, stop and report it rather than guessing.
 
+**Amended by Boundary II.** `docs/portal/DESIGN-2.md` builds on this document and stays subordinate to it except where its §2.3 amends it. The eight amendments are written into the sections they change below, each marked "Amended (DESIGN-2.md §2.3 n)": 4.5 realm clicks, 6 realm pages, 6.5 view transitions, 5.2 types, 5.8 budgets, 5.11 events, 10 out of scope and the caption format (5.7). Owner questions Q1 and Q2 in DESIGN-2.md §13 confirm amendments 1 and 2.
+
 Branch: `claude/keen-lovelace-lc32r9`. Stack: Astro 7.4, pnpm 10, Node 22, Cloudflare Pages. Do not run `pnpm install`, do not add dependencies, do not commit or push.
 
 ## 0. Ground rules for every builder
@@ -567,7 +569,7 @@ There is no timed entry animation, no stored "entered" flag and no replay.
 | Mouse or trackpad move over the world (`pointer: fine` only) | none | parallax ≤ 3° yaw/pitch (spring), and analytic picking (5.6). A hit sets `data-portal-hover` and `cursor: pointer` |
 | Plain primary click on empty world area | none | if picking hits a realm, `link.click()`. If it hits the ring while `outside`, `enterLink.click()`. Ignore clicks whose target is inside `a, button, input, summary, [tabindex]` |
 | Cmd/Ctrl/Shift/middle-click, long-press | native on the real links | native on the real links. Canvas picking ignores modified clicks |
-| Click on a realm link (unmodified, primary) | native navigation | native navigation (never `preventDefault`) plus `engine.depart(id)` |
+| Click on a realm link (unmodified, primary) | native navigation | native navigation (never `preventDefault`) plus `engine.depart(id)`. **Amended (DESIGN-2.md §2.3 1):** a plain primary click or Enter while live in the hub phase, with motion allowed, is held for the 420 ms flight (DESIGN-2.md F1), with a 900 ms fallback that navigates anyway; every other case (modified or auxiliary clicks, touch long-press, reduced motion, any phase but `hub`, any state but `live`) stays native |
 | Touch on the scene | none | none: no picking and no parallax on coarse pointers. Tap the plaques |
 | Tilt, pinch, audio, single-key shortcuts | none | none |
 | `Still image` button | toggles; see below this table | toggles; see below this table |
@@ -663,10 +665,14 @@ export interface MountOptions {
   force: boolean;                 // ?gl=force: allow a software renderer, skip the deviceMemory gate
   onFirstFrame(): void;           // boot sets data-portal-state="live"
   onFallback(reason: FallbackReason): void; // boot sets static + reason, removes the canvas
+  // Amended (DESIGN-2.md §2.3 4): FallbackReason is unchanged; MountOptions gains
+  view?: 'writing' | 'projects';  // realm column or band (DESIGN-2.md F1, F2)
+  fixedAim?: boolean;             // ?gl=force,fixed or aim=X:Y: the camera aim is pinned
+  read?: boolean;                 // ?gl=force,read: preserveDrawingBuffer (DESIGN-2.md F16f)
 }
 export interface PortalHandle {
   focus(id: RealmId | null): void;  // re-aim the camera and highlight; null clears
-  depart(id: RealmId): void;        // 350 ms push toward the object; never blocks navigation
+  depart(id: RealmId): void;        // 350 ms push toward the object; never blocks navigation (kept for the native path, DESIGN-2.md §2.3 4)
   pause(): void;
   resume(): void;
   destroy(): void;                  // releases GL, removes listeners and the canvas
@@ -838,7 +844,7 @@ In the table, the gateway columns use K0 and the hub columns use K2, with no par
    - Tone map **luminance only** with ACES (Narkowicz), `col *= aces(L)/max(L, 1e-4)`, so the umber hue survives.
    - Apply the sRGB gamma, a vignette `0.35 + 0.65·(16·x·y·(1−x)·(1−y))^0.18`, and an interleaved-gradient-noise dither of ±0.5/255.
    - Write to the default framebuffer at canvas size.
-4. **Converge, then sleep.** Any change to the camera, hover, cut, palette, size or scale resets k to 0. When k + 1 reaches the tier's target N, emit `portal:converged`, set the caption to `{Tier} · N/N samples`, and stop scheduling rAF. A wake event schedules a single rAF.
+4. **Converge, then sleep.** Any change to the camera, hover, cut, palette, size or scale resets k to 0. When k + 1 reaches the tier's target N, emit `portal:converged`, set the caption to `{Tier} · N/N samples`, and stop scheduling rAF. A wake event schedules a single rAF. **Amended (DESIGN-2.md §2.3 8):** the caption format becomes `{Tier} · {k}/{N} samples · {W}×{H}`, plus ` · {Pass}` when a render pass other than Combined is shown (DESIGN-2.md F5, F6).
 
    **Wake events:** scroll, `pointermove` (fine pointer), `focusin`, `focusout`, `pointerover`, `pointerout` on a realm link, resize, theme change, `visibilitychange` to visible, `pageshow`.
 
@@ -917,6 +923,8 @@ export class QualityController {
 
 ### 5.8 Budgets
 
+**Amended (DESIGN-2.md §2.3 5).** The budgets for Boundary II are DESIGN-2.md §11, enforced by `verify:launch-gates` and mirrored in `docs/launch-gates.md`: among them the engine graph rises to 21,504 B and a new engine-core gate of 17,408 B keeps the lazy split honest. The table below is the first release's.
+
 | Item | Budget |
 |---|---|
 | The page-level portal chunk: the module containing `'rowland-portal-boot'`. Vite bundles `boot.ts`, `gateway-controls.ts` and the preload helper into it (gzip −9) | **≤ 1,800 B hard gate**. Shares: boot ≤ 1,200, gateway-controls ≤ 500 |
@@ -985,6 +993,15 @@ Boot never imports the engine statically, so post pages never reference the engi
 | `portal:firstframe` | none |
 | `portal:converged` | `{ samples: number, tier: Tier }` |
 
+**Amended (DESIGN-2.md §2.3 6).** Two events join the table:
+
+| Event | Detail |
+|---|---|
+| `portal:refine` | `{ state: 'start' \| 'sample' \| 'done', samples, width, height, tiles }`, dispatched by the engine during rest refinement (DESIGN-2.md F5) |
+| `portal:shading` | `{ pass: PassName }`, dispatched by `gateway-controls.ts` and consumed by the engine (DESIGN-2.md F6) |
+
+`portal:converged` keeps its shape and now fires when the rest image reaches N/N samples.
+
 Performance marks: `portal:import`, `portal:first-frame`, `portal:converged` (first time only). These events are for tests and for GATEWAY's optional CSS hooks. There are no other cross-module channels.
 
 ### 5.12 Headless verification (dev only, not part of `verify:all`)
@@ -1003,6 +1020,8 @@ Performance marks: `portal:import`, `portal:first-frame`, `portal:converged` (fi
 ## 6. Realm pages
 
 All realm pages are reading surfaces:
+
+**Amended (DESIGN-2.md §2.3 2).** `/writing/` and `/projects/` carry the world in a column (wide) or a band (narrow) beside or above the list, never beside essay text; after idle it converges and sleeps, under the same gates as `/`. Posts, About, Contact, the taxonomies and the 404 stay WebGL-free. The two bullets below now apply to every realm page except that world.
 
 - no WebGL
 - no new client JS beyond what each page loads today
@@ -1140,7 +1159,9 @@ html:active-view-transition-type(portal)::view-transition-new(root) {
 }
 ```
 
-The inline head script, ≤ 200 B minified and placed right after the theme init script:
+**Amended (DESIGN-2.md §2.3 3).** New view-transition types `flight`, `iris-at` and `ring` (DESIGN-2.md F1, F3); the head script grows from ≤ 200 B to ≤ 700 B raw minified, gated by `verify:launch-gates` (`rawBudgetBytes.headVtScript`).
+
+The inline head script, ≤ 200 B minified and placed right after the theme init script (first release):
 
 ```js
 addEventListener('pagereveal',e=>{try{const f=navigation.activation.from;if(e.viewTransition&&f&&new URL(f.url).pathname==='/')e.viewTransition.types.add('portal')}catch{}})
@@ -1560,12 +1581,12 @@ Done means:
 ## 10. Out of scope (this release)
 
 - Markdown alternates for `/writing/` and `/projects/`, and any change to `NEGOTIATED_PATH` or the `Vary` rules.
-- Prerendering through Speculation Rules (prefetch only). Cloudflare beacon double counting on prerendered pages and the worker's `Sec-Purpose` handling are untested.
+- Prerendering through Speculation Rules (prefetch only). Cloudflare beacon double counting on prerendered pages and the worker's `Sec-Purpose` handling are untested. **Amended (DESIGN-2.md §2.3 7):** prerender stays out of scope in Boundary II too (owner Q16).
 - A reduced-motion opt-in "render a still frame" button (the engine is never requested under reduced motion).
 - Any audio, gyroscope or tilt input, multiplayer, or avatar-in-3D (pending owner consent).
 - WebGPU, three.js, Blender asset exports, GLB/HDRI/texture files, webfonts.
 - A service worker or Cache Storage for engine assets. `pwa-cache-reset.js` wipes all caches and workers on every page.
-- Enforcing the CSP (it stays report-only), and any `_headers` change.
+- Enforcing the CSP (it stays report-only), and any `_headers` change. (Boundary II enforces it: DESIGN-2.md F16a, AT-77.)
 - New copy beyond section 1: role, outcomes, numbers, testimonials, client names.
 - Changing `content/**`, essay prose, the reading-state storage format, the subscribe flow or the theme toggle contract.
 - Moving the post scroll model to a custom container, or adding smooth-scroll libraries.
@@ -1594,3 +1615,5 @@ Deviations from the sections above that were made during verification, with the 
 - **6.2 `/projects/`.** The meta description no longer claims an essay series about the projects; it lists the three projects only.
 - **6.3 `/about/`.** The avatar goes through `astro:assets` as a 264px WebP (2× its 132px display size).
 - **9.2 CSS budgets.** `verify:launch-gates` also gates render-blocking CSS on `/` (10,240 bytes gzip -9) and the shared BaseLayout stylesheet (6,200 bytes); see `docs/launch-gates.md`.
+- **5.12 and 9.3 harness (Boundary II, DESIGN-2.md F17).** `check:portal` now uses the shared harness: `scripts/lib/serve-dist.mjs` serves `dist/` (port 0, `public/_headers` applied, gzip -9, 404.html with status 404, a stubbed `POST /api/subscribe`) and `scripts/lib/harness.mjs` resolves Playwright from the repo first. Playwright is a devDependency pinned to exactly `1.63.0`, the version of the global install, so the browsers in `/opt/pw-browsers` and CI's `playwright install` match. Its two expectation changes are the ones DESIGN-2.md F17 names: the `/writing/` script baseline is 14 (the realm boot module and the inline handoff script), and `/writing/` left check 7's zero-WebGL list (posts stay zero-WebGL; `check:world` AT-4 covers every post). The forced-engine check opens `/?gl=force,read`, because without the `read` token the default framebuffer is no longer preserved (F16f) and the check reads canvas pixels.
+- **9.3 `check:world`.** `scripts/check-world.mjs` runs every browser acceptance test of DESIGN-2.md §10 for one engine (`--browser chromium|webkit|firefox`), phone variants included (`--phone` runs only those, `--desktop` only the others), with `--only`, `--skip`, `--json`, `--allow-red` and `BASE=<url>` (or `--base`) for a deployed preview. Firefox re-executes itself under `xvfb-run` when there is no display. The H3 console rule also counts one allowlisted message that DESIGN-2.md does not list: Chromium logs the 404 status of a deliberately missing document (`/no-such-page/`) as a console error; it is counted as `document-404`, only for that path and only when the message is about the document itself. Mobile WebKit has no wheel events, so in WebKit's phone variants a scripted `scrollBy` stands in for the wheel and scroll snap still decides where the page rests. Child scripts (the verify scripts, `check:portal`, Lighthouse) run in their own process group; a timeout or an interrupt stops the group, SIGINT first so Lighthouse can close the Chrome it launched.
