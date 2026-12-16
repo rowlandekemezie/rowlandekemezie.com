@@ -36,6 +36,12 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (t: numb
 
 // The motion tokens from DESIGN.md 2.2, for the moves the engine animates itself.
 export const easeCross = bezier(0.65, 0, 0.35, 1);
+// The camera path through the ring (scene.ts cameraAt). Approach speeds up into the membrane and
+// emerge leaves it at about the same speed, so the camera passes through the glass instead of
+// stopping in it: --ease-cross into a key at z = 0 and --ease-settle out of it both have zero
+// speed there, which held the frame on the even crossing field for a sixth of the scroll.
+export const easeApproach = bezier(0.55, 0, 0.8, 0.7);
+export const easeEmerge = bezier(0.05, 0.475, 0.1, 1);
 export const easeSettle = bezier(0.2, 0, 0, 1);
 export const easeDepart = bezier(0.4, 0, 1, 1);
 export const easeLight = bezier(0.16, 1, 0.3, 1);

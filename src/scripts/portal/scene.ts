@@ -1,7 +1,7 @@
 // The single source of truth for the scene (DESIGN.md 5.4 and 5.7): every number the
 // shader, the camera path, the label anchors and the picker agree on lives here. Pure; no DOM.
 import type { Camera, RealmId, SceneLayout, Tier, Vec3 } from './types';
-import { clamp, cross, easeCross, easeSettle, lerp, mix3, norm } from './math';
+import { clamp, cross, easeApproach, easeEmerge, lerp, mix3, norm } from './math';
 
 /** Focal constant of the fixed lens: 48.9° on the short axis, never animated. */
 export const FOCAL = 2.2;
@@ -68,14 +68,15 @@ export function layoutFor(width: number, height: number): SceneLayout {
 }
 
 /**
- * The camera path: K0 → K1 on --ease-cross, then K1 → K2 on --ease-settle. The portrait hub's
+ * The camera path: K0 → K1 on easeApproach, then K1 → K2 on easeEmerge (math.ts), so the camera
+ * is moving when it meets the membrane at K1 and the even field lasts a moment. The portrait hub's
  * lens shift is tuned for phones (aspect about 0.46); squarer portrait screens (tablets) have less
  * height for the same S = width, so it eases off toward 0.3 or the block leaves the top edge.
  */
 export function cameraAt(p: number, layout: SceneLayout): Camera {
   const [k0, k1, k2] = keys[layout.mode];
   const t = clamp(p, 0, 1);
-  const [a, b, e] = t <= CROSS_AT ? [k0, k1, easeCross(t / CROSS_AT)] : [k1, k2, easeSettle((t - CROSS_AT) / (1 - CROSS_AT))];
+  const [a, b, e] = t <= CROSS_AT ? [k0, k1, easeApproach(t / CROSS_AT)] : [k1, k2, easeEmerge((t - CROSS_AT) / (1 - CROSS_AT))];
   const hubShift = b === k2 && layout.mode === 'portrait' ? lerp(0.6, 0.3, clamp((layout.aspect - 0.5) / 0.3, 0, 1)) : b.shift[1];
   return {
     pos: mix3(a.pos, b.pos, e),

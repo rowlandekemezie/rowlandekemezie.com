@@ -14,6 +14,27 @@
   color: var(--world-text);
 }
 
+/* ---- Rest positions: the gateway or the hub, never between --------------------------------- */
+
+/* The crossing is a move, not a place. A scroll that stops part-way through it left the camera in
+   the membrane's even field, the gateway half gone and "Inside" alone over it; every frame between
+   the two is a frame in motion. So the page comes to rest only at the gateway or at the hub.
+   Below the hub the reading surface scrolls freely: the hub's snap area runs on past the end of
+   the page through its bottom scroll margin, and a snap area taller than the viewport makes every
+   position inside it a valid place to stop (CSS Scroll Snap 1, 6.3). A gateway that outgrows the
+   viewport (zoomed text, a short window) scrolls freely inside itself the same way. The hub is
+   where the crossing leads, so one long fling stops there rather than sailing on past it into
+   Latest writing (or, from below, straight back out through the ring). */
+:root:has(.world) { scroll-snap-type: y mandatory; }
+
+.gateway { scroll-snap-align: start; }
+
+.realms {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-bottom: 1000lvh;
+}
+
 /* ---- Stage: the sticky viewport the poster and the canvas share ---------------------------- */
 
 /* The stage keeps its full height in the flow and the gateway is pulled up over it. Sticky is

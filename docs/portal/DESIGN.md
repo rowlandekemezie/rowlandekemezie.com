@@ -550,6 +550,8 @@ The `.world` element carries these attributes:
 
 There is no timed entry animation, no stored "entered" flag and no replay.
 
+**Rest positions.** The crossing is a move, not a place. The page comes to rest only at the gateway (`p = 0`) or the hub (`p = 1`): the root has `scroll-snap-type: y mandatory`, `#gateway` and `#realms` snap to their start, and `#realms` has `scroll-snap-stop: always`. Below the hub the reading surface scrolls freely: `#realms` has `scroll-margin-bottom: 1000lvh`, so its snap area runs past the end of the page, and a snap area taller than the viewport makes every position inside it valid (CSS Scroll Snap 1, 6.3). A gateway taller than the viewport scrolls freely inside itself the same way. Before this, a scroll that stopped part-way left the camera in the membrane with the gateway half gone and "Inside" alone over the even field. `check:portal` 11 drives wheel gestures of every size and PageDown through the crossing and requires each to rest at 0 or at the hub.
+
 - **Returning visitors** start at the top like anyone else.
 - **Back from an essay:** bfcache restores the scroll position, so the camera is already in the hub.
 - **Reload with `#realms`:** native scroll lands in the hub.
@@ -767,8 +769,9 @@ Global inputs:
 
 **Path**
 
-- For `p ∈ [0, 0.55]`: `a = easeCross(p / 0.55)` (the `--ease-cross` bezier), and lerp K0 to K1.
-- For `p ∈ (0.55, 1]`: `b = easeSettle((p − 0.55) / 0.45)`, and lerp K1 to K2.
+- For `p ∈ [0, 0.55]`: `a = easeApproach(p / 0.55)`, `cubic-bezier(0.55, 0, 0.8, 0.7)`, and lerp K0 to K1.
+- For `p ∈ (0.55, 1]`: `b = easeEmerge((p − 0.55) / 0.45)`, `cubic-bezier(0.05, 0.475, 0.1, 1)`, and lerp K1 to K2.
+- The camera is moving when it meets the membrane: approach speeds up into K1 and emerge leaves it at nearly the same speed along z. The first build used `--ease-cross` into K1 and `--ease-settle` out of it, both with zero speed at K1, so the camera stopped in the plane z = 0 and the even crossing field filled the frame for 16% of the scroll in landscape (20% in portrait). Now it is 3% (6%).
 - Lerp `pos`, `target` and `shift` component-wise.
 
 **Modifiers**, applied in this order after the path:
