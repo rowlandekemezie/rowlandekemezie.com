@@ -1,5 +1,13 @@
 import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  chunksContaining,
+  distRelative,
+  fileGzipSize,
+  fullClosure,
+  pageJsGzip,
+  staticImports,
+} from './dist-modules.mjs';
 
 const distDir = resolve(process.cwd(), 'dist');
 
@@ -7,17 +15,30 @@ const routes = {
   about: 'about/index.html',
   home: 'index.html',
   percy: 'posts/improving-your-visual-review-with-percy/index.html',
+  projects: 'projects/index.html',
   searchCatalog: 'post-search.json',
   topThirty: 'posts/top-30-things-i-learnt-at-gitstart/index.html',
+  writing: 'writing/index.html',
 };
 
 const sizeBudgetBytes = {
   about: 17_000,
-  home: 31_000,
-  percy: 35_000,
+  // The gateway: the world is CSS and a lazily imported engine, so the HTML stays small.
+  home: 18_000,
+  percy: 34_000,
+  projects: 16_000,
   searchCatalog: 10_000,
   // Top 30's thirty items are h2 sections, so its table of contents lists all of them.
-  topThirty: 48_000,
+  topThirty: 47_000,
+  // The writing index inherits the old home page's budget.
+  writing: 31_000,
+};
+
+// gzip -9 budgets (docs/portal/DESIGN.md 5.8 and 9.2).
+const gzipBudgetBytes = {
+  homeJsBeforeIdle: 7_500,
+  portalPageChunk: 1_800,
+  portalEngineGraph: 14_336,
 };
 
 function readRoute(route) {
@@ -30,16 +51,48 @@ function routeSize(route) {
 
 const home = readRoute(routes.home);
 const about = readRoute(routes.about);
+const writing = readRoute(routes.writing);
+const projects = readRoute(routes.projects);
 const topThirty = readRoute(routes.topThirty);
 const percy = readRoute(routes.percy);
 
+// Home JS before idle: every first-party script the HTML references plus its static import
+// graph. The Cloudflare beacon is third-party, and the engine is only reachable through a
+// dynamic import(), so neither is counted.
+const homeJs = pageJsGzip(home, routes.home);
+const bootChunks = chunksContaining('rowland-portal-boot');
+const engineChunks = chunksContaining('rowland-portal-engine');
+const portalPageChunk = bootChunks.length === 1 ? fileGzipSize(bootChunks[0]) : Number.POSITIVE_INFINITY;
+// The engine graph is everything reachable only through import('./engine').
+const engineGraph = [...fullClosure(engineChunks)].filter((file) => !homeJs.files.has(file));
+const portalEngineGraph = engineGraph.reduce((total, file) => total + fileGzipSize(file), 0);
+
 const assertions = [
   ['Home HTML stays within the size budget', routeSize(routes.home) <= sizeBudgetBytes.home],
+  ['Writing HTML stays within the size budget', routeSize(routes.writing) <= sizeBudgetBytes.writing],
+  ['Projects HTML stays within the size budget', routeSize(routes.projects) <= sizeBudgetBytes.projects],
   ['About HTML stays within the size budget', routeSize(routes.about) <= sizeBudgetBytes.about],
   ['Post search catalog stays within the size budget', routeSize(routes.searchCatalog) <= sizeBudgetBytes.searchCatalog],
   ['Top 30 article HTML stays within the size budget', routeSize(routes.topThirty) <= sizeBudgetBytes.topThirty],
   ['Percy article HTML stays within the size budget', routeSize(routes.percy) <= sizeBudgetBytes.percy],
+  ['Home JS before idle stays within the gzip budget', homeJs.total <= gzipBudgetBytes.homeJsBeforeIdle],
+  ['Exactly one chunk carries the portal boot marker', bootChunks.length === 1],
+  ['Exactly one chunk carries the portal engine marker', engineChunks.length === 1],
+  [
+    'Home loads the portal boot chunk before idle',
+    bootChunks.length === 1 && homeJs.files.has(bootChunks[0]),
+  ],
+  [
+    'Portal engine loads only through a dynamic import',
+    engineChunks.length > 0 &&
+      engineChunks.every((file) => !homeJs.files.has(file)) &&
+      bootChunks.every((file) => !staticImports(file).some((target) => engineChunks.includes(target))),
+  ],
+  ['Portal page chunk stays within the gzip budget', portalPageChunk <= gzipBudgetBytes.portalPageChunk],
+  ['Portal engine graph stays within the gzip budget', portalEngineGraph <= gzipBudgetBytes.portalEngineGraph],
   ['Home emits a canonical URL', home.includes('<link rel="canonical" href="https://rowlandekemezie.com/">')],
+  ['Writing index emits a canonical URL', writing.includes('<link rel="canonical" href="https://rowlandekemezie.com/writing/">')],
+  ['Projects page emits a canonical URL', projects.includes('<link rel="canonical" href="https://rowlandekemezie.com/projects/">')],
   ['About page emits a canonical URL', about.includes('<link rel="canonical" href="https://rowlandekemezie.com/about/">')],
   ['Top 30 article emits article Open Graph type', topThirty.includes('<meta property="og:type" content="article">')],
   ['Top 30 article emits BlogPosting JSON-LD', topThirty.includes('"@type":"BlogPosting"')],
@@ -48,6 +101,23 @@ const assertions = [
   ['Percy article emits BlogPosting JSON-LD', percy.includes('"@type":"BlogPosting"')],
   ['Percy article emits a Twitter image', percy.includes('<meta name="twitter:image" content="https://rowlandekemezie.com/_astro/')],
 ];
+
+const sizes = Object.entries(routes)
+  .map(([name, route]) => `${name} ${routeSize(route)}/${sizeBudgetBytes[name]}`)
+  .join(', ');
+// The preload helper is a separate shared chunk that the boot chunk imports statically; it is
+// counted in the home JS figure, and reported here next to the boot chunk for reference.
+const helperShare = bootChunks.length === 1
+  ? staticImports(bootChunks[0]).reduce((total, file) => total + fileGzipSize(file), 0)
+  : 0;
+console.log(`Raw HTML bytes (actual/budget): ${sizes}.`);
+console.log(
+  `gzip -9 bytes: home JS before idle ${homeJs.total}/${gzipBudgetBytes.homeJsBeforeIdle} ` +
+    `(${[...homeJs.files].map(distRelative).join(', ')}); ` +
+    `portal page chunk ${portalPageChunk}/${gzipBudgetBytes.portalPageChunk} ` +
+    `(+${helperShare} in its static imports); ` +
+    `portal engine graph ${portalEngineGraph}/${gzipBudgetBytes.portalEngineGraph}.`
+);
 
 for (const [description, passed] of assertions) {
   if (!passed) {

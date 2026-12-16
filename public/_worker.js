@@ -25,7 +25,8 @@ const PROFILE = {
   resources: {
     website: 'https://rowlandekemezie.com/',
     about: 'https://rowlandekemezie.com/about/',
-    writing: 'https://rowlandekemezie.com/',
+    writing: 'https://rowlandekemezie.com/writing/',
+    projects: 'https://rowlandekemezie.com/projects/',
     series: 'https://rowlandekemezie.com/series/',
     developers: 'https://rowlandekemezie.com/developers/',
     openapi: 'https://rowlandekemezie.com/openapi.json',
@@ -96,7 +97,9 @@ The requested resource does not exist on rowlandekemezie.com.
 
 ## Where to look next
 
-- [Homepage and writing](https://rowlandekemezie.com/)
+- [Homepage](https://rowlandekemezie.com/)
+- [Writing](https://rowlandekemezie.com/writing/)
+- [Projects](https://rowlandekemezie.com/projects/)
 - [Sitemap](https://rowlandekemezie.com/sitemap.xml)
 - [llms.txt](https://rowlandekemezie.com/llms.txt)
 - [Developer resources](https://rowlandekemezie.com/developers/)
@@ -482,9 +485,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    // The archive now lives on the homepage, so old paginated URLs go there.
+    // The archive now lives at /writing/, so old paginated URLs go there.
     if (/^\/page\/\d+\/?$/.test(url.pathname)) {
-      url.pathname = '/';
+      url.pathname = '/writing/';
       return Response.redirect(url.toString(), 301);
     }
 

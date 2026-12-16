@@ -1,0 +1,857 @@
+/*
+ * The gateway world (docs/portal/DESIGN.md 4.2, 4.3). Portrait is the base; landscape starts at
+ * an aspect ratio of 6/5, the same threshold the engine's layoutFor() uses. Text over the scene
+ * sits on --world-plaque or the left scrim and never takes the accent colour (2.3).
+ */
+
+.world {
+  /* The left edge of the copy, the hub heading and the plaques. On wide screens it meets the
+     header's --page-width column so the brand, the name and "Inside" share one edge. */
+  --inset: var(--space-5);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  color: var(--world-text);
+}
+
+/* ---- Stage: the sticky viewport the poster and the canvas share ---------------------------- */
+
+.world-stage {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+  overflow: hidden;
+  background: var(--world-void);
+  /* The poster measures itself in the stage's own units, as the engine does (cqw, cqh). */
+  container-type: size;
+}
+
+/*
+ * The poster (4.3): pure CSS, no image request, matched to the engine's first frame so the
+ * 200 ms crossfade reads as the light coming on. Same five layers as the spec; the stops and
+ * mixes are measured from the rendered frame (radial profiles at 1440x900 and 390x844):
+ * the lit lip runs from 90.5% to 92-94% of the outer radius with dark brushed steel outside it, the
+ * horizon is a haze band rather than a step, and the shader's vignette is reproduced on top.
+ * Portrait camera K0 with S = the stage width; landscape below with S = the stage height.
+ */
+.world-poster {
+  --rx: 50cqw;
+  --ry: calc(50cqh - 9.38cqw);
+  --rr: 21.2cqw;
+  --hz: calc(50cqh - 14.15cqw);
+  --my: calc(50cqh + 35.56cqw);
+  /* Where the lit lip meets the steel: the portrait camera looks down at the ring, so less of
+     the lip's face shows. */
+  --lip-end: 92%;
+  /* The lip is the ring's inner face, seen slightly off-axis, so its centre sits a little off
+     the silhouette's: measured on the engine's first frame. */
+  --lip-dx: 0px;
+  --lip-dy: -0.34cqw;
+  /* Dark studio: the lip reads as the emissive core; the floor falls back to void. */
+  --lip: var(--world-emissive-core);
+  --lip-out: color-mix(in oklab, var(--lip) 65%, var(--world-emissive));
+  --lip-glow: color-mix(in oklab, var(--lip) 55%, transparent);
+  --lip-mirror: color-mix(in oklab, var(--lip) 40%, transparent);
+  --membrane: color-mix(in oklab, var(--world-glass) 60%, var(--world-haze));
+  --steel-lit: color-mix(in oklab, var(--world-steel) 35%, var(--world-void));
+  --floor-near: var(--world-floor);
+  --floor-far: var(--world-void);
+  position: absolute;
+  inset: 0;
+  background:
+    /* 2. Membrane: smoked glass over the lit set behind it. */
+    radial-gradient(
+      circle var(--rr) at var(--rx) var(--ry),
+      var(--membrane) 92%,
+      transparent 93%
+    ),
+    /* 3. Haze glow around the ring. */
+    radial-gradient(
+      circle calc(var(--rr) * 2.2) at var(--rx) var(--ry),
+      color-mix(in oklab, var(--lip) 10%, transparent),
+      transparent 70%
+    ),
+    /* 5. Ground: void above, the haze band at the horizon, the lit floor below. */
+    linear-gradient(
+      to bottom,
+      var(--world-void),
+      var(--world-haze) var(--hz),
+      var(--floor-near) calc(var(--hz) + 17cqh),
+      var(--floor-far)
+    );
+}
+
+/* White cyc: an overexposed lip rolls off toward the key light; the lit floor is bright. */
+:root:not([data-theme='dark']) .world-poster {
+  --lip: color-mix(in oklab, var(--world-emissive-core) 40%, var(--world-key));
+  --lip-out: var(--lip);
+  --steel-lit: color-mix(in oklab, var(--world-steel) 30%, var(--world-void));
+  --lip-glow: color-mix(in oklab, var(--lip) 15%, transparent);
+  --lip-mirror: color-mix(in oklab, var(--lip) 6%, transparent);
+  --membrane: color-mix(in oklab, var(--world-glass) 30%, var(--world-haze));
+  --floor-near: color-mix(in oklab, var(--world-key) 70%, var(--world-field));
+  --floor-far: var(--floor-near);
+}
+
+/* 1. The lip and 4. its reflection, on their own box so they alone warm up on load. */
+.world-poster::before,
+.world-poster::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.world-poster::before {
+  background: radial-gradient(
+    circle var(--rr) at calc(var(--rx) + var(--lip-dx)) calc(var(--ry) + var(--lip-dy)),
+    transparent 77%,
+    var(--lip-glow) 89%,
+    var(--lip) 90.5%,
+    var(--lip-out) var(--lip-end),
+    var(--steel-lit) calc(var(--lip-end) + 1.4%) 103%,
+    transparent 103%
+  ),
+  /* 4. The lip reflected in the glossy floor, blurred by its roughness. */
+  radial-gradient(
+    circle var(--rr) at var(--rx) var(--my),
+    transparent 82%,
+    var(--lip-mirror) 94%,
+    transparent 106%
+  );
+  /* The steel's outer edge stays on the projected ring itself, and the reflection dies away
+     down the floor as the engine's does (its brightness measured along the arc). */
+  mask-image:
+    radial-gradient(circle var(--rr) at var(--rx) var(--ry), #000 99%, transparent 100%),
+    linear-gradient(
+      to bottom,
+      transparent calc(var(--my) - 1.1 * var(--rr)),
+      #000 calc(var(--my) - 1.1 * var(--rr)) calc(var(--my) - 0.93 * var(--rr)),
+      rgb(0 0 0 / 0.64) calc(var(--my) - 0.71 * var(--rr)),
+      rgb(0 0 0 / 0.4) calc(var(--my) - 0.47 * var(--rr)),
+      rgb(0 0 0 / 0.16) var(--my),
+      rgb(0 0 0 / 0.06) calc(var(--my) + 0.47 * var(--rr))
+    );
+}
+
+/* The shader's vignette, 0.35 + 0.65 * (16xy(1-x)(1-y))^0.18, as two separable ramps. */
+.world-poster::after {
+  --v: rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.33) 0.5%, rgb(0 0 0 / 0.29) 1%, rgb(0 0 0 / 0.24) 2%,
+    rgb(0 0 0 / 0.17) 5%, rgb(0 0 0 / 0.11) 10%, rgb(0 0 0 / 0.05) 20%, rgb(0 0 0 / 0.02) 30%,
+    transparent 42% 58%, rgb(0 0 0 / 0.02) 70%, rgb(0 0 0 / 0.05) 80%, rgb(0 0 0 / 0.11) 90%,
+    rgb(0 0 0 / 0.17) 95%, rgb(0 0 0 / 0.24) 98%, rgb(0 0 0 / 0.29) 99%, rgb(0 0 0 / 0.33) 99.5%,
+    rgb(0 0 0 / 0.65);
+  background: linear-gradient(90deg, var(--v)), linear-gradient(var(--v));
+}
+
+/* The white cyc takes half the vignette, as the engine does (palette.ts VIGNETTE). */
+:root:not([data-theme='dark']) .world-poster::after { opacity: 0.5; }
+
+@container (min-aspect-ratio: 6/5) {
+  .world-poster {
+    --rx: calc(50cqw + 28.39cqh);
+    --ry: calc(50cqh - 3.54cqh);
+    --rr: 23.24cqh;
+    --hz: 50cqh;
+    --my: calc(50cqh + 49.68cqh);
+    --lip-end: 93.3%;
+    --lip-dx: 0.26cqh;
+    --lip-dy: 0px;
+  }
+}
+
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--dur-fade) linear;
+}
+
+.world[data-portal-state='live'] .world-canvas { opacity: 1; }
+
+.world-caption {
+  display: none;
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  margin: 0;
+  /* Text over the scene sits on a plaque (2.3): the vignette greys this corner in light. */
+  padding: 0.4em 0.6em;
+  border-radius: var(--radius-hair);
+  background: var(--world-plaque);
+  color: var(--world-muted);
+  font: var(--text-xs) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .world[data-portal-state='live'] .world-caption { display: block; }
+}
+
+/* ---- Gateway ------------------------------------------------------------------------------- */
+
+.gateway,
+.realms {
+  position: relative;
+  z-index: 1;
+}
+
+.gateway {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-5);
+  min-height: 100svh;
+  /* Room for the header over the world: at 40rem and below it stacks brand over nav and
+     stands about 108px tall, above that one 56px row. */
+  --head: 7.5rem;
+  padding: var(--head) var(--inset) var(--space-6);
+}
+
+.gateway-kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--world-muted);
+  font: 650 var(--text-sm) / var(--leading-ui) var(--font-sans);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* On narrow screens the kicker breaks after the dot, never before it. */
+.gateway-kicker span { white-space: nowrap; }
+
+#gateway-heading {
+  margin: 0;
+  color: var(--world-heading);
+  font: 500 min(var(--text-display), 13lvh) / var(--leading-display) var(--font-serif);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: normal;
+  view-transition-name: owner-name;
+}
+
+.gateway-lede {
+  max-width: 32ch;
+  margin: var(--space-4) 0 0;
+  color: var(--world-text);
+  font: var(--text-lg) / var(--leading-ui) var(--font-serif);
+  text-wrap: balance;
+}
+
+/* Centred under the ring: portrait ring centre 50lvh − 9.38vw, outer radius 21.2vw. */
+.gateway-motto {
+  position: absolute;
+  top: calc(50lvh + 11.82vw + var(--space-3));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--inset));
+  margin: 0;
+  color: var(--world-muted);
+  font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
+/* A soft scrim under the motto: in portrait it crosses the top of the floor reflection. */
+.gateway-motto::before {
+  position: absolute;
+  inset: -1em -1.5em;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--world-plaque) 55%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.gateway-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.gateway-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: var(--tap);
+  padding: 0 1.35rem 0 1.5rem;
+  border: 1px solid var(--world-emissive);
+  border-radius: var(--radius-pill);
+  color: var(--world-heading);
+  font: 600 var(--text-md) / 1 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-light),
+    box-shadow var(--dur-fast) var(--ease-light);
+}
+
+/* A down chevron: Enter goes through the ring, which is down the page. */
+.gateway-enter::after {
+  width: 0.4em;
+  height: 0.4em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  content: '';
+  transform: translateY(-0.14em) rotate(45deg);
+}
+
+/* Hovering Enter lights the ring (engine); hovering the ring lights Enter. */
+.gateway-enter:hover,
+.world[data-portal-hover='portal'] .gateway-enter {
+  background-color: color-mix(in oklab, var(--world-emissive) 16%, transparent);
+  box-shadow: 0 0 1.6rem color-mix(in oklab, var(--world-emissive) 32%, transparent);
+}
+
+.gateway-latest {
+  margin: 0;
+  color: var(--world-muted);
+  font: var(--text-sm) / var(--leading-ui) var(--font-sans);
+}
+
+.gateway-latest a {
+  color: var(--world-heading);
+  text-decoration: underline 1px var(--world-emissive);
+  text-underline-offset: 0.3em;
+}
+
+.gateway-still {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--world-line);
+  border-radius: var(--radius-pill);
+  background: var(--world-plaque);
+  color: var(--world-muted);
+  font: var(--text-xs) / 1 var(--font-mono);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-light), color var(--dur-fast) var(--ease-light);
+}
+
+/* Boot shows it only when the scene could run or a stored still can be undone. */
+.gateway-still[hidden] { display: none; }
+
+/* An open ring while the scene runs; filled while it holds a still. */
+.gateway-still::before {
+  width: 0.6em;
+  height: 0.6em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: '';
+}
+
+.gateway-still[aria-pressed='true']::before { background: currentColor; }
+
+.gateway-still:hover {
+  border-color: var(--world-emissive);
+  color: var(--world-heading);
+}
+
+/* Portrait: the name block at the top, the actions at the bottom, the ring band clear between. */
+.gateway-actions .gateway-latest { flex-basis: 100%; }
+
+/* Portrait scrim: the plaque falls off from the top and the foot of the gateway to nothing
+   across the ring (its centre at 50lvh - 9.38vw, its bottom at 50lvh + 11.82vw), so the copy
+   never sits on the bare scene or the light vignette, and there is no band edge to see. */
+.gateway::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    var(--world-plaque),
+    transparent calc(50lvh - 9.38vw),
+    transparent calc(50lvh + 11.82vw),
+    var(--world-plaque) calc(100% - 3rem)
+  );
+  content: '';
+  pointer-events: none;
+  /* Lets go at the foot of the gateway so the scene below has no edge. */
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+}
+
+/* Phones: kicker and name above the ring, the lede below it with the actions, like a poster.
+   The name block alone fits between the stacked header and the ring's top edge. */
+@media (width < 40rem) and (aspect-ratio < 6/5) {
+  .gateway {
+    grid-template-rows: auto auto 1fr auto auto;
+    align-content: stretch;
+    gap: 0;
+  }
+
+  .gateway-copy { display: contents; }
+  .gateway-lede { grid-row: 4; margin: 0 0 var(--space-5); }
+  .gateway-actions { grid-row: 5; }
+}
+
+/* Short phones put the ring's top arc behind the name; a void-coloured halo keeps it clean. */
+@media (width < 40rem) and (aspect-ratio < 6/5) and (height < 47rem) {
+  .gateway-kicker,
+  #gateway-heading { text-shadow: 0 0 0.6em var(--world-void), 0 0 0.2em var(--world-void); }
+}
+
+.gateway-actions .gateway-still {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* ---- Hub ----------------------------------------------------------------------------------- */
+
+.realms {
+  /* The hub objects project into the top band in portrait (4.6). */
+  padding: 46svh var(--inset) var(--space-7);
+}
+
+#realms-heading {
+  position: relative;
+  width: fit-content;
+  margin: 0 0 var(--space-5);
+  color: var(--world-heading);
+  font: 500 var(--text-h2) / var(--leading-heading) var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+/* "Inside" is text over the live scene too, so it gets its own soft scrim (2.3). */
+#realms-heading::before {
+  position: absolute;
+  inset: -2.5em -5em;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--world-plaque), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.realm-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.realm {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--world-line);
+  border-radius: var(--radius-hair);
+  background: var(--world-plaque);
+  transition:
+    border-color var(--dur-fast) var(--ease-light),
+    opacity var(--dur-reveal) var(--ease-settle);
+}
+
+.realm-link {
+  color: var(--world-heading);
+  font: 650 var(--text-sm) / var(--leading-ui) var(--font-sans);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* The whole plaque is the link's click and touch target. */
+.realm-link::after {
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-hair);
+  content: '';
+}
+
+/* Named morphs into the realm pages' headings (6.5). */
+[data-realm-link='writing'] { view-transition-name: realm-writing; }
+[data-realm-link='projects'] { view-transition-name: realm-projects; }
+
+.realm-intro {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--world-text);
+  font: var(--text-md) / var(--leading-ui) var(--font-serif);
+}
+
+.realm-state {
+  margin: 0;
+  color: var(--world-muted);
+  font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.realm:hover,
+.realm:focus-within,
+.world[data-portal-hover='writing'] [data-realm-plaque='writing'],
+.world[data-portal-hover='projects'] [data-realm-plaque='projects'],
+.world[data-portal-hover='about'] [data-realm-plaque='about'],
+.world[data-portal-hover='contact'] [data-realm-plaque='contact'] {
+  border-color: var(--world-emissive);
+}
+
+/* ---- Focus over the world: the halo keeps the outline legible against the emissive core ---- */
+
+.world :focus-visible {
+  outline: var(--focus-width) solid var(--world-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--world-focus-halo);
+}
+
+.world .realm-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.world .realm-link:focus-visible::after {
+  outline: var(--focus-width) solid var(--world-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--world-focus-halo);
+}
+
+/* ---- Landscape ----------------------------------------------------------------------------- */
+
+/* The header's own breakpoint is max-width: 40rem, so this starts just above it. */
+@media (width > 40rem) {
+  .world { --inset: var(--space-6); }
+  .gateway { --head: 5rem; }
+}
+
+@media (min-width: 64rem) {
+  .world { --inset: max(var(--space-8), (100% - var(--page-width)) / 2); }
+}
+
+@media (min-aspect-ratio: 6/5) {
+  .gateway {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100lvh;
+    padding: var(--head) var(--inset) calc(5rem + 6lvh);
+  }
+
+  /* The left scrim keeps the copy legible over the haze and the ring's glow. */
+  .gateway::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--world-plaque) 0 38%, transparent 62%);
+    content: '';
+    pointer-events: none;
+    /* Fades out below the actions so it never shows a hard edge on the way in. */
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+
+  /* The copy column stops short of the ring (its left edge is 50vw + 5.15lvh). */
+  .gateway-copy,
+  .gateway-actions {
+    max-width: min(40rem, 46vw, 50vw + 5.15lvh - var(--inset) - var(--space-5));
+  }
+
+  .gateway-lede { max-width: none; }
+
+  /* Under the ring: landscape ring centre x 50% + 28.39lvh, bottom edge at 69.7lvh. */
+  .gateway-motto {
+    top: 71lvh;
+    left: calc(50% + 28.39lvh);
+    max-width: calc(23.24lvh * 2.2);
+  }
+
+  .gateway-actions {
+    position: static;
+    margin-top: var(--space-6);
+  }
+
+  .gateway-actions .gateway-latest { flex-basis: auto; }
+
+  /* Bottom left of the first screen, like a viewport control. Out of the flow, so showing it
+     after boot moves nothing (CLS 0). */
+  .gateway-actions .gateway-still {
+    top: auto;
+    right: auto;
+    bottom: var(--space-5);
+    left: var(--inset);
+  }
+
+  .realms {
+    min-height: 100lvh;
+    padding: var(--space-8) var(--inset) var(--space-7);
+  }
+
+  /* Flow mode (poster, static, no JS): a 2 x 2 grid that stops short of the ring. */
+  .realm-list {
+    grid-template-columns: repeat(2, minmax(0, 17rem));
+    gap: var(--space-4);
+    max-width: min(52rem, 50vw + 5.15lvh - var(--inset) - var(--space-6));
+  }
+}
+
+/* ---- Tracked mode: the engine writes translate3d(); CSS aligns each plaque to its anchor ---- */
+
+/* The list stays where it is in the flow and the plaques position against .realms, whose
+   padding box is the engine's coordinate space. A list that jumped to inset: 0 would itself be
+   a layout shift whenever the page loads inside the hub (a reload, or Back without bfcache). */
+.world[data-portal-labels='tracked'] .realm-list {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* The blur keeps the scene out of the text: the about plaque hangs on the pendulum's thread, which
+   the 80% fill alone lets through as a line across the copy. The scene sleeps once it converges,
+   so the blur is composited only while the image accumulates. */
+.world[data-portal-labels='tracked'] .realm {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 17rem;
+  pointer-events: auto;
+  will-change: transform;
+  backdrop-filter: blur(8px);
+}
+
+/*
+ * Each plaque is a callout: a hairline leader ends in a pin on its object. Writing and projects
+ * hang above their anchors as specified, and so does about: its anchor is on the thread just
+ * above the bob, so the plaque hangs on the thread like a tag. To the bob's right it would leave
+ * the viewport (anchor x 1191 on 1440 x 900), and to its left it would cover the monolith
+ * wherever the scene compresses (1024 x 768, 1280 x 720). The floor ring sits low and right, so
+ * contact hangs to its left: the leader starts at the label line and ends on the ring's left
+ * rim, which the lens puts 16.8lvh left of and 4.33lvh above its anchor on the near rim.
+ */
+.world[data-portal-labels='tracked'] .realm {
+  --lead: 14px;
+  /* The middle of the label line: border, top padding, half a line of --text-sm. */
+  --label-mid: calc(1px + var(--space-3) + var(--text-sm) * var(--leading-ui) / 2);
+}
+
+.world[data-portal-labels='tracked'] [data-realm-plaque='writing'],
+.world[data-portal-labels='tracked'] [data-realm-plaque='projects'],
+.world[data-portal-labels='tracked'] [data-realm-plaque='about'] {
+  translate: -50% calc(-100% - var(--lead));
+}
+
+.world[data-portal-labels='tracked'] [data-realm-plaque='contact'] {
+  translate: calc(-100% - var(--lead) - 16.8lvh) calc(-1 * var(--label-mid) - 4.33lvh);
+}
+
+.world[data-portal-labels='tracked'] .realm::before,
+.world[data-portal-labels='tracked'] .realm::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+
+/* The leader. */
+.world[data-portal-labels='tracked'] .realm::before {
+  top: calc(100% + 1px);
+  left: 50%;
+  width: 1px;
+  height: var(--lead);
+  background: var(--world-line);
+  transition: background-color var(--dur-fast) var(--ease-light);
+}
+
+/* The pin. */
+.world[data-portal-labels='tracked'] .realm::after {
+  top: calc(100% + 1px + var(--lead));
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--world-emissive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--world-emissive) 22%, transparent);
+}
+
+.world[data-portal-labels='tracked'] [data-realm-plaque='contact']::before {
+  top: calc(var(--label-mid) - 1px);
+  left: calc(100% + 1px);
+  width: var(--lead);
+  height: 1px;
+}
+
+.world[data-portal-labels='tracked'] [data-realm-plaque='contact']::after {
+  top: calc(var(--label-mid) - 1px);
+  left: calc(100% + 1px + var(--lead));
+}
+
+.world[data-portal-labels='tracked'] .realm:is(:hover, :focus-within)::before,
+.world[data-portal-hover='writing'] [data-realm-plaque='writing']::before,
+.world[data-portal-hover='projects'] [data-realm-plaque='projects']::before,
+.world[data-portal-hover='about'] [data-realm-plaque='about']::before,
+.world[data-portal-hover='contact'] [data-realm-plaque='contact']::before {
+  background: var(--world-emissive);
+}
+
+/*
+ * Outside the hub the plaques are hidden at once, so the switch from the flow grid at boot never
+ * flashes them across the gateway; they fade in on arriving at the hub. They also collapse to
+ * scale 0, so that switch is not a layout shift: a box with no area has no impact region (CLS
+ * 0.064 at 1440 x 900 without it). Scale, not visibility, so the links stay in the tab order and
+ * a focused plaque still shows itself. The fade into the hub is an animation whose first frame
+ * is also scale 0: when the page loads inside the hub, the switch to tracked and the arrival in
+ * the hub land in the same frame, and the plaques must not be seen to jump (CLS 0.65 without it).
+ */
+.world[data-portal-labels='tracked'] .realm,
+.world[data-portal-labels='tracked']:not([data-portal-phase='hub']) .realm:focus-within {
+  transition:
+    border-color var(--dur-fast) var(--ease-light),
+    opacity var(--dur-reveal) var(--ease-settle);
+}
+
+.world[data-portal-labels='tracked'][data-portal-phase='hub'] .realm {
+  animation: plaque-in var(--dur-reveal) var(--ease-settle) backwards;
+}
+
+@keyframes plaque-in {
+  from { opacity: 0; scale: 0; }
+  1% { opacity: 0; scale: 1; }
+}
+
+.world[data-portal-labels='tracked']:not([data-portal-phase='hub']) .realm {
+  opacity: 0;
+  scale: 0;
+  pointer-events: none;
+  transition: border-color var(--dur-fast) var(--ease-light);
+}
+
+.world[data-portal-labels='tracked']:not([data-portal-phase='hub']) .realm:focus-within {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+
+/* ---- Latest writing: a reading surface below the world ------------------------------------- */
+
+.hub-latest {
+  position: relative;
+  width: var(--page-width);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: var(--space-8) 0 var(--space-7);
+}
+
+#latest-heading {
+  color: var(--heading);
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 500;
+}
+
+.latest-list {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The top rule lights from left to right on hover or focus, as PostCard's does on /writing/. */
+.latest-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 0 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
+  transition: background-size var(--dur-reveal) var(--ease-settle);
+}
+
+.latest-item:hover,
+.latest-item:focus-within {
+  background-size: 100% 1px, 100% 1px;
+}
+
+.latest-item a {
+  color: var(--heading);
+  font: 500 var(--text-lg) / 1.3 var(--font-serif);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.latest-item a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.latest-item:hover a,
+.latest-item a:focus-visible { color: var(--accent); }
+
+.latest-item a:focus-visible { outline: none; }
+
+.latest-item a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.latest-item time {
+  order: -1;
+  color: var(--muted);
+  font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.latest-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.latest-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: var(--tap);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 0.3em;
+}
+
+.latest-all::after {
+  width: 0.4em;
+  height: 0.4em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.latest-all:hover { color: var(--accent); }
+
+.latest-all:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 56rem) {
+  .hub-latest { width: min(calc(100vw - 1.5rem), 100%); }
+}
+
+@media (min-width: 56rem) {
+  .latest-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+/* ---- Motion ------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-poster::before { animation: world-lip-on 600ms var(--ease-light) both; }
+}
+
+@keyframes world-lip-on {
+  from { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm,
+  .gateway-enter,
+  .gateway-still,
+  .latest-item { transition: none; }
+}
