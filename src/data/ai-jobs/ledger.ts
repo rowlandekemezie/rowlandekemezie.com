@@ -27,7 +27,7 @@ export const kpis = [
   {
     label: 'Workers using AI daily',
     value: '16%',
-    text: 'of US employees used AI in their role every day in August 2026, up from 4% in mid-2024.',
+    text: 'of US employees used AI in their role every day in August 2026. In technology jobs it was 44%.',
     sources: ['gallup-ai-use'],
   },
 ];
@@ -122,10 +122,11 @@ export const advertisedPay: BarRow[] = [
 
 /* ---------- 03 Industries and adoption ---------- */
 
+// Ramp's monthly series, as embedded in its AI Index page (November 2026 edition).
 export const rampSeries: LineChartSpec = {
   kind: 'line',
   fmt: 'pct1',
-  label: 'Share of US businesses on Ramp paying for AI tools, July 2025 to November 2026',
+  label: 'Share of US businesses on Ramp paying for AI tools, July 2023 to November 2026',
   yMin: 0,
   yMax: 70,
   series: [
@@ -134,12 +135,46 @@ export const rampSeries: LineChartSpec = {
       label: 'Paying for AI',
       tone: 's1',
       points: [
-        { t: '2025-07', v: 43.3 },
-        { t: '2025-08', v: 44.5 },
-        { t: '2025-11', v: 45.0 },
-        { t: '2025-12', v: 46.6 },
-        { t: '2026-03', v: 50.4 },
-        { t: '2026-10', v: 56.8 },
+        { t: '2023-07', v: 24.5 },
+        { t: '2023-08', v: 25.3 },
+        { t: '2023-09', v: 26.4 },
+        { t: '2023-10', v: 27.1 },
+        { t: '2023-11', v: 28.0 },
+        { t: '2023-12', v: 29.3 },
+        { t: '2024-01', v: 30.2 },
+        { t: '2024-02', v: 30.5 },
+        { t: '2024-03', v: 31.0 },
+        { t: '2024-04', v: 30.6 },
+        { t: '2024-05', v: 31.0 },
+        { t: '2024-06', v: 31.2 },
+        { t: '2024-07', v: 31.7 },
+        { t: '2024-08', v: 31.9 },
+        { t: '2024-09', v: 32.8 },
+        { t: '2024-10', v: 33.4 },
+        { t: '2024-11', v: 34.0 },
+        { t: '2024-12', v: 34.4 },
+        { t: '2025-01', v: 35.4 },
+        { t: '2025-02', v: 36.5 },
+        { t: '2025-03', v: 37.4 },
+        { t: '2025-04', v: 38.9 },
+        { t: '2025-05', v: 40.2 },
+        { t: '2025-06', v: 41.1 },
+        { t: '2025-07', v: 42.4 },
+        { t: '2025-08', v: 43.4 },
+        { t: '2025-09', v: 43.7 },
+        { t: '2025-10', v: 43.5 },
+        { t: '2025-11', v: 44.3 },
+        { t: '2025-12', v: 44.4 },
+        { t: '2026-01', v: 45.4 },
+        { t: '2026-02', v: 47.6 },
+        { t: '2026-03', v: 50.0 },
+        { t: '2026-04', v: 51.9 },
+        { t: '2026-05', v: 53.1 },
+        { t: '2026-06', v: 53.9 },
+        { t: '2026-07', v: 54.7 },
+        { t: '2026-08', v: 55.1 },
+        { t: '2026-09', v: 55.8 },
+        { t: '2026-10', v: 56.7 },
         { t: '2026-11', v: 57.8 },
       ],
     },
@@ -150,43 +185,13 @@ export const rampBySector: BarRow[] = [
   { label: 'Information', v: 80.9 },
   { label: 'Finance and insurance', v: 75.0 },
   { label: 'Professional, scientific and technical services', v: 71.1 },
-  { label: 'Mining, quarrying, oil and gas', v: 61.5, note: 'Largest monthly gain, +4.0 points' },
+  { label: 'Mining, quarrying, oil and gas', v: 61.5, note: 'Up 4.0 points from October' },
   { label: 'All Ramp businesses', v: 57.8, tone: 'context' },
   { label: 'Health care', v: 44.2 },
   { label: 'Public administration', v: 37.4 },
   { label: 'Accommodation and food services', v: 36.2 },
 ];
 
-export const censusSeries: LineChartSpec = {
-  kind: 'line',
-  fmt: 'pct1',
-  label: 'Share of US businesses using AI, Census Business Trends and Outlook Survey, old and new question wording',
-  yMin: 0,
-  yMax: 25,
-  series: [
-    {
-      id: 'old',
-      label: 'Used AI to produce goods or services (old question)',
-      tone: 'context',
-      points: [
-        { t: '2023-09', v: 3.7 },
-        { t: '2023-11', v: 3.9 },
-        { t: '2024-01', v: 4.6 },
-        { t: '2024-02', v: 5.4 },
-        { t: '2025-09', v: 10.0 },
-      ],
-    },
-    {
-      id: 'new',
-      label: 'Used AI in any business function (new question)',
-      tone: 's1',
-      points: [
-        { t: '2025-12', v: 17.0 },
-        { t: '2026-05', v: 19.8 },
-      ],
-    },
-  ],
-};
 
 export const censusBySector: BarRow[] = [
   { label: 'Information', v: 39.7 },
@@ -349,7 +354,7 @@ export const layoffEvents: LayoffEvent[] = [
     headcount: null,
     headcountLabel: 'Reversal',
     link: 'denied',
-    said: 'After saying its AI assistant did the work of 700 agents, the CEO said cost had been “too predominant” a factor and Klarna began hiring human agents again.',
+    said: 'In 2024 Klarna said its AI assistant did the work of 700 agents. In 2025 the CEO said AI customer service had produced “lower quality” output, and Klarna began recruiting human agents again.',
     source: 'press-klarna',
   },
   {
@@ -494,54 +499,73 @@ export const layoffEvents: LayoffEvent[] = [
 
 /* ---------- 05 Skills and tools ---------- */
 
-export const gallupUse: LineChartSpec = {
+// Gallup's downloadable data: share of employees using AI daily, by industry.
+export const gallupDailyByIndustry: LineChartSpec = {
   kind: 'line',
   fmt: 'pct0',
-  label: 'Share of US employees using AI in their role, by frequency, 2023 to 2026',
+  label: 'Share of US employees using AI daily in their role, by industry, Q2 2023 to Q3 2026',
   yMin: 0,
-  yMax: 60,
+  yMax: 50,
   series: [
     {
-      id: 'any',
-      label: 'A few times a year or more',
-      tone: 's1',
-      points: [
-        { t: '2023', v: 21 },
-        { t: '2025-Q2', v: 40 },
-        { t: '2025-Q3', v: 45 },
-        { t: '2025-Q4', v: 46 },
-        { t: '2026-Q1', v: 50 },
-        { t: '2026-Q2', v: 52 },
-        { t: '2026-Q3', v: 53 },
-      ],
+      id: 'mfg',
+      label: 'Manufacturing',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 5.6 }, { t: '2024-Q2', v: 3.3 }, { t: '2025-Q2', v: 6.6 }, { t: '2025-Q3', v: 8.3 }, { t: '2025-Q4', v: 8.8 }, { t: '2026-Q1', v: 8.1 }, { t: '2026-Q2', v: 11.3 }, { t: '2026-Q3', v: 12.0 }],
     },
     {
-      id: 'frequent',
-      label: 'A few times a week or more',
-      tone: 's2',
-      points: [
-        { t: '2023', v: 11 },
-        { t: '2025-Q2', v: 19 },
-        { t: '2025-Q3', v: 23 },
-        { t: '2025-Q4', v: 26 },
-        { t: '2026-Q1', v: 28 },
-        { t: '2026-Q2', v: 30 },
-        { t: '2026-Q3', v: 32 },
-      ],
+      id: 'retail',
+      label: 'Retail',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 8.0 }, { t: '2024-Q2', v: 5.0 }, { t: '2025-Q2', v: 6.0 }, { t: '2025-Q3', v: 9.0 }, { t: '2025-Q4', v: 10.0 }, { t: '2026-Q1', v: 10.0 }, { t: '2026-Q2', v: 12.0 }, { t: '2026-Q3', v: 13.0 }],
     },
     {
-      id: 'daily',
-      label: 'Daily',
+      id: 'college',
+      label: 'Colleges and universities',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 7.0 }, { t: '2024-Q2', v: 4.0 }, { t: '2025-Q2', v: 11.0 }, { t: '2025-Q3', v: 12.0 }, { t: '2025-Q4', v: 12.0 }, { t: '2026-Q1', v: 13.0 }, { t: '2026-Q2', v: 13.0 }, { t: '2026-Q3', v: 16.0 }],
+    },
+    {
+      id: 'k12',
+      label: 'K-12 education',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 3.0 }, { t: '2024-Q2', v: 2.0 }, { t: '2025-Q2', v: 5.0 }, { t: '2025-Q3', v: 7.0 }, { t: '2025-Q4', v: 9.0 }, { t: '2026-Q1', v: 9.0 }, { t: '2026-Q2', v: 9.0 }, { t: '2026-Q3', v: 8.0 }],
+    },
+    {
+      id: 'health',
+      label: 'Health care',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 6.0 }, { t: '2024-Q2', v: 4.0 }, { t: '2025-Q2', v: 7.0 }, { t: '2025-Q3', v: 9.0 }, { t: '2025-Q4', v: 13.0 }, { t: '2026-Q1', v: 13.0 }, { t: '2026-Q2', v: 15.0 }, { t: '2026-Q3', v: 17.0 }],
+    },
+    {
+      id: 'social',
+      label: 'Community and social services',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 1.0 }, { t: '2024-Q2', v: 2.0 }, { t: '2025-Q2', v: 6.0 }, { t: '2025-Q3', v: 8.0 }, { t: '2025-Q4', v: 8.0 }, { t: '2026-Q1', v: 9.0 }, { t: '2026-Q2', v: 10.0 }, { t: '2026-Q3', v: 11.0 }],
+    },
+    {
+      id: 'gov',
+      label: 'Government and public policy',
+      tone: 'context',
+      points: [{ t: '2023-Q2', v: 2.0 }, { t: '2024-Q2', v: 4.0 }, { t: '2025-Q2', v: 4.0 }, { t: '2025-Q3', v: 6.0 }, { t: '2025-Q4', v: 8.0 }, { t: '2026-Q1', v: 9.0 }, { t: '2026-Q2', v: 11.0 }, { t: '2026-Q3', v: 11.0 }],
+    },
+    {
+      id: 'prof',
+      label: 'Professional services',
       tone: 's3',
-      points: [
-        { t: '2024-Q2', v: 4 },
-        { t: '2025-Q2', v: 8 },
-        { t: '2025-Q3', v: 10 },
-        { t: '2025-Q4', v: 12 },
-        { t: '2026-Q1', v: 13 },
-        { t: '2026-Q2', v: 15 },
-        { t: '2026-Q3', v: 16 },
-      ],
+      points: [{ t: '2023-Q2', v: 3.0 }, { t: '2024-Q2', v: 6.0 }, { t: '2025-Q2', v: 16.0 }, { t: '2025-Q3', v: 16.0 }, { t: '2025-Q4', v: 16.0 }, { t: '2026-Q1', v: 19.0 }, { t: '2026-Q2', v: 22.0 }, { t: '2026-Q3', v: 24.0 }],
+    },
+    {
+      id: 'finance',
+      label: 'Finance',
+      tone: 's2',
+      points: [{ t: '2023-Q2', v: 4.0 }, { t: '2024-Q2', v: 5.0 }, { t: '2025-Q2', v: 10.0 }, { t: '2025-Q3', v: 17.0 }, { t: '2025-Q4', v: 19.0 }, { t: '2026-Q1', v: 21.0 }, { t: '2026-Q2', v: 27.0 }, { t: '2026-Q3', v: 29.0 }],
+    },
+    {
+      id: 'tech',
+      label: 'Technology',
+      tone: 's1',
+      points: [{ t: '2023-Q2', v: 7.0 }, { t: '2024-Q2', v: 11.0 }, { t: '2025-Q2', v: 23.0 }, { t: '2025-Q3', v: 27.0 }, { t: '2025-Q4', v: 31.0 }, { t: '2026-Q1', v: 35.0 }, { t: '2026-Q2', v: 42.0 }, { t: '2026-Q3', v: 44.0 }],
     },
   ],
 };
@@ -549,8 +573,9 @@ export const gallupUse: LineChartSpec = {
 export const devToolUse2026: BarRow[] = [
   { label: 'AI coding assistants or coding agents', v: 65.9 },
   { label: 'General-purpose AI chat tools', v: 62.5 },
-  { label: 'Automated agent workflows', v: 26.2 },
-  { label: 'No AI tools', v: 17.2, tone: 'context' },
+  { label: 'AI agents or automated workflows', v: 26.2 },
+  { label: 'Internal AI tools built by their company', v: 17.8 },
+  { label: 'Don’t use AI tools', v: 17.2, tone: 'context' },
 ];
 
 export const employerPlans: BarRow[] = [

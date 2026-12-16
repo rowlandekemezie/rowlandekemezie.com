@@ -22,7 +22,7 @@ import {
   adoptionLenses,
   advertisedPay,
   aiLinkLabels,
-  censusSeries,
+  censusBySector,
   challengerAiAnnual,
   challengerAiMonthly,
   challengerTech,
@@ -31,7 +31,7 @@ import {
   countryAiSkillShare,
   devToolUse2026,
   employerPlans,
-  gallupUse,
+  gallupDailyByIndustry,
   jobsOnTheRiseCanada,
   jobsOnTheRiseUS,
   kpis,
@@ -179,9 +179,9 @@ const watchlist = [
   },
   {
     signal: 'Workers using AI every day',
-    now: '16% (Aug 2026)',
-    why: 'Daily use quadrupled in two years. It is the best sign of whether AI changes how work is done, not just whether it is tried.',
-    sources: ['gallup-ai-use'],
+    now: '16% (Aug 2026); 44% in tech',
+    why: 'Daily use is the best sign of whether AI changes how work is done, not just whether it is tried. Watch whether other industries follow tech.',
+    sources: ['gallup-ai-use', 'gallup-ai-industry'],
   },
   {
     signal: 'AI pay premium at entry level',
@@ -382,7 +382,7 @@ const structuredData = {
         <div>
           <p>
             Employers want AI skills far more than they want AI job titles. In November 2026, CompTIA counted{' '}
-            <strong>{int(skillVsTitle.aiSkillPostings)}</strong> US tech postings asking for AI skills, up{' '}
+            <strong>{int(skillVsTitle.aiSkillPostings)}</strong> active US job postings asking for AI skills, up{' '}
             {skillVsTitle.skillGrowth}% in a year, against <strong>{int(skillVsTitle.aiTitlePostings)}</strong> postings
             with an AI or machine learning title. That is about {skillVsTitle.ratio} to 1.
           </p>
@@ -499,12 +499,12 @@ const structuredData = {
         <BarList
           id="chart-advertised-pay"
           title="Agentic AI postings pay the most"
-          subtitle="Median advertised salary, US job postings, 2025"
+          subtitle="Median advertised salary in job postings, 2025"
           rows={advertisedPay}
           fmt="usd"
           valueLabel="Median salary"
           sources={['lightcast-agentic']}
-          note="Agentic AI skills went from 0.06% of US postings in 2024 to 0.23% in 2025, about 90,000 postings."
+          note="Employers posted over 86,000 jobs mentioning agentic AI skills in 2025, and mentions of those skills rose more than 280% in a year."
         />
       </div>
     </section>
@@ -525,9 +525,8 @@ const structuredData = {
           </p>
           <p>
             Information and finance sit at or near the top on every measure here; health care, hospitality and government
-            sit near the bottom. The
-            more interesting shift is in job titles: <strong>63%</strong> of US job titles that mention AI are now outside
-            tech, and the number of such titles grew from 264 to 822 in three years.
+            sit near the bottom. The more interesting shift is in job titles: <strong>63%</strong> of the US job titles AI
+            has touched are outside tech, and the count of those titles rose from 159 in 2023 to 822 in early 2026.
           </p>
           <SourceLinks ids={['ramp-ai-index', 'census-btos-2026', 'hiringlab-ai-titles']} />
         </div>
@@ -537,7 +536,7 @@ const structuredData = {
         <ChartFigure
           id="chart-ramp"
           title="Paid AI adoption crossed half of US businesses in 2026"
-          subtitle="Share of US businesses on Ramp with a paid AI subscription or API bill"
+          subtitle="Share of US businesses on Ramp paying for AI tools, monthly"
           spec={rampSeries}
           sources={['ramp-ai-index']}
           note="Ramp measures what its own customers pay for on its cards and bill pay. It is not a national sample."
@@ -551,13 +550,15 @@ const structuredData = {
           valueLabel="Paying for AI"
           sources={['ramp-ai-index']}
         />
-        <ChartFigure
+        <BarList
           id="chart-census"
-          title="The Census Bureau's count is lower, and the question changed"
-          subtitle="Share of US businesses using AI, Census Business Trends and Outlook Survey"
-          spec={censusSeries}
-          sources={['census-btos-2026', 'census-btos-2023']}
-          note="In late 2025 the Census Bureau broadened the question from producing goods and services to any business function. The two lines are not one series."
+          title="The Census Bureau's count is lower"
+          subtitle="Share of US businesses using AI in any business function, by sector, May 3, 2026"
+          rows={censusBySector}
+          fmt="pct1"
+          valueLabel="Using AI"
+          sources={['census-btos-2026', 'census-btos-2023', 'minneapolis-fed']}
+          note="Under the old question, about producing goods and services, use was 3.9% in late 2023 and about 10% in late 2025. The broader question gave 17% to 20% from December 2025 to May 2026, so the two can't be joined into one trend."
         />
         <BarList
           id="chart-adoption-lenses"
@@ -595,7 +596,7 @@ const structuredData = {
           <h3>AI is showing up in job titles far from tech</h3>
           <p class="card-stat">63%</p>
           <p>
-            of US job titles with AI in the title were outside tech occupations in early 2026. Lightcast found the same
+            of the US job titles with AI postings were outside tech occupations in early 2026. Lightcast found the same
             pattern in skills: 51% of postings asking for AI skills in 2024 were outside IT and computer science.
             Non-tech titles that gained AI postings include:
           </p>
@@ -614,11 +615,12 @@ const structuredData = {
           <SourceLinks ids={['mckinsey-2025', 'mckinsey-2026']} />
         </article>
         <article class="ledger-card">
-          <h3>The productivity gap is opening by industry</h3>
+          <h3>Productivity is moving. Jobs and pay, not yet</h3>
           <p class="card-stat">+20%</p>
           <p>
-            Output per hour in the industries most exposed to AI is more than 20% above its level before ChatGPT. In less
-            exposed industries it is up 3%.
+            Labor productivity in AI-exposed industries is up more than 20% since late 2022, against 3% in less exposed
+            industries. Unemployment and pay show no effect from AI exposure so far. Anthropic notes that forces other
+            than AI may explain part of the gap.
           </p>
           <SourceLinks ids={['anthropic-aei-dec-2026']} />
         </article>
@@ -758,12 +760,12 @@ const structuredData = {
         <div class="chapter-copy">
           <h2 id="skills-title">Using AI at work went from novelty to habit. Trusting it did not</h2>
           <p>
-            In August 2026, <strong>16%</strong> of US employees used AI every day, four times the share in mid-2024.
-            Half used it at least a few times a year. Among developers, 84% use or plan to use AI tools, but 46% say they
-            don't trust the accuracy of what they get, up from 31% a year earlier.
+            In August 2026, <strong>16%</strong> of US employees used AI every day and 53% used it at least a few times a
+            year. In technology jobs, 44% used it daily. Among developers, 84% use or plan to use AI tools, yet 46% say
+            they distrust the accuracy of what they get, more than the 33% who trust it.
           </p>
           <p>
-            By September 2026, more than <strong>40%</strong> of pull requests on GitHub started with an agent's first draft,
+            By September 2026, developers started more than <strong>40%</strong> of pull requests on GitHub with an agent,
             up from 17% in March. The skill that rises with that is not prompting. It is reviewing, testing and owning work
             you did not type.
           </p>
@@ -774,11 +776,11 @@ const structuredData = {
       <div class="viz-row">
         <ChartFigure
           id="chart-gallup"
-          title="How often US employees use AI in their job"
-          subtitle="Share of US employees, Gallup workforce panel"
-          spec={gallupUse}
-          sources={['gallup-ai-use']}
-          note="Straight segments join the readings shown; readings between them are not plotted. Daily use starts with the earliest reading found, mid-2024."
+          title="Daily AI use took off in tech first"
+          subtitle="Share of US employees using AI every day in their role, by industry. Gray lines: the other seven industries Gallup tracks."
+          spec={gallupDailyByIndustry}
+          sources={['gallup-ai-industry', 'gallup-ai-use']}
+          note="Readings are quarterly from mid-2025 and yearly before that; straight segments join them. Across all industries, 16% used AI daily in Q3 2026."
           wide
         />
         <BarList
@@ -789,7 +791,7 @@ const structuredData = {
           fmt="pct1"
           valueLabel="Share of developers"
           sources={['stackoverflow-2026']}
-          note="48% said they trust AI output when it is easy to check."
+          note="48% trust AI when they can easily check its work. 7% trust it with important decisions."
         />
         <BarList
           id="chart-employer-plans"
@@ -915,8 +917,8 @@ const structuredData = {
               uses AI well.
             </p>
             <p>
-              <strong>Get good at checking the output.</strong> The share of developers who distrust AI accuracy rose from
-              31% to 46% in a year, while agents started drafting four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
+              <strong>Get good at checking the output.</strong> 46% of developers distrust the accuracy of AI output, and
+              only 7% trust it with important decisions, while agents now start four in ten pull requests on GitHub. Reviewing, testing and taking responsibility for AI-made work is the
               scarce skill.
             </p>
             <p>
@@ -969,8 +971,8 @@ const structuredData = {
           <h2 id="sources-title">Sources and method</h2>
           <p>
             {sources.length} sources. {sourceCounts.primary} were downloaded or read directly from the publisher.{' '}
-            {sourceCounts.excerpt} are the publisher's own words, captured from search results, and are marked “pending
-            check” until they are re-read on the live page. {sourceCounts.secondary} are another outlet's account of the
+            {sourceCounts.excerpt} are the publisher's own words captured from search results. Their sites refuse automated
+            reading, so they are marked “pending check” until someone re-reads them by hand. {sourceCounts.secondary} are another outlet's account of the
             publisher's figure, marked “as reported”.
           </p>
         </div>

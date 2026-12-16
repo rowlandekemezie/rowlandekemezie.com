@@ -27,17 +27,17 @@ const sourceList: Source[] = [
     id: 'hiringlab-jan-2026',
     publisher: 'Indeed Hiring Lab',
     title: 'January labor market update: Jobs mentioning AI are growing amid broader hiring weakness',
-    url: 'https://www.hiringlab.org/2026/01/22/january-labor-market-update-jobs-mentioning-ai-are-growing-amid-broader-hiring-weakness/',
+    url: 'https://hiringlab.indeed.com/2026/01/22/january-labor-market-update-jobs-mentioning-ai-are-growing-amid-broader-hiring-weakness/',
     published: '2026-01-22',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'hiringlab-ontario',
     publisher: 'Indeed Hiring Lab Canada',
     title: 'Ontario job postings highlight the widespread use of AI in hiring processes',
-    url: 'https://www.hiringlab.org/en-ca/2026/07/08/ontario-job-postings-highlight-the-widespread-use-of-ai-in-hiring-processes/',
+    url: 'https://hiringlab.indeed.com/en-ca/2026/07/08/ontario-job-postings-highlight-the-widespread-use-of-ai-in-hiring-processes/',
     published: '2026-07-08',
-    verification: 'excerpt',
+    verification: 'primary',
     note: "Ontario has required employers with 25 or more staff to disclose AI use in hiring since January 1, 2026. That wording counts as an AI mention, which lifts Canada's share.",
   },
   {
@@ -46,7 +46,7 @@ const sourceList: Source[] = [
     title: 'Tech Jobs Report, November 2026 data (Lightcast job postings)',
     url: 'https://www.comptia.org/en-us/about-us/news/press-releases/Technology-workforce-grows-outside-the-tech-sector-as-hiring-activity-runs-well-ahead-of-last-year-CompTIA-analysis-finds/',
     published: '2026-12',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'lightcast-ai-index-2026',
@@ -54,7 +54,7 @@ const sourceList: Source[] = [
     title: 'Lightcast data in the Stanford AI Index 2026: AI skills in job postings',
     url: 'https://lightcast.io/resources/blog/stanford-ai-2026',
     published: '2026-04',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'A posting counts if it mentions at least one skill from Lightcast’s AI skill clusters.',
   },
   {
@@ -63,7 +63,7 @@ const sourceList: Source[] = [
     title: 'New data challenges the AI job-loss narrative',
     url: 'https://www.rhsmith.umd.edu/news/new-data-challenges-ai-job-loss-narrative',
     published: '2026-04-15',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Counts postings whose core work is building or using AI, classified by a language model: the narrowest of the three measures.',
   },
   // Roles and pay
@@ -73,8 +73,8 @@ const sourceList: Source[] = [
     title: 'LinkedIn Jobs on the Rise 2026: the 25 fastest-growing roles in the US',
     url: 'https://www.linkedin.com/pulse/linkedin-jobs-rise-2026-25-fastest-growing-roles-us-linkedin-news-dlb1c',
     published: '2026-01-07',
-    verification: 'secondary',
-    note: 'Ranks 1 and 4 read in excerpts of LinkedIn’s page; ranks 2, 3, 5 and 6 as reported by Becker’s Hospital Review and HR Future. Based on job starts from Jan 2023 to Jul 2025.',
+    verification: 'primary',
+    note: 'Ranked by growth in LinkedIn members starting each job title between January 1, 2023 and July 31, 2025.',
   },
   {
     id: 'linkedin-jor-2026-ca',
@@ -90,7 +90,7 @@ const sourceList: Source[] = [
     title: 'New LinkedIn research finds women account for just 26 percent of AI hires as AI jobs surge',
     url: 'https://news.linkedin.com/2026/new-linkedin-research-finds-women-account-for-just-26-percent-of-ai-hires-as-ai-jobs-surge',
     published: '2026',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'linkedin-davos-2026',
@@ -98,7 +98,7 @@ const sourceList: Source[] = [
     title: 'LinkedIn data for Davos 2026: AI-enabled jobs, Heads of AI and AI literacy',
     url: 'https://news.linkedin.com/2026/2026-Davos-Press-Release',
     published: '2026-01',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'pwc-aijb-2026',
@@ -123,7 +123,7 @@ const sourceList: Source[] = [
     title: 'Beyond the Buzz: press release on AI skills in job postings',
     url: 'https://lightcast.io/resources/blog/beyond-the-buzz-press-release-2025-07-23',
     published: '2025-07-23',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'levels-ai-premium',
@@ -140,7 +140,7 @@ const sourceList: Source[] = [
     title: 'Tracking the agentic AI explosion in jobs',
     url: 'https://lightcast.io/resources/blog/tracking-the-agentic-ai-explosion-in-jobs',
     published: '2026',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'wef-foj-2027',
@@ -158,7 +158,7 @@ const sourceList: Source[] = [
     title: 'Ramp AI Index (November 2026 data)',
     url: 'https://ramp.com/data/ai-index',
     published: '2026-12',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Share of 85,000+ US businesses on Ramp with card or bill-pay spend on AI tools. Paid adoption only, and Ramp’s customers lean tech-forward.',
   },
   {
@@ -167,7 +167,7 @@ const sourceList: Source[] = [
     title: 'AI use among US businesses (Business Trends and Outlook Survey)',
     url: 'https://www.census.gov/library/stories/2026/05/ai-use-businesses.html',
     published: '2026-05',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Since Nov 17, 2025 the survey asks about AI use in any business function. Before that it asked about AI used to produce goods or services, so the two series are not comparable.',
   },
   {
@@ -176,7 +176,7 @@ const sourceList: Source[] = [
     title: 'Census Bureau story on business AI use, October–November 2023',
     url: 'https://www.census.gov/library/stories/2023/11/businesses-use-ai.html',
     published: '2023-11',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'minneapolis-fed',
@@ -192,7 +192,7 @@ const sourceList: Source[] = [
     title: 'FEDS Notes: Monitoring AI adoption in the US economy',
     url: 'https://www.federalreserve.gov/econres/notes/feds-notes/monitoring-ai-adoption-in-the-u-s-economy-20260403.html',
     published: '2026-04-03',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'mckinsey-2026',
@@ -224,9 +224,9 @@ const sourceList: Source[] = [
     id: 'hiringlab-ai-titles',
     publisher: 'Indeed Hiring Lab',
     title: 'AI is no longer just a tech occupation story',
-    url: 'https://www.hiringlab.org/2026/07/08/ai-is-no-longer-just-a-tech-occupation-story/',
+    url: 'https://hiringlab.indeed.com/2026/07/08/ai-is-no-longer-just-a-tech-occupation-story/',
     published: '2026-07-08',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'hiringlab-ai-titles-table',
@@ -242,7 +242,7 @@ const sourceList: Source[] = [
     title: 'AI Index 2026, chapter 4 (Economy): AI job postings by country and US state',
     url: 'https://lightcast.io/resources/research/stanford-ai-index-2026',
     published: '2026-04',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   // Layoffs
   {
@@ -251,7 +251,7 @@ const sourceList: Source[] = [
     title: 'Job Cuts Report, November 2026',
     url: 'https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf',
     published: '2026-12-03',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Counts layoffs US employers announce, not layoffs carried out. The reason is the one the employer gives.',
   },
   {
@@ -260,7 +260,7 @@ const sourceList: Source[] = [
     title: 'Job Cuts Report, December 2025 (full-year 2025)',
     url: 'https://www.challengergray.com/wp-content/uploads/2026/01/Challenger-Report-December-2025.pdf',
     published: '2026-01',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'challenger-dec-2023',
@@ -268,7 +268,7 @@ const sourceList: Source[] = [
     title: 'Job Cuts Report, December 2023 (full-year 2023)',
     url: 'https://www.challengergray.com/wp-content/uploads/2024/01/Challenger-Report-December-2023.pdf',
     published: '2024-01',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Challenger began tracking AI as a reason in May 2023.',
   },
   {
@@ -277,7 +277,7 @@ const sourceList: Source[] = [
     title: 'Job cuts report, September 2024 (blog)',
     url: 'https://www.challengergray.com/blog/job-cuts-flat-in-september-2024-',
     published: '2024-10',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'A full-year 2024 AI figure was not found; January–September only.',
   },
   {
@@ -286,8 +286,8 @@ const sourceList: Source[] = [
     title: 'Monthly Job Cuts Reports, January–November 2026',
     url: 'https://www.challengergray.com/blog/category/job-cuts-report/',
     published: '2026-12-03',
-    verification: 'excerpt',
-    note: 'Monthly AI-cited figures sum exactly to the reported year-to-date total of 142,393.',
+    verification: 'primary',
+    note: 'Monthly figures are from Challenger’s February–November 2026 reports. January is February’s year-to-date total (12,304) minus February (4,680). The months sum to the reported total of 142,393.',
   },
   {
     id: 'layoffsfyi-annual',
@@ -321,7 +321,7 @@ const sourceList: Source[] = [
     title: 'Report on Amazon’s January 2026 corporate cuts',
     url: 'https://www.nbcnews.com/business/business-news/amazon-cuts-16000-jobs-artificial-intelligence-rcna256280',
     published: '2026-01-28',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-salesforce',
@@ -385,7 +385,7 @@ const sourceList: Source[] = [
     title: 'Report on Atlassian’s March 2026 cuts',
     url: 'https://techcrunch.com/2026/03/12/atlassian-follows-blocks-footsteps-and-cuts-staff-in-the-name-of-ai/',
     published: '2026-03-12',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-gm',
@@ -393,7 +393,7 @@ const sourceList: Source[] = [
     title: 'Report on GM laying off IT workers to hire for AI skills',
     url: 'https://techcrunch.com/2026/05/11/gm-just-laid-off-hundreds-of-it-workers-to-hire-those-with-stronger-ai-skills/',
     published: '2026-05-11',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-ai-cuts-2026',
@@ -401,7 +401,7 @@ const sourceList: Source[] = [
     title: 'Running list of 2026 tech layoffs where employers cited AI',
     url: 'https://techcrunch.com/2026/07/25/the-running-list-major-tech-layoffs-in-2026-where-employers-cited-ai/',
     published: '2026-07-25',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-monday',
@@ -409,7 +409,7 @@ const sourceList: Source[] = [
     title: 'Report on Monday.com’s July 2026 layoffs',
     url: 'https://techcrunch.com/2026/07/22/monday-com-lays-off-hundreds-to-focuses-on-ai/',
     published: '2026-07-22',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   // Skills and work
   {
@@ -418,8 +418,17 @@ const sourceList: Source[] = [
     title: 'Indicator: Artificial intelligence use at work',
     url: 'https://www.gallup.com/699797/indicator-artificial-intelligence.aspx',
     published: '2026',
-    verification: 'excerpt',
-    note: 'Quarterly survey of US employees. The 2023 point is an annual reading; the 2024 daily-use point is Q2 by inference from Gallup’s June 2025 release.',
+    verification: 'primary',
+    note: 'Quarterly survey of US employees. The page gives the latest overall figures; the trend by industry comes from Gallup’s downloadable data.',
+  },
+  {
+    id: 'gallup-ai-industry',
+    publisher: 'Gallup',
+    title: 'AI use trends by industry (downloadable data)',
+    url: 'https://www.gallup.com/file/education/715805/AI-Use-Trends-by-Industry.xlsx',
+    published: '2026',
+    verification: 'primary',
+    note: 'Share of employees using AI daily, frequently (a few times a week or more) and at all, by industry, Q2 2023 to Q3 2026.',
   },
   {
     id: 'wef-foj-2025',
@@ -444,7 +453,7 @@ const sourceList: Source[] = [
     title: '2025 Developer Survey: AI',
     url: 'https://survey.stackoverflow.co/2025/ai',
     published: '2025-07-29',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'stackoverflow-2026',
@@ -452,7 +461,7 @@ const sourceList: Source[] = [
     title: '2026 Developer Survey: AI tools and trust',
     url: 'https://survey.stackoverflow.co/2026/ai/data',
     published: '2026-10-06',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'github-octoverse-2026',
@@ -460,7 +469,7 @@ const sourceList: Source[] = [
     title: 'Octoverse 2026: commits and pushes reach new highs as developers build with agents',
     url: 'https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/',
     published: '2026-10-28',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'coursera-2026',
@@ -468,7 +477,7 @@ const sourceList: Source[] = [
     title: 'Global Skills Report 2026',
     url: 'https://blog.coursera.org/global-skills-report-2026/',
     published: '2026',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'First edition to combine Coursera and Udemy enrollments.',
   },
   {
@@ -477,7 +486,7 @@ const sourceList: Source[] = [
     title: 'Anthropic Economic Index, December 2026 report',
     url: 'https://www.anthropic.com/research/economic-index-december-2026-report',
     published: '2026-12-15',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'anthropic-aei-jan-2026',
@@ -485,7 +494,7 @@ const sourceList: Source[] = [
     title: 'Anthropic Economic Index, January 2026 report',
     url: 'https://www.anthropic.com/research/anthropic-economic-index-january-2026-report',
     published: '2026-01',
-    verification: 'excerpt',
+    verification: 'primary',
     note: 'Claude.ai conversations only; enterprise API traffic is more automated.',
   },
   // Outlook
