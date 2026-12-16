@@ -22,7 +22,7 @@
     "lighthouse:preview": "node scripts/run-lighthouse.mjs https://concept-signal-desk.rowlandekemezie-com.pages.dev",
     "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates",
     "clean": "rm -rf .astro dist",
-    "data:ai-jobs": "node scripts/ai-jobs/build-indeed-data.mjs"
+    "data:ai-jobs": "node scripts/ai-jobs/build-indeed-data.mjs && node scripts/ai-jobs/build-explorer-data.mjs && node scripts/ai-jobs/build-early-career-data.mjs"
   },
   "repository": "https://github.com/rowlandekemezie/rowlandekemezie.com",
   "author": "Rowland I. Ekemezie <rowlandresource@gmail.com>",

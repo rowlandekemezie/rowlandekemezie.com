@@ -64,7 +64,7 @@ const minHeight = spec.height ?? (spec.kind === 'line' ? 320 : 300);
   <div class="viz-plot" style={`min-height:${minHeight}px`}>
     <noscript><p class="viz-noscript">The chart needs JavaScript. Every value is in the table below.</p></noscript>
   </div>
-  <script is:inline type="application/json" set:html={JSON.stringify(spec)} />
+  <script is:inline type="application/json" set:html={JSON.stringify(spec).replace(/</g, '\\u003c')} />
   <figcaption class="viz-caption">
     {note && <p class="viz-note">{note}</p>}
     <SourceLinks ids={sources} />

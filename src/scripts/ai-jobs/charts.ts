@@ -27,7 +27,7 @@ function formatTick(value: number, fmt: Fmt): string {
   return formatValue(value, fmt);
 }
 
-function niceTicks(min: number, max: number, count: number): number[] {
+export function niceTicks(min: number, max: number, count: number): number[] {
   const span = max - min || 1;
   const rough = span / count;
   const magnitude = 10 ** Math.floor(Math.log10(rough));
@@ -43,7 +43,7 @@ function niceTicks(min: number, max: number, count: number): number[] {
 }
 
 let measureContext: CanvasRenderingContext2D | null = null;
-function textWidth(text: string, font = FONT): number {
+export function textWidth(text: string, font = FONT): number {
   if (!measureContext) {
     measureContext = document.createElement('canvas').getContext('2d');
   }
@@ -53,14 +53,14 @@ function textWidth(text: string, font = FONT): number {
 }
 
 type Attrs = Record<string, string | number>;
-function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs, parent?: Element): SVGElementTagNameMap[K] {
+export function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs, parent?: Element): SVGElementTagNameMap[K] {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
   parent?.appendChild(node);
   return node;
 }
 
-function svgText(text: string, attrs: Attrs, parent: Element): SVGTextElement {
+export function svgText(text: string, attrs: Attrs, parent: Element): SVGTextElement {
   const node = svgEl('text', attrs, parent);
   node.textContent = text;
   return node;
@@ -191,9 +191,13 @@ function drawLine(figure: HTMLElement, plot: HTMLElement, spec: LineChartSpec) {
   const years: number[] = [];
   for (let year = firstYear; year <= lastYear; year += 1) years.push(year);
   const showHalf = lastYear - firstYear < 2;
+  // Long spans label every 2nd, 5th or 10th year so the labels never touch.
+  const maxLabels = Math.max(2, Math.floor(plotW / 52));
+  const step = [1, 2, 5, 10].find((size) => (lastYear - firstYear) / size < maxLabels) ?? 10;
   for (const year of years) {
     const tx = x(year);
     if (tx < left - 0.5 || tx > left + plotW + 0.5) continue;
+    if (year % step !== 0) continue;
     svgEl('line', { x1: tx, x2: tx, y1: top + plotH, y2: top + plotH + 4, class: 'viz-axisline' }, grid);
     svgText(String(year), { x: tx, y: top + plotH + 18, class: 'viz-tick', 'text-anchor': 'middle' }, grid);
     const half = year + 0.5;
@@ -202,10 +206,23 @@ function drawLine(figure: HTMLElement, plot: HTMLElement, spec: LineChartSpec) {
     }
   }
 
+  for (const mark of spec.marks ?? []) {
+    const mx = x(toDecimalYear(mark.t));
+    if (mx < left || mx > left + plotW) continue;
+    svgEl('line', { x1: mx, x2: mx, y1: top, y2: top + plotH, class: 'viz-mark' }, grid);
+    const nearEnd = mx > left + plotW - 70;
+    svgText(mark.label, { x: nearEnd ? mx - 5 : mx + 5, y: top + 10, class: 'viz-mark-label', 'text-anchor': nearEnd ? 'end' : 'start' }, grid);
+  }
+
   if (spec.ref) {
     const ry = y(spec.ref.v);
     svgEl('line', { x1: left, x2: left + plotW, y1: ry, y2: ry, class: 'viz-ref' }, svg);
-    svgText(`${spec.ref.label} ${formatTick(spec.ref.v, spec.fmt)}`, { x: left + plotW, y: ry + 15, class: 'viz-ref-label', 'text-anchor': 'end' }, svg);
+    // On a phone the latest values print above their end dots, at the same right edge as this label.
+    // When one lands near the line, drop the label: the subtitle already names the base.
+    const crowded = !endLabels && series.some((s) => Math.abs(y(s.points[s.points.length - 1].v) - ry) < 30);
+    if (!crowded) {
+      svgText(`${spec.ref.label} ${formatTick(spec.ref.v, spec.fmt)}`, { x: left + plotW, y: ry + 15, class: 'viz-ref-label', 'text-anchor': 'end' }, svg);
+    }
   }
 
   // Context series first so the series the story is about sits on top.
@@ -410,6 +427,11 @@ function bindKeys(
     else return;
     event.preventDefault();
   });
+}
+
+/** Redraws one [data-chart] figure from its JSON spec, e.g. after a script swaps the spec. */
+export function drawChart(figure: HTMLElement) {
+  draw(figure);
 }
 
 function draw(figure: HTMLElement) {

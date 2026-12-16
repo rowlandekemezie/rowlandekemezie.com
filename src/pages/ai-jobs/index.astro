@@ -16,7 +16,6 @@ import {
   techPostings,
   totalPostings,
   usAiShare,
-  usAiShareMonthly,
 } from '../../data/ai-jobs/demand';
 import {
   adoptionLenses,
@@ -48,6 +47,27 @@ import {
   wefOutlook2032,
   type AiLink,
 } from '../../data/ai-jobs/ledger';
+import {
+  canaries,
+  canariesLevels,
+  firstYear as gradFirstYear,
+  gapByYear,
+  gradLatest,
+  gradUnemployment,
+  lastYearBelow,
+  major,
+  majorRank,
+  majorsCount,
+  majorsUnemployment,
+} from '../../data/ai-jobs/early-career';
+import {
+  categoryByName,
+  explorer,
+  explorerSummary,
+  latestYear,
+  preChatGptPeak,
+  usFacts,
+} from '../../data/ai-jobs/explorer';
 import { formatPeriod } from '../../lib/ai-jobs/format';
 import '../../styles/ai-jobs.css';
 
@@ -58,24 +78,52 @@ const pct = (value: number, digits = 1) => `${value.toFixed(digits)}%`;
 const int = (value: number) => Math.round(value).toLocaleString('en-US');
 const usLatest = usAiShare.latest;
 const usYearAgo = usAiShare.yearAgo ?? usAiShare.latest;
-const oneIn = Math.round(100 / usLatest.v);
 const canada = countryLatest.find((entry) => entry.code === 'CA');
 const longDate = (date: string) => formatPeriod(date);
 
-// Sparkline geometry for the hero figure (US monthly AI share).
-const sparkW = 320;
-const sparkH = 64;
-const sparkFirst = usAiShareMonthly[0];
-const sparkLast = usAiShareMonthly[usAiShareMonthly.length - 1];
-const sparkMax = Math.max(...usAiShareMonthly.map((p) => p.v));
-const sparkLine = usAiShareMonthly
-  .map((p, i) => {
-    const x = (i / (usAiShareMonthly.length - 1)) * sparkW;
-    const y = sparkH - 4 - (p.v / sparkMax) * (sparkH - 10);
-    return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
-  })
-  .join('');
-const sparkArea = `${sparkLine}L${sparkW},${sparkH}L0,${sparkH}Z`;
+// ---------- Exposure chart and job explorer ----------
+const MINUS = '\u2212';
+const signedPct = (value: number) => {
+  const rounded = Math.round(value * 100);
+  return `${rounded > 0 ? '+' : rounded < 0 ? MINUS : ''}${Math.abs(rounded)}%`;
+};
+const absPct = (value: number) => `${Math.abs(Math.round(value * 100))}%`;
+const windowEnd = longDate(explorer.lastDate);
+const windowEndShort = formatPeriod(explorer.lastDate).replace(/, \d{4}$/, '');
+const usChangeOf = (name: string) => categoryByName(name).countries.US.byYear[latestYear];
+const softwarePeak = preChatGptPeak('Software Development');
+const softwareDropBeforeChatGpt = softwarePeak.base / softwarePeak.peak - 1;
+const stageCountries = [
+  { code: 'US', short: 'US' },
+  { code: 'CA', short: 'Canada' },
+  { code: 'GB', short: 'UK' },
+  { code: 'DE', short: 'Germany' },
+  { code: 'FR', short: 'France' },
+  { code: 'AU', short: 'Australia' },
+];
+const jobOptions = [...explorer.categories].sort((a, b) => a.name.localeCompare(b.name));
+const defaultJob = categoryByName('Software Development');
+const defaultUs = defaultJob.countries.US;
+const usMarket = explorer.countries.find((country) => country.code === 'US')!.market;
+const usTableRows = explorer.categories
+  .filter((category) => category.countries.US)
+  .sort((a, b) => b.exposure - a.exposure);
+const ordinal = (n: number) => {
+  const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+};
+const defaultVerdict =
+  defaultUs.byYear[latestYear] >= usMarket.byYear[latestYear]
+    ? `Postings held up better than the market by ${Math.round((defaultUs.byYear[latestYear] - usMarket.byYear[latestYear]) * 100)} points.`
+    : `Postings fell ${Math.round((usMarket.byYear[latestYear] - defaultUs.byYear[latestYear]) * 100)} points more than the market.`;
+
+// ---------- Early career ----------
+const gapLatestYear = Math.max(...gapByYear.keys());
+const gapLatest = gapByYear.get(gapLatestYear) ?? 0;
+const ce = major('Computer Engineering');
+const cs = major('Computer Science');
+const allMajors = major('Overall');
+const pts = (value: number) => `${value.toFixed(1)} points`;
 
 const softwareChange = ((softwareDev.index - (softwareDev.yearAgo ?? softwareDev.index)) / (softwareDev.yearAgo ?? 1)) * 100;
 const techRows = sectorChanges.filter((row) => row.group === 'tech');
@@ -184,6 +232,18 @@ const watchlist = [
     sources: ['gallup-ai-use', 'gallup-ai-industry'],
   },
   {
+    signal: 'Employment gap for 22- to 25-year-olds in AI-exposed jobs',
+    now: `${canaries.gapNow}% (${canaries.gapNowVintage}), up from ${canaries.gapBefore}%`,
+    why: 'Stanford updates its Canaries dashboard monthly. A gap that keeps widening while older workers hold steady says AI is closing the entry door first.',
+    sources: ['stanford-canaries-2026'],
+  },
+  {
+    signal: 'Recent-graduate unemployment minus all workers',
+    now: `+${(gradLatest.recent - gradLatest.all).toFixed(1)} points (${formatPeriod(gradLatest.t)})`,
+    why: 'Above zero every year since 2019. If it widens while overall unemployment holds, entry-level hiring is the weak spot.',
+    sources: ['nyfed-college'],
+  },
+  {
     signal: 'AI pay premium at entry level',
     now: '6.2% (2025), down from 10.7%',
     why: 'If it keeps shrinking while the staff-level premium grows, AI is rewarding experience and squeezing the first rung.',
@@ -191,11 +251,15 @@ const watchlist = [
   },
 ];
 
+const watchWords: Record<number, string> = { 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
+
 const chapters = [
+  { id: 'explorer', label: 'Your job' },
   { id: 'demand', label: 'Demand' },
   { id: 'roles', label: 'Roles & pay' },
   { id: 'industries', label: 'Industries' },
   { id: 'layoffs', label: 'Layoffs' },
+  { id: 'early', label: 'Early career' },
   { id: 'skills', label: 'Skills' },
   { id: 'outlook', label: '2027' },
   { id: 'sources', label: 'Sources' },
@@ -235,45 +299,277 @@ const structuredData = {
   structuredData={structuredData}
 >
   <article class="ledger">
-    <header class="ledger-hero">
-      <div>
+    <section class="stage" aria-labelledby="ledger-title">
+      <header class="stage-head">
         <span class="eyebrow">Data story · Updated {updatedLabel}</span>
-        <h1>The AI jobs ledger</h1>
-        <p class="ledger-dek">
-          One in {oneIn} US job ads now mentions AI. Software postings are still below where they were before the
-          pandemic, and through November employers blamed AI for {int(challengerTotals.ai2026)} US job cuts this year. This page puts
-          hiring, pay, layoffs and adoption side by side for 2025 and 2026, then lists what to watch in 2027. Every
-          number links to its source.
+        <h1 id="ledger-title">The AI jobs ledger</h1>
+        <p class="stage-dek">
+          Indeed's US job postings are {absPct(usFacts.market)} below the same weeks of {explorer.baseYear}, when
+          ChatGPT launched. In the jobs GPT-4 rates most exposed to AI they fell further: software development{' '}
+          {signedPct(usChangeOf('Software Development'))}, data and analytics {signedPct(usChangeOf('Data & Analytics'))}. Most
+          of the drop hit every kind of job, and tech postings were falling before ChatGPT arrived. Find your job in the
+          chart, then read the evidence on hiring, pay, layoffs and first jobs. Every number links to its source.
         </p>
         <ul class="ledger-meta">
           <li><strong>{sources.length}</strong> sources</li>
-          <li>Job postings through <strong>{longDate(totalPostings.latest.date)}</strong></li>
+          <li>Job postings through <strong>{windowEnd}</strong></li>
           <li><a href="/ai-jobs/data.json">Download the data (JSON)</a></li>
         </ul>
-      </div>
-      <figure class="hero-figure">
-        <p class="hero-figure-label">US job postings mentioning AI</p>
-        <p class="hero-figure-value">{pct(usLatest.v)}</p>
-        <p class="hero-figure-text">
-          of Indeed postings on {longDate(usLatest.date)}, up from {pct(usYearAgo.v)} a year earlier.
-        </p>
-        <svg
-          class="sparkline"
-          viewBox={`0 0 ${sparkW} ${sparkH}`}
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={`Monthly share of US postings mentioning AI, from ${pct(sparkFirst.v)} in ${formatPeriod(sparkFirst.t)} to ${pct(sparkLast.v)} in ${formatPeriod(sparkLast.t)}`}
-        >
-          <path class="spark-area" d={sparkArea}></path>
-          <path class="spark-line" d={sparkLine}></path>
-        </svg>
-        <div class="spark-axis" aria-hidden="true">
-          <span>{formatPeriod(sparkFirst.t)} · {pct(sparkFirst.v)}</span>
-          <span>{formatPeriod(sparkLast.t)} · {pct(sparkLast.v)}</span>
+      </header>
+
+      <figure class="quadrant" id="chart-exposure">
+        <header class="quadrant-head">
+          <h2 class="quadrant-title">Every job category, by AI exposure and what happened to its postings</h2>
+          <p class="quadrant-sub">
+            Each dot is one of Indeed's job categories. Left to right: how much of the work GPT-4 rated a language model
+            able to speed up. Up and down: job postings in the four weeks to {windowEndShort} of each year, compared with the
+            same weeks of {explorer.baseYear}.
+          </p>
+        </header>
+        <div class="quadrant-controls">
+          <fieldset class="seg" data-stage-country>
+            <legend>Country</legend>
+            {
+              stageCountries.map((country) => (
+                <label>
+                  <input type="radio" name="stage-country" value={country.code} checked={country.code === 'US'} />
+                  <span>{country.short}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+          <fieldset class="seg" data-stage-year>
+            <legend>Year</legend>
+            {
+              explorerSummary.years.map((year) => (
+                <label>
+                  <input type="radio" name="stage-year" value={year} checked={year === latestYear} />
+                  <span>{year}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+          <button type="button" class="play" data-stage-play aria-pressed="false">Play</button>
         </div>
-        <figcaption class="viz-caption"><SourceLinks ids={['indeed-ai-tracker']} /></figcaption>
+        <div class="quadrant-frame">
+          <div
+            class="quadrant-plot"
+            data-quadrant-plot
+            tabindex="0"
+            role="group"
+            aria-label="Job categories by AI exposure and change in postings. Use the arrow keys to move between categories and Enter to open one in the explorer below. The table under the chart lists every value."
+          >
+            <noscript><p class="quadrant-noscript">The chart needs JavaScript. Every value is in the table below.</p></noscript>
+          </div>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-quadrant-live></p>
+        <div class="quadrant-foot">
+          <ul class="quadrant-legend">
+            <li><span class="qkey qkey-pos" aria-hidden="true"></span>Beat the market</li>
+            <li><span class="qkey qkey-neg" aria-hidden="true"></span>Trailed the market</li>
+            <li><span class="qkey qkey-market" aria-hidden="true"></span>All postings</li>
+          </ul>
+          <a class="quadrant-selected" href="#explorer" data-quadrant-selected>Software Development: see its numbers below</a>
+        </div>
+        <figcaption class="quadrant-caption">
+          <p>
+            Across the {usFacts.categories} US categories, more exposure goes with weaker postings, but loosely: the
+            correlation is {usFacts.correlation.toFixed(2).replace('-', MINUS)}. The more-exposed half fell by a median of{' '}
+            {absPct(usFacts.medianMoreExposed)} and the less-exposed half by {absPct(usFacts.medianLessExposed)}, so most of
+            the drop hit everyone. Against February 2020 the halves sit further apart ({signedPct(usFacts.medianMoreExposedFeb2020)}{' '}
+            against {signedPct(usFacts.medianLessExposedFeb2020)}), partly because tech and office postings boomed in 2021 and
+            2022: software development postings had already fallen {absPct(softwareDropBeforeChatGpt)} from their{' '}
+            {formatPeriod(softwarePeak.peakMonth)} peak by the time ChatGPT launched.
+          </p>
+          <p>
+            A high exposure score means a language model can speed up much of the work. It does not mean the job goes away.
+            Scores describe US occupations and are applied to every country.
+          </p>
+          <SourceLinks ids={['indeed-postings-countries', 'eloundou-gpts', 'eloundou-paper']} />
+        </figcaption>
+        <details class="viz-table quadrant-table-wrap">
+          <summary>Show every category as a sortable table</summary>
+          <div class="viz-table-scroll">
+            <table data-quadrant-table>
+              <caption data-quadrant-table-caption>
+                United States: {usTableRows.length} job categories. Change in postings in the four weeks to {windowEnd} vs
+                the same weeks of {explorer.baseYear}; all postings {signedPct(usMarket.byYear[latestYear])}.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="none"><button type="button" data-sort="name">Job category</button></th>
+                  <th scope="col" aria-sort="descending">
+                    <button type="button" data-sort="exposure">AI exposure (rank)</button>
+                  </th>
+                  <th scope="col" aria-sort="none">
+                    <button type="button" data-sort="change">Postings vs {explorer.baseYear}</button>
+                  </th>
+                  <th scope="col" aria-sort="none"><button type="button" data-sort="feb">vs Feb 2020</button></th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  usTableRows.map((category) => (
+                    <tr>
+                      <th scope="row">{category.name}</th>
+                      <td>
+                        {category.exposure.toFixed(2)} ({category.rank})
+                      </td>
+                      <td>{signedPct(category.countries.US.byYear[latestYear])}</td>
+                      <td>{signedPct(category.countries.US.vsFeb2020)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
       </figure>
-    </header>
+
+      <section
+        class="explorer"
+        id="explorer"
+        aria-labelledby="explorer-title"
+        data-explorer
+        data-detail-url="/ai-jobs/explorer.json"
+        data-initial-job={defaultJob.id}
+      >
+        <header class="explorer-head">
+          <div>
+            <h2 id="explorer-title">Find your job</h2>
+            <p>
+              Pick one of {explorer.categories.length} job categories to see its postings since 2020, how exposed its work
+              is, which of its tasks GPT-4 rated exposed, and how the same job is doing in five other countries.
+            </p>
+          </div>
+          <div class="explorer-pickers">
+            <label>
+              <span>Job category</span>
+              <select data-explorer-select>
+                {
+                  jobOptions.map((category) => (
+                    <option value={category.id} selected={category.id === defaultJob.id}>
+                      {category.name}
+                    </option>
+                  ))
+                }
+              </select>
+            </label>
+            <label>
+              <span>Country</span>
+              <select data-explorer-country>
+                {
+                  explorer.countries.map((country) => (
+                    <option value={country.code} selected={country.code === 'US'}>
+                      {country.name}
+                    </option>
+                  ))
+                }
+              </select>
+            </label>
+            <button type="button" class="x-share" data-x-share>Copy a link to this view</button>
+          </div>
+        </header>
+
+        <div class="x-grid">
+          <div class="x-summary">
+            <p class="x-kicker">
+              <span data-x="name">{defaultJob.name}</span> · <span data-x="country">United States</span>
+            </p>
+            <p class="x-big"><span data-x="change" class={defaultUs.byYear[latestYear] < usMarket.byYear[latestYear] ? 'is-neg' : 'is-pos'}>{signedPct(defaultUs.byYear[latestYear])}</span></p>
+            <p class="x-big-text">
+              job postings in the four weeks to {windowEnd}, compared with the same weeks of {explorer.baseYear}.{' '}
+              <span data-x="verdict">{defaultVerdict}</span>
+            </p>
+            <dl class="x-facts">
+              <div>
+                <dt>All postings, same weeks</dt>
+                <dd data-x="market">{signedPct(usMarket.byYear[latestYear])}</dd>
+              </div>
+              <div>
+                <dt>Compared with Feb 2020</dt>
+                <dd data-x="feb2020">{signedPct(defaultUs.vsFeb2020)}</dd>
+              </div>
+              <div>
+                <dt>AI exposure score</dt>
+                <dd>
+                  <span data-x="exposure">{defaultJob.exposure.toFixed(2)}</span>
+                  <span class="x-rank" data-x="rank">{ordinal(defaultJob.rank)} most exposed of {explorer.categories.length}</span>
+                </dd>
+              </div>
+            </dl>
+            <div class="x-strip" aria-hidden="true">
+              <div class="strip-track" data-x="strip">
+                {
+                  explorer.categories.map((category) => (
+                    <span
+                      class:list={['strip-tick', { 'is-this': category.id === defaultJob.id }]}
+                      style={`left:${((category.exposure / 0.9) * 100).toFixed(1)}%`}
+                    />
+                  ))
+                }
+              </div>
+              <div class="strip-scale"><span>Less exposed</span><span>More exposed</span></div>
+            </div>
+          </div>
+          <figure class="viz x-chart" data-chart data-x-chart>
+            <header class="viz-head">
+              <h3 class="viz-title">Postings since 2020</h3>
+              <p class="viz-sub">Monthly index, February 1, 2020 = 100. Not seasonally adjusted.</p>
+              <ul class="viz-legend">
+                <li><span class="viz-key viz-key-line tone-s1" aria-hidden="true"></span>This job category</li>
+                <li><span class="viz-key viz-key-line tone-context" aria-hidden="true"></span>All postings in the same country</li>
+              </ul>
+            </header>
+            <div class="viz-plot"><p class="x-loading">This chart needs JavaScript.</p></div>
+            <script type="application/json" is:inline></script>
+          </figure>
+        </div>
+
+        <div class="x-detail">
+          <section class="x-tasks" aria-labelledby="x-tasks-title">
+            <h3 id="x-tasks-title">
+              How GPT-4 rated the tasks of <span data-x="anchor">{defaultJob.anchor.title}</span>
+            </h3>
+            <p class="x-note">
+              The tasks are O*NET's list for the category's main occupation. A task is exposed if a language model could
+              do it significantly faster at the same quality: on its own, or with software built on top of a model.
+            </p>
+            <div class="task-groups">
+              <div class="task-group tg-e1" data-task-group>
+                <h4>A language model alone could speed these up <span class="count" data-x="e1-count">{defaultJob.anchor.tasks.E1.length}</span></h4>
+                <ul data-x="e1">{defaultJob.anchor.tasks.E1.map((task) => <li>{task}</li>)}</ul>
+              </div>
+              <div class="task-group tg-e2" data-task-group>
+                <h4>These need software built on a model <span class="count" data-x="e2-count">{defaultJob.anchor.tasks.E2.length}</span></h4>
+                <ul data-x="e2">{defaultJob.anchor.tasks.E2.map((task) => <li>{task}</li>)}</ul>
+              </div>
+              <div class="task-group tg-e0" data-task-group>
+                <h4>Rated not exposed <span class="count" data-x="e0-count">{defaultJob.anchor.tasks.E0.length}</span></h4>
+                <ul data-x="e0">{defaultJob.anchor.tasks.E0.map((task) => <li>{task}</li>)}</ul>
+              </div>
+            </div>
+          </section>
+          <div class="x-side">
+            <section class="x-countries" aria-labelledby="x-countries-title">
+              <h3 id="x-countries-title">The same job in other countries</h3>
+              <p class="x-note">Postings vs the same weeks of {explorer.baseYear}. Green beat that country's market; red trailed it.</p>
+              <ul class="xc-list" data-x="countries"></ul>
+            </section>
+            <section class="x-layoffs" data-x-layoffs hidden>
+              <h3>Layoffs on this page that name this work</h3>
+              <ul data-x="layoffs"></ul>
+            </section>
+            <p class="x-occupations">
+              <strong>Occupations behind this category:</strong>{' '}
+              <span data-x="occupations">{defaultJob.occupations.map((o) => `${o.title} (${o.exposure.toFixed(2)})`).join(' · ')}</span>{' '}
+              <a href="#method-exposure">How they were matched</a>
+            </p>
+          </div>
+        </div>
+      </section>
+      <script type="application/json" data-explorer-summary set:html={JSON.stringify(explorerSummary).replace(/</g, '\\u003c')} is:inline />
+    </section>
 
     <dl class="kpi-row">
       {
@@ -750,6 +1046,113 @@ const structuredData = {
       </figure>
     </section>
 
+    <!-- Early career -->
+    <section class="chapter" id="early" aria-labelledby="early-title">
+      <div class="chapter-head">
+        <div class="chapter-tag">
+          <span class="chapter-num">{chapterNum('early')}</span>
+          <p class="chapter-kicker">Early career</p>
+        </div>
+        <div class="chapter-copy">
+          <h2 id="early-title">The squeeze is on the first rung. Whether AI is the cause is still argued</h2>
+          <p>
+            Stanford's Digital Economy Lab follows ADP payroll records. In the jobs most exposed to AI, employment of 22- to
+            25-year-olds is now {canaries.gapNow}% below where it would be had it kept pace with people the same age in
+            less-exposed jobs. In {canaries.gapBeforeVintage} the gap was {canaries.gapBefore}%. Older workers in the same
+            jobs show no such gap, and the shortfall comes mostly from fewer hires rather than more people leaving.
+          </p>
+          <p>
+            The New York Fed's numbers on new graduates point the same way. In every year from {gradFirstYear} to{' '}
+            {lastYearBelow}, people aged 22 to 27 with a degree were on average less likely to be unemployed than the average
+            worker. Every year since, they have been more likely, and the gap has widened every year since 2021, to {pts(gapLatest)} in{' '}
+            {gapLatestYear} so far. That turn started before ChatGPT.
+          </p>
+          <p>
+            Yale's Budget Lab, working from the government's monthly survey, finds no clear sign of AI disruption in the
+            labor market as a whole as of its September 2026 update. Stanford also sees no economy-wide displacement. The
+            argument is about the youngest workers in the most exposed jobs.
+          </p>
+          <SourceLinks ids={['stanford-canaries-2026', 'nyfed-college', 'yale-tracker']} />
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <BarList
+          id="chart-canaries"
+          title="Fewer young workers in the most exposed jobs"
+          subtitle="Change in employment of workers aged 22 to 25, November 2022 to June 2026, by how exposed their occupation is to AI"
+          rows={canariesLevels}
+          fmt="pct0"
+          diverging
+          valueLabel="Change in employment"
+          scaleLabels={['Fewer jobs', 'More jobs']}
+          sources={['stanford-canaries-2026', 'stanford-canaries-paper']}
+          note="Stanford ranks occupations into fifths by the same GPT-4 exposure scores as the chart at the top of this page. Figures are from ADP payroll data, not a national sample."
+        />
+        <article class="ledger-card stat-card">
+          <h3>The gap for 22- to 25-year-olds keeps widening</h3>
+          <p class="card-stat">{canaries.gapNow}%</p>
+          <p>
+            Employment of 22- to 25-year-olds in highly AI-exposed jobs, below where it would be had it kept pace with
+            their less-exposed peers, as of {canaries.gapNowVintage}. It was {canaries.gapBefore}% in{' '}
+            {canaries.gapBeforeVintage}.
+          </p>
+          <p class="card-meta">
+            What could weaken it: the gap shrinks once education is taken into account, some of the trend started before
+            generative AI was widely used, and the gap is larger in ADP's sample than in national surveys. The authors say
+            so themselves.
+          </p>
+          <SourceLinks ids={['stanford-canaries-2026']} />
+        </article>
+        <ChartFigure
+          id="chart-grad-unemployment"
+          title="New graduates used to be safer than the average worker"
+          subtitle="US unemployment rate: ages 22 to 27 with a bachelor's degree or more, against all workers aged 16 to 65. Seasonally adjusted three-month averages, shown quarterly."
+          spec={gradUnemployment}
+          sources={['nyfed-college']}
+          note={`Gap between the two, yearly average: ${[2019, 2021, 2022, 2023, 2024, 2025, gapLatestYear]
+            .map((year) => `${year} ${(gapByYear.get(year) ?? 0) > 0 ? '+' : ''}${(gapByYear.get(year) ?? 0).toFixed(1)}`)
+            .join(', ')} points (${gapLatestYear} through ${formatPeriod(gradLatest.t)}).`}
+          wide
+        />
+        <BarList
+          id="chart-majors"
+          title="Computer engineering and computer science: high unemployment, high pay"
+          subtitle={`Unemployment rate of recent graduates by major, 2024. The 10 highest of ${majorsCount} majors, and all majors.`}
+          rows={majorsUnemployment}
+          fmt="pct1"
+          valueLabel="Unemployment rate"
+          sources={['nyfed-majors']}
+          note={`Computer engineering ranks ${ordinal(majorRank('Computer Engineering'))} and computer science ${ordinal(majorRank('Computer Science'))}. Those who do find work mostly land graduate-level jobs: ${Math.round(ce.underemployment)}% and ${Math.round(cs.underemployment)}% are underemployed, against ${Math.round(allMajors.underemployment)}% across all majors. The data are from 2024.`}
+        />
+        <div class="card-stack">
+          <article class="ledger-card">
+            <h3>Yale: no clear sign yet in the whole labor market</h3>
+            <p>
+              The Budget Lab's September 15, 2026 update, using August data, “does not provide clear evidence of labor market
+              disruption associated with AI. Churn across occupations, AI exposure among the unemployed, and usage data all
+              remain flat, lie within historical ranges, or continue along pre-AI trends.”
+            </p>
+            <p>
+              A separate May 2026 analysis compared AI-exposed and unexposed occupations with a method built to make them
+              comparable. Its estimates of AI's effect on employment and on hourly pay were close to zero and could not be told
+              apart from zero.
+            </p>
+            <SourceLinks ids={['yale-tracker', 'yale-not-yet']} />
+          </article>
+          <article class="ledger-card">
+            <h3>Why the two don't contradict each other</h3>
+            <p>
+              Both find no displacement across the whole economy. Stanford's finding is about one small group, 22- to
+              25-year-olds in the most exposed jobs, where a real change would barely move economy-wide figures. Watch whether
+              Stanford's gap keeps widening and whether it reaches older workers.
+            </p>
+            <SourceLinks ids={['stanford-canaries-2026', 'yale-tracker']} />
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- 05 Skills -->
     <section class="chapter" id="skills" aria-labelledby="skills-title">
       <div class="chapter-head">
@@ -877,7 +1280,7 @@ const structuredData = {
 
       <div class="viz viz-wide">
         <header class="viz-head">
-          <h3 class="viz-title">Six numbers to watch in 2027</h3>
+          <h3 class="viz-title">{watchWords[watchlist.length] ?? watchlist.length} numbers to watch in 2027</h3>
           <p class="viz-sub">Where each stands now, and what a change would tell you</p>
         </header>
         <div class="watch-scroll">
@@ -929,7 +1332,8 @@ const structuredData = {
             </p>
             <p>
               <strong>If you're early in your career, aim for the redesigned entry roles.</strong> Entry-level jobs with
-              senior duties grew 35% since 2019; the rest shrank 10%.
+              senior duties grew 35% since 2019; the rest shrank 10%. Look up your field in the explorer at the top to
+              see which of its tasks GPT-4 rated exposed and which it didn't.
             </p>
           </div>
         </aside>
@@ -949,8 +1353,10 @@ const structuredData = {
               projects to be canceled by the end of 2027. Large firms are scaling agents; smaller ones haven't moved.
             </p>
             <p>
-              <strong>Protect the first rung.</strong> The AI pay premium is shrinking at entry level and growing for
-              staff engineers. Without junior hiring there are no seniors in five years.
+              <strong>Protect the first rung.</strong> Stanford finds employment of 22- to 25-year-olds in the most
+              exposed jobs {canaries.gapNow}% behind their less-exposed peers, mostly through fewer hires. The AI pay
+              premium is shrinking at entry level and growing for staff engineers. Without junior hiring there are no
+              seniors in five years.
             </p>
           </div>
         </aside>
@@ -972,7 +1378,7 @@ const structuredData = {
           <p>
             {sources.length} sources. {sourceCounts.primary} were downloaded or read directly from the publisher.{' '}
             {sourceCounts.excerpt} are the publisher's own words captured from search results. Their sites refuse automated
-            reading, so they are marked “pending check” until someone re-reads them by hand. {sourceCounts.secondary} are another outlet's account of the
+            reading or weren't reachable from where this page was built, so they are marked “pending check” until someone re-reads them by hand. {sourceCounts.secondary} are another outlet's account of the
             publisher's figure, marked “as reported”.
           </p>
         </div>
@@ -1002,11 +1408,22 @@ const structuredData = {
             sample of all US employer businesses and changed its AI question in late 2025.
           </p>
         </div>
+        <div id="method-exposure">
+          <h3>Job exposure</h3>
+          <p>
+            Indeed sorts postings into {explorer.categories.length} job categories. A hand-built table in this site's
+            repository matches each category to the O*NET occupations most of its postings are for, and the category's
+            exposure is the plain average of those occupations' GPT-4 β scores from Eloundou et al. (2024). That is the
+            measure Stanford's Canaries paper uses. Human raters in the same study score the categories much the same way
+            (correlation {usFacts.exposureHumanCorrelation.toFixed(2)}). Postings changes compare the same four calendar
+            weeks each year, because Indeed's category data are not seasonally adjusted.
+          </p>
+        </div>
         <div>
           <h3>What's missing</h3>
           <p>
-            Hiring of people aged 22 to 25 in AI-exposed jobs, unemployment of recent graduates by major, and research
-            arguing AI has not yet changed the overall labor market. These are next to be added.
+            Exposure scores weighted by how many people hold each occupation; scores built for countries other than the
+            US; and a hand check of the {sourceCounts.excerpt} sources marked “pending check”.
           </p>
         </div>
       </div>
@@ -1040,9 +1457,13 @@ const structuredData = {
 
 <script>
   import { initCharts } from '../../scripts/ai-jobs/charts';
+  import { initExplorer } from '../../scripts/ai-jobs/explorer';
 
   const root = document.querySelector<HTMLElement>('.ledger');
-  if (root) initCharts(root);
+  if (root) {
+    initCharts(root);
+    initExplorer(root);
+  }
 
   // Layoff ledger filter.
   const filter = document.querySelector<HTMLFieldSetElement>('[data-event-filter]');

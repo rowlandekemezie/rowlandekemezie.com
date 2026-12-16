@@ -21,6 +21,12 @@ export interface RefLine {
   label: string;
 }
 
+/** A labelled vertical rule at one period, e.g. a product launch. */
+export interface PeriodMark {
+  t: string;
+  label: string;
+}
+
 export interface LineChartSpec {
   kind: 'line';
   fmt: Fmt;
@@ -28,6 +34,7 @@ export interface LineChartSpec {
   yMin?: number;
   yMax?: number;
   ref?: RefLine;
+  marks?: PeriodMark[];
   height?: number;
   label: string;
 }

@@ -325,6 +325,8 @@ export interface LayoffEvent {
   link: AiLink;
   said: string;
   source: string;
+  /** Indeed job categories the company's own words name, for the job explorer. */
+  roles?: string[];
 }
 
 export const layoffEvents: LayoffEvent[] = [
@@ -346,6 +348,7 @@ export const layoffEvents: LayoffEvent[] = [
     link: 'cited',
     said: 'CEO Arvind Krishna said AI agents took over work done by several hundred HR staff, and that “our total employment has actually gone up.”',
     source: 'press-ibm',
+    roles: ['Human Resources'],
   },
   {
     date: '2025-05',
@@ -356,6 +359,7 @@ export const layoffEvents: LayoffEvent[] = [
     link: 'denied',
     said: 'In 2024 Klarna said its AI assistant did the work of 700 agents. In 2025 the CEO said AI customer service had produced “lower quality” output, and Klarna began recruiting human agents again.',
     source: 'press-klarna',
+    roles: ['Customer Service'],
   },
   {
     date: '2025-07',
@@ -374,6 +378,7 @@ export const layoffEvents: LayoffEvent[] = [
     link: 'cited',
     said: 'Marc Benioff said support went “from 9,000 heads to about 5,000 because I need less heads,” with AI agents handling about half of conversations.',
     source: 'press-salesforce',
+    roles: ['Customer Service'],
   },
   {
     date: '2025-09',
@@ -439,6 +444,7 @@ export const layoffEvents: LayoffEvent[] = [
     link: 'reskill',
     said: 'Laid off hundreds of IT workers in order to hire people with stronger AI skills.',
     source: 'press-gm',
+    roles: ['IT Infrastructure, Operations & Support', 'IT Systems & Solutions'],
   },
   {
     date: '2026-05',
