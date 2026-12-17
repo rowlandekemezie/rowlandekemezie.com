@@ -33,9 +33,11 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 // float maths only; uSwing swings the bob and thread about the pivot at the thread's top (a positive
 // angle moves the bob toward +x); uFrag0 offsets the fragment so a realm view renders its part of
 // the full frame; uSolid (Eevee and Cycles) draws the stack as one twisted solid when its plates
-// would be thinner than a few device pixels. PLATE_DATA (from glslDefines, optional) is a float
-// array, one code per plate: +1 series (warmer edge), +4 archived (frosted). The `uSwing!=0.`
-// branches keep the resting image bit-identical.
+// would be thinner than a few device pixels. Workbench (PLATE_SOLID 1) always draws the solid, with
+// the same shading, so its sides carry no dashed plate edges (F16d). PLATE_DATA (from glslDefines,
+// optional) is an array constructor, `float[PLATES](c0,c1,…)` with float literals, one code per
+// plate: +1 series (warmer edge), +4 archived (frosted). The `uSwing!=0.` branches keep the resting
+// image bit-identical.
 const HEAD = `
 precision highp float;
 uniform vec2 uRes,uShift,uJitter,uFrag0,uPlate;
@@ -49,6 +51,7 @@ vec3 em;
 #endif
 #define ZERO min(uFrame,0)
 bool hub,solid=true;
+float lipInk=0.;
 vec3 cStack,cBob;
 vec2 dsk;
 float pix,lit;
@@ -69,7 +72,9 @@ vec3 slab(vec3 p){return vec3(PLATE.x,clamp(pix*length(p-uCamPos),PLATE.y,PLATE_
 `;
 
 // The scene. Plates: limited domain repetition over the two plates that bracket p.y, so an
-// overhanging corner of the next plate is never stepped through. Block: optional cutaway of the
+// overhanging corner of the next plate is never stepped through, plus the pulled plate (uPlate) on
+// its own: it reaches past the stack, where the two bracketing plates would let a ray step over it.
+// Block: optional cutaway of the
 // front-right quadrant with a lattice of bars inside it. Bob: sphere smooth-unioned with a cone.
 const MAP = `
 vec2 map(vec3 p){
@@ -83,16 +88,16 @@ if(uSolid<.5){
 float i=clamp(floor((q.y-PLATE_Y0)/PLATE_PITCH),0.,float(PLATES-1));
 float j=min(i+1.,float(PLATES-1));
 vec3 e=slab(p);
-float a=sdBox(plate(q,i,pull(i)),e,PLATE_ROUND),b=sdBox(plate(q,j,pull(j)),e,PLATE_ROUND);
-d=min(a,b);
-if(d<r.x)r=vec2(d,10.+(a<b?i:j));
+float a=sdBox(plate(q,i,pull(i)),e,PLATE_ROUND),b=sdBox(plate(q,j,pull(j)),e,PLATE_ROUND),c=uPlate.y>0.?sdBox(plate(q,uPlate.x,uPlate.y),e,PLATE_ROUND):1e3;
+d=min(min(a,b),c);
+if(d<r.x)r=vec2(d,10.+(c<=d?uPlate.x:a<b?i:j));
 }else
 #endif
 {
 float i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1)),h=PLATE_PITCH*float(PLATES-1)*.5;
 vec3 c=plate(q,i,0.);c.y=q.y-PLATE_Y0-h;
 d=sdBox(c,vec3(PLATE.x,h+PLATE.y,PLATE.z),PLATE_ROUND)*.7;
-if(d<r.x)r=vec2(d,PLATE_SOLID>0?10.+floor(i+.5):6.);
+if(d<r.x)r=vec2(d,6.);
 if(uPlate.y>0.){d=sdBox(plate(q,uPlate.x,uPlate.y),slab(p),PLATE_ROUND);if(d<r.x)r=vec2(d,74.+uPlate.x);}
 }
 }else r.x=min(r.x,d);
@@ -149,8 +154,18 @@ return clamp(r,0.,1.);
 // The white cyc. Light added onto a bright surface vanishes in the tone curve, so in the light
 // theme the hub's emitters (lattice, top plate, floor mark) cover the surface under them instead
 // of adding to it (`v` and `ink`), and the plates' edges read as dark smoked glass rather than a
-// grey highlight. `lit` is the theme weight, taken from the void's luminance so it eases with the
-// palette; it is exactly 0 in the dark studio, where every term reduces to plain addition.
+// grey highlight. The ring's lip does the same (F16c): on the cyc the inner half of the tube's face
+// is the umber emissive as ink, wide enough to keep 3:1 against the white around it on a phone, and
+// drawn over the distance fog (lipInk), which would otherwise lift it to a pale pink; the steel
+// outside the lip is lifted toward white (STEEL_LIFT), so at rest the lip is one crisp line on the
+// cyc rather than ink with a grey band beside it. `lit` is the theme weight, taken from the void's
+// luminance so it eases with the palette; it is exactly 0 in the dark studio, where every term
+// reduces to plain addition.
+//
+// Plates (ids 10+i, the pulled one 74+i in solid mode) carry their own data: frost, series gain and
+// read dimming. The solid (id 6) stands for plates too thin to draw: its sides are all edge, so
+// they take the share of each pitch that the plates' edges cover, and the hover glow is the
+// average of the lit plates rather than a lit wall.
 const LIGHT = `
 vec3 jit(vec3 r,float g){
 if(uFrame==0)return r;
@@ -195,6 +210,8 @@ a*=.88+.24*abs(sin(atan(q.y,q.x)*180.));
 float u=smoothstep(.45,.65,l);
 e=mix(uEmit,uEmitCore,smoothstep(.85,.95,l))*LIP*uRingGain*u;
 a*=1.-LIP_MATTE*lit*u;
+a=mix(a,vec3(1.),lit*STEEL_LIFT*(1.-u));
+v=lit*smoothstep(.1,.2,l);ink=uEmit*LIP_INK;e*=1.-v;lipInk=v;
 }else if(id<3.5){
 a=sqrt(uMetal);m=1.;g=ROUGH_ALU;
 float u=(abs(n.x)>abs(n.z)?p.z:p.x)*40.;
@@ -207,15 +224,14 @@ a=mix(sqrt(uBronze),uBronze*1.3,lit)*(1.+BRONZE_HOVER*uHover.z);m=1.;g=ROUGH_BRO
 vec3 q=p-cStack;
 float i=id-10.,k=0.,b=id<6.5?0.:1.;
 if(i>63.5){i-=64.;k=uPlate.y;}
-#if PLATE_SOLID==0
 else if(b<.5)i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1));
-else if(uSolid<.5)k=pull(i);
-#endif
-q=slab(p)-abs(plate(q,i,k));
+else k=pull(i);
+vec3 sl=slab(p);
+q=sl-abs(plate(q,i,k));
 float w=max(PLATE_EDGE,1.5*pix*length(p-uCamPos)),edge=(1.-smoothstep(.002,w,min(q.x,q.z)))*PLATE_EDGE/w;
 float pd=b*pdata(i),fr=step(3.5,pd);
 g=mix(g,FROST_GLOSS,fr);f0=mix(f0,FROST_F0,fr);
-edge*=(1.+(SERIES_GAIN-1.)*mod(pd,2.))*(1.-READ_DIM*b*readf(i));
+edge*=(1.+(SERIES_GAIN-1.)*mod(pd,2.))*(1.-READ_DIM*b*readf(i))*(b>.5||n.y>.5?1.:min(1.,2.*sl.y/PLATE_PITCH));
 e=edge*(uEmit*((i>float(PLATES)-1.5?PLATE_TOP:0.)+PLATE_TOP*PLATE_HOVER*uHover.x+PLATE_TOP*PULL_GLOW*k)+(uKey*.4+uGlass*8.)*uKeyGain*EDGE_KEY*(.25+.75*max(dot(n,KEY),0.))*(1.-lit));
 v=edge*lit*INK;ink=uGlass*INK_TONE;
 }
@@ -292,7 +308,7 @@ float mk=mark(p.xz,th*pix/max(c,.05));
 col=(dif*(1.-F)+ref*F*mix(o,1.,.5))*(1.-mk*lit)+uEmit*MARK_GAIN*(1.+MARK_HOVER*uHover.w)*mk;
 }
 else col=sky(rd);
-if(h.y>0.||rd.y<0.)col=mix(col,uHaze,1.-exp(-FOG*th));
+if(h.y>0.||rd.y<0.)col=mix(col,uHaze,(1.-exp(-FOG*th))*(1.-lipInk));
 if(inHub){
 vec3 so=ro,sd=rd;
 if(uSwing!=0.){vec3 v=vec3(cBob.x,THREAD_Y1,cBob.z);so-=v;so.xy*=rot(uSwing);so+=v;sd.xy*=rot(uSwing);}
@@ -360,6 +376,8 @@ const EXTRA = `#define SOFTBOX 2.4
 #define RIM_STRIP .6
 #define REFL_CLAMP .3
 #define LIP_MATTE .8
+#define LIP_INK 1.6
+#define STEEL_LIFT .6
 #define PULL vec3(.34,0.,.1)
 #define PULL_TWIST .12
 #define PULL_GLOW 1.2
