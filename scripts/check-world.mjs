@@ -479,7 +479,7 @@ const posterRing = (page) =>
   });
 
 async function clickRecorded(page, selector, { stay = false } = {}) {
-  return page.evaluate(
+  const recorded = page.evaluate(
     ([sel, keep]) =>
       new Promise((done) => {
         const worldElement = document.querySelector('[data-world]');
@@ -489,6 +489,9 @@ async function clickRecorded(page, selector, { stay = false } = {}) {
           (event) => {
             record.defaultPrevented = event.defaultPrevented;
             record.departing = worldElement?.dataset.portalDeparting ?? null;
+            // A native navigation can replace the page before the frame below (WebKit commits a
+            // local response that fast): the record survives it in sessionStorage.
+            sessionStorage.setItem('h:click', JSON.stringify(record));
             if (keep && !event.defaultPrevented) event.preventDefault();
             requestAnimationFrame(() => {
               record.opacities = [...document.querySelectorAll('.realm')].map((element) => Number(getComputedStyle(element).opacity));
@@ -502,6 +505,11 @@ async function clickRecorded(page, selector, { stay = false } = {}) {
       }),
     [selector, stay]
   );
+  return recorded.catch(async (error) => {
+    if (!/context was destroyed|navigat/i.test(String(error))) throw error;
+    await page.waitForLoadState('load').catch(() => {});
+    return page.evaluate(() => JSON.parse(sessionStorage.getItem('h:click') || '{}'));
+  });
 }
 
 const flightContext = (test, extra = {}) => ({
@@ -1444,6 +1452,9 @@ const ATS = [
         }, modifier);
         t.check(record.defaultPrevented === false && !record.departing, `${modifier} click stays native`, JSON.stringify(record));
       }
+      // §10 names the static case for C only: without force, Chromium's software renderer is
+      // refused; WebKit and Firefox may run the engine live here.
+      if (engine !== 'chromium') return;
       const plain = await t.open('/#realms');
       await sleep(2500);
       const state = (await world(plain.page))?.portalState;
