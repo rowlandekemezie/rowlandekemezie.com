@@ -64,10 +64,16 @@ export interface ContextOptions {
   read?: boolean;
 }
 
+/** ?gl=force,read (F16f): like every test token, honoured only together with force. */
+const readToken = (): boolean => {
+  const gl = new URLSearchParams(location.search).getAll('gl').join(',').split(',');
+  return gl.includes('force') && gl.includes('read');
+};
+
 /**
  * The WebGL2 context. preserveDrawingBuffer costs a copy per frame (and Chromium's "GPU stall due to
  * ReadPixels" under tests), so it is on only with the read token. A bare boolean is the older call
- * site, which passed `force` and preserved the buffer with it; it keeps that meaning.
+ * site, which passes `force`: then the token is read from the URL here.
  */
 export function createContext(canvas: HTMLCanvasElement, options: ContextOptions | boolean = {}): WebGL2RenderingContext | null {
   return canvas.getContext('webgl2', {
@@ -76,7 +82,7 @@ export function createContext(canvas: HTMLCanvasElement, options: ContextOptions
     depth: false,
     stencil: false,
     premultipliedAlpha: false,
-    preserveDrawingBuffer: typeof options === 'boolean' ? options : !!options.read,
+    preserveDrawingBuffer: typeof options === 'boolean' ? options && readToken() : !!options.read,
     // Not 'high-performance': the scene converges and sleeps, and that would keep the discrete GPU
     // of a dual-GPU laptop powered for as long as the page is open. The tiers absorb slower GPUs.
     powerPreference: 'default',
