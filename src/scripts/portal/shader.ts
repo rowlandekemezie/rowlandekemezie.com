@@ -2,9 +2,12 @@
 // ship to every visitor); the notes live here in TypeScript. Tier variants come from the
 // #define block that scene.ts writes, so one source covers Workbench, Eevee and Cycles.
 
-/** A full-screen triangle from gl_VertexID; no buffers. */
+/**
+ * A full-screen triangle from gl_VertexID; no buffers. Float maths only, here and everywhere below:
+ * WebKit has returned wrong values from integer bit operations (DESIGN-2.md 3.5, AT-28).
+ */
 export const VERTEX = `#version 300 es
-void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+void main(){float i=float(gl_VertexID);gl_Position=vec4(vec2(mod(i,2.),floor(i*.5))*4.-1.,0.,1.);}`;
 
 // Luminance-only ACES (Narkowicz) so the umber hue survives, then a hue-preserving roll-off
 // for channels that still exceed 1 (a filmic shoulder toward the emissive core), then sRGB.
@@ -23,14 +26,27 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 // Uniforms, globals and the signed distance functions. `hub` gates the hub objects per ray (the
 // portal rule); `solid` drops the torus from map() for floor reflections. ZERO keeps loops from
 // being unrolled, which keeps compiles short on ANGLE/D3D.
+//
+// Boundary II uniforms (DESIGN-2.md 3.5). Every one is neutral at its GL default of zero, so the
+// image is unchanged until the engine sets them: uPlate (index, amount) slides one plate out along
+// PULL and eases its twist to PULL_TWIST; uRead holds 24 read flags per component, decoded with
+// float maths only; uSwing swings the bob and thread about the pivot at the thread's top (a positive
+// angle moves the bob toward +x); uFrag0 offsets the fragment so a realm view renders its part of
+// the full frame; uSolid (Eevee and Cycles) draws the stack as one twisted solid when its plates
+// would be thinner than a few device pixels. PLATE_DATA (from glslDefines, optional) is a float
+// array, one code per plate: +1 series (warmer edge), +4 archived (frosted). The `uSwing!=0.`
+// branches keep the resting image bit-identical.
 const HEAD = `
 precision highp float;
-uniform vec2 uRes,uShift,uJitter;
-uniform vec3 uCamPos,uCamTgt,uVoid,uHaze,uFloor,uSteel,uMetal,uBronze,uGlass,uEmit,uEmitCore,uField,uKey;
-uniform float uSpread,uRingGain,uCut,uExposure,uKeyGain;
+uniform vec2 uRes,uShift,uJitter,uFrag0,uPlate;
+uniform vec3 uCamPos,uCamTgt,uVoid,uHaze,uFloor,uSteel,uMetal,uBronze,uGlass,uEmit,uEmitCore,uField,uKey,uRead;
+uniform float uSpread,uRingGain,uCut,uExposure,uKeyGain,uSwing,uSolid;
 uniform int uFrame;
 uniform vec4 uHover;
 out vec4 oCol;
+#ifdef PASSES
+vec3 em;
+#endif
 #define ZERO min(uFrame,0)
 bool hub,solid=true;
 vec3 cStack,cBob;
@@ -40,7 +56,15 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 float sdBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float sdRing(vec3 p){p-=RING_C;return length(vec2(length(p.xy)-RING_R,p.z))-RING_W;}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-vec3 plate(vec3 q,float i){q-=vec3(PLATE_LEAN*i,PLATE_Y0+PLATE_PITCH*i,0.);q.xz*=rot(PLATE_TWIST0+PLATE_TWIST*i);return q;}
+float pull(float i){return uPlate.y*(1.-step(.5,abs(i-uPlate.x)));}
+vec3 plate(vec3 q,float i,float k){q-=vec3(PLATE_LEAN*i+PULL.x*k,PLATE_Y0+PLATE_PITCH*i,PULL.z*k);q.xz*=rot(mix(PLATE_TWIST0+PLATE_TWIST*i,PULL_TWIST,k));return q;}
+#ifdef PLATE_DATA
+const float PD[PLATES]=PLATE_DATA;
+float pdata(float i){return PD[int(clamp(i,0.,float(PLATES-1)))];}
+#else
+float pdata(float i){return 0.;}
+#endif
+float readf(float i){float c=i<24.?uRead.x:i<48.?uRead.y:uRead.z;return mod(floor(c/exp2(mod(i,24.))),2.);}
 vec3 slab(vec3 p){return vec3(PLATE.x,clamp(pix*length(p-uCamPos),PLATE.y,PLATE_PITCH*.5),PLATE.z);}
 `;
 
@@ -52,21 +76,25 @@ vec2 map(vec3 p){
 vec2 r=vec2(solid?sdRing(p):1e3,1.);
 if(!hub)return r;
 vec3 q=p-cStack;
-float d=sdBox(q-vec3(.035,.2,0.),vec3(.54,.22,.55),0.);
+float d=sdBox(q-vec3(.035+PULL.x*.5*uPlate.y,.2,PULL.z*.5*uPlate.y),vec3(.54+PULL.x*.5*uPlate.y,.22,.55+PULL.z*.5*uPlate.y),0.);
 if(d<.04){
-#if TIER==0
-float i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1)),h=PLATE_PITCH*float(PLATES-1)*.5;
-vec3 c=plate(q,i);c.y=q.y-PLATE_Y0-h;
-d=sdBox(c,vec3(PLATE.x,h+PLATE.y,PLATE.z),PLATE_ROUND)*.7;
-if(d<r.x)r=vec2(d,10.+floor(i+.5));
-#else
+#if PLATE_SOLID==0
+if(uSolid<.5){
 float i=clamp(floor((q.y-PLATE_Y0)/PLATE_PITCH),0.,float(PLATES-1));
 float j=min(i+1.,float(PLATES-1));
 vec3 e=slab(p);
-float a=sdBox(plate(q,i),e,PLATE_ROUND),b=sdBox(plate(q,j),e,PLATE_ROUND);
+float a=sdBox(plate(q,i,pull(i)),e,PLATE_ROUND),b=sdBox(plate(q,j,pull(j)),e,PLATE_ROUND);
 d=min(a,b);
 if(d<r.x)r=vec2(d,10.+(a<b?i:j));
+}else
 #endif
+{
+float i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1)),h=PLATE_PITCH*float(PLATES-1)*.5;
+vec3 c=plate(q,i,0.);c.y=q.y-PLATE_Y0-h;
+d=sdBox(c,vec3(PLATE.x,h+PLATE.y,PLATE.z),PLATE_ROUND)*.7;
+if(d<r.x)r=vec2(d,PLATE_SOLID>0?10.+floor(i+.5):6.);
+if(uPlate.y>0.){d=sdBox(plate(q,uPlate.x,uPlate.y),slab(p),PLATE_ROUND);if(d<r.x)r=vec2(d,74.+uPlate.x);}
+}
 }else r.x=min(r.x,d);
 q=p-BLOCK_C;
 d=sdBox(q,BLOCK_H,BLOCK_ROUND);
@@ -80,6 +108,7 @@ if(l<r.x)r=vec2(l,4.);
 }
 if(d<r.x)r=vec2(d,3.);
 q=p-cBob;
+if(uSwing!=0.){q.y-=THREAD_Y1;q.xy*=rot(uSwing);q.y+=THREAD_Y1;}
 d=length(q-vec3(0.,.88,0.))-.3;
 if(d<.04){
 float s=length(q-vec3(0.,BOB_Y,0.))-BOB_R;
@@ -92,7 +121,7 @@ return r;
 }
 vec3 nrm(vec3 p){
 vec3 n=vec3(0.);
-for(int i=ZERO;i<4;i++){vec3 e=.5773*(2.*vec3((((i+3)>>1)&1),((i>>1)&1),(i&1))-1.);n+=e*map(p+.0004*e).x;}
+for(int i=ZERO;i<4;i++){float f=float(i);vec3 e=.5773*(2.*mod(vec3(floor((f+3.)*.5),floor(f*.5),f),2.)-1.);n+=e*map(p+.0004*e).x;}
 return normalize(n);
 }
 float occ(vec3 p,vec3 n){
@@ -175,12 +204,24 @@ a=sqrt(uMetal);m=1.;g=.3;e=uEmit*LATTICE_GAIN;v=lit;
 }else if(id<5.5){
 a=mix(sqrt(uBronze),uBronze*1.3,lit)*(1.+BRONZE_HOVER*uHover.z);m=1.;g=ROUGH_BRONZE;
 }else{
-float i=id-10.;
-vec3 q=slab(p)-abs(plate(p-cStack,i));
+vec3 q=p-cStack;
+float i=id-10.,k=0.,b=id<6.5?0.:1.;
+if(i>63.5){i-=64.;k=uPlate.y;}
+#if PLATE_SOLID==0
+else if(b<.5)i=clamp((q.y-PLATE_Y0)/PLATE_PITCH,0.,float(PLATES-1));
+else if(uSolid<.5)k=pull(i);
+#endif
+q=slab(p)-abs(plate(q,i,k));
 float w=max(PLATE_EDGE,1.5*pix*length(p-uCamPos)),edge=(1.-smoothstep(.002,w,min(q.x,q.z)))*PLATE_EDGE/w;
-e=edge*(uEmit*((i>float(PLATES)-1.5?PLATE_TOP:0.)+PLATE_TOP*PLATE_HOVER*uHover.x)+(uKey*.4+uGlass*8.)*uKeyGain*EDGE_KEY*(.25+.75*max(dot(n,KEY),0.))*(1.-lit));
+float pd=b*pdata(i),fr=step(3.5,pd);
+g=mix(g,FROST_GLOSS,fr);f0=mix(f0,FROST_F0,fr);
+edge*=(1.+(SERIES_GAIN-1.)*mod(pd,2.))*(1.-READ_DIM*b*readf(i));
+e=edge*(uEmit*((i>float(PLATES)-1.5?PLATE_TOP:0.)+PLATE_TOP*PLATE_HOVER*uHover.x+PLATE_TOP*PULL_GLOW*k)+(uKey*.4+uGlass*8.)*uKeyGain*EDGE_KEY*(.25+.75*max(dot(n,KEY),0.))*(1.-lit));
 v=edge*lit*INK;ink=uGlass*INK_TONE;
 }
+#ifdef PASSES
+em=e;
+#endif
 float o=full?occ(p,n):1.;
 vec3 l=KEY;
 if(uFrame>0)l=normalize(KEY+PENUMBRA*(dsk.y*KEY_U-dsk.x*KEY_V));
@@ -253,10 +294,12 @@ col=(dif*(1.-F)+ref*F*mix(o,1.,.5))*(1.-mk*lit)+uEmit*MARK_GAIN*(1.+MARK_HOVER*u
 else col=sky(rd);
 if(h.y>0.||rd.y<0.)col=mix(col,uHaze,1.-exp(-FOG*th));
 if(inHub){
-vec2 d=rd.xz;
-float t=dot(cBob.xz-ro.xz,d)/dot(d,d),y=ro.y+rd.y*t;
+vec3 so=ro,sd=rd;
+if(uSwing!=0.){vec3 v=vec3(cBob.x,THREAD_Y1,cBob.z);so-=v;so.xy*=rot(uSwing);so+=v;sd.xy*=rot(uSwing);}
+vec2 d=sd.xz;
+float t=dot(cBob.xz-so.xz,d)/dot(d,d),y=so.y+sd.y*t;
 if(t>0.&&t<th&&y>THREAD_Y0&&y<THREAD_Y1){
-float fp=t*pix,w=max(THREAD_R,fp*.5),a=(1.-smoothstep(w-fp*.5,w+fp*.5,length(ro.xz+d*t-cBob.xz)))*THREAD_R/w;
+float fp=t*pix,w=max(THREAD_R,fp*.5),a=(1.-smoothstep(w-fp*.5,w+fp*.5,length(so.xz+d*t-cBob.xz)))*THREAD_R/w;
 col=mix(col,mix(uKey*THREAD_GAIN,uHaze,1.-exp(-FOG*t)),a);
 }
 }
@@ -269,7 +312,7 @@ float f=(1.-smoothstep(.05,.4,abs(ro.z)))*step(length(ro.xy-RING_C.xy),RING_R);
 return mix(col,uField,f);
 }
 void main(){
-vec2 fc=gl_FragCoord.xy;
+vec2 fc=gl_FragCoord.xy+uFrag0;
 cStack=vec3(-HUB_X*uSpread,0.,STACK_Z);
 cBob=vec3(HUB_X*uSpread,0.,BOB_Z);
 pix=2./(min(uRes.x,uRes.y)*FOCAL);
@@ -317,24 +360,45 @@ const EXTRA = `#define SOFTBOX 2.4
 #define RIM_STRIP .6
 #define REFL_CLAMP .3
 #define LIP_MATTE .8
+#define PULL vec3(.34,0.,.1)
+#define PULL_TWIST .12
+#define PULL_GLOW 1.2
+#define SERIES_GAIN 1.35
+#define READ_DIM .6
+#define FROST_GLOSS .35
+#define FROST_F0 .03
+#ifndef PLATE_SOLID
+#if TIER==0
+#define PLATE_SOLID 1
+#else
+#define PLATE_SOLID 0
+#endif
+#endif
 `;
 
 /**
  * Present pass: read the accumulated sub-rect, expose, tone-map, vignette and dither to the
  * canvas. Without float targets (ACCUM 0) the scene pass already tone-mapped into RGBA8. uVig
- * scales the 5.5 vignette: 1 in the dark studio, 0.5 on the white cyc (palette.ts VIGNETTE).
+ * scales the 5.5 vignette: 1 in the dark studio, 0.5 on the white cyc (palette.ts VIGNETTE). uVf is
+ * the full virtual frame in canvas pixels, so a realm view's canvas takes its part of the frame's
+ * vignette, not a vignette of its own. `raw` (the data render passes, F6) copies the values as they are.
  */
-export const presentSource = (accumulate: boolean): string => `#version 300 es
+export const presentSource = (accumulate: boolean, raw = false): string => `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uOut,uSub,uMax;
+uniform vec4 uVf;
 uniform float uExposure,uVig;
 out vec4 o;
 ${TONE}
 void main(){
-vec2 x=gl_FragCoord.xy/uOut;
+vec2 x=gl_FragCoord.xy/uOut,v=(gl_FragCoord.xy-uVf.xy)/uVf.zw;
 vec3 c=texture(uTex,min(x*uSub,uMax)).rgb;
-${accumulate ? 'c=tone(c*uExposure);' : ''}
-c*=mix(1.,.35+.65*pow(16.*x.x*x.y*(1.-x.x)*(1.-x.y),.18),uVig);
+${
+  raw
+    ? 'o=vec4(c,1.);}'
+    : `${accumulate ? 'c=tone(c*uExposure);' : ''}
+c*=mix(1.,.35+.65*pow(16.*v.x*v.y*(1.-v.x)*(1.-v.y),.18),uVig);
 o=vec4(c+(ign(gl_FragCoord.xy)-.5)/255.,1.);
+}`
 }`;
