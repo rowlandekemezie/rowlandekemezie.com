@@ -29,7 +29,7 @@
     "lighthouse:local": "node scripts/run-lighthouse.mjs",
     "lighthouse:ci": "node scripts/run-lighthouse.mjs --ci",
     "lighthouse:preview": "node scripts/run-lighthouse.mjs https://concept-signal-desk.rowlandekemezie-com.pages.dev",
-    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates && pnpm verify:lines",
+    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates && pnpm verify:lines && pnpm verify:positioning",
     "clean": "rm -rf .astro dist"
   },
   "repository": "https://github.com/rowlandekemezie/rowlandekemezie.com",
