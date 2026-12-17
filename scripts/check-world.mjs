@@ -1522,14 +1522,23 @@ const ATS = [
       const after = await shot(page);
       const region = { x: Math.round(column.x), y: Math.round(column.y), width: Math.round(column.width), height: Math.round(column.height) };
       const diff = compare(before, after, { threshold: 24, region });
-      const rowChanged = compare(cropImage(before, row, 8), cropImage(after, row, 8), { threshold: 24 }).changed;
+      // §10: the mean is the column screenshot's. The hovered row is excluded with its own hover
+      // footprint: a row that is a post card's title draws the card's rules across the card.
+      const columnMean = compare(cropImage(before, region, 0), cropImage(after, region, 0), { threshold: 24 }).mean;
+      const rowArea = await page.evaluate(() => {
+        const link = document.querySelector('a[data-plate="20"]');
+        const box = (link.closest('.post-card, li') ?? link).getBoundingClientRect();
+        return { x: box.left, y: box.top, width: box.width, height: box.height };
+      });
+      const rowChanged = compare(cropImage(before, rowArea, 8), cropImage(after, rowArea, 8), { threshold: 24 }).changed;
       const share = diff.inside / Math.max(1, diff.changed - rowChanged);
-      t.check(diff.mean > 0.5 && share >= 0.97, 'column changes: mean > 0.5, >= 97% of changed pixels inside the column (the hovered row excluded)', `mean ${diff.mean.toFixed(2)}, ${diff.inside}/${diff.changed - rowChanged} inside`);
+      t.check(columnMean > 0.5 && share >= 0.97, 'column changes: column mean > 0.5, >= 97% of changed pixels inside the column (the hovered row excluded)', `column mean ${columnMean.toFixed(2)}, ${diff.inside}/${diff.changed - rowChanged} inside`);
       from = await mark(page);
       await page.mouse.move(5, 5);
       await page.evaluate(() => document.querySelector('a[data-plate="18"]').focus());
       await settle(page, from, 'focus row 18');
-      t.check((await requireProbe(page, t)).plateSel === 18, 'focus row 18: plateSel 18');
+      const focusedRow = await requireProbe(page, t);
+      t.check(focusedRow.plateSel === 18, 'focus row 18: plateSel 18', `plateSel ${focusedRow.plateSel}, plateAmt ${focusedRow.plateAmt}, active ${await page.evaluate(() => document.activeElement?.dataset?.plate ?? document.activeElement?.tagName)}`);
     },
   },
   {

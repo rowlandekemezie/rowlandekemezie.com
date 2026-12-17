@@ -3,6 +3,8 @@
    the page beside it. This CSS is render-blocking on /writing/, whose budget is nearly spent, so
    it holds only layout: the poster is the void itself. */
 .realm-world {
+  /* Its own formatting context: the caption's margin must not collapse through the band's top. */
+  display: flow-root;
   position: relative;
   height: min(52svh, 30rem);
   margin: 0 calc(50% - 50vw) 2rem;
@@ -31,7 +33,8 @@ main:has(> .realm-world) { padding-top: 0; }
     margin: 0;
   }
 
-  body:has(.realm-world) { padding-right: 352px; }
+  /* The page keeps its 1rem gutters (--page-width) beside the column. */
+  body:has(.realm-world) { padding: 0 368px 0 1rem; }
   .realm-world ~ div { padding-top: 2rem; }
 }
 
