@@ -56,9 +56,7 @@ if (plateOf.size > 0) throw new Error(`RealmWorld: no row link for ${[...plateOf
 <script>
   import { bootPortal } from '../../scripts/portal/boot';
 
-  // bootPortal(world, { view }) is the realm contract (DESIGN-2.md 3.6); typed this way, the call
-  // compiles against the gateway-only signature too.
-  const boot: (world: HTMLElement, options?: { view?: 'writing' | 'projects' }) => unknown = bootPortal;
+  // bootPortal(world, { view }) is the realm contract (DESIGN-2.md 3.6).
   const world = document.querySelector<HTMLElement>('[data-world]');
-  if (world) boot(world, { view: world.dataset.worldView as 'writing' | 'projects' });
+  if (world) bootPortal(world, { view: world.dataset.worldView as 'writing' | 'projects' });
 </script>

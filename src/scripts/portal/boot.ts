@@ -104,9 +104,11 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
         stop();
       }
     };
+    // Idle after a painted frame: an engine import that starts before the first paint delays it
+    // (and Lighthouse's LCP on /) on a slow device. Without requestIdleCallback, setTimeout reads
+    // the options as a delay of 0.
     const idle = (): void => {
-      if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
-      else setTimeout(go, 1);
+      requestAnimationFrame(() => (window.requestIdleCallback ?? setTimeout)(go, { timeout: 2000 } as never));
     };
     if (document.readyState == 'complete') idle();
     else addEventListener('load', idle, { once: true });
