@@ -1,7 +1,7 @@
 // Pure math shared by the renderer and the DOM: vectors, easing, the spring, and the
 // projection and picking that mirror the shader's lens exactly (DESIGN.md 5.6). No DOM.
 import type { Camera, HitId, SceneLayout, Vec3 } from './types';
-import { FOCAL, RING_C, RING_R, colliderAt, colliders } from './scene';
+import { FOCAL, HUB_X, RING_C, RING_R, colliderAt, colliders } from './scene';
 
 export const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -78,8 +78,32 @@ export function project(point: Vec3, cam: Camera, width: number, height: number)
   };
 }
 
+/** The primary ray through stage pixel (px, py): origin and unit direction, as the shader builds it. */
+export function ray(px: number, py: number, width: number, height: number, cam: Camera): [Vec3, Vec3] {
+  const s = Math.min(width, height);
+  const [ww, uu, vv] = basis(cam);
+  const u = (2 * px - width) / s - cam.shift[0];
+  const v = (height - 2 * py) / s - cam.shift[1];
+  return [cam.pos, norm(add(add(mul(uu, u), mul(vv, v)), mul(ww, FOCAL)))];
+}
+
+// The plates, mirrored from the shader (shader.ts plate(), scene.ts constants): plate i sits at
+// (LEAN·i, Y0 + PITCH·i, 0) in stack space, twisted by TWIST0 + TWIST·i; a pulled plate (amount k)
+// moves by PULL·k and its twist eases to PULL_TWIST.
+const STACK_Z = -5.2;
+export const plateFrame = (i: number, k: number, spread: number): [Vec3, number] => [
+  [-HUB_X * spread + 0.004 * i + 0.34 * k, 0.006 + 0.022 * i, STACK_Z + 0.1 * k],
+  lerp(-0.2 + 0.045 * i, 0.12, k),
+];
+
+/** The centre of plate i's top face in world space. */
+export function plateTop(i: number, layout: SceneLayout, plate = { sel: -1, amt: 0 }): Vec3 {
+  const [c] = plateFrame(i, i === plate.sel ? plate.amt : 0, layout.spread);
+  return [c[0], c[1] + 0.006, c[2]];
+}
+
 /** Distance along the ray to an axis-aligned box, or Infinity (slab test). */
-function hitBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): number {
+export function hitBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): number {
   let near = -Infinity;
   let far = Infinity;
   for (let i = 0; i < 3; i++) {
@@ -104,12 +128,7 @@ export function pick(
   cam: Camera,
   layout: SceneLayout,
 ): HitId | null {
-  const s = Math.min(width, height);
-  const [ww, uu, vv] = basis(cam);
-  const u = (2 * px - width) / s - cam.shift[0];
-  const v = (height - 2 * py) / s - cam.shift[1];
-  const rd = norm(add(add(mul(uu, u), mul(vv, v)), mul(ww, FOCAL)));
-  const ro = cam.pos;
+  const [ro, rd] = ray(px, py, width, height, cam);
   const t0 = -ro[2] / rd[2];
   const onDisc = (t: number) =>
     t > 0 && Math.hypot(ro[0] + rd[0] * t - RING_C[0], ro[1] + rd[1] * t - RING_C[1]) < RING_R;

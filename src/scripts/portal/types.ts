@@ -3,6 +3,10 @@
 
 export type RealmId = 'writing' | 'projects' | 'about' | 'contact';
 export type HitId = RealmId | 'portal';
+/** A realm page that shows the world in a column or band (DESIGN-2.md F1). */
+export type RealmView = 'writing' | 'projects';
+/** A rect in CSS px: x, y, width, height. */
+export type Rect = readonly [number, number, number, number];
 export type PortalState = 'poster' | 'loading' | 'live' | 'static';
 export type PortalPhase = 'outside' | 'crossing' | 'hub';
 export type Tier = 0 | 1 | 2; // 0 Workbench, 1 Eevee, 2 Cycles
@@ -28,10 +32,4 @@ export interface SceneLayout {
   mode: 'landscape' | 'portrait';
   spread: number;
   aspect: number;
-}
-export interface PortalStats {
-  tier: Tier;
-  scale: number;
-  samples: number;
-  targetSamples: number;
 }

@@ -1,7 +1,7 @@
 // Gateway boot (DESIGN.md 5.10): the gates, idle scheduling, the dynamic import of the engine
 // and the world's state attributes. It ships in the page chunk, so every byte counts, and it
 // imports only types, so the scene and the shaders stay in the engine chunk.
-import type { FallbackReason, PortalState, Tier } from './types';
+import type { FallbackReason, PortalState, RealmView, Tier } from './types';
 import type { PortalHandle } from './engine';
 
 export interface PortalBoot {
@@ -14,16 +14,19 @@ export interface PortalBoot {
 
 type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
 
-export function bootPortal(world: HTMLElement): PortalBoot {
+/** `view`: a realm page's column or band (DESIGN-2.md 3.6); the gates are the same as on /. */
+export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {}): PortalBoot {
   const data = world.dataset;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Forced colours (Windows high contrast) cannot recolour a rendered scene: the poster, which
   // the browser does recolour, stays.
   const forced = matchMedia('(forced-colors: active)');
   const button = world.querySelector<HTMLElement>('[data-portal-still]');
-  // ?gl=force | off | t0 | t1 | t2, combinable as ?gl=force,t2 or ?gl=force&gl=t2.
+  // ?gl=force | off | t0 | t1 | t2, combinable as ?gl=force,t2 or ?gl=force&gl=t2. The test
+  // tokens (hold, read; spp in refine.ts) count only together with force (DESIGN-2.md 3.1).
   const gl = new URLSearchParams(location.search).getAll('gl') + '';
-  const force = gl.includes('force');
+  const tokens = gl.split(',');
+  const force = tokens.includes('force');
   const pin = /t([012])/.exec(gl);
   let handle: PortalHandle | null | undefined;
   let run = 0;
@@ -91,6 +94,9 @@ export function bootPortal(world: HTMLElement): PortalBoot {
           handle = engine.mount(world, {
             tier: pin ? (+pin[1] as Tier) : 'auto',
             force,
+            read: force && tokens.includes('read'),
+            hold: force && tokens.includes('hold'),
+            view: options.view,
             onFirstFrame: () => set('live'),
             onFallback: stop,
           });

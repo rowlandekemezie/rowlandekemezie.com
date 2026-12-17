@@ -1,7 +1,7 @@
 // The single source of truth for the scene (DESIGN.md 5.4 and 5.7): every number the
 // shader, the camera path, the label anchors and the picker agree on lives here. Pure; no DOM.
-import type { Camera, RealmId, SceneLayout, Tier, Vec3 } from './types';
-import { clamp, cross, easeApproach, easeEmerge, lerp, mix3, norm } from './math';
+import type { Camera, RealmId, Rect, SceneLayout, Tier, Vec3 } from './types';
+import { add, clamp, cross, easeApproach, easeEmerge, lerp, mix3, mul, norm, sub } from './math';
 
 /** Focal constant of the fixed lens: 48.9° on the short axis, never animated. */
 export const FOCAL = 2.2;
@@ -150,22 +150,58 @@ const glslNumber = (x: number): string => {
 /**
  * The #define block prepended to the scene shader. The layout is passed for completeness, but
  * nothing in the block depends on it (spread is the uniform uSpread), so a compiled program
- * survives every resize and rotation.
+ * survives every resize and rotation. `plateData` (one code per plate: +1 series, +4 archived)
+ * becomes PLATE_DATA, a float array, only when it has one entry per plate.
  */
-export function glslDefines(_layout: SceneLayout, tier: Tier, plates: number, accumulate: boolean): string {
+export function glslDefines(_layout: SceneLayout, tier: Tier, plates: number, accumulate: boolean, plateData?: readonly number[]): string {
   const t = TIERS[tier];
+  const n = Math.round(clamp(plates, 1, 64));
   const ints: Record<string, number> = {
     TIER: tier,
     STEPS: t.steps,
     REFL_STEPS: t.refl,
     SHADOW_STEPS: t.shadow,
-    PLATES: Math.round(clamp(plates, 1, 64)),
+    PLATES: n,
     ACCUM: accumulate ? 1 : 0,
+    // Workbench always draws the stack as one solid (F16d); the other tiers choose with uSolid.
+    PLATE_SOLID: tier ? 0 : 1,
   };
   return [
     ...Object.entries(ints).map(([k, v]) => `#define ${k} ${v}`),
     ...Object.entries(constants).map(
       ([k, v]) => `#define ${k} ${typeof v === 'number' ? glslNumber(v) : `vec3(${v.map(glslNumber).join(',')})`}`,
     ),
+    ...(plateData?.length === n ? [`#define PLATE_DATA float[${n}](${plateData.map(glslNumber).join(',')})`] : []),
   ].join('\n');
+}
+
+// The crossing (DESIGN-2.md F1): where each realm's object ends up when the camera has flown to it.
+
+/** The realm pages keep the world in a 352 px column on wide screens, else in a band under the header. */
+export const REALM_COLUMN = '(min-width: 88rem) and (min-aspect-ratio: 6/5)';
+export const COLUMN_W = 352;
+
+/** Each object's centre (x × spread) and the radius the hero pose frames. */
+const heroes: Record<RealmId, readonly [Vec3, number]> = {
+  writing: [[-HUB_X, 0.23, -5.2], 0.55],
+  projects: [[0, 0.9, -6.4], 1],
+  about: [[HUB_X, 1.02, -5.0], 0.35],
+  contact: [[HUB_X, 0, -5.0], 0.5],
+};
+
+/**
+ * The hero pose: the camera on the line from the object to the hub camera, at the distance where
+ * the object's radius fills 40% of the rect's short side, with the lens shifted so the object sits
+ * at the rect's centre of a W×H frame.
+ */
+export function heroAt(id: RealmId, layout: SceneLayout, W: number, H: number, rect: Rect): Camera {
+  const [centre, r] = heroes[id];
+  const target = atSpread(centre, layout.spread);
+  const s = Math.min(W, H) / 2;
+  const z = (FOCAL * r * s) / (0.4 * Math.max(1, Math.min(rect[2], rect[3])));
+  return {
+    pos: add(target, mul(norm(sub(cameraAt(1, layout).pos, target)), z)),
+    target,
+    shift: [(rect[0] + rect[2] / 2 - W / 2) / s, (H / 2 - rect[1] - rect[3] / 2) / s],
+  };
 }
