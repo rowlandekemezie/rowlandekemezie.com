@@ -65,7 +65,7 @@ confirms what they have already reasoned out.
 **Acceptance**
 - Every lesson has retrieval practice before it ends and contributes at least four review cards.
 - Spaced review uses FSRS with a configurable target retention (default 0.9).
-- A lesson reaches *mastered* only after a successful review at least 3 days after it was learned.
+- A lesson reaches *mastered* only with delayed evidence: a successful review at least 3 days after it was learned is necessary, and `learning-system.md` sets the full rule (an auto-graded, unhinted correct answer at least 7 days after).
 - Daily review fits in 15 minutes for a learner doing one lesson a day; the scheduler caps new cards
   to keep it there.
 - Review interleaves tracks rather than drilling one topic at a time.

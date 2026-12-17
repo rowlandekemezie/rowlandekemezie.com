@@ -136,15 +136,18 @@ pages read a small generated index (ids, titles, edges, minutes), not lesson bod
 ## Progress, state and sync
 
 - **Event log.** All progress is an append-only set of immutable events (spec in
-  `learning-system.md`). Derived state (schedules, mastery) is a pure fold over events sorted by
-  `(timestamp, id)`, with time passed in.
+  `learning-system.md` §8). Events carry hybrid logical clock stamps; derived state (schedules,
+  mastery) is a pure, staged fold over events in clock order, with time passed in.
+- **Storage.** IndexedDB, with verifiable checkpoints and compression; events are never deleted.
+  (localStorage holds ~5 MB; a daily learner writes ~9 MB of events a year.)
 - **ProgressStore** is an Effect service hosted on the root with `Component.provide`. It loads the
-  log from `localStorage`, appends events, persists, and exposes derived state to components
+  log from IndexedDB, appends events, persists, and exposes derived state to components
   through Effect UI shared state (`shares`/`reads`). The same store is used by Today, Review,
   Lesson, Map and Progress.
-- **Sync** is optional. The browser generates a 128-bit key, shown once as words. `PUT /api/sync`
-  sends the event set; the Worker merges by union with what D1 holds under `SHA-256(key)` and
-  returns the union. Merge is a state-based CRDT: commutative, associative, idempotent. Requests
+- **Sync** is optional and end-to-end encrypted. The browser generates a 128-bit key, shown once as
+  words; it derives both the storage id (`SHA-256`) and the encryption key. Sync is incremental:
+  the client sends encrypted event batches the server lacks and fetches the ones it lacks. The
+  server stores ciphertext it cannot read; the union happens on the client. Merge is a state-based CRDT: commutative, associative, idempotent. Requests
   are size-limited and rate-limited (Cloudflare rate-limit binding).
 - **Export/import** writes and reads the event set as one JSON file; import is the same merge.
 
