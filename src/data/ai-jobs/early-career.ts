@@ -43,7 +43,10 @@ const highlighted = new Set(['Computer Engineering', 'Computer Science']);
 const overall = nyfed.majors.find((row) => row.major === 'Overall')!;
 const ranked = nyfed.majors.filter((row) => row.major !== 'Overall').sort((a, b) => b.unemployment - a.unemployment);
 export const majorsCount = ranked.length;
-export const majorRank = (major: string) => ranked.findIndex((row) => row.major === major) + 1;
+const unemploymentOf = (major: string) => ranked.find((row) => row.major === major)!.unemployment;
+/** Rank by unemployment, highest first; majors with the same rate share a rank. */
+export const majorRank = (major: string) => 1 + ranked.filter((row) => row.unemployment > unemploymentOf(major)).length;
+export const majorTied = (major: string) => ranked.filter((row) => row.unemployment === unemploymentOf(major)).length > 1;
 export const major = (name: string) => nyfed.majors.find((row) => row.major === name)!;
 const usd = (value: number) => `$${Math.round(value / 1000)}K`;
 

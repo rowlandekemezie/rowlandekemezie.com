@@ -146,11 +146,17 @@ export const usFacts = {
   medianLessExposed: median(lessExposed.map(usChange)),
   medianMoreExposedFeb2020: median(moreExposed.map((c) => c.countries.US.vsFeb2020)),
   medianLessExposedFeb2020: median(lessExposed.map((c) => c.countries.US.vsFeb2020)),
+  // Where each half stood in the 2022 base window, against Feb 1, 2020 (index 100).
+  medianMoreExposedBase: median(moreExposed.map((c) => c.countries.US.baseIndex / 100 - 1)),
+  medianLessExposedBase: median(lessExposed.map((c) => c.countries.US.baseIndex / 100 - 1)),
   trailedMarket: usCategories.filter((c) => usChange(c) < usMarket.byYear[latestYear]).length,
   exposureHumanCorrelation: pearson(
     explorer.categories.map((c) => c.exposure),
     explorer.categories.map((c) => c.exposureHuman)
   ),
+  // How many categories the study's human annotators scored below GPT-4.
+  exposureHumanLower: explorer.categories.filter((c) => c.exposureHuman < c.exposure).length,
+  allCategories: explorer.categories.length,
 };
 
 export function categoryByName(name: string): ExplorerCategory {

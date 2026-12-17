@@ -21,7 +21,7 @@ const sourceList: Source[] = [
     url: 'https://github.com/hiring-lab/job_postings_tracker',
     published: '2026-12-11',
     verification: 'primary',
-    note: 'Downloaded Dec 16, 2026; latest observation Dec 4, 2026. Seven-day trailing average, seasonally adjusted.',
+    note: 'Downloaded Dec 16, 2026; latest observation Dec 4, 2026. Seven-day trailing average. The total is seasonally adjusted; the occupation indexes are not.',
   },
   {
     id: 'hiringlab-jan-2026',
@@ -38,7 +38,7 @@ const sourceList: Source[] = [
     url: 'https://hiringlab.indeed.com/en-ca/2026/07/08/ontario-job-postings-highlight-the-widespread-use-of-ai-in-hiring-processes/',
     published: '2026-07-08',
     verification: 'primary',
-    note: "Ontario has required employers with 25 or more staff to disclose AI use in hiring since January 1, 2026. That wording counts as an AI mention, which lifts Canada's share.",
+    note: "Ontario has required employers with 25 or more staff to disclose AI use in hiring since the start of 2026. That wording counts as an AI mention, which lifts Canada's share.",
   },
   {
     id: 'comptia-nov-2026',
@@ -55,7 +55,7 @@ const sourceList: Source[] = [
     url: 'https://lightcast.io/resources/blog/stanford-ai-2026',
     published: '2026-04',
     verification: 'primary',
-    note: 'A posting counts if it mentions at least one skill from Lightcast’s AI skill clusters.',
+    note: 'A posting counts if it mentions at least one AI skill.',
   },
   {
     id: 'umd-linkup',
@@ -64,7 +64,7 @@ const sourceList: Source[] = [
     url: 'https://www.rhsmith.umd.edu/news/new-data-challenges-ai-job-loss-narrative',
     published: '2026-04-15',
     verification: 'primary',
-    note: 'Counts postings whose core work is building or using AI, classified by a language model: the narrowest of the three measures.',
+    note: 'Postings UMD-LinkUp classifies as AI jobs: the narrowest of the three measures.',
   },
   // Roles and pay
   {
@@ -132,7 +132,7 @@ const sourceList: Source[] = [
     url: 'https://www.levels.fyi/blog/ai-engineer-compensation-trends-q3-2025.html',
     published: '2025-07-17',
     verification: 'excerpt',
-    note: 'Self-reported US total compensation; premium of AI-focused over other software engineers at the same level.',
+    note: 'Pay premium of AI over non-AI software engineers at the same level. The 2025 figures are from this July 2025 report.',
   },
   {
     id: 'lightcast-agentic',
@@ -159,7 +159,7 @@ const sourceList: Source[] = [
     url: 'https://ramp.com/data/ai-index',
     published: '2026-12',
     verification: 'primary',
-    note: 'Share of 85,000+ US businesses on Ramp with card or bill-pay spend on AI tools. Paid adoption only, and Ramp’s customers lean tech-forward.',
+    note: 'Share of 85,000+ US businesses on Ramp with card or bill-pay spend on AI tools. Paid adoption only: Ramp says free tools and personal accounts aren’t captured, so it likely underestimates use.',
   },
   {
     id: 'census-btos-2026',
@@ -269,7 +269,7 @@ const sourceList: Source[] = [
     url: 'https://www.challengergray.com/wp-content/uploads/2024/01/Challenger-Report-December-2023.pdf',
     published: '2024-01',
     verification: 'primary',
-    note: 'Challenger began tracking AI as a reason in May 2023.',
+    note: 'Challenger says it began tracking AI as a reason in 2023; press coverage dates the first breakout to its May 2023 report. The 4,247 figure is Challenger’s total for 2023.',
   },
   {
     id: 'challenger-sep-2024',
@@ -329,7 +329,7 @@ const sourceList: Source[] = [
     title: 'Report on Salesforce reducing support headcount with AI agents',
     url: 'https://www.cnbc.com/2025/09/02/salesforce-ceo-confirms-4000-layoffs-because-i-need-less-heads-with-ai.html',
     published: '2025-09-02',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-accenture',
@@ -337,7 +337,7 @@ const sourceList: Source[] = [
     title: 'Report on Accenture exiting staff it cannot reskill on AI',
     url: 'https://www.cnbc.com/2025/09/26/accenture-plans-on-exiting-staff-who-cant-be-reskilled-on-ai.html',
     published: '2025-09-26',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-workday',
@@ -345,7 +345,7 @@ const sourceList: Source[] = [
     title: 'Report on Workday cutting 1,750 jobs while investing in AI',
     url: 'https://www.cnbc.com/2025/02/05/workday-to-cut-1750-jobs-in-ai-push.html',
     published: '2025-02-05',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-ai-cuts-2025',
@@ -353,7 +353,7 @@ const sourceList: Source[] = [
     title: 'Roundup of 2025 layoffs linked to AI',
     url: 'https://www.cnbc.com/2025/12/21/ai-job-cuts-amazon-microsoft-and-more-cite-ai-for-2025-layoffs.html',
     published: '2025-12-21',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-lufthansa',
@@ -361,7 +361,7 @@ const sourceList: Source[] = [
     title: 'Report on Lufthansa cutting 4,000 jobs and turning to AI for efficiency',
     url: 'https://www.cnbc.com/2025/09/29/lufthansa-to-cut-4000-jobs-turns-to-ai-to-boost-efficiency-.html',
     published: '2025-09-29',
-    verification: 'excerpt',
+    verification: 'primary',
   },
   {
     id: 'press-ibm',
@@ -437,7 +437,7 @@ const sourceList: Source[] = [
     url: 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/',
     published: '2025-01-07',
     verification: 'excerpt',
-    note: 'Survey of 1,000+ employers representing 14 million workers. The upskilling share is 85% in the full report and was reported as 77% elsewhere.',
+    note: 'Survey of 1,000+ employers representing 14 million workers.',
   },
   {
     id: 'linkedin-skills-2026',
@@ -478,7 +478,7 @@ const sourceList: Source[] = [
     url: 'https://blog.coursera.org/global-skills-report-2026/',
     published: '2026',
     verification: 'primary',
-    note: 'First edition to combine Coursera and Udemy enrollments.',
+    note: 'The 2026 figure combines Coursera and Udemy enrollments; the report does not say whether the 2025 figure does.',
   },
   {
     id: 'anthropic-aei-dec-2026',
@@ -537,7 +537,7 @@ const sourceList: Source[] = [
     url: 'https://www.imf.org/en/blogs/articles/2024/01/14/ai-will-transform-the-global-economy-lets-make-sure-it-benefits-humanity',
     published: '2024-01-14',
     verification: 'excerpt',
-    note: 'Exposure means AI could change the tasks in a job, for better or worse; it is not a forecast of job losses.',
+    note: 'Exposure means AI could change the tasks in a job, for better or worse. In advanced economies, the IMF says roughly half of exposed jobs may benefit; in the other half, AI may take over key tasks, lowering demand and wages.',
   },
   {
     id: 'indeed-postings-countries',
@@ -550,12 +550,12 @@ const sourceList: Source[] = [
   },
   {
     id: 'eloundou-gpts',
-    publisher: 'Eloundou, Manning, Mishkin and Rock (Science, 2024)',
+    publisher: 'Eloundou, Manning, Mishkin and Rock',
     title: 'GPTs are GPTs: occupation and task exposure ratings (data repository)',
     url: 'https://github.com/openai/GPTs-are-GPTs',
     published: '2024',
     verification: 'primary',
-    note: 'MIT licence. We use the GPT-4 β score, E1 + 0.5 × E2: E1 tasks a language model can speed up on its own, E2 tasks that need software built on one. Task wording is from the O*NET database (U.S. Department of Labor), as included in the authors’ data.',
+    note: 'MIT licence. The study had both human annotators and GPT-4 rate each task; we use GPT-4’s β score, E1 + 0.5 × E2: E1 tasks a language model can speed up on its own, E2 tasks that need software built on one. Task wording is from the O*NET database (U.S. Department of Labor), as included in the authors’ data.',
   },
   {
     id: 'eloundou-paper',
@@ -582,7 +582,7 @@ const sourceList: Source[] = [
     url: 'https://digitaleconomy.stanford.edu/app/uploads/2025/11/CanariesintheCoalMine_Nov25.pdf',
     published: '2025-11',
     verification: 'primary',
-    note: 'Defines exposure quintiles with the GPT-4 β scores from Eloundou et al. (2024), the scores the chart at the top of this page uses.',
+    note: 'Defines exposure fifths with GPT-4’s β scores from Eloundou et al., the scores the chart at the top of this page uses. The paper also uses the Anthropic Economic Index.',
   },
   {
     id: 'nyfed-college',

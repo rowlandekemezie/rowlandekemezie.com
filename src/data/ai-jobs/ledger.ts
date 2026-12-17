@@ -27,7 +27,7 @@ export const kpis = [
   {
     label: 'Workers using AI daily',
     value: '16%',
-    text: 'of US employees used AI in their role every day in August 2026. In technology jobs it was 44%.',
+    text: 'of US employees used AI in their role every day in August 2026. In the technology industry it was 44%.',
     sources: ['gallup-ai-use'],
   },
 ];
@@ -36,8 +36,8 @@ export const kpis = [
 
 export const countingAiJobs: BarRow[] = [
   { label: 'Ads that mention AI anywhere', sub: 'Indeed, US, Oct 2026', v: 7.76, note: 'Keyword mentions in the posting text' },
-  { label: 'Ads that ask for an AI skill', sub: 'Lightcast, US, 2025', v: 2.5, note: 'At least one skill from Lightcast’s AI clusters' },
-  { label: 'Ads that are AI jobs', sub: 'UMD-LinkUp, US, 2025', v: 1.13, note: 'Core work is building or using AI (LLM-classified)' },
+  { label: 'Ads that mention an AI skill', sub: 'Lightcast, US, 2025', v: 2.5, note: 'Mentions at least one AI skill' },
+  { label: 'Ads that are AI jobs', sub: 'UMD-LinkUp, US, 2025', v: 1.13, note: 'Postings UMD-LinkUp classifies as AI jobs' },
 ];
 
 export const skillVsTitle = {
@@ -212,7 +212,7 @@ export const pwcSectorShare: BarRow[] = [
   { label: 'Financial services', v: 5.4, sub: '3.4% in 2024' },
   { label: 'Manufacturing', v: 3.7, sub: '2.3% in 2024' },
   { label: 'Government and public sector', v: 2.7, sub: '1.6% in 2024' },
-  { label: 'Health', v: 0.9, sub: '0.7% in 2024' },
+  { label: 'Health', v: 0.9 },
 ];
 
 export const nonTechAiTitles = [
@@ -246,9 +246,9 @@ export const challengerAiAnnual: ColumnChartSpec = {
   fmt: 'int',
   label: 'Announced US job cuts where employers cited AI, by year',
   rows: [
-    { label: '2023', v: 4247, tone: 'context', note: 'May–Dec: tracking began May 2023' },
+    { label: '2023', v: 4247, tone: 'context', note: 'First year Challenger tracked AI as a reason' },
     { label: '2024', v: 12742, tone: 'context', note: 'Jan–Sep only: full year not found' },
-    { label: '2025', v: 54836, tone: 'context', note: '5% of all announced cuts' },
+    { label: '2025', v: 54836, tone: 'context', note: 'About 4.5% of all announced cuts' },
     { label: '2026', v: 142393, tone: 's1', note: 'Jan–Nov: about 21% of all announced cuts' },
   ],
 };
@@ -336,7 +336,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Workday',
     headcount: 1750,
     link: 'funding',
-    said: 'About 8.5% of staff, cut while the company invested heavily in AI.',
+    said: 'About 8.5% of staff, cut to prioritize investments such as AI.',
     source: 'press-workday',
   },
   {
@@ -346,7 +346,7 @@ export const layoffEvents: LayoffEvent[] = [
     headcount: null,
     headcountLabel: 'Hundreds',
     link: 'cited',
-    said: 'CEO Arvind Krishna said AI agents took over work done by several hundred HR staff, and that “our total employment has actually gone up.”',
+    said: 'CEO Arvind Krishna said AI took over the work of several hundred HR staff, and that “our total employment has actually gone up.”',
     source: 'press-ibm',
     roles: ['Human Resources'],
   },
@@ -367,7 +367,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Microsoft',
     headcount: 9000,
     link: 'press',
-    said: 'Part of about 15,000 Microsoft cuts in 2025. CNBC lists it among 2025 cuts tied to AI; an earlier round was about removing management layers.',
+    said: 'Part of about 15,000 Microsoft cuts in 2025. CNBC lists Microsoft among the firms that cited AI in their 2025 layoffs and restructuring.',
     source: 'press-ai-cuts-2025',
   },
   {
@@ -376,7 +376,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Salesforce',
     headcount: 4000,
     link: 'cited',
-    said: 'Marc Benioff said support went “from 9,000 heads to about 5,000 because I need less heads,” with AI agents handling about half of conversations.',
+    said: 'Marc Benioff on support: “I’ve reduced it from 9,000 heads to about 5,000, because I need less heads.” He also said AI does up to 50% of the work at Salesforce.',
     source: 'press-salesforce',
     roles: ['Customer Service'],
   },
@@ -387,7 +387,7 @@ export const layoffEvents: LayoffEvent[] = [
     headcount: null,
     headcountLabel: 'Not stated',
     link: 'reskill',
-    said: 'CEO Julie Sweet said staff without a viable path to reskilling on AI were being “exited,” within an $865M restructuring.',
+    said: 'CEO Julie Sweet said Accenture is “exiting on a compression timeline” staff for whom reskilling on AI isn’t a viable path, within an $865M restructuring.',
     source: 'press-accenture',
   },
   {
@@ -396,7 +396,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Lufthansa',
     headcount: 4000,
     link: 'cited',
-    said: 'Said it would cut 4,000 jobs as it turns to AI to boost efficiency.',
+    said: 'Said it would cut 4,000 jobs worldwide by 2030, prioritizing digitization, AI and automation.',
     source: 'press-lufthansa',
   },
   {
@@ -405,7 +405,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Amazon',
     headcount: 14000,
     link: 'denied',
-    said: 'Andy Jassy: the cuts were “not even really AI-driven, not right now at least … It’s culture.”',
+    said: 'Andy Jassy said the cuts were “not even really AI-driven” and were about culture.',
     source: 'press-amazon-2025',
   },
   {
@@ -423,7 +423,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Atlassian',
     headcount: 1600,
     link: 'cited',
-    said: 'TechCrunch: cut staff “in the name of AI.” Layoffs.fyi ties it to shifting spending toward AI.',
+    said: 'About 10% of staff. TechCrunch reported the cuts as made “in the name of AI,” as Atlassian puts more money into AI.',
     source: 'press-atlassian',
   },
   {
@@ -432,17 +432,16 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Coinbase',
     headcount: 700,
     link: 'cited',
-    said: 'Cited an “AI-native” restructuring.',
-    source: 'layoffsfyi-ai',
+    said: 'About 700 staff. Brian Armstrong said the company would “leverage AI across every facet of our jobs.” On TechCrunch’s running list of 2026 layoffs where employers cited AI.',
+    source: 'press-ai-cuts-2026',
   },
   {
     date: '2026-05',
     dateLabel: 'May 2026',
     company: 'GM',
-    headcount: null,
-    headcountLabel: 'Hundreds',
+    headcount: 600,
     link: 'reskill',
-    said: 'Laid off hundreds of IT workers to hire people with stronger AI skills.',
+    said: 'About 600 salaried IT staff, more than 10% of the department. TechCrunch reported it as a swap for stronger AI skills; GM’s own statement did not mention AI.',
     source: 'press-gm',
     roles: ['IT Infrastructure, Operations & Support', 'IT Systems & Solutions'],
   },
@@ -452,7 +451,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Meta',
     headcount: 8000,
     link: 'press',
-    said: 'About 10% of staff, announced May 20. On TechCrunch’s running list of 2026 layoffs where employers cited AI.',
+    said: 'About 10% of staff. On TechCrunch’s running list of 2026 layoffs where employers cited AI.',
     source: 'press-ai-cuts-2026',
   },
   {
@@ -479,7 +478,7 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Microsoft',
     headcount: 4800,
     link: 'press',
-    said: 'About 4,800 cuts. On TechCrunch’s running list of 2026 layoffs where employers cited AI.',
+    said: 'About 4,800 roles. On TechCrunch’s running list of 2026 layoffs where employers cited AI, though the entry says the roles are “not being replaced by AI.”',
     source: 'press-ai-cuts-2026',
   },
   {
@@ -488,17 +487,16 @@ export const layoffEvents: LayoffEvent[] = [
     company: 'Intuit',
     headcount: 3000,
     link: 'funding',
-    said: 'About 3,000 cuts, framed as freeing resources for its AI push.',
+    said: 'About 3,000 jobs, framed as reallocating resources toward AI.',
     source: 'press-ai-cuts-2026',
   },
   {
     date: '2026-07',
     dateLabel: 'Jul 2026',
     company: 'Monday.com',
-    headcount: null,
-    headcountLabel: 'Hundreds',
+    headcount: 630,
     link: 'cited',
-    said: 'Laid off hundreds of employees to focus on AI.',
+    said: 'About 630 staff, 20% of the company, to support “a leaner, more focused operating model” around its AI Work Platform.',
     source: 'press-monday',
   },
 ];
@@ -587,5 +585,5 @@ export const devToolUse2026: BarRow[] = [
 export const employerPlans: BarRow[] = [
   { label: 'Upskill their workforce', v: 85 },
   { label: 'Reorient the business toward AI opportunities', v: 50 },
-  { label: 'Reduce staff where AI can do the work', v: 41 },
+  { label: 'Reduce staff where AI can do the work', v: 40 },
 ];

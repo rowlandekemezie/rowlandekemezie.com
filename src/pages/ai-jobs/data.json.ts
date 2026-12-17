@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
     notes: [
       'Indeed series are monthly means of Indeed Hiring Lab daily data (CC BY 4.0), rebuilt by scripts/ai-jobs/build-indeed-data.mjs.',
       'Sources with verification "excerpt" were captured from search results and are pending a check against the live page.',
-      'Job categories: Indeed postings by category for six countries, matched to GPT-4 exposure scores (Eloundou et al.) through scripts/ai-jobs/crosswalk.json. The full monthly series and task lists are in explorer.json.',
+      'Job categories: Indeed postings by category for six countries, matched to Eloundou et al.’s exposure scores (their GPT-4 ratings) through scripts/ai-jobs/crosswalk.json. The full monthly series and task lists are in explorer.json.',
       'Early career: New York Fed college labor market data, rebuilt by scripts/ai-jobs/build-early-career-data.mjs; Stanford Digital Economy Lab figures as published.',
     ],
     indeed: {
