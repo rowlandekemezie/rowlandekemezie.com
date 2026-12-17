@@ -1,5 +1,5 @@
 // Quality tiers (DESIGN.md 5.7): pick a starting tier from the device, then adapt render
-// scale and tier from rAF deltas while frames are being drawn.
+// scale and tier from rAF deltas while frames are being drawn. The backing scale at rest (F5).
 import type { Tier } from './types';
 import { TIERS } from './scene';
 
@@ -25,6 +25,13 @@ export interface QualityOptions {
   /** Portrait screen with a coarse pointer: the faster phone bail-out applies. */
   handheld?: boolean;
 }
+
+/**
+ * The canvas backing scale (F5): device pixels at rest, at most 2x, and at most 2560×1600 device
+ * pixels in all. Motion frames still render at the tier's own scale and are stretched to it.
+ */
+export const restScale = (cssW: number, cssH: number, dpr = devicePixelRatio || 1): number =>
+  Math.min(dpr, 2, Math.sqrt((2560 * 1600) / Math.max(1, cssW * cssH)));
 
 const quantize = (x: number): number => Math.round(x / 0.05) * 0.05;
 
