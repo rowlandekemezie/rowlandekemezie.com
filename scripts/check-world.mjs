@@ -102,6 +102,25 @@ if (engine === 'firefox' && !options.list && !process.env.DISPLAY && !process.en
   process.exit(status);
 }
 
+// --- Lean finish (DESIGN-2 §12) -------------------------------------------------------------------
+// The owner cut scope: F4, F6, F9, F10, F12 and F14 are deferred, not built. Exactly these tests
+// report SKIP with the reason below instead of running; nothing else is skipped. The tests stay in
+// this file: remove an id from DEFERRED_ATS (and its feature from DEFERRED_FEATURES) to re-enable it.
+const DEFERRED_REASON = 'deferred: lean finish (DESIGN-2 section 12)';
+const DEFERRED_ATS = new Set([
+  'AT-30', 'AT-31', 'AT-32',
+  'AT-40', 'AT-41', 'AT-42', 'AT-43',
+  'AT-55', 'AT-56', 'AT-57', 'AT-58', 'AT-59', 'AT-60',
+  'AT-61', 'AT-62', 'AT-63', 'AT-64',
+  'AT-66', 'AT-67', 'AT-75',
+]);
+// Sub-checks inside kept tests that belong to a deferred feature are noted with the same reason.
+const DEFERRED_FEATURES = new Set(['F4', 'F6', 'F9', 'F10', 'F12', 'F14']);
+const deferredCheck = (t, feature, passed, label, detail) => {
+  if (DEFERRED_FEATURES.has(feature)) t.note(`${label}: ${DEFERRED_REASON} (${feature})`);
+  else t.check(passed, label, detail);
+};
+
 // --- What the build contains (names read from dist, never hard-coded) -----------------------------
 
 const distDir = resolve(process.cwd(), 'dist');
@@ -842,8 +861,8 @@ const ATS = [
         };
       });
       t.check(home.poster && home.h1 === 1 && home.realms === 4, '/ poster, one H1, 4 realm links', JSON.stringify({ poster: home.poster, h1: home.h1, realms: home.realms }));
-      t.check(/^\/posts\/[a-z0-9-]+\/#:~:text=/.test(home.lineHref ?? ''), '/ .realm-line a href', String(home.lineHref));
-      t.check(Boolean(home.inscription) && home.inscription[0] >= 100 && home.inscription[1] >= 30, '/ .realm-inscription >= 100x30', String(home.inscription));
+      deferredCheck(t, 'F9', /^\/posts\/[a-z0-9-]+\/#:~:text=/.test(home.lineHref ?? ''), '/ .realm-line a href', String(home.lineHref));
+      deferredCheck(t, 'F10', Boolean(home.inscription) && home.inscription[0] >= 100 && home.inscription[1] >= 30, '/ .realm-inscription >= 100x30', String(home.inscription));
       t.check(!home.still && !home.pass && !home.search, '/ Still image, .gateway-pass, [data-search-open] not visible', `still ${home.still}, pass ${home.pass}, search ${home.search}`);
       t.check(home.scroll, '/ no horizontal scroll');
       await page.goto(t.url('/writing/'));
@@ -865,7 +884,8 @@ const ATS = [
         proof: Boolean(document.querySelector('.project-proof')),
         scroll: document.documentElement.scrollWidth <= innerWidth,
       }));
-      t.check(projects.projects === 3 && projects.proof && projects.scroll, '/projects/ 3 projects and .project-proof', JSON.stringify(projects));
+      t.check(projects.projects === 3 && projects.scroll, '/projects/ 3 projects, no h-scroll', JSON.stringify(projects));
+      deferredCheck(t, 'F10', projects.proof, '/projects/ .project-proof', JSON.stringify(projects));
       for (const path of ['/about/', '/no-such-page/']) {
         await page.goto(t.url(path));
         const scroll = await noHorizontalScroll(page);
@@ -970,9 +990,11 @@ const ATS = [
         order.push(await focused());
       }
       const labels = order.map((item) => item.realm ?? (item.line ? 'line' : item.inscription ? 'inscription' : `${item.tag}.${item.cls}`));
-      t.check(labels.join() === 'writing,line,projects,about,inscription,contact', 'hub focus order', labels.join(' → '));
+      // The line (F9) and the inscription (F10) are stops only when those features are built.
+      const expectedOrder = ['writing', !DEFERRED_FEATURES.has('F9') && 'line', 'projects', 'about', !DEFERRED_FEATURES.has('F10') && 'inscription', 'contact'].filter(Boolean);
+      t.check(labels.slice(0, expectedOrder.length).join() === expectedOrder.join(), 'hub focus order', labels.join(' → '));
       const inscription = order.find((item) => item.inscription);
-      t.check(Boolean(inscription) && inscription.width > 100, 'inscription link > 100 wide while focused', String(inscription?.width));
+      deferredCheck(t, 'F10', Boolean(inscription) && inscription.width > 100, 'inscription link > 100 wide while focused', String(inscription?.width));
       const zero = order.filter((item) => item.width === 0 || item.height === 0);
       t.check(zero.length === 0, 'no focused element has a zero-size box', zero.map((item) => item.realm ?? item.cls).join(', '));
       await page.evaluate(() => document.querySelector('a[data-realm-link="writing"]').focus());
@@ -1007,7 +1029,7 @@ const ATS = [
       t.check(realm.display === 'none' && realm.rows === 21, '/writing/: .realm-world display none, 21 row links', JSON.stringify(realm));
       await page.goto(t.url('/no-such-page/'));
       const voidDisplay = await page.evaluate(() => (document.querySelector('.void') ? getComputedStyle(document.querySelector('.void')).display : 'missing'));
-      t.check(voidDisplay === 'none', '404 .void display none', voidDisplay);
+      deferredCheck(t, 'F14', voidDisplay === 'none', '404 .void display none', voidDisplay);
       await page.goto(t.url('/writing/'));
       await openSearch(page);
       await page.keyboard.press('ArrowDown');
@@ -1114,7 +1136,8 @@ const ATS = [
       t.check(intros.join('|') === FADE80E_COPY.intros.join('|'), 'plaque intros unchanged since fade80e', intros.join(' | '));
       await runScript(t, 'scripts/verify-lines.mjs');
       const cardsFile = resolve(root, 'public', 'social', 'cards.json');
-      if (!existsSync(cardsFile)) t.check(false, 'public/social/cards.json exists', 'missing (VOICE F12)');
+      if (DEFERRED_FEATURES.has('F12')) deferredCheck(t, 'F12', false, 'public/social/cards.json card sources');
+      else if (!existsSync(cardsFile)) t.check(false, 'public/social/cards.json exists', 'missing (VOICE F12)');
       else {
         const cards = JSON.parse(readFileSync(cardsFile, 'utf8'));
         const strings = (Array.isArray(cards) ? cards : cards.cards ?? []).flatMap((card) => card.strings ?? []);
@@ -3479,7 +3502,9 @@ for (const { at, variant } of ordered) {
   const test = new Test(at, variant);
   const started = Date.now();
   let outcome;
-  if (engineIds.has(at.id) && glAvailable === false) {
+  if (DEFERRED_ATS.has(at.id)) {
+    outcome = { status: 'SKIP', evidence: DEFERRED_REASON };
+  } else if (engineIds.has(at.id) && glAvailable === false) {
     outcome = { status: 'FAIL', evidence: 'AT-0: WebGL2 is not creatable in this browser, so every engine test fails' };
   } else {
     try {

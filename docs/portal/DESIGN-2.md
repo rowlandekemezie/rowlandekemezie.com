@@ -1068,6 +1068,8 @@ page but `/`" to "ship only on `/`, `/writing/` and `/projects/`".
 | Single-key shortcuts, hover-to-preview flights, idle drift, auto-orbit | WCAG 2.1.4 and the motion rule |
 | Build-time Mermaid SVG | needs a headless browser in the build (owner Q15) |
 
+**Lean finish.** The owner cut scope to save time. These features are deferred, not built: F4 (pendulum drag), F6 (render-pass picker UI and its listener), F9 (hub line and plate pull), F10 (object inscriptions), F12 (share cards and the `fixed` token) and F14 (the 404 void). Their acceptance tests stay in `scripts/check-world.mjs` and report SKIP with the reason "deferred: lean finish (DESIGN-2 section 12)": AT-30, AT-31, AT-32, AT-40, AT-41, AT-42, AT-43, AT-55 to AT-60, AT-61 to AT-64, AT-66, AT-67 and AT-75. Inside kept tests, the sub-checks that belong to these features (the `.realm-line` and `.realm-inscription` stops in AT-7, the 404 `.void` in AT-8, `public/social/cards.json` in AT-12) report the same reason as a note. Removing an id from the list in the script re-enables its test.
+
 ## 13. Owner questions
 
 Only the owner can answer these. Each default is what the builders build; a "no" is a one-line revert listed in

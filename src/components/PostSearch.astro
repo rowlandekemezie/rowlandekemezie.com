@@ -27,9 +27,8 @@
   function getCatalog() {
     catalogPromise ??= fetch('/post-search.json')
       .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Post search request failed with ${response.status}`);
-        }
+        // The message is never shown: the catch below reports 'Search is unavailable right now.'
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         return response.json();
       })
