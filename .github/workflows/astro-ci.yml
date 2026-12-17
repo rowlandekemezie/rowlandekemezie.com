@@ -55,6 +55,9 @@ jobs:
       - name: Verify lines
         run: pnpm verify:lines
 
+      - name: Verify positioning
+        run: pnpm verify:positioning
+
       # The browser and Lighthouse jobs test exactly this build.
       - name: Upload dist
         uses: actions/upload-artifact@v4
@@ -109,7 +112,8 @@ jobs:
         run: pnpm check:portal
 
       - name: Check the world (Chromium)
-        if: matrix.browser == 'chromium'
+        # Runs even when check:portal fails, so both reports reach the log.
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
         run: pnpm check:world --browser chromium --skip AT-1,AT-74 --json check-world-chromium.json
 
       - name: Check the world (WebKit)

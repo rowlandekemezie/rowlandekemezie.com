@@ -60,6 +60,16 @@ function normalizeUrl(input) {
   return input;
 }
 
+/** Observed FCP and LCP, and the requests that started before the observed LCP (simulate counts them). */
+function lcpEvidence(report) {
+  const metrics = report.audits.metrics?.details?.items?.[0] ?? {};
+  const observed = metrics.observedLargestContentfulPaint ?? 0;
+  const requests = (report.audits['network-requests']?.details?.items ?? [])
+    .filter((request) => request.networkRequestTime <= observed)
+    .map((request) => `${request.url.replace(/^https?:\/\/[^/]+/, '').slice(0, 48)}@${Math.round(request.networkRequestTime)}`);
+  return `observed FCP ${Math.round(metrics.observedFirstContentfulPaint ?? 0)} ms, LCP ${Math.round(observed)} ms; simulated FCP ${Math.round(metrics.firstContentfulPaint ?? 0)} ms; before LCP: ${requests.join(' ')}`;
+}
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[sorted.length >> 1];
@@ -125,6 +135,7 @@ async function ci(argv) {
           cls: report.audits['cumulative-layout-shift'].numericValue,
           // Lighthouse 13 reports the LCP node in lcp-breakdown-insight; older versions in largest-contentful-paint-element.
           heading: JSON.stringify((report.audits['lcp-breakdown-insight'] ?? report.audits['largest-contentful-paint-element'])?.details ?? {}).includes('gateway-heading'),
+          why: lcpEvidence(report),
         });
       }
       const result = {
@@ -146,7 +157,11 @@ async function ci(argv) {
           `LCP ${Math.round(result.lcp)} ms, TBT ${Math.round(result.tbt)} ms, CLS ${result.cls.toFixed(3)}` +
           (misses.length ? ` (${misses.join('; ')})` : '')
       );
-      if (misses.length) failures.push(path);
+      if (misses.length) {
+        failures.push(path);
+        // What the simulated LCP waited for, so a CI-only miss can be read from the log.
+        for (const sample of samples) console.log(`  ${sample.why}`);
+      }
     }
   } finally {
     await server?.close();
