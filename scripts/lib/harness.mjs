@@ -187,11 +187,15 @@ export const ALLOWLIST = [
   },
   {
     // A deliberately missing page (AT-3, AT-4, AT-75 visit /no-such-page/) answers 404 by design
-    // (H1). Chromium logs the document's own status as a console error; nothing failed.
+    // (H1). Chromium logs the document's own status as a console error; nothing failed. WebKit
+    // reports it late, when the page has already moved on (or closed), so the failed URL decides:
+    // the message's own location, or the page when the message has none.
     id: 'document-404',
     engine: '*',
-    test: (text, env) =>
-      /status of 404/.test(text) && env.location === env.page && new URL(env.page || 'http://x/').pathname.endsWith('/no-such-page/'),
+    test: (text, env) => {
+      const failed = env.location || env.page || '';
+      return /status of 404/.test(text) && /^https?:/.test(failed) && new URL(failed).pathname.endsWith('/no-such-page/');
+    },
   },
   {
     id: 'chromium-readpixels-stall',
