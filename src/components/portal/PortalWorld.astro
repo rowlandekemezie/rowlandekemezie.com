@@ -85,5 +85,17 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
   import { bootPortal } from '../../scripts/portal/boot';
   import { bindGatewayControls } from './gateway-controls';
   const world = document.querySelector<HTMLElement>('[data-world]');
-  if (world) bindGatewayControls(world, bootPortal(world));
+  const start = (): void => {
+    if (world) bindGatewayControls(world, bootPortal(world));
+  };
+  // Boot after the first contentful paint. On a fast machine the engine request otherwise starts
+  // a few ms before that paint is presented, and Lighthouse's simulated LCP on / then waits for
+  // the whole engine chunk (1,507 ms in CI against 1,200; AT-74).
+  if (PerformanceObserver.supportedEntryTypes?.includes('paint'))
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return;
+      observer.disconnect();
+      start();
+    }).observe({ type: 'paint', buffered: true });
+  else start();
 </script>
