@@ -162,13 +162,15 @@ const MERMAID_POSTS = [
   '/posts/building-integration-systems-that-survive-reality/',
   '/posts/integrations-start-where-api-documentation-ends/',
 ];
-// Gateway copy at commit fade80e (AT-12: byte-identical until the owner answers Q19).
+// Gateway copy at commit fade80e (AT-12: byte-identical until the owner answers Q19), plus owner-approved changes.
 const FADE80E_COPY = {
   kicker: '<span>Engineering leader ·</span> <span>systems builder</span>',
   lede: 'Building software and teams for real-world complexity.',
   motto: '<span>Boring in production,</span> <span>elegant under the hood.</span>',
   intros: [
-    'I write to make the tradeoffs behind that work explicit and useful.',
+    // The owner asked for this change on 2026-12-17: the hub showed only the second sentence of the About
+    // intro, so "that work" had no antecedent. The new words all come from that intro (src/lib/about.ts).
+    'I write to make engineering tradeoffs explicit and useful.',
     'Turning ambiguity into reliable systems.',
     'Lead distributed teams with ownership, clarity, and leverage over busyness.',
     'The best way to reach me is by email.',
