@@ -2,6 +2,7 @@
 // The gateway and the hub (DESIGN.md 4.1). Everything here is server-rendered HTML that works
 // without script; the engine only ever adds a canvas to the stage and moves the plaques.
 import { formatPostDate, getPostPath, groupPostsBySeries, type PostEntry } from '../../lib/content';
+import { plateData, platePosts } from '../../lib/plates';
 import { projects } from '../../lib/projects';
 import { site } from '../../lib/site';
 import RealmPlaque from './RealmPlaque.astro';
@@ -16,8 +17,8 @@ const { posts } = Astro.props;
 const newest = posts[0];
 if (!newest) throw new Error('The gateway needs at least one published post.');
 
-// One plate per current essay; the counts below include archived posts.
-const plates = posts.filter((post) => !post.data.archived).length;
+// One plate per published essay, archived ones frosted (DESIGN-2.md F2).
+const plates = platePosts(posts).length;
 const seriesCount = groupPostsBySeries([...posts]).length;
 const writingState = `${posts.length} essays · ${seriesCount} series · latest ${formatPostDate(newest.data.date)}`;
 const projectsState = `${projects.length} projects · ${projects.map((project) => project.name).join(', ')}`;
@@ -25,7 +26,7 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
 
 <div class="world" data-world data-portal-state="poster" data-portal-labels="flow">
   <div class="world-stage" data-world-stage aria-hidden="true">
-    <div class="world-poster" data-world-poster></div>
+    <div class="world-poster" data-world-poster><span class="ring-anchor" aria-hidden="true"></span></div>
     <p class="world-caption" data-world-caption></p>
   </div>
 
@@ -53,6 +54,7 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
         intro="I write to make the tradeoffs behind that work explicit and useful."
         state={writingState}
         plates={plates}
+        plateData={plateData(posts)}
       />
       <RealmPlaque
         id="projects"
