@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import WritingIntro from '../../components/WritingIntro.astro';
 import PostArchive from '../../components/PostArchive.astro';
 import PostCard from '../../components/PostCard.astro';
+import RealmWorld from '../../components/portal/RealmWorld.astro';
 import { formatPostDate, getPublishedPosts } from '../../lib/content';
 import { site } from '../../lib/site';
 
@@ -12,8 +13,6 @@ const allPosts = await getPublishedPosts();
 const featuredPosts = allPosts.slice(0, featuredCount);
 const earlierPosts = allPosts.slice(featuredCount);
 const archivedCount = allPosts.filter((post) => post.data.archived).length;
-// One plate per current essay, the same count the home page's plate stack uses.
-const plates = allPosts.length - archivedCount;
 const newest = allPosts[0];
 const writingState = newest
   ? `${allPosts.length} essays · ${archivedCount} archived · latest ${formatPostDate(newest.data.date)}`
@@ -31,22 +30,24 @@ const sections = [
   description="Essays on software systems, engineering leadership, technical debt, and the feedback loops that help teams learn."
   layout="home"
 >
-  <div class="home-layout">
-    <div class="home-intro-wrap reveal">
-      <WritingIntro posts={allPosts} />
-    </div>
-    {writingState && <p class="realm-state writing-state" style={`--plates:${plates}`}>{writingState}</p>}
-    <nav class="writing-sections" aria-label="Writing sections">
-      {sections.map((section) => <a href={section.href}>{section.label}</a>)}
-    </nav>
-    <section class="home-feed reveal reveal-delay" aria-label="Latest writing">
-      <div class="home-feed-list">
-        {featuredPosts.map((post) => <PostCard post={post} />)}
+  <RealmWorld view="writing" posts={allPosts}>
+    <div class="home-layout">
+      <div class="home-intro-wrap reveal">
+        <WritingIntro posts={allPosts} />
       </div>
-    </section>
+      {writingState && <p class="realm-state writing-state">{writingState}</p>}
+      <nav class="writing-sections" aria-label="Writing sections">
+        {sections.map((section) => <a href={section.href}>{section.label}</a>)}
+      </nav>
+      <section class="home-feed reveal reveal-delay" aria-label="Latest writing">
+        <div class="home-feed-list">
+          {featuredPosts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
 
-    <PostArchive posts={earlierPosts} />
-  </div>
+      <PostArchive posts={earlierPosts} />
+    </div>
+  </RealmWorld>
 </BaseLayout>
 
 <style is:global>
@@ -61,19 +62,6 @@ const sections = [
     font: var(--text-xs) / var(--leading-ui) var(--font-mono);
     font-variant-numeric: tabular-nums;
     text-wrap: balance;
-  }
-
-  /* The plate strip: one hairline per current essay, the newest lit in the accent. */
-  .writing-state::before {
-    display: block;
-    width: calc(var(--plates, 0) * 5px - 4px);
-    max-width: 100%;
-    height: 3px;
-    margin-bottom: var(--space-3);
-    background:
-      linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 100% no-repeat,
-      repeating-linear-gradient(90deg, color-mix(in oklab, var(--muted) 55%, transparent) 0 1px, transparent 1px 5px);
-    content: '';
   }
 
   .writing-sections {

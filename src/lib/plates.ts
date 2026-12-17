@@ -1,5 +1,6 @@
-// One plate per essay in the stack (DESIGN-2.md F2). Minimal version landed by VOICE so that
-// lines.ts can resolve a line's plate; PAGES owns this file and completes it.
+// One plate per essay in the stack (DESIGN-2.md F2): plate 0 is the oldest published essay, the
+// newest is N - 1. The hub link and the /writing/ world carry N and plateData; each /writing/ row
+// carries its plateIndex (RealmWorld.astro); lines.ts uses plateIndex for a line's plate.
 import { getPostPath, parsePostDate, type PostEntry } from './content';
 
 /** Every published post, oldest first; ties by route path. Plate i is index i. */

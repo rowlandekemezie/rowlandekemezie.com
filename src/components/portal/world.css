@@ -107,11 +107,12 @@
     );
 }
 
-/* White cyc: an overexposed lip rolls off toward the key light; the lit floor is bright. */
+/* White cyc: the lip is the umber emissive as ink, as the engine draws it, so it holds 3:1 on the
+   cyc (F16c); the steel outside it is lifted toward white; the lit floor is bright. */
 :root:not([data-theme='dark']) .world-poster {
-  --lip: color-mix(in oklab, var(--world-emissive-core) 50%, var(--world-key));
+  --lip: var(--world-emissive);
   --lip-out: var(--lip);
-  --steel-lit: color-mix(in oklab, var(--world-steel) 30%, var(--world-void));
+  --steel-lit: color-mix(in oklab, var(--world-steel) 12%, var(--world-void));
   --lip-glow: color-mix(in oklab, var(--lip) 15%, transparent);
   --lip-mirror: color-mix(in oklab, var(--lip) 6%, transparent);
   --membrane: color-mix(in oklab, var(--world-glass) 30%, var(--world-haze));
@@ -183,6 +184,22 @@
     --lip-dx: 0.26cqh;
     --lip-dy: 0px;
   }
+}
+
+/* The gateway ring's twin for the ring-to-glyph morph (F3): shown and named only under ring-on. */
+.ring-anchor {
+  position: absolute;
+  inset: calc(var(--ry) - var(--rr)) auto auto calc(var(--rx) - var(--rr));
+  width: calc(2 * var(--rr));
+  aspect-ratio: 1;
+  border: 1px solid var(--world-emissive);
+  border-radius: 50%;
+  visibility: hidden;
+}
+
+.ring-on .ring-anchor {
+  visibility: visible;
+  view-transition-name: portal-ring;
 }
 
 .world-canvas {
@@ -434,6 +451,12 @@
   /* While the page scrolls, the Latest line passes over the ring's lip: a void halo keeps it
      legible there. */
   .gateway-latest { text-shadow: 0 0 0.5em var(--world-void), 0 0 0.15em var(--world-void); }
+}
+
+/* The narrowest phones: the name's two lines fit between the kicker and the ring's top edge
+   (50lvh - 30.58vw), so the H1 never meets the ring (F16g, 320x568). */
+@media (width < 22.5rem) and (aspect-ratio < 6/5) {
+  #gateway-heading { font-size: min(var(--text-display), 13lvh, (50lvh - 30.58vw - 7.75rem) / 2.3); }
 }
 
 /* Short phones put the ring's top arc behind the name; a void-coloured halo keeps it clean. */
@@ -814,6 +837,12 @@
   opacity: 1;
   scale: 1;
   pointer-events: auto;
+}
+
+/* A crossing has begun (F1): the plaques go at once, whatever the label mode. */
+.world[data-portal-departing] .realm {
+  opacity: 0;
+  transition: none;
 }
 
 /* ---- Latest writing: a reading surface below the world ------------------------------------- */
