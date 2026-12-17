@@ -52,6 +52,9 @@ jobs:
       - name: Verify launch gates
         run: pnpm verify:launch-gates
 
+      - name: Verify lines
+        run: pnpm verify:lines
+
       # The browser and Lighthouse jobs test exactly this build.
       - name: Upload dist
         uses: actions/upload-artifact@v4

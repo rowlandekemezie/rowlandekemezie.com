@@ -2275,9 +2275,12 @@ const ATS = [
     const fixtures = resolve(root, 'scripts', 'fixtures', 'lines-negative.json');
     if (!existsSync(fixtures)) return t.check(false, 'scripts/fixtures/lines-negative.json exists', 'missing (VOICE F8)');
     const codes = ['not-found', 'archived', 'not-sentence-start', 'not-sentence-end', 'not-unique', 'wrong-post', 'typography', 'ambiguous-fragment', 'hub-too-long'];
-    const { status, output } = await runNode([resolve(root, 'scripts', 'verify-lines.mjs'), '--fixtures', fixtures]);
-    const absent = codes.filter((code) => !output.includes(code));
-    t.check(status !== 0 && absent.length === 0, 'every fixture fails with its code', absent.length ? `codes not printed: ${absent.join(', ')}` : `exit ${status}`);
+    // --negative runs every fixture in scripts/fixtures/lines-negative.json and exits non-zero unless
+    // each one fails with its own reason code, so exit 0 plus every code printed is the pass.
+    const { status, output } = await runNode([resolve(root, 'scripts', 'verify-lines.mjs'), '--negative']);
+    const absent = codes.filter((code) => !output.includes(`fails with ${code}`));
+    const canonical = /fails with typography \(canonical form: /.test(output);
+    t.check(status === 0 && absent.length === 0 && canonical, 'every fixture fails with its code; typography prints the canonical form', absent.length ? `codes not printed: ${absent.join(', ')}` : `exit ${status}${canonical ? '' : '; no canonical form'}`);
   }),
   node('AT-54', 'F8', 'fragments land on the sentence (part of verify:lines)', async (t) => {
     await runScript(t, 'scripts/verify-lines.mjs');
@@ -2695,10 +2698,20 @@ const ATS = [
       };
       for (const path of MERMAID_POSTS) {
         const { page } = await t.open(path, { width: 1280, height: 800, init: [[renders]] });
-        await scrollToEnd(page, 600);
+        // Walk down with pauses longer than the renderer's 300 ms scroll-idle wait, so every diagram
+        // is approached; a fast scroll to the end renders nothing and would compare 0 with 0.
+        await page.evaluate(async () => {
+          for (let i = 0; i < 400; i += 1) {
+            const before = scrollY;
+            scrollBy({ top: 600, behavior: 'instant' });
+            await new Promise((done) => setTimeout(done, 700));
+            if (Math.abs(scrollY - before) < 1) break;
+          }
+        });
         await sleep(3000);
-        const first = await page.evaluate(() => ({ ids: [...new Set(window.__renders)], diagrams: document.querySelectorAll('[data-mermaid-source]').length }));
-        t.check(first.ids.length === first.diagrams, `${path}: distinct renders = diagrams`, `${first.ids.length} renders, ${first.diagrams} diagrams`);
+        // Unrendered sources are pre[data-language="mermaid"]; a rendered diagram carries data-mermaid-source.
+        const first = await page.evaluate(() => ({ ids: [...new Set(window.__renders)], diagrams: document.querySelectorAll('pre[data-language="mermaid"], [data-mermaid-source]').length }));
+        t.check(first.diagrams > 0 && first.ids.length === first.diagrams, `${path}: distinct renders = diagrams (> 0)`, `${first.ids.length} renders, ${first.diagrams} diagrams`);
         await page.evaluate(() => document.querySelector('button[data-theme-toggle]').click());
         await sleep(3000);
         const total = await page.evaluate(() => new Set(window.__renders).size);

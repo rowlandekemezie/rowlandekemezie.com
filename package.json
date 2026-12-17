@@ -18,7 +18,7 @@
     "verify:reading-experience": "node scripts/verify-reading-experience.mjs",
     "verify:agent-readiness": "node scripts/verify-agent-readiness.mjs",
     "verify:launch-gates": "node scripts/verify-launch-gates.mjs",
-    "verify:lines": "node scripts/verify-lines.mjs",
+    "verify:lines": "node scripts/verify-lines.mjs --negative",
     "verify:positioning": "node scripts/verify-positioning.mjs",
     "verify:cards": "node scripts/verify-cards.mjs",
     "verify:reading-speed": "node scripts/verify-reading-speed.mjs",
@@ -29,7 +29,7 @@
     "lighthouse:local": "node scripts/run-lighthouse.mjs",
     "lighthouse:ci": "node scripts/run-lighthouse.mjs --ci",
     "lighthouse:preview": "node scripts/run-lighthouse.mjs https://concept-signal-desk.rowlandekemezie-com.pages.dev",
-    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates",
+    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates && pnpm verify:lines",
     "clean": "rm -rf .astro dist",
     "data:ai-jobs": "node scripts/ai-jobs/build-indeed-data.mjs && node scripts/ai-jobs/build-explorer-data.mjs && node scripts/ai-jobs/build-early-career-data.mjs && node scripts/ai-jobs/build-share-card.mjs"
   },
@@ -54,6 +54,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "ajv": "^8.20.0",
     "lighthouse": "^13.3.0",
     "oxlint": "^1.65.0",
     "playwright": "1.63.0",
