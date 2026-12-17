@@ -1,9 +1,11 @@
 // The gateway renderer (DESIGN.md 5). Imported only by boot.ts, dynamically, so reading pages
-// never reference this chunk. mount() owns the canvas, the render loop (converge, then sleep),
-// the input wiring, the camera modifiers and the label sync.
-import type { Camera, FallbackReason, HitId, PortalPhase, PortalStats, RealmId, Tier, Vec3 } from './types';
-import { TIERS, anchorOf, cameraAt, glslDefines, layoutFor } from './scene';
-import { add, clamp, easeDepart, easeFocus, easeLight, mul, pick, project, spring, sub } from './math';
+// never reference this chunk. mount() owns the canvas, the render loop (a motion frame on every
+// change, then rest refinement to N samples, then sleep), the input wiring, the camera modifiers,
+// the label sync and the test probe. The crossing (hub.ts, only on /) and the realm view (view.ts,
+// only on a realm page) are lazy chunks that plug into the loop through Ext (DESIGN-2.md 3.6).
+import type { Camera, FallbackReason, HitId, PortalPhase, RealmId, RealmView, Rect, SceneLayout, Tier, Vec3 } from './types';
+import { COLUMN_W, REALM_COLUMN, TIERS, anchorOf, cameraAt, glslDefines, heroAt, layoutFor } from './scene';
+import { add, clamp, easeCross, easeDepart, easeFocus, easeLight, hitBox, lerp, mix3, mul, pick, plateFrame, plateTop, project, ray, spring, sub } from './math';
 import {
   type GLState,
   type Program,
@@ -18,14 +20,86 @@ import {
   uniform,
 } from './gl';
 import { sceneSource } from './shader';
-import { QualityController, initialTier } from './quality';
+import { QualityController, initialTier, restScale } from './quality';
+import { type Refiner, createRefiner } from './refine';
 import { EXPOSURE, KEY_GAIN, PALETTE_UNIFORMS, PaletteEase, VIGNETTE, readPalette, themeDuration } from './palette';
 
 export interface MountOptions {
   tier: Tier | 'auto'; // from ?gl=t0|t1|t2, else 'auto'
   force: boolean; // ?gl=force: allow a software renderer, skip the deviceMemory gate
+  read?: boolean; // ?gl=force,read: preserveDrawingBuffer (F16f)
+  hold?: boolean; // ?gl=force,hold: fly, store the handoff, do not navigate (F1)
+  view?: RealmView; // a realm page's column or band (F1, F2)
   onFirstFrame(): void; // boot sets data-portal-state="live"
   onFallback(reason: FallbackReason): void; // boot sets static + reason, removes the canvas
+}
+
+/** State the lazy chunks write and the probe reads (DESIGN-2.md 3.2). */
+export interface Shared {
+  departId?: RealmId;
+  departP: number;
+  flightMs?: number;
+  maxFrameMs?: number;
+  fallback?: boolean;
+  trace?: number[];
+  handoff?: { stored: boolean; chars: number; mode: 'column' | 'band'; rect: [number, number, number, number] };
+  plateSel: number;
+  plateAmt: number;
+  read: number[];
+  descent: number;
+  /** The image on screen: a motion frame or the rest refinement. */
+  source: 'motion' | 'rest';
+  /** 1 while the stack is drawn as one solid (F16d). */
+  solid: number;
+}
+
+// The scene and math that hub.ts and view.ts use, lent through Core: the lazy chunks then import
+// nothing from the engine chunk, which keeps it a plain module (no namespace object, no runtime).
+const lib = { COLUMN_W, REALM_COLUMN, easeCross, heroAt, hitBox, layoutFor, lerp, mix3, plateFrame, plateTop, project, ray, sub };
+export type Lib = typeof lib;
+
+/** What the engine lends hub.ts and view.ts. */
+export interface Core {
+  readonly world: HTMLElement;
+  readonly canvas: HTMLCanvasElement;
+  readonly st: Shared;
+  readonly plates: number;
+  readonly hold: boolean;
+  readonly links: readonly (HTMLElement | null)[];
+  readonly lib: Lib;
+  readonly force: boolean;
+  readonly refiner: Refiner;
+  live(): boolean;
+  phase(): PortalPhase | '';
+  progress(): number;
+  layout(): SceneLayout;
+  /** The stage's CSS size. */
+  size(): [number, number];
+  /** The camera of the last frame. */
+  camera(): Camera;
+  /** The full virtual frame (CSS px) and the stage's rect in it. */
+  frame(): [number, number, Rect];
+
+  wake(): void;
+  emit(type: string, detail?: object): boolean;
+  /** Has this device marked the essay at `path` read? Local only, never sent (reading-state.ts). */
+  isRead(path: string): boolean;
+}
+
+/** A lazy chunk's part of the loop. */
+export interface Ext {
+  /** Resolves (soon, and always) when the first frame may be drawn, e.g. once read flags are fetched. */
+  ready?: Promise<unknown>;
+  /** Advance by dt seconds; true while something it drives is moving. */
+  tick(dt: number): boolean;
+  camera(c: Camera): Camera;
+  /** A realm view: the full virtual frame W×H and the stage's rect in it. */
+  frame?(): [number, number, Rect];
+  /** The stage moved or resized. */
+  measure?(): void;
+  /** Called in the task that presented a motion frame. */
+  presented?(): void;
+  destroy(): void;
 }
 
 export interface PortalHandle {
@@ -34,7 +108,6 @@ export interface PortalHandle {
   pause(): void;
   resume(): void;
   destroy(): void; // releases GL, removes listeners and the canvas
-  readonly stats: PortalStats;
 }
 
 const REALMS: readonly RealmId[] = ['writing', 'projects', 'about', 'contact'];
@@ -54,13 +127,15 @@ const fromAngles = (yaw: number, pitch: number, len: number): Vec3 => [
 const approach = (x: number, target: number, step: number): number =>
   x < target ? Math.min(target, x + step) : Math.max(target, x - step);
 const half = (x: number): number => Math.round(x * 2) / 2;
+const parseList = (v?: string): number[] => (v ? v.split(',').map(Number) : []);
+
 // Tracked plaques keep this far inside the stage edges, in CSS px.
 const EDGE = 12;
 
 export function mount(world: HTMLElement, options: MountOptions): PortalHandle | null {
   const stage = world.querySelector<HTMLElement>('[data-world-stage]');
   const canvas = document.createElement('canvas');
-  const context = stage && createContext(canvas, options.force);
+  const context = stage && createContext(canvas, { read: options.read });
   if (!stage || !context) {
     options.onFallback('no-webgl2');
     return null;
@@ -79,7 +154,11 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   const enter = world.querySelector<HTMLElement>('[data-portal-enter]');
   const links = REALMS.map((id) => world.querySelector<HTMLElement>(`[data-realm-link="${id}"]`));
   const plaques = REALMS.map((id) => world.querySelector<HTMLElement>(`[data-realm-plaque="${id}"]`));
-  const plates = clamp(Math.round(Number(links[0]?.dataset.realmPlates) || 1), 1, 64);
+  const view = options.view;
+  // The stack's plates and their codes: on the hub link, or on a realm page's world.
+  const plateHost = view ? world : links[0];
+  const plates = clamp(Math.round(Number(plateHost?.dataset.realmPlates) || 1), 1, 64);
+  const plateData = parseList(plateHost?.dataset.plateData);
   const finePointer = matchMedia('(pointer: fine)');
   const trackedQuery = matchMedia('(min-width: 60rem) and (min-aspect-ratio: 6/5) and (pointer: fine)');
 
@@ -115,7 +194,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
 
   const programs: (Program | undefined)[] = [];
   const program = (tier: Tier): Program =>
-    (programs[tier] ??= build(s, sceneSource(glslDefines(layout, tier, plates, s.accumulate))));
+    (programs[tier] ??= build(s, sceneSource(glslDefines(layout, tier, plates, s.accumulate, plateData))));
   const compile = (): void => {
     program(quality.tier);
     // With parallel compile, Workbench builds alongside as a stand-in until the target is ready.
@@ -166,16 +245,28 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   const hover = new Float32Array(4);
   let ringGain = 1;
   let cutP = 0;
-  let departId: RealmId = 'writing';
-  let departP = 0;
-  let departing = false;
-  let departTimer = 0;
+  // Today's 350 ms push toward an object on a click that does not fly (DESIGN.md 5.9).
+  let pushId: RealmId = 'writing';
+  let pushP = 0;
+  let pushing = false;
+  let pushTimer = 0;
   let camera: Camera = cameraAt(pS, layout);
   let phase: PortalPhase | '' = '';
+  const st: Shared = {
+    departP: 0,
+    plateSel: -1,
+    plateAmt: 0,
+    read: [],
+    descent: 0,
+    source: 'motion',
+    solid: 1,
+  };
+  let ext: Ext | null = null;
+  let gate = true; // the lazy chunk (if any) is not ready yet
+  let dirty = false;
 
   // Loop state.
   let raf = 0;
-  let k = 0;
   let converged = false;
   let firstFrame = true;
   let lastTick = 0;
@@ -183,6 +274,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   let activeTier: Tier = quality.tier;
   let scale = 0.5;
   let previous: number[] = [];
+  let lastMs = 16;
+  let fade = 0;
   let everConverged = false;
   let destroyed = false;
   let lost = false;
@@ -220,7 +313,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     return !!hit && world.contains(hit);
   };
   const running = (): boolean =>
-    !destroyed && !lost && !paused && !pageHidden && inView && document.visibilityState === 'visible';
+    !gate && !destroyed && !lost && !paused && !pageHidden && inView && document.visibilityState === 'visible';
   const wake = (): void => {
     if (!raf && running()) raf = requestAnimationFrame(frame);
   };
@@ -285,15 +378,19 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     });
   };
 
+  // The canvas backing is the rest resolution (F5); a motion frame fills a smaller part of the
+  // motion target and the present pass scales it up.
   const resizeCanvas = (): void => {
-    const dpr = Math.min(devicePixelRatio || 1, TIERS[activeTier].dpr);
-    const w = Math.max(1, Math.round(cssW * dpr));
-    const h = Math.max(1, Math.round(cssH * dpr));
+    const r = restScale(cssW, cssH);
+    const w = Math.max(1, Math.round(cssW * r));
+    const h = Math.max(1, Math.round(cssH * r));
     if (w === canvas.width && h === canvas.height) return;
     canvas.width = w;
     canvas.height = h;
-    initGL(s, w, h);
   };
+  /** The full virtual frame (CSS px) and the stage's rect in it: the stage itself except in a realm view. */
+  const vframe = (): [number, number, Rect] => ext?.frame?.() ?? [cssW, cssH, [0, 0, cssW, cssH]];
+
 
   /** The path camera plus parallax, focus re-aim (rate-limited to 30°/s) and departure push. */
   const cameraFor = (base: Camera, dt: number): Camera => {
@@ -319,8 +416,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     aimPitch += dp * f;
     let pos = base.pos;
     let target = add(pos, fromAngles(yaw + aimYaw, pitch + aimPitch, Math.hypot(...dir)));
-    if (departP > 0) {
-      const push = mul(sub(anchorOf(departId, layout), pos), 0.35 * easeDepart(departP));
+    if (pushP > 0) {
+      const push = mul(sub(anchorOf(pushId, layout), pos), 0.35 * easeDepart(pushP));
       pos = add(pos, push);
       target = add(target, push);
     }
@@ -350,6 +447,14 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     emit('portal:converged', { samples: target, tier: activeTier });
   };
 
+  const refiner = createRefiner(s, activeTier, (d) => {
+    emit('portal:refine', d);
+  });
+  const caption1 = (k: number, n: number, w: number, h: number): void => {
+    // A realm page's caption names the plate under the pointer instead (view.ts).
+    if (!view) writeCaption(`${TIERS[activeTier].name} · ${k}/${n} samples · ${w}×${h}`);
+  };
+
   const fallback = (reason: FallbackReason): void => {
     destroy();
     options.onFallback(reason);
@@ -358,12 +463,14 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   function frame(now: number): void {
     raf = 0;
     if (!running()) return sleep();
-    // Hold to the tier's frame cap (e.g. on 120 Hz displays) by skipping early ticks.
+    // Hold to the tier's frame cap (e.g. on 120 Hz displays) by skipping early ticks. At rest
+    // lastRender is 0: refinement paces itself.
     if (lastRender && now - lastRender < 1000 / TIERS[activeTier].fps - 4) {
       raf = requestAnimationFrame(frame);
       return;
     }
-    const dt = Math.min(lastTick ? now - lastTick : 16, 100) / 1000;
+    lastMs = lastTick ? now - lastTick : 16;
+    const dt = Math.min(lastMs, 100) / 1000;
     lastTick = now;
 
     // Inputs and animation.
@@ -371,9 +478,10 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     [pS, pV] = spring(pS, pV, pTarget, 1 / 0.08, dt);
     if (Math.abs(pS - pTarget) < 1e-4 && Math.abs(pV) < 1e-3) [pS, pV] = [pTarget, 0];
     const top = stageTop();
+    // F16b: the aim is negated, so the scene and the plaques move toward the pointer.
     const aim =
-      pointer && finePointer.matches
-        ? [((pointer[0] - stageLeft) / cssW - 0.5) * 6 * DEG, -((pointer[1] - top) / cssH - 0.5) * 6 * DEG]
+      pointer && finePointer.matches && !view
+        ? [-((pointer[0] - stageLeft) / cssW - 0.5) * 6 * DEG, ((pointer[1] - top) / cssH - 0.5) * 6 * DEG]
         : [0, 0];
     for (let i = 0; i < 2; i++) {
       const [x, v] = spring(parallax[i * 2], parallax[i * 2 + 1], clamp(aim[i], -3 * DEG, 3 * DEG), Math.sqrt(120), dt);
@@ -382,21 +490,25 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       parallax[i * 2 + 1] = settled ? 0 : v;
     }
     focusP = approach(focusP, focusId ? 1 : 0, dt / 0.6);
-    departP = approach(departP, departing ? 1 : 0, dt / 0.35);
+    pushP = approach(pushP, pushing ? 1 : 0, dt / 0.35);
     for (let i = 0; i < 4; i++) hover[i] = approach(hover[i], hot === REALMS[i] ? 1 : 0, dt / 0.15);
     ringGain = approach(ringGain, hot === 'portal' ? 1.6 : 1, (0.6 * dt) / 0.15);
     cutP = approach(cutP, hot === 'projects' ? 1 : 0, dt / 0.45);
     const paletteMoving = palette.step(now);
+    const extMoving = ext?.tick(dt) ?? false;
+    // A realm view lays the scene out for its full virtual frame, as the hub does.
+    if (ext?.frame) layout = layoutFor(...(ext.frame().slice(0, 2) as [number, number]));
 
-    camera = cameraFor(cameraAt(pS, layout), dt);
+    camera = view ? cameraAt(1, layout) : cameraFor(cameraAt(pS, layout), dt);
+    if (ext) camera = ext.camera(camera);
     const nextPhase: PortalPhase = pS < 0.45 ? 'outside' : pS < 0.65 ? 'crossing' : 'hub';
-    if (nextPhase !== phase) {
+    if (!view && nextPhase !== phase) {
       phase = nextPhase;
       world.dataset.portalPhase = phase;
       emit('portal:phase', { phase });
     }
 
-    if (pickPending && pointer) {
+    if (pickPending && pointer && !view) {
       pickPending = false;
       let id = pick(pointer[0] - stageLeft, pointer[1] - top, cssW, cssH, camera, layout);
       if (id === 'portal' && phase !== 'outside') id = null;
@@ -426,6 +538,17 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     resizeCanvas();
     scale = firstFrame ? Math.min(0.5, quality.scale) : quality.scale;
 
+    // F16d: at Eevee and Cycles the stack is one solid while its plates would be under 3 px apart
+    // in the tier's motion image; Workbench always draws the solid.
+    const [W, H, rect] = vframe();
+    const dpr = Math.min(devicePixelRatio || 1, TIERS[activeTier].dpr);
+    const a = project(plateTop(0, layout), camera, W, H);
+    const b = project(plateTop(plates - 1, layout), camera, W, H);
+    const pitch = a && b ? (Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, plates - 1)) * dpr * TIERS[activeTier].scale[1] : 0;
+    st.solid = !activeTier || pitch < 3 ? 1 : 0;
+    const read = [0, 0, 0];
+    for (const i of st.read) read[Math.floor(i / 24)] += 2 ** (i % 24);
+
     const p = palette.current;
     const signature = [
       ...camera.pos,
@@ -440,56 +563,90 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       canvas.height,
       scale,
       activeTier,
+      W,
+      H,
+      ...rect,
+      st.plateSel,
+      st.plateAmt,
+      ...read,
+      st.solid,
     ];
-    const changed = signature.length !== previous.length || signature.some((v, i) => Math.abs(v - previous[i]) > 1e-6);
+    const changed = dirty || signature.length !== previous.length || signature.some((v, i) => Math.abs(v - previous[i]) > 1e-6);
     previous = signature;
+    dirty = false;
     const animating =
       pS !== pTarget ||
       parallax[1] !== 0 ||
       parallax[3] !== 0 ||
       aimMoving ||
       (focusP > 0 && focusP < 1) ||
-      (departP > 0 && departP < 1) ||
+      (pushP > 0 && pushP < 1) ||
       hover.some((v, i) => v !== (hot === REALMS[i] ? 1 : 0)) ||
       ringGain !== (hot === 'portal' ? 1.6 : 1) ||
       cutP !== (hot === 'projects' ? 1 : 0) ||
-      paletteMoving;
-    const target = s.accumulate ? TIERS[activeTier].samples : 1;
-    if (changed) {
-      k = 0;
-      converged = false;
-    } else if (k + 1 < target) k++;
-    else {
-      // Nothing new to draw. An animation that has not moved the image yet (e.g. a theme ease
-      // whose start is after this frame's timestamp) keeps the loop alive; otherwise settle.
-      if (!animating) return settle(target);
-      lastRender = 0; // an idle tick is not a frame time
-      raf = requestAnimationFrame(frame);
-      return;
+      paletteMoving ||
+      extMoving;
+
+    if (!changed) {
+      lastRender = 0; // an idle or rest tick is not a motion frame time
+      if (animating) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      // At rest: refine at the canvas's full resolution (F5). A converged wake draws nothing.
+      if (refiner.state !== 'done') {
+        // WebKit drops a frame presented while the canvas is at opacity 0 (it fades in once live) and
+        // the buffer is not preserved: hold the rest presents until the fade has begun (at most 60 frames).
+        if (!+getComputedStyle(canvas).opacity && fade++ < 60) {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        refiner.tier = activeTier;
+        if (refiner.step({ now, lastFrameMs: lastMs })) {
+          st.source = 'rest';
+          const r = refiner.rest;
+          if (r) caption1(refiner.samples, refiner.target, r.width, r.height);
+        }
+        if (refiner.state === 'tiling') {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+      }
+      return settle(Math.max(1, refiner.samples));
     }
 
-    // Draw sample k.
+    // A motion frame: one sample at the tier's resolution, and refinement starts over.
+    refiner.reset();
+    converged = false;
+    st.source = 'motion';
     const prog = programs[activeTier] as Program;
     const u = (name: string) => uniform(s, prog, name);
-    const w = Math.max(1, Math.round(canvas.width * scale));
-    const h = Math.max(1, Math.round(canvas.height * scale));
+    const m = dpr * scale; // motion pixels per CSS px
+    const w = Math.min(s.width, Math.max(1, Math.round(rect[2] * m)));
+    const h = Math.min(s.height, Math.max(1, Math.round(rect[3] * m)));
+    const below = H - rect[1] - rect[3]; // the stage's bottom edge, from the frame's bottom
     gl.useProgram(prog.program);
-    gl.uniform2f(u('uRes'), w, h);
+    gl.uniform2f(u('uRes'), W * m, H * m);
+    gl.uniform2f(u('uFrag0'), rect[0] * m, below * m);
     gl.uniform3f(u('uCamPos'), ...camera.pos);
     gl.uniform3f(u('uCamTgt'), ...camera.target);
     gl.uniform2f(u('uShift'), ...camera.shift);
     gl.uniform1f(u('uSpread'), layout.spread);
-    gl.uniform1i(u('uFrame'), k);
-    // R2 low-discrepancy subpixel jitter; sample 0 is deterministic.
-    gl.uniform2f(u('uJitter'), k ? ((0.5 + k * 0.7548776662) % 1) - 0.5 : 0, k ? ((0.5 + k * 0.569840291) % 1) - 0.5 : 0);
+    gl.uniform1i(u('uFrame'), 0);
+    gl.uniform2f(u('uJitter'), 0, 0);
     gl.uniform4fv(u('uHover'), hover);
     gl.uniform1f(u('uRingGain'), ringGain);
     gl.uniform1f(u('uCut'), easeLight(cutP));
     gl.uniform1f(u('uExposure'), p[EXPOSURE]);
     gl.uniform1f(u('uKeyGain'), p[KEY_GAIN]);
+    gl.uniform2f(u('uPlate'), st.plateSel, st.plateAmt);
+    gl.uniform3f(u('uRead'), read[0], read[1], read[2]);
+    gl.uniform1f(u('uSwing'), 0);
+    gl.uniform1f(u('uSolid'), st.solid);
     PALETTE_UNIFORMS.forEach((name, i) => gl.uniform3fv(u(name), p.subarray(i * 3, i * 3 + 3)));
-    scenePass(s, w, h, k);
-    presentPass(s, w, h, p[EXPOSURE], p[VIGNETTE]);
+    scenePass(s, w, h, 0);
+    const c = canvas.width / rect[2]; // canvas px per CSS px
+    presentPass(s, w, h, p[EXPOSURE], p[VIGNETTE], [-rect[0] * c, -below * c, W * c, H * c]);
 
     if (lastRender) {
       const next = quality.sample(now - lastRender);
@@ -498,7 +655,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     lastRender = now;
     if (quality.tier !== want) compile();
 
-    writeCaption(`${TIERS[activeTier].name} · ${k + 1}/${target} samples`);
+    caption1(1, refiner.target, w, h);
     if (firstFrame) {
       firstFrame = false;
       live = true;
@@ -508,9 +665,9 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       emit('portal:firstframe');
       options.onFirstFrame();
     }
-
-    if (!animating && k + 1 >= target) settle(target);
-    else raf = requestAnimationFrame(frame);
+    ext?.presented?.();
+    // The next frame decides: still moving, or at rest and refining.
+    raf = requestAnimationFrame(frame);
   }
 
   // Wiring. Everything hangs off one AbortController so destroy() is one call.
@@ -529,6 +686,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     }
     measure();
     measureBoxes();
+    ext?.measure?.();
     wake();
   });
   observer.observe(stage);
@@ -554,6 +712,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     'pagehide',
     () => {
       pageHidden = true;
+      // The rest target is GPU memory a page in the back/forward cache should not hold (F5).
+      refiner.release();
     },
     on,
   );
@@ -561,11 +721,13 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     pageHidden = false;
     measure();
     if (event.persisted) {
-      // Back from bfcache: snap to the scroll position, no easing, no leftover push.
+      // Back from bfcache: snap to the scroll position, no easing, no leftover push; a motion
+      // frame, then refinement again. hub.ts flies back out if the page left on a flight.
       pS = pTarget = progress();
       pV = 0;
-      departing = false;
-      departP = 0;
+      pushing = false;
+      pushP = 0;
+      dirty = true;
     }
     wake();
   }, on);
@@ -671,7 +833,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       const plain = event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
       const link = target.closest<HTMLElement>('[data-realm-link]');
       if (link) {
-        if (plain) handle.depart(link.dataset.realmLink as RealmId);
+        // A click hub.ts held for a flight has its default prevented.
+        if (plain && !event.defaultPrevented) handle.depart(link.dataset.realmLink as RealmId);
         return;
       }
       if (!plain || !live || pointerType === 'touch' || interactive(target)) return;
@@ -729,8 +892,10 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     destroyed = true;
     cancelAnimationFrame(raf);
     clearTimeout(captionTimer);
-    clearTimeout(departTimer);
+    clearTimeout(pushTimer);
     ac.abort();
+    ext?.destroy();
+    refiner.release();
     observer.disconnect();
     visibility.disconnect();
     if (!gl.isContextLost()) loseContext?.loseContext();
@@ -752,14 +917,14 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       wake();
     },
     depart(id) {
-      departId = id;
-      departing = true;
+      pushId = id;
+      pushing = true;
       setHot(id);
       wake();
       // If the page is still here (a cancelled navigation), ease back.
-      clearTimeout(departTimer);
-      departTimer = window.setTimeout(() => {
-        departing = false;
+      clearTimeout(pushTimer);
+      pushTimer = window.setTimeout(() => {
+        pushing = false;
         wake();
       }, 1200);
     },
@@ -773,18 +938,57 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       wake();
     },
     destroy,
-    get stats() {
-      return {
-        tier: activeTier,
-        scale,
-        samples: k + 1,
-        targetSamples: s.accumulate ? TIERS[activeTier].samples : 1,
-      };
-    },
   };
 
   world.dataset.portalTier = String(activeTier);
   setLabels();
-  wake();
+
+  const core: Core = {
+    world,
+    canvas,
+    st,
+    plates,
+    hold: !!options.hold,
+    links,
+    lib,
+    force: options.force,
+    refiner,
+    live: () => live,
+    phase: () => phase,
+    progress,
+    layout: () => layout,
+    size: () => [cssW, cssH],
+    camera: () => camera,
+    frame: vframe,
+    wake,
+    emit,
+    isRead(path) {
+      try {
+        return JSON.parse(localStorage['rowland.reading.v1:article:' + path] ?? 'null')?.kind === 'read';
+      } catch {
+        return false;
+      }
+    },
+  };
+
+  // The crossing on /, the realm view on a realm page; anything else has no lazy chunk. The first
+  // frame waits for it (at most 3 s), so a return flight or the read flags start with the image.
+  const chunk = view ? import('./view') : location.pathname === '/' ? import('./hub') : null;
+  // The test probe (DESIGN-2.md 3.2) exists only with ?gl=force. It lives in view.ts so the core
+  // every visitor downloads carries none of it: a forced test run on / fetches that chunk too.
+  const probe = options.force ? import('./view').then((m) => m.probe(core)) : null;
+  Promise.all([
+    chunk?.then((m) => {
+      if (destroyed) return;
+      ext = m.attach(core, view);
+      return ext.ready;
+    }),
+    probe,
+  ])
+    .catch(() => {})
+    .then(() => {
+      gate = false;
+      wake();
+    });
   return handle;
 }
