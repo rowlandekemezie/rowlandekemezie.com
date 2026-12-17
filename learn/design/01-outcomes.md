@@ -37,7 +37,28 @@ that a strong practitioner would call filler.
   estimates. Everything else is an elective.
 - Each track says what it deliberately leaves out and why.
 
-## 3. Retention
+## 3. Socratic learning
+
+**Outcome:** learners build each idea by answering questions, not by reading conclusions. The text
+confirms what they have already reasoned out.
+
+**Acceptance**
+- Every lesson is built on a Socratic sequence: 3–7 questions, each of which makes the next step
+  necessary, leading to the lesson's central idea before the text states it.
+- The lesson opens with a question the learner must answer before any explanation.
+- The learner commits an answer before the reveal. "Show me" exists, costs nothing but is recorded,
+  and the answer is never shown on the same screen as the question by default.
+- Every Socratic step lists the anticipated wrong answers, and each wrong answer leads to a follow-up
+  question that exposes the flaw (a counterexample, an extreme case, a consequence), not to a
+  correction. Only after the follow-up does the learner see the explanation.
+- Every lab poses a prediction question before the learner touches its controls, and the lab's
+  result answers it.
+- Review includes "why" and "what would happen if" questions, not only "what is".
+- An optional AI tutor holds a Socratic dialogue grounded in the current lesson: it asks before it
+  tells, never gives the answer to a question the learner has not attempted, and its behaviour is
+  checked by an eval suite.
+
+## 4. Retention
 
 **Outcome:** what a learner masters stays mastered.
 
@@ -49,7 +70,7 @@ that a strong practitioner would call filler.
   to keep it there.
 - Review interleaves tracks rather than drilling one topic at a time.
 
-## 4. Rigour
+## 5. Rigour
 
 **Outcome:** the practice is hard in the way the job is hard.
 
@@ -61,7 +82,7 @@ that a strong practitioner would call filler.
 - Every phase ends in a capstone with a rubric a reviewer could apply.
 - A placement test lets an experienced learner prove a track and skip it.
 
-## 5. Engagement
+## 6. Engagement
 
 **Outcome:** people come back because the work is satisfying, not because they are nagged.
 
@@ -71,7 +92,7 @@ that a strong practitioner would call filler.
 - No streak shaming, no confetti, no badges for showing up, no notifications by default.
 - A session has a natural end: the review queue empties, the lesson completes.
 
-## 6. Labs and visualisation
+## 7. Labs and visualisation
 
 **Outcome:** each lab produces one insight that is hard to get from text.
 
@@ -82,7 +103,7 @@ that a strong practitioner would call filler.
 - Keyboard operable, screen-reader described, `prefers-reduced-motion` respected.
 - The math behind every lab is a pure function with property tests.
 
-## 7. Interface
+## 8. Interface
 
 **Outcome:** a distinctive, beautiful interface that makes long technical reading comfortable and
 makes practice feel fast.
@@ -93,7 +114,7 @@ makes practice feel fast.
 - WCAG 2.2 AA contrast; visible focus; full keyboard use.
 - Math typeset properly (display and inline), code highlighted, both legible at phone width.
 
-## 8. Copy
+## 9. Copy
 
 **Outcome:** every sentence carries information. Nothing reads as machine-written.
 
@@ -101,7 +122,7 @@ makes practice feel fast.
 - `02-voice.md` is followed; a lint script rejects the banned patterns in content.
 - Each track gets an editorial pass by someone other than its author before it ships.
 
-## 9. Performance
+## 10. Performance
 
 **Acceptance**
 - Every content page is prerendered HTML.
@@ -110,7 +131,7 @@ makes practice feel fast.
 - Lighthouse 95 or better on performance, accessibility, best practices and SEO for Landing, Map
   and a lesson.
 
-## 10. Correctness and verification
+## 11. Correctness and verification
 
 **Acceptance**
 - A TLA+ (or Quint) model of learner progress, scheduling and sync, model-checked in CI.
@@ -123,20 +144,20 @@ makes practice feel fast.
   practice item or a malformed answer key fails the build.
 - CI gates: typecheck, lint, tests, model check, content validation, build, performance budget.
 
-## 11. Engineering
+## 12. Engineering
 
 **Acceptance**
 - Effect 4 throughout: domain, UI, Worker API, infrastructure.
 - `pnpm i && pnpm dev` works with no Cloudflare account. `alchemy deploy` works with one.
 - The base path is configuration, not code.
 
-## 12. Open source
+## 13. Open source
 
 **Acceptance**
 - A contributor adds a lesson by adding one folder; the build tells them exactly what is wrong.
 - Code under MIT. Content license decided by the author (proposal: CC BY-SA 4.0).
 
-## 13. Privacy
+## 14. Privacy
 
 **Acceptance**
 - No account, no cookies, no third-party trackers by default.

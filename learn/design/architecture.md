@@ -84,11 +84,27 @@ A lesson is a folder, so adding one never touches a shared file.
   (inline definition). The vocabulary is generated from `src/labs/*/island.ts`, so adding a lab
   adds its island.
 
+### Socratic structure
+
+A lesson's Socratic sequence is data in `practice.ts` (steps, expected answers, wrong answers mapped
+to follow-up questions) and is placed in the prose with `::Ask{step="2"}` islands. The lesson view
+splits the compiled document at each `::Ask` into segments. With JavaScript, a segment after an
+unanswered question stays folded behind it ("Answer to continue", or "Show me", which is
+recorded); committing an answer appends an event and unfolds the next segment. Without
+JavaScript, and for search engines, every segment is in the prerendered HTML. The step state
+machine is part of the formal model (`verification.md`).
+
+The optional AI tutor is a separate island and a separate endpoint (`/api/tutor` on the same
+Worker, or bring-your-own-key from the browser; decided in `learning-system.md`). It receives the
+lesson text, the current step and the learner's committed answers. Its behaviour contract is
+checked by an eval suite in CI, like any other model-backed feature.
+
 ### Build-time validation (fails the build, with file and line)
 
 - Frontmatter and island attributes decode (MarkdownVite does this).
 - Every `prerequisites` id exists; the graph is acyclic; every lesson is reachable from `start.method`.
 - Every objective in `practice.ts` is covered by at least one item; every `::Check` names an item.
+- Every lesson has a Socratic sequence of 3–7 steps; every `::Ask` names a step; every step is placed exactly once; every anticipated wrong answer has a follow-up.
 - Answer keys are well-formed (choice keys exist, numeric tolerances positive, orderings are permutations).
 - Every math expression typesets under KaTeX `strict: "error"`.
 - The voice lint (`02-voice.md` banned list) passes.

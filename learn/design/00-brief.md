@@ -9,18 +9,22 @@ then to the level of the top people in the field. It covers the math, classical 
 transformers, how LLMs are trained, AI engineering, evals, generative models, RL, ML systems, safety
 and interpretability, research skills, and getting hired.
 
-It is not a pile of articles. It is a sequenced curriculum with a prerequisite graph, interactive labs
+It is not a pile of articles. It teaches by questioning: every lesson is a chain of questions the
+learner answers before the text states the idea. It is a sequenced curriculum with a prerequisite graph, interactive labs
 built around one insight each, graded practice that tests understanding rather than recall of phrases,
 spaced repetition so nothing learned is lost, and build projects that prove skill.
 
-Four promises, in priority order:
+Five promises, in priority order:
 
-1. **Deep.** A graduate can derive it, implement it from scratch, and debug it when it breaks.
-2. **Fast.** No filler. The shortest path to competence, with a placement test so people skip what
+1. **Questioned.** The school teaches by the Socratic method. You meet every idea as a question you
+   answer before you are told. A wrong answer leads to the next question, the one that lets you find
+   the flaw yourself, not to a correction. Explanations confirm what you have already reasoned out.
+2. **Deep.** A graduate can derive it, implement it from scratch, and debug it when it breaks.
+3. **Fast.** No filler. The shortest path to competence, with a placement test so people skip what
    they already know.
-3. **Retained.** Retrieval practice in every lesson and spaced review afterwards. Mastery means you
+4. **Retained.** Retrieval practice in every lesson and spaced review afterwards. Mastery means you
    still knew it a week later.
-4. **Demanding but engaging.** Hard problems, honest feedback, labs that are a pleasure to use.
+5. **Demanding but engaging.** Hard problems, honest feedback, labs that are a pleasure to use.
 
 ## Who it is for
 
@@ -61,7 +65,7 @@ Four promises, in priority order:
 | Today | Returning learner: reviews due, next lesson, where they are on the path |
 | Map | The whole curriculum: phases, tracks, lessons, prerequisite graph, progress overlay |
 | Track | Lessons in order, boss exam, capstone project |
-| Lesson | Prose, math, code, margin notes, lab islands, inline checks, end-of-lesson practice, sources, next |
+| Lesson | A Socratic sequence: questions the learner commits answers to before each reveal, prose, math, code, margin notes, lab islands, end-of-lesson practice, sources, next |
 | Review | Spaced-repetition session: free recall, numeric answers, self-grading (Again/Hard/Good/Easy) |
 | Exam | Timed boss exam for a track; result breakdown by objective |
 | Progress | Mastery across the graph, retention forecast, weak spots |

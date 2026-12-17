@@ -23,6 +23,43 @@ to a colleague they respect: exact, concrete, no performance.
 10. **Respect the reader.** Never "simply", "just", "easy", "obviously", "of course". If it were
     obvious they would not need the lesson.
 
+## Socratic questions
+
+The school teaches by questioning, so questions are the main instrument of the voice. They are not
+the rhetorical questions banned below. The difference:
+
+- A **rhetorical question** asks nothing. The writer answers it in the next sentence, and the reader
+  never had to think. ("So why does this matter? Because…") Banned.
+- A **Socratic question** asks the learner to commit to an answer before reading on, and the text
+  that follows depends on what a learner would have answered. Required.
+
+Rules for Socratic questions:
+
+1. **Answerable from what the learner already knows.** If they cannot reason to it, it is a quiz on
+   unseen material, not a Socratic question. Give them the setup, the numbers, the code.
+2. **One step at a time.** Each question makes the next one necessary. Five small questions that
+   lead somewhere beat one big question that stalls.
+3. **Concrete.** "If you double every logit, does the softmax output get sharper, flatter, or stay
+   the same?" not "What do you think temperature does?"
+4. **Wrong answers get a question, not a correction.** "If that were true, what would a logit of 0
+   for every token give you?" lets the learner find the flaw. Corrections come after.
+5. **Predict before you see.** Before a lab, a plot or a result, ask what will happen. The reveal
+   then confirms or surprises, and a surprise is remembered.
+6. **Then state it plainly.** After the questions, give the clean explanation. The questions earn
+   it; they do not replace it.
+
+Example sequence (attention):
+
+> Before reading on: a model reads "The trophy did not fit in the suitcase because **it** was too
+> big." To predict the next word it needs to know what "it" refers to. An RNN has carried the
+> sentence in one 512-number vector. Which earlier word does that vector store most precisely?
+>
+> *Most learners say "trophy". Follow-up for them: the vector is overwritten a little at every
+> step. After "suitcase because it was too", which word has been overwritten the fewest times?*
+>
+> Now suppose "it" could look back at every earlier word directly and score how relevant each is.
+> What two things would each word need to provide: one to be scored, one to be retrieved?
+
 ## Banned
 
 The lint rejects these in content. They are the fingerprints of filler.
