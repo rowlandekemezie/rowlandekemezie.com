@@ -1892,14 +1892,22 @@ const ATS = [
         settleTimeout(engine),
         'the first portal:refine sample'
       );
+      // The sampler starts at the change itself (the pointermove), so a tile frame of the refinement
+      // still running before it cannot be taken for the first frame after the change.
       await page.evaluate(() => {
         window.__h.sources = [];
-        const draws = window.__h.draws;
-        const sample = () => {
-          if (window.__h.draws > draws) window.__h.sources.push(document.querySelector('[data-world]').portalProbe.source);
-          if (window.__h.sources.length < 1 && window.__h.raf < 1e9) window.__h.after.push(sample);
-        };
-        window.__h.after.push(sample);
+        addEventListener(
+          'pointermove',
+          () => {
+            const draws = window.__h.draws;
+            const sample = () => {
+              if (window.__h.draws > draws) window.__h.sources.push(document.querySelector('[data-world]').portalProbe.source);
+              if (window.__h.sources.length < 1 && window.__h.raf < 1e9) window.__h.after.push(sample);
+            };
+            window.__h.after.push(sample);
+          },
+          { once: true, capture: true }
+        );
       });
       const fromMove = await mark(page);
       await page.mouse.move(760, 460);
@@ -1941,6 +1949,8 @@ const ATS = [
             if (event.detail?.state === 'done') {
               const value = document.querySelector('[data-world]')?.portalProbe?.restBytes;
               window.__h.restAtDone = value;
+              window.__h.doneAt ??= performance.now();
+              (window.__h.dones ??= []).push(Math.round(performance.now()));
             }
           },
           true
@@ -1949,9 +1959,11 @@ const ATS = [
       const { page } = await openLive(t, '/?gl=force,t1', { init: [[atDone]] });
       const done = await page.evaluate(() => window.__h.restAtDone ?? null);
       t.check(done > 0, 'restBytes > 0 at done', String(done));
-      await sleep(8_600);
+      // done + 10,500 ms measured from the done event itself, not from when openLive returned.
+      const since = await page.evaluate(() => (window.__h.doneAt === undefined ? 0 : performance.now() - window.__h.doneAt));
+      await sleep(Math.max(0, 10_500 - since));
       const later = (await requireProbe(page, t)).restBytes;
-      t.check(later === 0, 'restBytes === 0 at done + 10,500 ms', String(later));
+      t.check(later === 0, 'restBytes === 0 at done + 10,500 ms', `${later}; done at ${JSON.stringify(await page.evaluate(() => window.__h.dones))}, now ${await page.evaluate(() => Math.round(performance.now()))}`);
       const from = await mark(page);
       await page.evaluate(() => {
         dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));

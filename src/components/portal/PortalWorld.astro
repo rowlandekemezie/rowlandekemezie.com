@@ -85,8 +85,11 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
   import { bootPortal } from '../../scripts/portal/boot';
   import { bindGatewayControls } from './gateway-controls';
   const world = document.querySelector<HTMLElement>('[data-world]');
+  let started = false;
   const start = (): void => {
-    if (world) bindGatewayControls(world, bootPortal(world));
+    if (started || !world) return;
+    started = true;
+    bindGatewayControls(world, bootPortal(world));
   };
   // Boot after the first contentful paint. On a fast machine the engine request otherwise starts
   // a few ms before that paint is presented, and Lighthouse's simulated LCP on / then waits for
@@ -98,4 +101,6 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
       start();
     }).observe({ type: 'paint', buffered: true });
   else start();
+  // A browser that reports no paint entry (seen in Firefox under load) still boots.
+  setTimeout(start, 3000);
 </script>
