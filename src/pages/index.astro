@@ -35,6 +35,22 @@ const organizationStructuredData = {
     addressCountry: 'CA',
   },
 };
+// The home page is the owner's profile (DESIGN-2.md F11): one Person, described by
+// site.positioning. The Organization node above keeps its contact point and email (owner Q9).
+const profileStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${site.url}/#profile`,
+  url: site.url,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${site.url}/#person`,
+    name: site.author.name,
+    url: site.url,
+    description: site.positioning,
+    sameAs: socialProfiles,
+  },
+};
 // Realm pages are prefetched when a link is hovered or pressed (DESIGN.md 4.1); never prerendered.
 const speculationRules = {
   prefetch: [{ source: 'list', urls: ['/writing/', '/projects/', '/about/'], eagerness: 'moderate' }],
@@ -45,7 +61,7 @@ const speculationRules = {
   title={site.title}
   description={site.description}
   layout="gateway"
-  structuredData={organizationStructuredData}
+  structuredData={[organizationStructuredData, profileStructuredData]}
 >
   <PortalWorld posts={allPosts} />
   <LatestWriting posts={allPosts.slice(0, 3)} total={allPosts.length} />

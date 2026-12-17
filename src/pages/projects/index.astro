@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RealmWorld from '../../components/portal/RealmWorld.astro';
 import { getPostPath, getPublishedPosts, groupPostsBySeries } from '../../lib/content';
 import { projects, writtenDown, type Project, type WrittenDownRef } from '../../lib/projects';
 import { postRouteFromSlug, seriesRoute, site } from '../../lib/site';
@@ -46,6 +47,7 @@ const builtProjects: readonly Project[] = projects;
   title={`Projects — ${site.title}`}
   description="object-edge, swfactory and Proofworks."
 >
+  <RealmWorld view="projects" />
   <div class="page-flow realm-page" data-realm-page="projects">
     <header class="realm-head">
       <h1 id="projects-heading">Projects</h1>
@@ -108,6 +110,11 @@ const builtProjects: readonly Project[] = projects;
 
   .realm-page {
     max-width: 50rem;
+  }
+
+  /* The realm world's poster here: one slab on the void (DESIGN-2.md F1). */
+  .realm-world-poster {
+    background: linear-gradient(var(--world-steel) 0 0) 50% / 12rem 2rem no-repeat;
   }
 
   .realm-head .lede {
