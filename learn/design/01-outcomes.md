@@ -1,0 +1,144 @@
+# Outcomes
+
+Each category states what success means and how we will know. A design that cannot say which
+outcome it serves does not ship. "Acceptance" items are checks we can run or inspect, not hopes.
+
+## 1. Learner competence
+
+This is the point of everything else.
+
+| After | A graduate can |
+| --- | --- |
+| Foundations | Compute a matrix-vector product by hand and say what it does geometrically. Differentiate a composite function with the chain rule. Derive cross-entropy from maximum likelihood. Explain KL divergence as extra bits. Write vectorised NumPy without loops. |
+| Machine learning | Fit linear and logistic regression from scratch with gradient descent. Pick a metric for a problem and defend it. Spot leakage and overfitting from a validation curve. |
+| Deep learning | Implement reverse-mode autodiff and train an MLP with it. Diagnose a broken run from its loss curve (learning rate too high, dead units, bad init). Explain why residual connections and normalisation make depth trainable. |
+| Language models | Implement BPE, scaled dot-product attention and a small GPT from scratch. Estimate training compute (≈6ND) and KV-cache memory for a given model. Explain what SFT, RLHF, DPO and RL with verifiable rewards each change, and when to use which. |
+| AI engineering | Ship an LLM feature with an eval suite and a measured baseline. Build RAG and measure retrieval quality separately from generation. Build a tool-using agent with guardrails against prompt injection. Budget cost and latency. |
+| Beyond text, systems | Explain diffusion as learned denoising and implement a toy one. Reason about data, tensor and pipeline parallelism and their memory costs. Read a roofline plot. |
+| Frontier | Explain superposition and what sparse autoencoders find. Read a paper, reproduce its main result at small scale, and say what would falsify it. |
+| Career | Hold a portfolio of capstones that each prove a competence above. Pass ML and AI engineering interviews: theory, coding, and ML system design. |
+
+**Acceptance**
+- Every competence above maps to at least one graded assessment item and one build exercise.
+- No competence is claimed without an assessment that would catch its absence.
+
+## 2. Curriculum
+
+**Outcome:** complete coverage from zero to frontier, ordered by prerequisites, with nothing in it
+that a strong practitioner would call filler.
+
+**Acceptance**
+- Every lesson lists testable objectives (verbs like derive, implement, compute, predict, diagnose;
+  never "understand" or "learn about"), prerequisites by id, core minutes, and primary sources.
+- The prerequisite graph is acyclic and every lesson is reachable from `start.method`.
+- Every objective is assessed by at least one practice item.
+- Core reading for one lesson takes 25 minutes or less. Longer topics split.
+- The **spine** (minimum path to job-ready) and the **elite path** are both documented with hour
+  estimates. Everything else is an elective.
+- Each track says what it deliberately leaves out and why.
+
+## 3. Retention
+
+**Outcome:** what a learner masters stays mastered.
+
+**Acceptance**
+- Every lesson has retrieval practice before it ends and contributes at least four review cards.
+- Spaced review uses FSRS with a configurable target retention (default 0.9).
+- A lesson reaches *mastered* only after a successful review at least 3 days after it was learned.
+- Daily review fits in 15 minutes for a learner doing one lesson a day; the scheduler caps new cards
+  to keep it there.
+- Review interleaves tracks rather than drilling one topic at a time.
+
+## 4. Rigour
+
+**Outcome:** the practice is hard in the way the job is hard.
+
+**Acceptance**
+- At least half of all practice items are not recognition: numeric answers, derivations, predict
+  the output, find the bug, order the steps, choose and justify a design.
+- Every wrong option names the misconception it represents and explains it.
+- Every track ends in a boss exam that mixes its objectives with earlier tracks'.
+- Every phase ends in a capstone with a rubric a reviewer could apply.
+- A placement test lets an experienced learner prove a track and skip it.
+
+## 5. Engagement
+
+**Outcome:** people come back because the work is satisfying, not because they are nagged.
+
+**Acceptance**
+- Every lesson has an interactive lab or a worked prediction within its first two minutes of reading.
+- Progress is visible as the map filling in, not as points.
+- No streak shaming, no confetti, no badges for showing up, no notifications by default.
+- A session has a natural end: the review queue empties, the lesson completes.
+
+## 6. Labs and visualisation
+
+**Outcome:** each lab produces one insight that is hard to get from text.
+
+**Acceptance**
+- Every lab states the insight it exists for and what the learner should notice.
+- 3D only where the third dimension carries meaning (loss surfaces, embedding spaces).
+- 60 fps on a mid-range laptop; 3D and heavy labs load lazily and never block reading.
+- Keyboard operable, screen-reader described, `prefers-reduced-motion` respected.
+- The math behind every lab is a pure function with property tests.
+
+## 7. Interface
+
+**Outcome:** a distinctive, beautiful interface that makes long technical reading comfortable and
+makes practice feel fast.
+
+**Acceptance**
+- A design system with tokens (color, type, space, radius, motion) used everywhere; no one-off values.
+- Every screen in the brief designed for desktop and a 375 px phone, light and dark.
+- WCAG 2.2 AA contrast; visible focus; full keyboard use.
+- Math typeset properly (display and inline), code highlighted, both legible at phone width.
+
+## 8. Copy
+
+**Outcome:** every sentence carries information. Nothing reads as machine-written.
+
+**Acceptance**
+- `02-voice.md` is followed; a lint script rejects the banned patterns in content.
+- Each track gets an editorial pass by someone other than its author before it ships.
+
+## 9. Performance
+
+**Acceptance**
+- Every content page is prerendered HTML.
+- A lesson page without labs ships less than 60 KB of JavaScript, gzipped.
+- Largest Contentful Paint under 1.5 s on a throttled 4G profile; no layout shift from math or labs.
+- Lighthouse 95 or better on performance, accessibility, best practices and SEO for Landing, Map
+  and a lesson.
+
+## 10. Correctness and verification
+
+**Acceptance**
+- A TLA+ (or Quint) model of learner progress, scheduling and sync, model-checked in CI.
+- Model-based tests (fast-check commands) drive the real implementation and compare it with the
+  model after every step.
+- Property-based tests for every pure module: scheduler, sync merge, prerequisite graph, grading,
+  and the math kernels behind labs.
+- Interactive components checked with Effect UI `Story.explore` for invariants across message orders.
+- Content validated at build: an unknown island, a missing prerequisite, an objective with no
+  practice item or a malformed answer key fails the build.
+- CI gates: typecheck, lint, tests, model check, content validation, build, performance budget.
+
+## 11. Engineering
+
+**Acceptance**
+- Effect 4 throughout: domain, UI, Worker API, infrastructure.
+- `pnpm i && pnpm dev` works with no Cloudflare account. `alchemy deploy` works with one.
+- The base path is configuration, not code.
+
+## 12. Open source
+
+**Acceptance**
+- A contributor adds a lesson by adding one folder; the build tells them exactly what is wrong.
+- Code under MIT. Content license decided by the author (proposal: CC BY-SA 4.0).
+
+## 13. Privacy
+
+**Acceptance**
+- No account, no cookies, no third-party trackers by default.
+- Sync stores only a hash of the key and the progress state; nothing that identifies a person.
+- Export and import of all progress as one JSON file.
