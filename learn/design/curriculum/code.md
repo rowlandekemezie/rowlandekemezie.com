@@ -1,5 +1,5 @@
 # Numerical programming (`code`)
-Phase: 1 · Lessons: 10 · Core hours: 14.0 · Spine hours: 11.6
+Phase: 1 · Lessons: 11 · Core hours: 15.5 · Spine hours: 11.7
 
 ## Why this track exists
 ML code is array programming, and its bugs are silent: a `(N,)` minus an `(N, 1)` broadcasts to an
@@ -12,15 +12,16 @@ stops there.
 The level, decided: Python up to dataclasses, generators, context managers and the data model
 (`__getitem__`, `__call__`); NumPy through indexing, views, broadcasting, `einsum` and floating-point
 behaviour; PyTorch through tensors, autograd, `nn.Module`, optimizers, `DataLoader`, train/eval modes,
-checkpointing and reproducibility. Everything past that is taught where it is needed (`sys.gpu`,
-`sys.distributed`).
+checkpointing and reproducibility; pandas, in one elective (`code.dataframes`), through typed
+loading, joins, group-by and time-safe features. Everything past that is taught where it is needed
+(`sys.gpu`, `sys.distributed`).
 
 ## What it leaves out, and why
 - JAX. The concepts transfer directly (arrays, broadcasting, autodiff); one framework taught deeply
   beats two taught thinly, and PyTorch dominates the code a new hire will read.
 - TensorFlow and Keras. Shrinking share of new research and production code.
-- pandas beyond loading a CSV and selecting columns. Data wrangling is needed in the `ml` capstone
-  and is picked up there from documentation; it does not need a lesson.
+- pandas beyond the elective `code.dataframes` (MultiIndex, pivoting, plotting, styling). That
+  lesson covers what tabular ML uses; the rest is looked up from documentation when needed.
 - `torch.compile`, custom CUDA or Triton kernels, mixed-precision internals, distributed training.
   These belong to `sys.gpu` and `sys.distributed`, after the learner knows what a model is.
 - General software engineering (packaging for PyPI, design patterns, async). Not what blocks an ML
@@ -47,7 +48,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Promise: You can read and write the Python in ML codebases: comprehensions, slicing, keyword
   arguments, dataclasses, generators, context managers and the data model, in an isolated
   environment.
-- Minutes: read 25 · practice 20
+- Minutes: read 25 · practice 22
 - Prerequisites: `start.map`
 - Objectives:
   - O1: Predict the output of code involving aliasing, mutable default arguments, slicing and
@@ -102,7 +103,14 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
      one list between instances — that is the plain-function bug, which dataclasses refuse. Creates a
      new list per instance — only `default_factory` does that. Silently converts it to a tuple — no
      such conversion exists.
-  5. [free recall] What do `__len__` and `__getitem__` buy you, and which PyTorch class relies on them?
+  5. [choice] A script that ran last year fails on a colleague's fresh install with
+     `AttributeError: module 'numpy' has no attribute 'float'`. What would have prevented this? → A
+     lock file pinning every dependency's version (for example `uv lock`), with the environment
+     built from it; NumPy 1.24 removed the `np.float` alias. Distractors: installing into the system
+     Python with `sudo` — mixes every project's packages and pins nothing. Wrapping the import in
+     `try`/`except` — hides the failure instead of fixing the version. Upgrading Python — the change
+     is in NumPy, not the interpreter.
+  6. [free recall] What do `__len__` and `__getitem__` buy you, and which PyTorch class relies on them?
 - Review cards:
   - When is a default argument evaluated? → Once, when the `def` statement runs.
   - Does `y = x` copy a list? → No; both names refer to one object.
@@ -121,7 +129,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Path: spine
 - Promise: You can create, combine and reduce arrays of a given shape and dtype, and replace a
   Python loop with a vectorised expression that runs one to two orders of magnitude faster.
-- Minutes: read 22 · practice 18
+- Minutes: read 22 · practice 20
 - Prerequisites: `code.python`, `math.vectors`
 - Objectives:
   - O1: Predict the shape and dtype of the result of array creation, arithmetic and reductions.
@@ -169,15 +177,18 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
      → Line 2: `X * w` is elementwise and gives (100, 3); the model needs `X @ w`, shape (100,).
      Distractors: line 3 — the error surfaces there, but (100, 3) minus (100,) fails only because
      line 2 produced the wrong shape. Line 1 — the shapes created there are the intended ones.
-  2. [predict-output] `a = np.arange(6).reshape(2, 3); print(a.sum(axis=0), a.sum(axis=1), a.mean())`
+  2. [cloze] Replace the loop with one NumPy expression. `total = 0.0; for i in range(len(y)): total
+     += (y[i] - p[i]) ** 2; mse = total / len(y)` becomes `mse = __`. → `((y - p) ** 2).mean()`
+     (also accepted: `np.mean((y - p) ** 2)`), for `y` and `p` of the same shape.
+  3. [predict-output] `a = np.arange(6).reshape(2, 3); print(a.sum(axis=0), a.sum(axis=1), a.mean())`
      → `[3 5 7] [ 3 12] 2.5`.
-  3. [predict-output] `x = np.array([1, 2, 3]); print((x / 2).dtype, x // 2)` → `float64 [0 1 1]`.
-  4. [numeric] Memory of a float32 array of shape (1024, 1024, 3), in MiB. → 12.
-  5. [choice] Why pass `rng = np.random.default_rng(0)` around instead of calling `np.random.seed(0)`?
+  4. [predict-output] `x = np.array([1, 2, 3]); print((x / 2).dtype, x // 2)` → `float64 [0 1 1]`.
+  5. [numeric] Memory of a float32 array of shape (1024, 1024, 3), in MiB. → 12.
+  6. [choice] Why pass `rng = np.random.default_rng(0)` around instead of calling `np.random.seed(0)`?
      → A generator object is explicit state that no other library can advance behind your back.
      Distractors: the generator is faster — speed is not the reason. `seed` is removed in NumPy 2 —
      it still exists (legacy). The two produce identical streams — they use different algorithms.
-  6. [free recall] Why is a vectorised NumPy expression faster than the equivalent Python loop?
+  7. [free recall] Why is a vectorised NumPy expression faster than the equivalent Python loop?
 - Review cards:
   - `axis=k` in a reduction means? → The axis that is summed away.
   - `*` vs `@`? → Elementwise product vs matrix product.
@@ -360,7 +371,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
   read off the string.
 - Socratic sequence:
   1. Q: Matrix product $C_{ik} = \sum_j A_{ij}B_{jk}$. Which index is summed, and how could you tell
-     just by looking at which indices appear on the left but not on the right? → $j$: it appears in
+     only by looking at which indices appear on the left but not on the right? → $j$: it appears in
      both inputs and not in the output. Wrong: "$i$, it comes first" → Follow-up: which letters does
      $C$ keep?
   2. Q: Using that rule, what does `"i,i->"` compute? `"i,j->ij"`? `"ii->"`? → Dot product, outer
@@ -542,6 +553,8 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
   - Autograd records operations on tensors that require gradients and runs reverse mode
     (`math.chain-rule`); `dl.backprop` has you build it yourself.
   - `.grad` accumulates across `backward()` calls; zero it every step.
+  - `view` reinterprets existing memory and needs a contiguous layout; after `transpose` or `permute`
+    call `.contiguous()` first, or use `reshape`, which copies only when it must.
   - `torch.no_grad()` / `torch.inference_mode()` for evaluation; `.detach()` cuts the graph.
   - `nn.Module`: parameters registered as attributes; `nn.Linear(in, out)` stores `weight` as
     (out, in) and has `in·out + out` parameters.
@@ -592,7 +605,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Path: spine
 - Promise: You can write a training loop that evaluates correctly, logs what you need, reproduces
   its results, and resumes from a checkpoint exactly.
-- Minutes: read 22 · practice 15
+- Minutes: read 22 · practice 17
 - Prerequisites: `code.pytorch`, `code.python`
 - Objectives:
   - O1: Build a `Dataset`/`DataLoader` pipeline that shuffles for training and not for evaluation,
@@ -601,7 +614,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
   - O3: Seed a run and say what remains nondeterministic on a GPU.
   - O4: Save and restore a checkpoint that resumes exactly: model, optimizer, scheduler, step and RNG
     states.
-  - O5: Log and plot training and validation loss against step.
+  - O5: Log training and validation loss against step and explain the gap between them.
 - Hook: A run resumes from a checkpoint and the loss jumps from 1.9 to 2.6, taking a thousand steps
   to recover. The checkpoint held the model weights but not Adam's moment estimates, so the
   optimizer restarted cold.
@@ -667,7 +680,14 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
      weights. Distractors: leakage — possible, but not the first suspect when the gap is small and
      early. A bug in the loss — the same loss function serves both. Underfitting — does not explain
      the ordering.
-  6. [free recall] Name the two separate switches evaluation needs and what each does.
+  6. [choice] You seed Python, NumPy and torch, use `num_workers=0` and no augmentation. Two runs on
+     the same GPU differ in the fourth decimal of the loss after 1,000 steps. Most likely cause? →
+     GPU kernels that accumulate with atomic adds, in a different order each run; float addition is
+     not associative. `torch.use_deterministic_algorithms(True)` (with `CUBLAS_WORKSPACE_CONFIG` set)
+     makes runs repeat exactly, at some cost in speed. Distractors: a missed seed — with all three seeded and no workers, data order
+     and initial weights are identical. Dropout — it draws from the seeded torch generator, so it
+     repeats. Faulty hardware — differences this small are ordinary round-off.
+  7. [free recall] Name the two separate switches evaluation needs and what each does.
 - Review cards:
   - Contents of a resumable checkpoint? → Model, optimizer, scheduler, step, RNG states.
   - `model.eval()` vs `torch.no_grad()`? → Layer behaviour vs graph recording.
@@ -687,7 +707,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Path: elite
 - Promise: You can write tests that catch silent numerical bugs: tolerance-aware comparisons, gradient
   checks, property-based tests and metamorphic tests.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 14
 - Prerequisites: `code.training-loop`, `math.derivatives`
 - Objectives:
   - O1: Choose relative and absolute tolerances for comparing results in fp32, bf16 and float64.
@@ -700,7 +720,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Socratic sequence:
   1. Q: `assert softmax(z).sum() == 1.0` fails for some inputs. Is softmax wrong? → No: rounding makes
      the sum $1 \pm 10^{-7}$; compare with a tolerance. Wrong: "yes, it must sum to exactly 1" →
-     Follow-up: in fp32, is `0.1 + 0.2 + 0.7 == 1.0`? What about summing 1,000 terms?
+     Follow-up: in Python floats (float64), is `0.1 + 0.2 == 0.3`? Is `0.1 * 3 == 0.3`?
   2. Q: You compare a bf16 matmul against an fp32 reference. Is `rtol=1e-6` reasonable? → No: bf16's
      epsilon is about $8\times10^{-3}$; use around $10^{-2}$. Wrong: "yes, tighter is safer" →
      Follow-up: if bf16 can't represent the difference between 256 and 257, how close can its
@@ -737,7 +757,17 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
   3. [choice] Tolerance for a bf16 matmul against an fp32 reference: → rtol ≈ $10^{-2}$.
      Distractors: $10^{-7}$ — fp32 epsilon; too tight even for fp32 sums. 0 — exact equality. 0.5 —
      would pass broken kernels.
-  4. [free recall] What is a metamorphic test? Give one for a classifier's loss.
+  4. [find-the-bug] This gradient check fails on an operation whose backward is correct. Which line?
+     ```python
+     x = torch.randn(8, 5, requires_grad=True)          # line 1
+     f = lambda t: my_logsumexp(t, dim=1)                # line 2
+     assert torch.autograd.gradcheck(f, (x,))            # line 3
+     ```
+     → Line 1: `x` is float32. `gradcheck` perturbs inputs by $10^{-6}$, about eight float32 ulps at
+     1.0, so the finite differences are mostly round-off. Create `x` with `dtype=torch.float64`.
+     Distractors: line 2 — wrapping the operation in a function is how `gradcheck` is called. Line 3
+     — the default step and tolerances are designed for float64 inputs.
+  5. [free recall] What is a metamorphic test? Give one for a classifier's loss.
 - Review cards:
   - Tolerance for bf16 comparisons? → rtol around $10^{-2}$.
   - Which dtype for `gradcheck`? → float64.
@@ -757,7 +787,7 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
 - Path: elective
 - Promise: You can time GPU code correctly, find the operations that dominate a training step, and
   compare achieved throughput with the hardware's peak.
-- Minutes: read 15 · practice 10
+- Minutes: read 15 · practice 12
 - Prerequisites: `code.training-loop`
 - Objectives:
   - O1: Time GPU code with warm-up and synchronisation, and explain why naive timing lies.
@@ -793,13 +823,17 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
      for _ in range(100): y = model(x)      # line 2
      dt = (time.perf_counter() - t0) / 100  # line 3
      ```
-     → Line 3 (or just before it): no `torch.cuda.synchronize()` before stopping the timer, so `dt`
+     → Line 3 (or the line before it): no `torch.cuda.synchronize()` before stopping the timer, so `dt`
      measures kernel launches. Distractors: line 1 — `perf_counter` is the right clock. Line 2 —
      looping 100 times is good practice.
   3. [choice] GPU utilisation 40%, rises with more data-loader workers: → input-bound. Distractors:
      compute-bound — more workers would not help. Memory-bound kernels — unrelated to data loading.
      Too large a batch — would raise utilisation, not lower it.
-  4. [free recall] Two reasons a naive timer misreports GPU time.
+  4. [numeric] `torch.profiler` ranks a 100 ms training step: matmuls 60 ms, data loading 20 ms,
+     layer norm 10 ms, everything else 10 ms. You make layer norm 10× faster. New step time, in ms?
+     → $100 - 10 + 1 = 91$ (tolerance 0.5). Making the matmuls 2× faster instead gives 70 ms: work
+     on the top of the ranking first.
+  5. [free recall] Two reasons a naive timer misreports GPU time.
 - Review cards:
   - Why synchronise before timing GPU code? → Kernel launches are asynchronous.
   - Achieved FLOP/s for an $n\times n$ by $n\times n$ matmul taking $t$ seconds? → $2n^3/t$.
@@ -812,6 +846,135 @@ checkpointing and reproducibility. Everything past that is taught where it is ne
   slow kernel). (~30 min)
 - Sources:
   - PyTorch documentation: *PyTorch Profiler*; *CUDA semantics: asynchronous execution*.
+
+### `code.dataframes` — DataFrames: joins that do not multiply rows, features that do not see the future
+- Path: elective
+- Promise: You can load a table with the column types you intend, join and aggregate it without
+  silently multiplying rows, build features from past rows only, and hand the result to NumPy or
+  PyTorch as a float32 array with a fixed column order.
+- Minutes: read 18 · practice 14
+- Prerequisites: `code.pytorch`
+- Objectives:
+  - O1: Load a CSV with explicit dtypes and predict what pandas infers without them (leading zeros,
+    integers with missing values, dates).
+  - O2: Predict the row count of inner and left joins, and guard a join with `validate`.
+  - O3: Compute per-entity features with `groupby` and `agg` or `transform` at the right level of
+    aggregation.
+  - O4: Build features for time-ordered data from past rows only, and split at a time cutoff.
+  - O5: Convert a frame to a float32 NumPy array or tensor with a fixed column order.
+- Hook: `users.merge(orders, on="user_id")` can turn 10,000 users into 61,000 rows without a warning:
+  one row per order. Train on that frame and a customer with 40 orders counts 40 times, and a random
+  split puts the same customer on both sides of it. Every operation in this lesson either prevents
+  that kind of bug or checks for it.
+- Socratic sequence:
+  1. Q: `users` has 3 rows (ages 20, 40, 60). `orders` has 4 rows: three for user 1, one for user 2,
+     none for user 3. How many rows does `users.merge(orders, on="user_id")` return, and what is the
+     mean `age` in the result? → 4 rows, mean 25: the inner join drops user 3 and repeats user 1
+     once per order. Wrong: "3 rows, mean 40" → Follow-up: a merge returns one row per matching pair
+     of keys. How many pairs does user 1 form?
+  2. Q: You want one row per user with an order count and total spend, and users without orders kept
+     with zeros. Merge first or group first? → Group `orders` by `user_id` first
+     (`agg(n_orders=("order_id", "size"), spend=("amount", "sum"))`), then left-merge onto `users`
+     with `validate="one_to_one"`, then fill the gaps with 0. Wrong: "left-merge first, then group by
+     user and count rows with `size`" → Follow-up: after the left merge, how many rows does user 3
+     have, and what will `size` report for a user with no orders?
+  3. Q: A CSV has a `zip` column holding "02139" and an `age` column with one blank cell. What do
+     the two columns become under `pd.read_csv` with no arguments? → `zip` becomes int64 2139, losing
+     its leading zero; `age` becomes float64, because a NumPy integer has no missing value. Pass
+     `dtype={"zip": "string", "age": "Int64"}`. Wrong: "a string and an integer, as in the file" →
+     Follow-up: a CSV stores only characters. To a parser that guesses types, what does "02139" look
+     like?
+  4. Q: One user's transactions: January 10, February 20, March 30, August 200. The feature is
+     `df.groupby("user_id")["amount"].transform("mean")`. What value does the March row get, and
+     what could a model have known on that day? → 65, which includes August's 200 and the March
+     amount itself. From past rows only, the March feature is 15, the mean of 10 and 20. Wrong:
+     "it is the user's own history, so it is fine" → Follow-up: on the day of the March
+     transaction, which of the four had happened?
+  5. Q: `torch.tensor(df.to_numpy())` fails on a frame with a float column, an int column and a
+     `city` string column. Why? → `to_numpy` returns one array with one dtype, and the only dtype
+     that holds both 3.5 and "NY" is `object`, which PyTorch cannot convert. Encode `city`, then take
+     a fixed list of numeric columns with `df[FEATURES].to_numpy(dtype=np.float32)`. Wrong: "the
+     frame has NaNs" → Follow-up: which single NumPy dtype can hold both 3.5 and "NY"?
+- Outline:
+  - Why pandas and not polars: most ML code, scikit-learn examples and data tooling a new hire reads
+    use pandas, so it comes first. Polars has the same operations with stricter types and a faster,
+    lazy engine; every idea below carries over to it one to one. The lesson targets pandas 3, where
+    copy-on-write is the default.
+  - A DataFrame is a set of named, typed columns sharing one row index; each column is an array
+    (`code.numpy`).
+  - Load with intent: `read_csv(dtype=..., parse_dates=[...])`, then check `df.dtypes` and
+    `df.isna().sum()` before anything else. Parquet stores types; CSV does not.
+  - Types: nullable `Int64` for integers with gaps, `string` for identifiers and codes, `category`
+    for low-cardinality labels, `datetime64` for timestamps. An ID is a string even when it looks
+    like a number.
+  - Selecting and assigning: `df.loc[mask, cols]`. Under copy-on-write, chained assignment such as
+    `df[df.x > 0]["y"] = 1` never changes `df`; write `df.loc[df.x > 0, "y"] = 1`.
+  - Joins return one row per matching key pair. `how="left"` keeps unmatched left rows with missing
+    values; `validate="one_to_one"` or `"many_to_one"` raises when keys repeat. Compare `len` before
+    and after every join.
+  - Group-by: `agg` gives one row per group (use named aggregations); `transform` gives one value per
+    original row, aligned to it. Aggregate the many side of a relation before joining it.
+  - Time-ordered data: sort by time; build features from strictly earlier rows (`shift(1)` before
+    `rolling` or `expanding`, or `merge_asof` with `allow_exact_matches=False` for point-in-time
+    joins); split at a cutoff timestamp; fit fill values and encodings on the training slice only
+    (`ml.validation` treats leakage in full).
+  - Hand-off: a fixed `FEATURES` list, `df[FEATURES].to_numpy(dtype=np.float32)`, category codes
+    fixed from the training data, then `torch.from_numpy`, which shares memory with the array.
+  - Stop here: MultiIndex, reshaping with pivot and melt beyond the basics, plotting and styling are
+    looked up when needed.
+- Lab: Worked prediction. Prediction first: the learner writes the row counts of three joins on the
+  step 1 tables (inner, left, and a merge where `users` also repeats user 1) before the page's Python
+  sandbox runs them and prints each `len`.
+- Practice (hardest first):
+  1. [find-the-bug] This fraud model scores far better offline than in production. Which line?
+     ```python
+     df = df.sort_values("ts")                                                   # line 1
+     df["user_mean"] = df.groupby("user_id")["amount"].transform("mean")         # line 2
+     train, test = df[df.ts < "2026-07-01"], df[df.ts >= "2026-07-01"]           # line 3
+     ```
+     → Line 2: the mean runs over every row of the user, including later ones and the row itself.
+     Use `transform(lambda s: s.shift(1).expanding().mean())`. Distractors: line 1 — sorting by time
+     is what makes `shift(1)` mean "the previous transaction". Line 3 — a time cutoff is the right
+     split for time-ordered data.
+  2. [predict-output] With the tables from step 1:
+     `print(len(users.merge(orders, on="user_id")), len(users.merge(orders, on="user_id", how="left")))`
+     → `4 5`.
+  3. [numeric] Same tables; user 1's orders are 10, 20 and 30, user 2's is 100. Mean total spend per
+     user, over all three users? → 53.33 (tolerance 0.01). Anticipated wrong answers: 40 is the mean
+     order, the wrong level of aggregation; 80 drops user 3, as an inner join would.
+  4. [predict-output] `df = pd.read_csv(io.StringIO("zip,age\n02139,31\n10001,\n"));
+     print(df["zip"].tolist(), df["age"].dtype)` → `[2139, 10001] float64`.
+  5. [choice] `torch.tensor(df.to_numpy())` raises `TypeError` about `numpy.object_`. Fix? → Select a
+     fixed list of numeric feature columns, encode the string column first, and call
+     `.to_numpy(dtype=np.float32)`. Distractors: drop the NaNs — NaN is a valid float and not the
+     cause. Copy the array first — a copy keeps the `object` dtype. Reset the index — the index is
+     not part of `to_numpy`.
+  6. [free recall] Why aggregate the many side of a one-to-many relation before joining it?
+- Review cards:
+  - What does `validate="one_to_one"` do in `merge`? → Raises `MergeError` if a key repeats on either
+    side, so a join cannot multiply rows silently.
+  - Why does an integer column with one blank come back as float64? → NumPy integers have no
+    missing value, so pandas upcasts; the nullable `Int64` dtype avoids it.
+  - `groupby().agg` versus `groupby().transform`? → One row per group versus one value per original
+    row, aligned to it.
+  - What would happen if a per-user mean were computed over the whole table before a time split? →
+    Training rows would carry information from the test period and from their own label; offline
+    scores would beat production.
+  - Why fix the feature column list before `to_numpy`? → Column order decides which weight multiplies
+    which feature; a reordered frame feeds the model the wrong inputs without an error.
+- Build: `features.py` with `user_features(users, orders, cutoffs)`, one row per (user, cutoff) with
+  the order count and spend over the 30 days strictly before the cutoff (zeros when there are none),
+  and `to_arrays(frame, feature_cols)` returning a float32 array in that column order. Auto-checked:
+  matches the grader's reference on hidden data; a Hypothesis property adds orders at or after each
+  cutoff and requires every feature to stay unchanged; the output has exactly one row per (user,
+  cutoff) and the requested dtype and column order. (~45 min)
+- Sources:
+  - McKinney, W. (2022). *Python for Data Analysis*, 3rd ed. O'Reilly. Ch. 5, 7, 8, 10.
+  - pandas documentation: *Merge, join, concatenate and compare*; *Group by: split-apply-combine*;
+    *Copy-on-Write*; *Nullable integer data type*.
+  - Polars documentation: *User guide* (for the polars equivalents).
+  - Kapoor, S., & Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-
+    based science. *Patterns*, 4(9), 100804.
 
 ## Boss exam
 - Format: 75 minutes, 26 items plus one 25-minute coding task run against hidden tests. 6 items come

@@ -56,12 +56,12 @@ yourself honestly) and the map (what each phase gives you and which parts your t
      Rereading builds familiarity that fades fast; recalling strengthens the route back to the memory.
      Wrong: "the test at one week was harder" → Follow-up: both groups took the same test at the
      same delay. What differs between them except how they studied?
-  3. Q: You recall a fact today. When is the cheapest time to review it again: tomorrow, or just
-     before you would forget it? → Just before you would forget: a review that was nearly failed
+  3. Q: You recall a fact today. When is the cheapest time to review it again: tomorrow, or shortly
+     before you would forget it? → Shortly before you would forget: a review that was nearly failed
      strengthens memory most and comes least often. Wrong: "tomorrow, to be safe" → Follow-up: if
      you review every fact daily, how many reviews a day will you be doing after you have learned
      1,000 facts?
-  4. Q: The scheduler can only guess "just before you forget" from your grades. What happens to your
+  4. Q: The scheduler can only guess "shortly before you forget" from your grades. What happens to your
      schedule if you press Good on cards you actually failed? → Intervals grow on cards you do not
      know, so they come back after you have forgotten them. Wrong: "nothing, it is just a label" →
      Follow-up: the next interval is computed from that label. Which cards get pushed furthest into
@@ -72,7 +72,7 @@ yourself honestly) and the map (what each phase gives you and which parts your t
      solved 20 chain-rule problems in a row. On problem 21, did you decide it needed the chain rule,
      or did the chapter decide for you?
 - Outline:
-  - Fluency is not learning: how easy the text feels after rereading says little about what you
+  - Fluency is not learning: how familiar the text feels after rereading says little about what you
     will recall next week.
   - Retrieval is the learning event. Socratic questions, inline checks and practice items exist to
     make you pull an answer out, not to grade you.
@@ -82,6 +82,9 @@ yourself honestly) and the map (what each phase gives you and which parts your t
     The scheduler (FSRS) estimates that point per card from your grades.
   - Stability S is the interval after which recall probability has fallen to 0.9. Target retention
     trades workload against forgetting; above 0.95 the review count climbs steeply.
+  - The curve the scheduler uses (FSRS-6) is $R(t) = (1 + F\,t/S)^{-d}$, with decay $d$ a fitted
+    parameter and $F = 0.9^{-1/d} - 1$ chosen so that $R(S) = 0.9$. With the default $d = 0.1542$,
+    $F \approx 0.980$. Solving $R(t) = r$ for $t$ gives the next interval.
   - Interleaving: reviews mix tracks because the job never says which lesson a problem came from.
   - Building: you own a concept when you can implement it and predict how it breaks. Most lessons
     end in a build with automated checks.
@@ -93,9 +96,9 @@ yourself honestly) and the map (what each phase gives you and which parts your t
   for 300 cards over a year. The result shows the curve turning sharply upward above 0.95.
 - Practice (hardest first; at least 3, at least half non-recognition):
   1. [numeric] The scheduler models recall probability $t$ days after a review as
-     $R(t) = \left(1 + \tfrac{19}{81}\,t/S\right)^{-0.5}$. A card has stability $S = 20$ days and your
-     target retention is 0.8. In how many days is it due? → $t = \tfrac{81}{19}\,S\,(0.8^{-2} - 1) =
-     47.96$ days (tolerance ±0.5 days).
+     $R(t) = \left(1 + 0.980\,t/S\right)^{-0.1542}$. A card has stability $S = 20$ days and your
+     target retention is 0.8. In how many days is it due? → $t = \tfrac{S}{0.980}\,(0.8^{-1/0.1542} - 1)
+     = 66.3$ days (tolerance ±1 day).
   2. [numeric] Same card, target retention 0.9. When is it due? → 20 days (tolerance ±0.2): this
      formula is built so that $R(S) = 0.9$.
   3. [short design answer] Your daily reviews have grown to 45 minutes and you have 20. Name two
@@ -119,8 +122,8 @@ yourself honestly) and the map (what each phase gives you and which parts your t
   - Why does testing yourself beat rereading at one week? → Retrieval strengthens the path back to
     the memory; rereading builds familiarity that fades within days.
   - What does a card's stability S mean? → The interval at which predicted recall falls to 0.9.
-  - What happens to your workload if target retention goes from 0.90 to 0.95? → Intervals shrink to
-    about 0.46 S from S, so roughly twice the reviews.
+  - What happens to your workload if target retention goes from 0.90 to 0.95? → Intervals shrink
+    from S to about 0.4 S, so roughly 2.5 times the reviews.
   - What would happen to your schedule if you graded failed cards as Good? → Their intervals grow,
     so they return after you have forgotten them; the schedule fills with surprises.
   - When is Hard the honest grade? → Recalled correctly, but with serious effort or a false start.
@@ -140,6 +143,8 @@ yourself honestly) and the map (what each phase gives you and which parts your t
     Creating desirable difficulties to enhance learning. In *Psychology and the Real World*.
   - Ye, J., Su, J., & Cao, Y. (2022). A stochastic shortest path algorithm for optimizing spaced
     repetition scheduling. *KDD 2022*.
+  - open-spaced-repetition, `py-fsrs` 6.x, default parameters (`w20 = 0.1542`) and the forgetting
+    curve, checked 2026-12. The app pins one release (decision 1); its defaults replace these.
 
 ### `start.map` — Nine words in one model card, and the lesson that teaches each
 - Path: spine
@@ -237,7 +242,8 @@ yourself honestly) and the map (what each phase gives you and which parts your t
   - Ouyang, L., et al. (2022). Training language models to follow instructions with human feedback.
     arXiv:2203.02155.
   - DeepSeek-AI (2025). DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement
-    learning. arXiv:2501.12948.
+    learning. arXiv:2501.12948. Peer-reviewed version: Guo, D., et al. (2025). DeepSeek-R1
+    incentivizes reasoning in LLMs through reinforcement learning. *Nature*, 645, 633–638.
   - Sutton, R. (2019). The bitter lesson. Essay, incompleteideas.net.
 
 ## Boss exam
@@ -245,8 +251,8 @@ yourself honestly) and the map (what each phase gives you and which parts your t
   and so the learner's first review cards are seeded; it gates nothing.
 - Objectives covered: all of `start.method` and `start.map`.
 - Sample items:
-  1. [numeric] With $R(t) = (1 + \tfrac{19}{81}t/S)^{-0.5}$, $S = 10$ days and target retention 0.95,
-     when is the card due? → $\tfrac{81}{19}\cdot10\cdot(0.95^{-2} - 1) = 4.6$ days (±0.1).
+  1. [numeric] With $R(t) = (1 + 0.980\,t/S)^{-0.1542}$, $S = 10$ days and target retention 0.95,
+     when is the card due? → $\tfrac{10}{0.980}\,(0.95^{-1/0.1542} - 1) = 4.0$ days (±0.1).
   2. [ordering] Order: `math.kl`, `math.entropy`, `math.probability`, `llm.dpo`. →
      `math.probability`, `math.entropy`, `math.kl`, `llm.dpo`.
   3. [choice] You got a card right instantly and are sure you will remember it for months. Grade? →

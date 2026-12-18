@@ -2,7 +2,7 @@
 
 Four tracks take a learner from "can program in some language" to "trains and debugs deep networks
 from scratch": `start` (Phase 0), `math` and `code` (Phase 1), `ml` (Phase 2), `dl` (Phase 3).
-62 lessons. Every lesson has a Socratic sequence, testable objectives, practice items ordered
+63 lessons. Every lesson has a Socratic sequence, testable objectives, practice items ordered
 hardest first, review cards, a build or a stated "none", and primary sources.
 
 ## Hours
@@ -14,11 +14,11 @@ counted separately below.
 | Phase | Track | Lessons (spine / elite / elective) | Spine h | Elite path h | Core h |
 |---|---|---|---|---|---|
 | 0 | `start` | 2 (2 / 0 / 0) | 0.7 | 0.7 | 0.7 |
-| 1 | `math` | 18 (16 / 2 / 0) | 19.1 | 21.9 | 21.9 |
-| 1 | `code` | 10 (8 / 1 / 1) | 11.6 | 13.1 | 14.0 |
-| 2 | `ml` | 16 (12 / 2 / 2) | 19.7 | 22.2 | 24.7 |
-| 3 | `dl` | 16 (14 / 1 / 1) | 28.7 | 30.8 | 31.2 |
-| | **Total** | **62 (52 / 6 / 4)** | **79.8** | **88.7** | **92.5** |
+| 1 | `math` | 18 (16 / 2 / 0) | 19.4 | 22.2 | 22.2 |
+| 1 | `code` | 11 (8 / 1 / 2) | 11.7 | 13.2 | 15.5 |
+| 2 | `ml` | 16 (12 / 2 / 2) | 19.7 | 22.3 | 24.9 |
+| 3 | `dl` | 16 (14 / 1 / 1) | 28.8 | 30.9 | 31.4 |
+| | **Total** | **63 (52 / 6 / 5)** | **80.3** | **89.2** | **94.6** |
 
 Assessments, not in the table:
 
@@ -29,7 +29,7 @@ Assessments, not in the table:
 | Capstone Phase 2, a tabular model you can defend (in `ml.md`) | about 12 h |
 | Capstone Phase 3, build the engine and break it on purpose (in `dl.md`) | about 15 h |
 
-Spine through Phase 3 with exams and capstones: about 123 hours. At 10 hours a week, about three
+Spine through Phase 3 with exams and capstones: about 124 hours. At 10 hours a week, about three
 months. Reviews (FSRS, target retention 0.9) add roughly 10–15 minutes a day on top.
 
 ## Lessons per track, in prerequisite order
@@ -46,7 +46,7 @@ Minutes = read + practice + build.
 | Lesson | Title | Path | Min | Requires |
 |---|---|---|---|---|
 | `math.vectors` | Every input a model sees is a vector; the dot product compares two of them | spine | 60 | `start.map` |
-| `math.matrices` | A matrix is a function: what $Wx$ does to space | spine | 77 | `math.vectors` |
+| `math.matrices` | A matrix is a function: what $Wx$ does to space | spine | 79 | `math.vectors` |
 | `math.eigen` | Eigenvectors: the directions a matrix only stretches | spine | 75 | `math.matrices` |
 | `math.svd` | SVD: every matrix is a rotation, a stretch and a rotation | spine | 75 | `math.eigen` |
 | `math.derivatives` | A derivative is the best linear guess for a small change | spine | 70 | `start.map` |
@@ -56,27 +56,28 @@ Minutes = read + practice + build.
 | `math.hessian` | Curvature decides your learning rate | elite | 95 | `math.matrix-calculus`, `math.eigen` |
 | `math.probability` | Probability is bookkeeping for uncertainty | spine | 62 | `start.map` |
 | `math.bayes` | Bayes' rule: why a 99%-accurate test is usually wrong when it says yes | spine | 60 | `math.probability` |
-| `math.expectation` | Expectation and variance: the two numbers behind every estimate | spine | 75 | `math.probability` |
+| `math.expectation` | Expectation and variance: the two numbers behind every estimate | spine | 81 | `math.probability` |
 | `math.gaussian` | The Gaussian: one curve behind noise, initialisation and diffusion | spine | 62 | `math.expectation`, `math.eigen` |
-| `math.uncertainty` | Standard error: how much to trust a number from 200 examples | spine | 78 | `math.gaussian` |
+| `math.uncertainty` | Standard error: how much to trust a number from 200 examples | spine | 80 | `math.gaussian` |
 | `math.mle` | Maximum likelihood: where MSE and cross-entropy come from | spine | 77 | `math.gaussian`, `math.derivatives` |
-| `math.entropy` | Entropy: the average surprise, measured in bits | spine | 60 | `math.mle`, `math.expectation` |
-| `math.kl` | KL divergence: the extra bits you pay for the wrong model | spine | 75 | `math.entropy` |
-| `math.constrained` | Lagrange multipliers: optimise under a budget | elite | 70 | `math.gradients`, `math.kl` |
+| `math.entropy` | Entropy: the average surprise, measured in bits | spine | 62 | `math.mle`, `math.expectation` |
+| `math.kl` | KL divergence: the extra bits you pay for the wrong model | spine | 77 | `math.entropy` |
+| `math.constrained` | Lagrange multipliers: optimise under a budget | elite | 72 | `math.gradients`, `math.kl` |
 
 ### `code` (Phase 1)
 | Lesson | Title | Path | Min | Requires |
 |---|---|---|---|---|
-| `code.python` | The Python you need for ML, and nothing more | spine | 90 | `start.map` |
-| `code.numpy` | NumPy: stop writing loops over numbers | spine | 80 | `code.python`, `math.vectors` |
+| `code.python` | The Python you need for ML, and nothing more | spine | 92 | `start.map` |
+| `code.numpy` | NumPy: stop writing loops over numbers | spine | 82 | `code.python`, `math.vectors` |
 | `code.axes` | Axes, reductions and views: the shape bugs you will hit weekly | spine | 78 | `code.numpy` |
 | `code.broadcasting` | Broadcasting: free outer products, and silent (N, N) bugs | spine | 81 | `code.axes` |
 | `code.einsum` | `einsum`: one notation for every contraction | spine | 60 | `code.broadcasting`, `math.matrices` |
 | `code.floating-point` | Floating point: why softmax subtracts the max | spine | 75 | `code.numpy` |
 | `code.pytorch` | PyTorch: NumPy with a GPU and a gradient tape | spine | 105 | `code.broadcasting`, `math.chain-rule` |
-| `code.training-loop` | A training loop you can trust: data, eval mode, seeds, checkpoints | spine | 127 | `code.pytorch`, `code.python` |
-| `code.testing-numerics` | Testing numerical code: tolerances, gradient checks, properties | elite | 90 | `code.training-loop`, `math.derivatives` |
-| `code.profiling` | Where the time goes: timing and profiling numerical code | elective | 55 | `code.training-loop` |
+| `code.training-loop` | A training loop you can trust: data, eval mode, seeds, checkpoints | spine | 129 | `code.pytorch`, `code.python` |
+| `code.testing-numerics` | Testing numerical code: tolerances, gradient checks, properties | elite | 92 | `code.training-loop`, `math.derivatives` |
+| `code.profiling` | Where the time goes: timing and profiling numerical code | elective | 57 | `code.training-loop` |
+| `code.dataframes` | DataFrames: joins that do not multiply rows, features that do not see the future | elective | 77 | `code.pytorch` |
 
 ### `ml` (Phase 2)
 | Lesson | Title | Path | Min | Requires |
@@ -87,15 +88,15 @@ Minutes = read + practice + build.
 | `ml.multiclass` | Softmax regression: K classes, one gradient | spine | 93 | `ml.logistic-regression`, `math.matrix-calculus` |
 | `ml.features` | Scaling, encoding, and the basis-expansion trick | spine | 80 | `ml.gradient-descent` |
 | `ml.generalization` | The only score that counts is on data you never touched | spine | 97 | `ml.features`, `math.uncertainty` |
-| `ml.regularization` | Pay a little bias for a large cut in variance | spine | 95 | `ml.generalization`, `math.bayes` |
+| `ml.regularization` | Pay a little bias for a large cut in variance | spine | 97 | `ml.generalization`, `math.bayes` |
 | `ml.validation` | Leakage: how a model scores 0.99 offline and fails in production | spine | 113 | `ml.generalization`, `ml.features` |
-| `ml.evaluation` | Pick the metric before the model: accuracy lies on imbalanced data | spine | 100 | `ml.validation`, `math.bayes`, `math.uncertainty` |
-| `ml.calibration` | When the model says 0.8, it should be right 80% of the time | elite | 75 | `ml.evaluation`, `ml.multiclass` |
+| `ml.evaluation` | Pick the metric before the model: accuracy lies on imbalanced data | spine | 102 | `ml.validation`, `math.bayes`, `math.uncertainty` |
+| `ml.calibration` | When the model says 0.8, it should be right 80% of the time | elite | 77 | `ml.evaluation`, `ml.multiclass` |
 | `ml.trees` | Decision trees and random forests: still the default for tables | spine | 127 | `ml.generalization` |
 | `ml.boosting` | Gradient boosting: fit the residuals, repeat | spine | 110 | `ml.trees`, `ml.gradient-descent` |
 | `ml.pca` | PCA: the directions where your data actually varies | spine | 80 | `math.svd`, `math.expectation`, `ml.features` |
 | `ml.nearest-neighbors` | Why distance stops meaning anything in 1,000 dimensions | elite | 75 | `ml.generalization`, `code.broadcasting` |
-| `ml.kmeans` | k-means and EM: clustering as alternating guesses | elective | 75 | `math.gaussian`, `code.broadcasting` |
+| `ml.kmeans` | k-means and EM: clustering as alternating guesses | elective | 79 | `math.gaussian`, `code.broadcasting` |
 | `ml.svm` | Support vector machines and the kernel trick, for interviews and intuition | elective | 77 | `ml.logistic-regression`, `ml.regularization` |
 
 ### `dl` (Phase 3)
@@ -107,13 +108,13 @@ Minutes = read + practice + build.
 | `dl.init` | Initialisation: keep the signal at variance one | spine | 95 | `dl.tensor-backprop`, `math.expectation` |
 | `dl.optimizers` | Momentum, Adam, AdamW: what plain SGD gets wrong | spine | 118 | `dl.init`, `ml.gradient-descent`, `ml.regularization` |
 | `dl.schedules` | Learning-rate schedules: warm up, then decay | spine | 72 | `dl.optimizers` |
-| `dl.normalization` | Normalisation layers keep every layer's inputs on the same scale | spine | 112 | `dl.init` |
+| `dl.normalization` | Normalisation layers keep every layer's inputs on the same scale | spine | 114 | `dl.init` |
 | `dl.residuals` | Residual connections: why a 56-layer network lost to a 20-layer one | spine | 93 | `dl.normalization` |
 | `dl.training-diagnostics` | Read the loss curve: a field guide to broken runs | spine | 162 | `dl.residuals`, `dl.schedules`, `code.training-loop` |
 | `dl.recipe` | The training recipe: baseline, overfit, regularise, tune | spine | 120 | `dl.training-diagnostics`, `ml.validation` |
 | `dl.cnn` | Convolutions: one small filter, shared everywhere | spine | 163 | `dl.residuals`, `code.einsum` |
-| `dl.regularization` | Dropout, augmentation, label smoothing: regularising a network | spine | 125 | `dl.cnn`, `dl.recipe`, `ml.regularization` |
-| `dl.transfer` | Transfer learning: start from someone else's features | spine | 90 | `dl.regularization` |
+| `dl.regularization` | Dropout, augmentation, label smoothing: regularising a network | spine | 127 | `dl.cnn`, `dl.recipe`, `ml.regularization` |
+| `dl.transfer` | Transfer learning: start from someone else's features | spine | 92 | `dl.regularization` |
 | `dl.language-model` | A language model from counts to a neural network | spine | 163 | `dl.recipe`, `math.entropy`, `math.probability` |
 | `dl.rnn` | Recurrence: one state, carried forward, and why its gradients vanish | elite | 125 | `dl.language-model`, `math.eigen` |
 | `dl.cnn-architectures` | Landmark CNNs and the one problem each solved | elective | 30 | `dl.cnn`, `dl.residuals` |
@@ -131,7 +132,8 @@ prerequisites.
    `code.numpy`, `code.axes`, `math.eigen`, `code.broadcasting`, `math.svd`.
 3. **Phase 1, calculus with PyTorch** — `math.derivatives`, `math.chain-rule`, `code.einsum`,
    `code.floating-point`, `math.gradients`, `code.pytorch`, `math.matrix-calculus`, ◆`math.hessian`,
-   `code.training-loop`, ◆`code.testing-numerics`, ◇`code.profiling`.
+   `code.training-loop`, ◆`code.testing-numerics`, ◇`code.profiling`, ◇`code.dataframes` (best
+   taken before `ml.validation`).
 4. **Phase 1, probability and information** — `math.probability`, `math.bayes`,
    `math.expectation`, `math.gaussian`, `math.uncertainty`, `math.mle`, `math.entropy`, `math.kl`,
    ◆`math.constrained`. Then the `math` and `code` boss exams and the Phase 1 capstone (`tinynum`).

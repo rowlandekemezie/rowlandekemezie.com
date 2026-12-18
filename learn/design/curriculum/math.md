@@ -1,5 +1,5 @@
 # Math for ML (`math`)
-Phase: 1 · Lessons: 18 · Core hours: 21.9 · Spine hours: 19.1
+Phase: 1 · Lessons: 18 · Core hours: 22.2 · Spine hours: 19.4
 
 ## Why this track exists
 Every later lesson computes with four things: shapes and products of matrices, derivatives pushed
@@ -22,6 +22,13 @@ piece introduced by the place it is used later, and nothing that is not used lat
   (`math.constrained`) covers what DPO and trust-region methods need.
 - Mutual information and the rest of information theory beyond entropy, cross-entropy and KL.
   Later lessons that need more introduce it locally.
+- The change-of-variables formula for densities (the Jacobian determinant). Only normalising flows
+  and parts of diffusion use it, and `gen` introduces it in one dimension first, where it is needed.
+- Exponential families and generalised linear models as a theory. `math.mle` derives the three
+  losses that matter (squared error, binary and categorical cross-entropy) directly; the shared
+  structure explains nothing a later lesson computes.
+- Matrix factorisations other than eigen and SVD (LU, QR, Cholesky as topics). They appear as what
+  `solve`, `lstsq` and `sample_mvn` call, which is all the job asks.
 - Many "math for ML" courses spend weeks on linear algebra before any use. Here each concept arrives
   with the later lesson that needs it named in its outline.
 
@@ -93,7 +100,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
   2. [numeric] Cosine similarity of the same $a$ and $b$. → $11/15 = 0.733$ (tolerance 0.001).
   3. [choice] Two vectors with i.i.d. $\mathcal{N}(0,1)$ entries in $d = 1{,}000$. Typical $|\cos|$?
      → About 0.03. Distractors: 0.5 — carries the 2D picture, where all angles are equally likely,
-     into high dimension. 0.0003 — uses $1/d$ instead of $1/\sqrt{d}$. 0.7 — assumes random vectors
+     into high dimension. 0.001 — uses $1/d$ instead of $1/\sqrt{d}$. 0.7 — assumes random vectors
      share a direction.
   4. [cloze] For $x = (-3, 4)$: $\|x\|_2 =$ __ and $\|x\|_1 =$ __. → 5; 7.
   5. [choice] You multiply a document vector by 3. Its dot product with the query and its cosine
@@ -123,7 +130,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Path: spine
 - Promise: You can compute $Wx$ by hand in two ways, read a 2×2 matrix as a geometric map, and
   check the shape and cost of any matrix product.
-- Minutes: read 22 · practice 15
+- Minutes: read 22 · practice 17
 - Prerequisites: `math.vectors`
 - Objectives:
   - O1: Compute a matrix-vector product as row dot products and as a combination of columns.
@@ -175,12 +182,17 @@ piece introduced by the place it is used later, and nothing that is not used lat
   3. [multi-select] $A$ is 3×4, $B$ is 4×2, $C$ is 2×3. Which products are defined? $AB$, $BA$,
      $ABC$, $CAB$, $BCA$. → $AB$ (3×2), $ABC$ (3×3), $CAB$ (2×2), $BCA$ (4×4). Distractor $BA$ —
      assumes multiplication commutes; 4×2 times 3×4 does not chain.
-  4. [numeric] Area of the unit square after $\begin{pmatrix}3 & 1\\ 2 & 4\end{pmatrix}$. → 10.
-  5. [choice] $M = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$ does what? → Rotates 90°
+  4. [derivation-to-number] $A$ is 3×5 and $B$ is 5×2. What shape is $(AB)^\top$, and which of
+     $A^\top B^\top$ and $B^\top A^\top$ equals it? Then: you need $x$ from $Ax = b$ for a square
+     $A$. Which call do you make? → 2×3; $B^\top A^\top$ (2×5 times 5×3), while $A^\top B^\top$ is
+     5×3 times 2×5 and is not even defined; `np.linalg.solve(A, b)`, not `np.linalg.inv(A) @ b`,
+     because the solver does fewer operations and loses less accuracy.
+  5. [numeric] Area of the unit square after $\begin{pmatrix}3 & 1\\ 2 & 4\end{pmatrix}$. → 10.
+  6. [choice] $M = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$ does what? → Rotates 90°
      counter-clockwise. Distractors: reflects across $y = x$ — that is
      $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Rotates clockwise — reads the rows as the images of
      the basis vectors. Scales by −1 — confuses the minus sign with negation of the whole vector.
-  6. [free recall] Give the two ways to compute $Wx$ and say when each is the better mental model.
+  7. [free recall] Give the two ways to compute $Wx$ and say when each is the better mental model.
 - Review cards:
   - What are the columns of $W$? → The images of the basis vectors under $x \mapsto Wx$.
   - Cost of $(m\times n)(n\times p)$? → $mnp$ multiply-adds, $2mnp$ FLOP.
@@ -556,6 +568,11 @@ piece introduced by the place it is used later, and nothing that is not used lat
     for small $\eta$.
   - On elongated bowls the steepest direction zigzags; momentum and Adam (`dl.optimizers`) exist for
     this.
+  - Convexity: $f$ is convex when every chord lies on or above its graph; for a twice-differentiable
+    $f$ that means a positive semidefinite Hessian everywhere (`math.hessian`). On a convex loss every
+    local minimum is global, so gradient descent with a small enough step finds the best fit. Linear
+    and logistic regression losses are convex (`ml.logistic-regression`); neural-network losses are
+    not.
   - For a vector-valued function the derivative is a Jacobian matrix (`math.matrix-calculus`).
 - Lab: `gradient-descent-3d`. Prediction first: "On $x^2 + 10y^2$, with $\eta = 0.09$, then
   $\eta = 0.11$: which run converges?" Then the learner sets $\eta$ and watches the path; above
@@ -712,7 +729,8 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Gradient descent on a quadratic: each eigen-direction evolves as $(1-\eta\lambda_i)^t$. Stable
     iff $\eta < 2/\lambda_{\max}$; speed limited by $\lambda_{\min}$; steps scale with $\kappa$.
   - Newton's step $\delta = -H^{-1}g$ solves a quadratic in one step but needs $O(n^2)$ memory and
-    $O(n^3)$ time. Adam's per-coordinate scaling is a cheap rescaling, not a curvature estimate.
+    $O(n^3)$ time. Adam's per-coordinate scaling divides by running gradient magnitudes, not by
+    curvature; it helps on badly scaled problems without estimating the Hessian.
   - In high dimensions saddles, not poor local minima, are what slow optimisation (Dauphin et al.
     2014).
   - Edge of stability: sharpness rises to about $2/\eta$ and stays (Cohen et al. 2021).
@@ -872,7 +890,8 @@ piece introduced by the place it is used later, and nothing that is not used lat
      about: → 17% (roughly doubles). Distractors: unchanged — treats precision as a property of the
      test alone. 99% — confuses precision with sensitivity. 4.5% — inverts the direction of the
      base-rate effect.
-  5. [free recall] Write Bayes' rule in odds form and explain why it makes repeated evidence easy.
+  5. [free recall] Write Bayes' rule in odds form and explain how it handles several independent
+     pieces of evidence.
 - Review cards:
   - Bayes' rule? → $p(h\mid d) = p(d\mid h)p(h)/p(d)$.
   - Odds form? → Posterior odds = prior odds × likelihood ratio.
@@ -891,9 +910,10 @@ piece introduced by the place it is used later, and nothing that is not used lat
 
 ### `math.expectation` — Expectation and variance: the two numbers behind every estimate
 - Path: spine
-- Promise: You can compute expectations and variances, use linearity and the variance of sums, and
-  predict how Monte Carlo error shrinks with samples.
-- Minutes: read 20 · practice 15
+- Promise: You can compute expectations and variances, use linearity and the variance of sums,
+  predict how Monte Carlo error shrinks with samples, and reweight samples drawn from the wrong
+  distribution.
+- Minutes: read 22 · practice 19
 - Prerequisites: `math.probability`
 - Objectives:
   - O1: Compute $E[X]$ and $\operatorname{Var}[X]$ for a discrete distribution.
@@ -903,6 +923,8 @@ piece introduced by the place it is used later, and nothing that is not used lat
     scale that keeps it at 1.
   - O4: Estimate an expectation by Monte Carlo and compute how many samples a target error needs.
   - O5: Compute a covariance matrix and say why it is symmetric positive semidefinite.
+  - O6: Estimate $E_p[f]$ from samples of a different distribution $q$ by importance weighting, and
+    say when the weights make the estimate useless.
 - Hook: A neuron sums 1,024 inputs $w_ix_i$, each with mean 0 and variance 1. Its output has variance
   1,024, standard deviation 32. Stack ten such linear layers and the scale reaches
   $32^{10} \approx 1.1\times10^{15}$. Scaling the weights by $1/\sqrt{1024}$ fixes it; `dl.init`
@@ -934,7 +956,12 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Sum of $n$ i.i.d.: variance $n\sigma^2$; mean: $\sigma^2/n$, standard error $\sigma/\sqrt n$.
   - Monte Carlo: $E[f(X)] \approx \frac1n\sum f(x_i)$; 100× the samples for 10× the precision.
     Minibatch gradients are Monte Carlo estimates (`ml.gradient-descent`).
-  - Covariance matrix $\Sigma = E[(x-\mu)(x-\mu)^\top]$ is symmetric PSD (`math.eigen`, `ml.pca`).
+  - Covariance matrix $\Sigma = E[(x-\mu)(x-\mu)^\top]$ is symmetric PSD (`math.eigen`, `ml.pca`):
+    $v^\top\Sigma v = E[(v\cdot(x-\mu))^2] \ge 0$ for every $v$.
+  - Importance sampling: $E_p[f(x)] = E_q[f(x)\,p(x)/q(x)]$ whenever $q > 0$ wherever $p f \ne 0$.
+    The ratio $p/q$ reweights samples drawn from the wrong distribution. When $q$ puts little mass
+    where $p$ is large, a few huge weights dominate and the variance explodes. PPO's probability
+    ratio and off-policy corrections are this identity (`rl.policy-gradient`, `rl.ppo`).
 - Lab: `sampling-distribution` (new). Prediction first: "Estimate π by throwing random points. How
   much smaller is the error at 10,000 points than at 100?" Then the learner runs repeated estimates at
   several $n$; the spread shrinks tenfold, not hundredfold.
@@ -945,18 +972,31 @@ piece introduced by the place it is used later, and nothing that is not used lat
   2. [numeric] Variance of one fair die. → $35/12 = 2.917$ (tolerance 0.01).
   3. [numeric] Per-example gradients for one coordinate have standard deviation 2.0. Standard
      deviation of the mean over a batch of 256? → 0.125.
-  4. [numeric] Monte Carlo error 0.02 at 1,000 samples. Samples for error 0.005? → 16,000.
-  5. [choice] $E[XY] = E[X]E[Y]$ holds when: → $X$ and $Y$ are uncorrelated (independence is
+  4. [derivation-to-number] $x$ takes values $a$ or $b$. Under $p$ each has probability 0.5; under $q$,
+     $a$ has 0.9 and $b$ has 0.1. $f(a) = 0$, $f(b) = 10$. You sample from $q$ and average
+     $f(x)\,p(x)/q(x)$. What does one draw of $b$ contribute, and what is the standard deviation of
+     one weighted term? Compare with sampling $f$ under $p$ directly. → $10\times0.5/0.1 = 50$; the
+     estimator still averages $0.1\times50 = 5 = E_p[f]$, but its standard deviation is
+     $\sqrt{0.1\cdot50^2 - 5^2} = 15$, against 5 when sampling from $p$ (tolerance 0.1 on each).
+  5. [numeric] Points $(0,1), (2,3), (4,2), (2,2)$. Compute the covariance matrix (divide by $n$) and
+     $v^\top\Sigma v$ for $v = (1, -2)$. → $\Sigma = \begin{pmatrix}2 & 0.5\\ 0.5 & 0.5\end{pmatrix}$;
+     $v^\top\Sigma v = 2$, the mean of $(v\cdot(x-\mu))^2$ over the four points, so it cannot be
+     negative.
+  6. [numeric] Monte Carlo error 0.02 at 1,000 samples. Samples for error 0.005? → 16,000.
+  7. [choice] $E[XY] = E[X]E[Y]$ holds when: → $X$ and $Y$ are uncorrelated (independence is
      sufficient). Distractors: always — confuses it with linearity, which concerns sums. Only when
      both have mean 0 — then both sides are 0 only if they are uncorrelated. Only for identically
      distributed variables — irrelevant to the product rule.
-  6. [free recall] Why does linearity of expectation not need independence, while the variance of a
+  8. [free recall] Why does linearity of expectation not need independence, while the variance of a
      sum does?
 - Review cards:
   - $\operatorname{Var}(aX + b)$? → $a^2\operatorname{Var}(X)$.
   - Variance of the mean of $n$ i.i.d. values? → $\sigma^2/n$.
   - Weight variance that keeps $\sum_{i=1}^n w_ix_i$ at variance 1 (inputs variance 1)? → $1/n$.
   - What would happen to Monte Carlo error if you used 100× more samples? → It would fall 10×.
+  - What would happen to an importance-sampling estimate if $q$ put almost no mass where $p$ is
+    large? → Rare draws would carry huge weights $p/q$; the estimate stays unbiased but its variance
+    explodes, so a run of samples can be far off.
 - Build: `mc_estimate(f, sampler, n, seed)` returning the mean and its standard error. Auto-checked:
   over 200 seeded runs on integrals with known values, the truth lies within 3 standard errors in at
   least 99% of runs. (~40 min)
@@ -1046,8 +1086,8 @@ piece introduced by the place it is used later, and nothing that is not used lat
 ### `math.uncertainty` — Standard error: how much to trust a number from 200 examples
 - Path: spine
 - Promise: You can put a confidence interval on any measured score, size a test set, and decide
-  whether one model really beats another.
-- Minutes: read 18 · practice 15
+  whether one model beats another or the gap is noise.
+- Minutes: read 18 · practice 17
 - Prerequisites: `math.gaussian`
 - Objectives:
   - O1: Compute the standard error and a 95% confidence interval for an accuracy on $n$ examples.
@@ -1066,10 +1106,12 @@ piece introduced by the place it is used later, and nothing that is not used lat
   2. Q: How many questions would you need to halve that ±2.7? → Four times as many: 800. Wrong:
      "twice as many" → Follow-up: the standard error is proportional to $1/\sqrt n$. What does doubling
      $n$ do to $1/\sqrt n$?
-  3. Q: A and B answered the same 200 questions. 150 were answered correctly by both and 30 wrong by
-     both. Where does the 3-point difference come from? → Only the 20 questions where they disagree;
-     comparing per question (paired) removes the shared difficulty. Wrong: "from all 200" →
-     Follow-up: if a question is easy for both, does it tell you anything about which model is better?
+  3. Q: A and B answered the same 200 questions. 151 were answered correctly by both and 29 wrong by
+     both. Where does the 3-point difference come from? → Only the 20 questions where they disagree
+     (A alone right on 13, B alone on 7). Comparing per question (paired) removes the shared
+     difficulty: the paired standard error of the gap is about 2.2 points against 4.0 unpaired.
+     Wrong: "from all 200" → Follow-up: if both models answer a question correctly, does it tell you
+     anything about which model is better?
   4. Q: You try 20 prompt variants and one beats the baseline with $p = 0.04$. Is it better? → Not
      yet: with 20 tries, one $p < 0.05$ by chance is expected. Wrong: "yes, $p < 0.05$" →
      Follow-up: if all 20 variants were identical to the baseline, how many would you expect to cross
@@ -1081,6 +1123,9 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Halving the interval needs four times the data.
   - Unpaired difference: $SE = \sqrt{SE_A^2 + SE_B^2}$. Paired, on the same items, is much tighter
     when the models agree on most items (`evals.statistics` goes further).
+  - A p-value is the probability of a gap at least as large as the one observed if the two models
+    were truly equal. With large $n$, $z = \text{gap}/SE$, and $|z| > 1.96$ is $p < 0.05$
+    (two-sided). A p-value is not the probability that the models are equal.
   - Bootstrap: resample the test set with replacement, recompute the metric, take percentiles. Works
     for F1, AUC and anything else without a formula (Efron 1979).
   - Multiple comparisons: test 20 variants and expect one false "win" at $p < 0.05$; correct
@@ -1100,12 +1145,28 @@ piece introduced by the place it is used later, and nothing that is not used lat
      What do you conclude and do? → Rubric: with 15 comparisons the Bonferroni threshold is
      $0.05/15 = 0.0033$, so not significant; re-test the best variant on fresh held-out items, with a
      paired test.
-  5. [choice] Both models answered the same 200 items. Correct test: → a paired test on per-item
+  5. [find-the-bug] This bootstrap returns an interval of width zero. Which line?
+     ```python
+     1  def bootstrap_acc_ci(y_true, y_pred, n_boot=2000, seed=0):
+     2      rng = np.random.default_rng(seed)
+     3      n = len(y_true)
+     4      stats = []
+     5      for _ in range(n_boot):
+     6          idx = rng.choice(n, size=n, replace=False)
+     7          stats.append((y_true[idx] == y_pred[idx]).mean())
+     8      return np.percentile(stats, [2.5, 97.5])
+     ```
+     → Line 6: without replacement every resample is a permutation of the whole set, so every
+     accuracy is identical; use `replace=True`. Distractors: line 7 — indexing both arrays with the
+     same `idx` is right, it keeps each prediction with its label. Line 8 — the 2.5th and 97.5th
+     percentiles are the right ends of a 95% interval. Line 2 — a fixed seed makes the run
+     reproducible; it does not shrink the interval.
+  6. [choice] Both models answered the same 200 items. Correct test: → a paired test on per-item
      differences. Distractors: unpaired, because it is more conservative — throws away the pairing
      and loses power. Check whether the two 95% intervals overlap — overlapping intervals can still
      hide a significant difference. Bootstrap each model separately — ignores the pairing in the same
      way.
-  6. [free recall] Standard error of an accuracy, and what quadrupling $n$ does to it.
+  7. [free recall] Standard error of an accuracy, and what quadrupling $n$ does to it.
 - Review cards:
   - SE of an accuracy $p$ on $n$ items? → $\sqrt{p(1-p)/n}$.
   - When is a paired test right? → Both systems scored on the same items.
@@ -1210,7 +1271,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Path: spine
 - Promise: You can compute entropy and cross-entropy, convert a loss in nats to bits and perplexity,
   and say why cross-entropy can never beat the true entropy.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 14
 - Prerequisites: `math.mle`, `math.expectation`
 - Objectives:
   - O1: Compute the entropy of a discrete distribution in bits and in nats.
@@ -1253,12 +1314,16 @@ piece introduced by the place it is used later, and nothing that is not used lat
      bits. → 1.75 and 2.0.
   2. [numeric] A validation loss of 3.2 nats per token. Perplexity? → $e^{3.2} = 24.5$ (tolerance 0.1).
   3. [numeric] 2.0 nats in bits. → 2.885 (tolerance 0.005).
-  4. [choice] A model reports a cross-entropy of 1.2 bits per symbol on a source whose true entropy is
+  4. [numeric] A tokenizer has 50,257 tokens. What is the largest entropy, in bits, that a
+     next-token distribution over it can have, and the smallest? Name the distribution for each. →
+     $\log_2 50{,}257 = 15.62$ bits for the uniform distribution (tolerance 0.01); 0 bits for a
+     one-hot distribution.
+  5. [choice] A model reports a cross-entropy of 1.2 bits per symbol on a source whose true entropy is
      1.5 bits. What happened? → A bug or leakage: the measured cross-entropy cannot fall below the
      true entropy in expectation. Distractors: an excellent model — no model can beat the entropy.
      Overfitting to training data — test cross-entropy is still bounded by the entropy. Normal for a
      well-regularised model — regularisation cannot lower the bound.
-  5. [free recall] Define cross-entropy in words, without symbols.
+  6. [free recall] Define cross-entropy in words, without symbols.
 - Review cards:
   - Entropy of a uniform distribution over $K$ outcomes? → $\log K$.
   - Cross-entropy versus entropy? → $H(p, q) \ge H(p)$, equal iff $q = p$.
@@ -1278,7 +1343,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Path: spine
 - Promise: You can compute KL divergence, show its asymmetry, predict how forward and reverse KL fits
   differ, and name which direction each method in this school uses.
-- Minutes: read 20 · practice 15
+- Minutes: read 20 · practice 17
 - Prerequisites: `math.entropy`
 - Objectives:
   - O1: Compute $KL(p\|q)$ for discrete distributions and show $KL = H(p, q) - H(p)$.
@@ -1336,7 +1401,11 @@ piece introduced by the place it is used later, and nothing that is not used lat
      Distractors: $KL(q_{\text{model}}\|p_{\text{data}})$ — reverses which distribution weights the
      average. $KL(q\|\text{uniform})$ — that would push toward low entropy, not toward the data.
      No KL at all — cross-entropy and forward KL differ by a constant.
-  5. [free recall] Why is $KL(p\|q)$ infinite if $q(x) = 0$ where $p(x) > 0$, and what does that
+  5. [cloze] Fill in each KL, in order. The RLHF penalty: KL(__ ‖ __). Hinton-style distillation:
+     KL(__ ‖ __). The VAE regulariser: KL(__ ‖ __). →
+     $KL(\pi_\theta\|\pi_{\text{ref}})$, averaged over the policy's own samples;
+     $KL(p_{\text{teacher}}\|p_{\text{student}})$; $KL(q_\phi(z\mid x)\|p(z))$.
+  6. [free recall] Why is $KL(p\|q)$ infinite if $q(x) = 0$ where $p(x) > 0$, and what does that
      imply for a distillation target with hard zeros?
 - Review cards:
   - KL in terms of entropies? → $KL(p\|q) = H(p, q) - H(p)$.
@@ -1361,7 +1430,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Path: elite
 - Promise: You can solve an equality-constrained problem with a Lagrange multiplier and derive the
   closed-form optimum of a KL-regularised objective, the step behind DPO.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 14
 - Prerequisites: `math.gradients`, `math.kl`
 - Objectives:
   - O1: Solve an equality-constrained optimisation with one Lagrange multiplier.
@@ -1407,7 +1476,13 @@ piece introduced by the place it is used later, and nothing that is not used lat
      → all mass on the highest-reward response. Distractors: $\pi_{\text{ref}}$ — that is
      $\beta \to \infty$. Uniform — ignores both terms. Proportional to reward — confuses
      $e^{r/\beta}$ with $r$.
-  4. [free recall] What does the Lagrange multiplier measure?
+  4. [choice] Adding $\lambda\|w\|^2$ to a training loss is the penalty form of which constraint? →
+     Keep $\|w\|^2 \le c$, where a larger $\lambda$ corresponds to a smaller budget $c$. Distractors:
+     a trust region on each update — that limits the step from the current weights, as PPO's clip
+     does, not the size of the weights. A fixed learning rate — a step size is not a constraint on
+     the solution. Weights summing to 1 — that is a simplex constraint, the one softmax outputs
+     satisfy.
+  5. [free recall] What does the Lagrange multiplier measure?
 - Review cards:
   - Condition at a constrained optimum? → $\nabla f = \lambda\nabla g$.
   - Meaning of $\lambda$? → How fast the optimal value changes as the constraint is relaxed.

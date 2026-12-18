@@ -1,5 +1,5 @@
 # Learning from data (`ml`)
-Phase: 2 · Lessons: 16 · Core hours: 24.7 · Spine hours: 19.7
+Phase: 2 · Lessons: 16 · Core hours: 24.9 · Spine hours: 19.7
 
 ## Why this track exists
 Before any neural network, an ML engineer must be able to frame a prediction problem, build an
@@ -23,6 +23,9 @@ industry ML.
 - **Classical time series (ARIMA), survival analysis, causal inference, graphical models, HMMs,
   recommender-specific methods.** Real fields, outside the target roles; `ml.validation` teaches the
   time-ordered splits every forecasting job needs.
+- **Gaussian processes and full Bayesian inference over weights.** `ml.regularization` gives the
+  MAP view (L2 as a Gaussian prior) and `ml.calibration` covers the uncertainty that deployed
+  models report; posterior sampling is rare in the target roles.
 - **Clustering beyond k-means and EM; t-SNE/UMAP internals.** k-means is an elective; `ml.pca` warns
   how to read (and not read) t-SNE/UMAP plots.
 - **A scikit-learn tour.** Builds compare against scikit-learn, and its API is learned by using it.
@@ -72,8 +75,8 @@ industry ML.
      found by moving vertically or by moving perpendicular to the line?
   4. Q: Now add a column that is exactly 2.54 times another. How many solutions do the normal
      equations have? → Infinitely many: $X^\top X$ is singular. Wrong: "one, it just has more
-     columns" → Follow-up: if $w_{\text{cm}}$ rises by 2.54 and $w_{\text{in}}$ falls by 1, do the
-     predictions change?
+     columns" → Follow-up: height in cm is 2.54 times height in inches. If $w_{\text{cm}}$ rises by 1
+     and $w_{\text{in}}$ falls by 2.54, do the predictions change?
 - Outline:
   - Model $\hat y = Xw$ with a column of ones for the intercept; loss is mean squared error, which is
     Gaussian maximum likelihood (`math.mle`).
@@ -99,8 +102,9 @@ industry ML.
      pred = X @ w                                               # line 3
      ```
      → Line 1: `height_in = height_cm / 2.54`, so the columns are collinear and $X^\top X$ is singular.
-     Line 2 then fails or returns huge cancelling weights. Distractors: line 2 — using `inv` is bad
-     practice, but even `lstsq` cannot pick a unique answer here. Line 3 — computing predictions is
+     Line 2 then fails or returns huge cancelling weights. Distractors: line 2 — `inv` is the wrong
+     tool, but swapping in `lstsq` only picks the minimum-norm solution among infinitely many; the
+     weights are still not identified until line 1 drops a column. Line 3 — computing predictions is
      fine.
   4. [numeric] $X$ has condition number 1,000. Condition number of $X^\top X$? → $10^6$.
   5. [multi-select] Least-squares residuals with an intercept column: sum to zero; are orthogonal to
@@ -138,10 +142,10 @@ industry ML.
   - O3: Predict the effect of standardising features on the condition number and on convergence.
   - O4: Implement minibatch SGD and compute how gradient noise scales with batch size.
   - O5: Tell divergence from slow convergence from a loss curve.
-- Hook: House prices from area in m² (around 100) and number of rooms (around 3). Unscaled, the
-  Hessian's condition number is around $10^4$: gradient descent needs on the order of $10^4$ steps
-  per factor-of-$e$ reduction in error. Standardise both features and the same fit takes tens of
-  steps.
+- Hook: House prices from area in m² (around 100) and number of rooms (around 3), plus an intercept
+  column. Unscaled, the Hessian's condition number is about $10^5$: gradient descent needs on the
+  order of $10^5$ steps per factor-of-$e$ reduction in error, close to a million for a 1,000-fold
+  cut. Standardise both features and the same fit takes about 50 steps.
 - Socratic sequence:
   1. Q: For MSE, $L(w)$ is a quadratic bowl with Hessian $H = \frac2n X^\top X$. Along an eigenvector
      with eigenvalue $\lambda$, one gradient step multiplies the error by what? → $(1 - \eta\lambda)$.
@@ -176,7 +180,8 @@ industry ML.
     batch size (Goyal et al. 2017; McCandlish et al. 2018).
   - Stop on validation loss, not training loss (`ml.generalization`).
 - Lab: `gradient-descent-3d`. Prediction first: "Unscaled house-price features, best stable
-  learning rate: how many steps to converge, 50 or 50,000? And after standardising?" Then the learner
+  learning rate: how many steps to cut the error 1,000-fold: 50, 50,000 or a million? And after
+  standardising?" The reveal: about a million, then about 50. Then the learner
   toggles standardisation, sets $\eta$ and the batch size, and watches the path across the MSE
   surface.
 - Practice (hardest first):
@@ -209,9 +214,12 @@ industry ML.
   - Minibatch gradient noise vs batch size? → Standard deviation $\propto 1/\sqrt B$.
   - What would happen if you trained on unshuffled, class-sorted data? → Each batch pulls toward one
     class; the loss oscillates and convergence suffers.
-- Build: `gd_fit` and `sgd_fit` for linear regression, plus an experiment that finds the empirical
-  divergence threshold on three datasets. Auto-checked: gradient descent matches `lstsq` to
-  $10^{-6}$; empirical thresholds within 2% of $2/\lambda_{\max}$. (~60 min)
+- Build: `gd_fit` and `sgd_fit` for linear regression, plus two experiments: steps to reach within
+  1% of the `lstsq` loss before and after standardising, and the spread of the loss over the last
+  100 steps of constant-$\eta$ SGD at batch sizes 1, 16 and 256. Auto-checked: gradient descent
+  matches `lstsq` to $10^{-6}$; the standardised run needs at least 100× fewer steps; the reported
+  spread falls as the batch grows. (`math.gradients` already has the learner find the divergence
+  threshold.) (~60 min)
 - Sources:
   - Robbins, H., & Monro, S. (1951). A stochastic approximation method. *Annals of Mathematical
     Statistics*, 22(3).
@@ -340,7 +348,8 @@ industry ML.
      $3072\cdot100 + 100 = 307{,}300$.
   4. [choice] Labels can co-occur (an image is both "cat" and "outdoor"). Output layer? → $K$ sigmoids
      with binary cross-entropy. Distractors: softmax — forces classes to compete for one unit of
-     probability. Softmax then threshold at 0.5 — two labels can rarely both pass. Softmax with MSE —
+     probability. Softmax then threshold at 0.5 — the probabilities sum to 1, so two labels can never both
+     exceed 0.5. Softmax with MSE —
      still forces competition.
   5. [free recall] Why can you subtract any constant from all logits?
 - Review cards:
@@ -381,7 +390,7 @@ industry ML.
   3. Q: You compute the mean and standard deviation for scaling on the whole dataset, then split.
      What has the training set learned about the test set? → Its mean and spread: a leak. Wrong:
      "nothing, it's only two numbers" → Follow-up: the test set contains a few extreme values from
-     next month. Whose statistics did your training features just absorb?
+     next month. Whose statistics did your training features absorb?
   4. Q: A "city" column has 50,000 values. You encode it as integers 0–49,999 for a linear model.
      What does the model now believe about city 40,000 versus city 2? → That city 40,000 has 20,000
      times the effect: a false order. Wrong: "nothing, it's just a label" → Follow-up: the model
@@ -413,7 +422,7 @@ industry ML.
   2. [numeric] Features in a full degree-2 expansion of 20 inputs, including the bias. → 231.
   3. [choice] Why is encoding a 50,000-value "city" column as an integer wrong for a linear model? →
      It imposes an order and a proportional effect that do not exist. Distractors: integers overflow —
-     50,000 fits easily. Linear models cannot take integer inputs — they can. It uses too much memory
+     50,000 fits in any integer type. Linear models cannot take integer inputs — they can. It uses too much memory
      — it uses less than one-hot.
   4. [predict-output] After standardising with training statistics, the mean of each test feature
      is: → close to 0 but not exactly 0. Distractors: exactly 0 — only the data used to compute the
@@ -458,9 +467,10 @@ industry ML.
      "A, it learned the data better" → Follow-up: which number estimates the error on next month's
      data?
   2. Q: Estimate a quantity whose true value is 1 from 10 noisy readings (noise variance 1). You
-     report $\lambda\bar y$. With $\lambda = 1$, what are the bias and variance? With $\lambda = 0.8$?
-     → $\lambda = 1$: bias 0, variance 0.1. $\lambda = 0.8$: bias −0.2 (squared 0.04), variance 0.064.
-     Wrong: "unbiased is always best" → Follow-up: add bias² and variance for each. Which is smaller?
+     report $\lambda\bar y$. With $\lambda = 1$, what are the bias and variance? With $\lambda = 0.9$?
+     → $\lambda = 1$: bias 0, variance 0.1, total 0.1. $\lambda = 0.9$: bias −0.1 (squared 0.01),
+     variance $0.81\times0.1 = 0.081$, total 0.091: the biased estimator wins. Wrong: "unbiased is
+     always best" → Follow-up: add bias² and variance for each. Which is smaller?
   3. Q: Which $\lambda$ minimises $(\lambda - 1)^2 + 0.1\lambda^2$? → $\lambda = 1/1.1 = 0.909$:
      accepting a little bias buys a larger cut in variance. That is what regularisation does. Wrong:
      "1" → Follow-up: differentiate and set to zero.
@@ -524,7 +534,7 @@ industry ML.
 - Path: spine
 - Promise: You can add L2 and L1 penalties, solve ridge in closed form, predict which penalty gives
   sparse weights, and choose the penalty strength by validation.
-- Minutes: read 20 · practice 15
+- Minutes: read 20 · practice 17
 - Prerequisites: `ml.generalization`, `math.bayes`
 - Objectives:
   - O1: Add L2 (ridge) and L1 (lasso) penalties to a loss and compute their gradients or
@@ -535,13 +545,15 @@ industry ML.
   - O4: Interpret L2 as a Gaussian prior (MAP) and early stopping as implicit regularisation.
   - O5: Choose λ on a log-spaced validation grid.
 - Hook: Height in cm and height in inches as two features: least squares has infinitely many
-  solutions, including $w = (+10^6, -2.54\times10^6)$. Add $0.01\|w\|^2$ and the solution becomes
-  unique and small.
+  solutions: if $(1, 0)$ fits, so does $w = (1 + 10^6,\ -2.54\times10^6)$, because adding any
+  multiple of $(1, -2.54)$ leaves every prediction unchanged. Add $0.01\|w\|^2$ and the solution
+  becomes unique and small.
 - Socratic sequence:
-  1. Q: With collinear cm and inch columns, the weights $(10^6, -2.54\times10^6)$ and $(1, 0)$ give
-     the same predictions. Which would you trust on slightly noisy new data? → $(1, 0)$: huge
-     cancelling weights amplify any noise. Wrong: "they are equivalent" → Follow-up: a new person's
-     inch measurement is rounded by 0.1 inch. How much does each weight vector's prediction move?
+  1. Q: With collinear cm and inch columns, the weights $(1 + 10^6, -2.54\times10^6)$ and $(1, 0)$
+     give the same predictions on the training data. Which would you trust on slightly noisy new
+     data? → $(1, 0)$: huge cancelling weights amplify any noise. Wrong: "they are equivalent" →
+     Follow-up: a new person's inch measurement is off by 0.1 inch. How much does each weight
+     vector's prediction move? (Not at all for $(1, 0)$; by 254,000 for the other.)
   2. Q: Add $\lambda\|w\|^2$ to the loss. Among all weight vectors giving the same predictions, which
      does the penalty pick? → The smallest. Wrong: "it doesn't change which one" → Follow-up: compare
      the penalty on the two vectors in step 1.
@@ -584,7 +596,12 @@ industry ML.
   4. [choice] Which penalty sets weights exactly to zero? → L1. Distractors: L2 with large λ — shrinks
      toward zero but never reaches it. Dropout — a different mechanism, no exact zeros in weights.
      Early stopping — stops movement; does not zero weights.
-  5. [free recall] What prior does L2 correspond to, and what does λ say about it?
+  5. [choice] You search λ over $10^{-4}, 10^{-3}, \dots, 10$ and validation error is lowest at
+     λ = 10, the largest value tried. Next step? → Extend the grid upward (100, 1,000) until
+     validation error rises again. Distractors: ship λ = 10 — the minimum may lie beyond the edge of
+     the grid. Refine with a linear grid between 1 and 10 — λ acts on a log scale and the optimum may
+     be above 10. Pick λ by training error — training error always prefers the smallest λ.
+  6. [free recall] What prior does L2 correspond to, and what does λ say about it?
 - Review cards:
   - Ridge closed form? → $(X^\top X + \lambda I)^{-1}X^\top y$.
   - Why does L1 give sparse solutions? → Its constraint region has corners on the axes.
@@ -702,7 +719,7 @@ industry ML.
 - Path: spine
 - Promise: You can compute and choose classification and regression metrics, set a threshold from the
   costs of errors, and report a metric with its uncertainty.
-- Minutes: read 22 · practice 18
+- Minutes: read 22 · practice 20
 - Prerequisites: `ml.validation`, `math.bayes`, `math.uncertainty`
 - Objectives:
   - O1: Compute precision, recall, F1, false positive rate and specificity from a confusion matrix.
@@ -739,6 +756,10 @@ industry ML.
     averaging for multiclass.
   - Regression: MAE targets the median and tolerates outliers; RMSE targets the mean and punishes large
     errors.
+  - Training on imbalanced data: keep the true base rate in validation and test sets. Class weights
+    or resampling (oversample positives, undersample negatives) change only the training loss, are
+    applied after the split and to training rows only, and shift predicted probabilities, so move
+    the threshold or recalibrate afterwards (`ml.calibration`).
   - Ranking metrics (recall@k, NDCG) preview `eng.rag`.
   - Report with a confidence interval (`math.uncertainty`) and by segment.
 - Lab: `threshold-explorer` (new). Prediction first: "Drop the fraud rate from 10% to 0.1% without
@@ -758,7 +779,13 @@ industry ML.
   5. [choice] Delivery-time model; rare 3-hour delays matter much more than many 5-minute errors.
      Metric? → RMSE. Distractors: MAE — weights a 3-hour miss only 36× a 5-minute miss. MAPE —
      unstable for short deliveries. $R^2$ — a relative measure, not a cost.
-  6. [free recall] Why does precision depend on the base rate while recall does not?
+  6. [short design answer] The fraud model catches 80 of the 100 fraud cases in the test set. Write
+     the line you would put in the report. → Rubric: recall 0.80 with a 95% interval of about 0.72
+     to 0.88 (half-width $1.96\sqrt{0.8\cdot0.2/100} = 0.078$); says the interval is wide because it
+     rests on 100 positives, not 10,000 transactions; breaks recall down by at least one segment that
+     matters (merchant type, country, amount) with per-segment counts. Fails if it reports 0.8 bare
+     or computes the interval over all 10,000 rows.
+  7. [free recall] Why does precision depend on the base rate while recall does not?
 - Review cards:
   - Precision and recall formulas? → $TP/(TP+FP)$ and $TP/(TP+FN)$.
   - ROC-AUC as a probability? → $P(\text{score}(+) > \text{score}(-))$.
@@ -782,7 +809,7 @@ industry ML.
 - Path: elite
 - Promise: You can measure calibration with a reliability diagram and ECE, fix it with temperature
   scaling, and evaluate probabilities with proper scoring rules.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 14
 - Prerequisites: `ml.evaluation`, `ml.multiclass`
 - Objectives:
   - O1: Read a reliability diagram and compute expected calibration error (ECE) from bins.
@@ -819,7 +846,12 @@ industry ML.
   3. [choice] Temperature scaling changes: → confidence values and NLL, not accuracy. Distractors:
      accuracy — argmax is unchanged. Nothing — confidences do change. The predicted class of
      low-confidence examples — dividing every logit by the same $T > 0$ never changes an argmax.
-  4. [free recall] What is a proper scoring rule, and why is accuracy not one?
+  4. [numeric] A model calibrated on last year's data has mean confidence 0.85 on this month's
+     traffic, and its accuracy there is 0.72. What is the smallest ECE it can have this month? →
+     0.13: ECE is at least $|\text{mean confidence} - \text{accuracy}|$, because the absolute value
+     of a weighted sum is at most the weighted sum of absolute values. Refit the temperature on
+     labelled data from the new traffic.
+  5. [free recall] What is a proper scoring rule, and why is accuracy not one?
 - Review cards:
   - ECE? → Weighted average gap between confidence and accuracy over bins.
   - Does temperature scaling change accuracy? → No.
@@ -1066,8 +1098,9 @@ industry ML.
      Line 3 — the ratio formula is right for centred data.
   2. [derivation-to-number] Centred data $\{(2, 0), (0, 1), (-2, 0), (0, -1)\}$. Explained-variance
      ratio of the first component? → Covariance $\operatorname{diag}(8/3, 2/3)$; ratio 0.8.
-  3. [numeric] Singular values (20, 10, 5, 5). Fraction of variance kept by two components? →
-     $500/550 = 0.909$.
+  3. [numeric] Singular values of the centred data (20, 10, 5, 5). Fraction of variance kept by two
+     components, and the squared reconstruction error $\|X - \hat X_2\|_F^2$ of the rank-2
+     reconstruction? → $500/550 = 0.909$; $5^2 + 5^2 = 50$.
   4. [choice] Unscaled PCA on income (std 30,000) and age (std 12). First component? → Almost the
      income axis. Distractors: the age axis — reverses which variance dominates. A 45° mix — assumes
      equal scales. Undefined — PCA runs on any data.
@@ -1102,8 +1135,8 @@ industry ML.
   - O4: State the cost of exact search and when approximate indexes (HNSW, IVF) are needed
     (`eng.rag`).
 - Hook: Take 1,000 random points in a unit cube and a random query. In 2 dimensions the farthest point
-  is typically about 100 times farther than the nearest. In 1,000 dimensions it is about 1.12 times
-  farther: every point is roughly equally far away.
+  is typically dozens of times farther than the nearest (the median ratio is about 60). In 1,000
+  dimensions it is about 1.12 times farther: every point is roughly equally far away.
 - Socratic sequence:
   1. Q: Squared distance between two random points in the unit cube is a sum of $d$ independent terms,
      each with mean 1/6. As $d$ grows, how do the sum's mean and standard deviation grow? → Mean like
@@ -1127,7 +1160,8 @@ industry ML.
     product quantisation).
   - k-NN as a diagnostic: nearest training neighbours of a test point reveal duplicates and leakage.
 - Lab: Worked prediction. Prediction first: the learner guesses the farthest/nearest ratio for
-  $d = 2, 10, 100, 1000$; the reveal shows simulated values (about 120, 4, 1.4, 1.12).
+  $d = 2, 10, 100, 1000$; the reveal shows simulated median values (about 60, 3.7, 1.4, 1.12; the $d = 2$ ratio swings
+  widely from query to query).
 - Practice (hardest first):
   1. [derivation-to-number] Coordinates uniform on [0, 1]. Each squared coordinate difference has mean
      1/6 and variance 7/180. For $d = 1{,}000$, the coefficient of variation (std/mean) of the squared
@@ -1153,22 +1187,23 @@ industry ML.
     Information Theory*, 13(1).
   - Beyer, K., Goldstein, J., Ramakrishnan, R., & Shaft, U. (1999). When is "nearest neighbor"
     meaningful? *ICDT 1999*.
-  - Malkov, Y. A., & Yashunin, D. A. (2018). Efficient and robust approximate nearest neighbor search
-    using hierarchical navigable small world graphs. *IEEE TPAMI*. arXiv:1603.09320.
-  - Johnson, J., Douze, M., & Jégou, H. (2019). Billion-scale similarity search with GPUs. *IEEE
-    Transactions on Big Data*. arXiv:1702.08734.
+  - Malkov, Y. A., & Yashunin, D. A. (2020). Efficient and robust approximate nearest neighbor search
+    using hierarchical navigable small world graphs. *IEEE TPAMI*, 42(4), 824–836. arXiv:1603.09320.
+  - Johnson, J., Douze, M., & Jégou, H. (2021). Billion-scale similarity search with GPUs. *IEEE
+    Transactions on Big Data*, 7(3), 535–547. arXiv:1702.08734.
 
 ### `ml.kmeans` — k-means and EM: clustering as alternating guesses
 - Path: elective
 - Promise: You can run k-means by hand, explain why it converges and where it fails, and describe EM
   for Gaussian mixtures as its soft version.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 16
 - Prerequisites: `math.gaussian`, `code.broadcasting`
 - Objectives:
   - O1: Run two iterations of k-means by hand and compute the objective.
   - O2: Show each step cannot increase the objective, and why the result is only a local optimum.
   - O3: Use k-means++ initialisation and choose $k$ with held-out criteria, knowing their limits.
-  - O4: Describe EM for a Gaussian mixture as soft assignments plus weighted updates.
+  - O4: Describe EM for a Gaussian mixture as soft assignments plus weighted updates, and compute a
+    responsibility.
 - Hook: Two long, thin, parallel clusters. k-means with $k = 2$ cuts them across the middle, because it
   assumes round clusters of similar size. Knowing the assumption tells you when not to use it.
 - Socratic sequence:
@@ -1197,7 +1232,14 @@ industry ML.
   2. [choice] k-means on two long parallel clusters returns: → a cut across both clusters.
      Distractors: the two true clusters — requires round shapes. One cluster — $k = 2$ forces two.
      It fails to converge — it always converges.
-  3. [free recall] Why can't a k-means iteration increase the objective?
+  3. [numeric] k-means++ has placed its first centre at 0. The remaining points are 1, 3 and 10. With
+     what probability is 10 chosen as the second centre? → Weights are squared distances 1, 9, 100,
+     so $100/110 = 0.909$ (tolerance 0.002).
+  4. [numeric] A 1-D Gaussian mixture has two components with means 0 and 4, variance 1 each and
+     equal weights. Responsibility of the second component for $x = 3$? → The log-ratio is
+     $-\tfrac12(3-4)^2 + \tfrac12\cdot3^2 = 4$, so $1/(1 + e^{-4}) = 0.982$ (tolerance 0.002). At
+     $x = 2$ it would be 0.5.
+  5. [free recall] Why can't a k-means iteration increase the objective?
 - Review cards:
   - k-means objective? → Sum of squared distances from points to their assigned centres.
   - What does EM add? → Soft assignments and per-cluster covariances.

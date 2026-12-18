@@ -1,5 +1,5 @@
 # Neural networks (`dl`)
-Phase: 3 · Lessons: 16 · Core hours: 31.2 · Spine hours: 28.7
+Phase: 3 · Lessons: 16 · Core hours: 31.4 · Spine hours: 28.8
 
 ## Why this track exists
 Everything in Phases 4–8 is a neural network trained by backpropagation, and most of the job is
@@ -94,7 +94,10 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   3. [choice] Ten linear layers, no activations, trained on XOR. Best training accuracy? → 75%.
      Distractors: 100% — depth without nonlinearity is still linear. 50% — a line can get 3 of 4.
      Depends on width — width does not change linearity.
-  4. [predict-output] The hook's XOR network on input (1, 1). → $h = (2, 1)$, $y = 0$.
+  4. [derivation-to-number] Hidden units $h_1 = \text{ReLU}(x_1 - x_2)$ and
+     $h_2 = \text{ReLU}(x_2 - x_1)$. Find $a$ and $b$ so that $y = ah_1 + bh_2$ computes XOR on the
+     four points. → $a = b = 1$: (0, 0) and (1, 1) give $h = (0, 0)$ and $y = 0$; (1, 0) gives
+     $h = (1, 0)$ and (0, 1) gives $h = (0, 1)$, so $y = 1$ for both.
   5. [free recall] What does the universal approximation theorem not promise?
 - Review cards:
   - Why do MLPs need nonlinearities? → Without them the stack collapses to one linear map.
@@ -210,9 +213,10 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   the loss is a mean over the batch and the backward pass forgot the $1/B$. The scalar engine never
   had this bug, because it had no batch.
 - Socratic sequence:
-  1. Q: The loss is the mean of $B$ per-example losses. If you double every per-example gradient
-     with respect to the logits, what happens to $\partial L/\partial\text{logits}$? → It doubles.
-     And the factor from the mean? → $1/B$ on every row. Wrong: "the mean doesn't affect gradients" →
+  1. Q: For one example, the gradient of its loss $\ell_i$ with respect to its own logits is
+     $p_i - y_i$. The batch loss is the mean, $L = \frac1B\sum_i\ell_i$. What is
+     $\partial L/\partial\text{logits}_i$? → $(p_i - y_i)/B$: every row carries the $1/B$, so the
+     upstream gradient is $(P - Y)/B$. Wrong: "$p_i - y_i$, the mean doesn't affect gradients" →
      Follow-up: $L = \frac1B\sum_i\ell_i$. What is $\partial L/\partial\ell_3$?
   2. Q: $W_2$ is shared by all $B$ examples. Each example contributes a gradient for it. How do you
      combine them? → Sum them (the $1/B$ is already in the upstream gradient). Wrong: "average them
@@ -444,7 +448,8 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     arXiv:1711.05101.
   - Gupta, V., Koren, T., & Singer, Y. (2018). Shampoo: Preconditioned stochastic tensor optimization.
     *ICML 2018*. arXiv:1802.09568.
-  - Chen, X., et al. (2023). Symbolic discovery of optimization algorithms. arXiv:2302.06675.
+  - Chen, X., et al. (2023). Symbolic discovery of optimization algorithms. *NeurIPS 2023*.
+    arXiv:2302.06675.
 
 ### `dl.schedules` — Learning-rate schedules: warm up, then decay
 - Path: spine
@@ -523,7 +528,7 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
 - Path: spine
 - Promise: You can compute BatchNorm, LayerNorm and RMSNorm by hand, say which axes each uses, and
   choose one and its placement for a given architecture.
-- Minutes: read 22 · practice 15
+- Minutes: read 22 · practice 17
 - Prerequisites: `dl.init`
 - Objectives:
   - O1: Compute LayerNorm and RMSNorm outputs by hand and name the axes BatchNorm and LayerNorm use.
@@ -574,12 +579,16 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      `model.eval()`. Distractors: BatchNorm cannot run at batch size 1 — it can, with running
      statistics. The learning rate was too high — training was fine. LayerNorm would have the same
      problem — it does not use batch statistics.
-  3. [multi-select] Which normalise each example independently of the others? LayerNorm, RMSNorm,
+  3. [numeric] BatchNorm in train mode, one feature, a batch of two examples with values 3 and 5
+     (γ = 1, β = 0, ε = 0). What are the two outputs? Now the second value becomes 100: what is the
+     first output? → −1 and 1; still −1. With two examples every output is ±1 whatever the inputs,
+     so the layer erases the information it was meant to rescale: the small-batch failure.
+  4. [multi-select] Which normalise each example independently of the others? LayerNorm, RMSNorm,
      BatchNorm, GroupNorm. → LayerNorm, RMSNorm, GroupNorm. Distractor BatchNorm — its statistics mix
      examples.
-  4. [cloze] For activations (B, T, D) in a transformer, LayerNorm computes statistics over axis __;
+  5. [cloze] For activations (B, T, D) in a transformer, LayerNorm computes statistics over axis __;
      for (B, C, H, W) in a CNN, BatchNorm computes them over axes __. → D; B, H, W (per channel C).
-  5. [free recall] Why do pre-norm transformers train more stably at depth than post-norm ones?
+  6. [free recall] Why do pre-norm transformers train more stably at depth than post-norm ones?
 - Review cards:
   - BatchNorm vs LayerNorm axes? → Batch (per feature) vs features (per example).
   - RMSNorm? → $x/\text{RMS}(x)\cdot\gamma$, no mean subtraction.
@@ -937,14 +946,14 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
 - Path: spine
 - Promise: You can apply dropout, weight decay, data augmentation, label smoothing and early stopping,
   compute what each does to a number, and pick the ones that fit a given overfitting run.
-- Minutes: read 20 · practice 15
+- Minutes: read 20 · practice 17
 - Prerequisites: `dl.cnn`, `dl.recipe`, `ml.regularization`
 - Objectives:
   - O1: Compute inverted-dropout outputs at train and eval time.
   - O2: Compute label-smoothed targets and explain their effect on confidence.
   - O3: Choose augmentations that preserve the label for a given task.
-  - O4: Explain why decoupled weight decay differs from an L2 penalty under Adam.
   - O5: Rank regularisers by expected effect for a described overfitting run.
+  - O6: Apply early stopping with patience to a validation curve and choose the checkpoint to keep.
 - Hook: Large networks can fit CIFAR-10 with every label replaced by random noise, reaching 100%
   training accuracy (Zhang et al. 2017). The same networks generalise on real labels. Whatever keeps
   them honest, parameter count is not it.
@@ -1001,6 +1010,11 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   5. [multi-select] Which are switched off or changed at eval time? Dropout, BatchNorm statistics,
      weight decay, data augmentation. → Dropout, BatchNorm (uses running statistics), augmentation.
      Distractor weight decay — it only changes training updates; nothing to switch off.
+  6. [numeric] Validation loss after epochs 1–9: 1.20, 0.95, 0.83, 0.79, 0.80, 0.78, 0.81, 0.83,
+     0.86. Early stopping with patience 2 stops after two epochs in a row without a new best. After
+     which epoch does training stop, and which epoch's checkpoint do you keep? → Stops after epoch
+     8; keeps epoch 6 (0.78). Anticipated wrong answer: "stops after 6, keeps 4" — epoch 6 set a new
+     best, which resets the count.
 - Review cards:
   - Inverted dropout scaling? → Divide survivors by $1 - p$ at train time; identity at eval.
   - Label-smoothed target? → $1 - \varepsilon + \varepsilon/K$ on the true class, $\varepsilon/K$
@@ -1028,7 +1042,7 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
 - Path: spine
 - Promise: You can choose between a linear probe, partial fine-tuning and full fine-tuning for a given
   data size and domain gap, and set it up without the classic preprocessing bugs.
-- Minutes: read 18 · practice 12
+- Minutes: read 18 · practice 14
 - Prerequisites: `dl.regularization`
 - Objectives:
   - O1: Explain why early layers transfer and later layers specialise.
@@ -1083,7 +1097,13 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      probe, then try unfreezing the last block with a small learning rate. Distractors: train from
      scratch — far too little data. Full fine-tune at the original learning rate — overwrites the
      pretrained features. Collect 1 M images first — try the cheap method first.
-  4. [free recall] Why use a smaller learning rate on pretrained layers than on the new head?
+  4. [choice] 2,000 chest X-rays, ImageNet-pretrained ResNet; the budget allows unfreezing one block.
+     Which? → The last block: early blocks hold generic edge and texture detectors that already suit
+     X-rays, while the last block holds ImageNet-specific features the new task must replace.
+     Distractors: the first block — its edge filters are the part that transfers as it is. A middle
+     block — leaves the most task-specific features frozen. Any block, they are equivalent —
+     Yosinski et al. found transferability falls with depth.
+  5. [free recall] Why use a smaller learning rate on pretrained layers than on the new head?
 - Review cards:
   - Linear probe? → Frozen backbone plus a trained linear head.
   - Which layers transfer best? → Early, generic ones.
@@ -1307,8 +1327,9 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - EfficientNet (2019): scale depth, width and resolution together.
   - ConvNeXt (2022): a ResNet modernised with transformer-era choices matches ViTs of similar size
     (`mm.vit`).
-- Worked prediction: "Depthwise-separable vs standard 3×3 conv, 256 → 256 channels on 56×56: guess the
-  ratio of multiply-adds before computing it." Reveal: 0.115, about 8.7× cheaper.
+- Lab: Worked prediction. Prediction first: "Depthwise-separable vs standard 3×3 conv, 256 → 256
+  channels on 56×56: guess the ratio of multiply-adds before computing it." Reveal: 0.115, about 8.7×
+  cheaper.
 - Practice (hardest first):
   1. [derivation-to-number] Cost ratio, depthwise-separable to standard 3×3 conv, $C_\text{out} =
      256$. → 0.115 (tolerance 0.002).
