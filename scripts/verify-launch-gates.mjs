@@ -28,7 +28,7 @@ const sizeBudgetBytes = {
   about: 17_000,
   // The gateway: the world is CSS and a lazily imported engine, so the HTML stays small.
   home: 18_000,
-  percy: 34_000,
+  percy: 36_000, // 34,000 before srcset on later images (AT-72): 2.2 KB of markup buys a phone 728 px files
   projects: 16_000,
   searchCatalog: 10_000,
   // Top 30's thirty items are h2 sections, so its table of contents lists all of them.

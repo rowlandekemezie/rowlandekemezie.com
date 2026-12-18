@@ -4,10 +4,9 @@
  * - The first image in a post's prose is usually the first thing a reader sees, so it loads
  *   eagerly at high priority, with a column-sized `srcset` and a `sizes` that matches the prose
  *   column, so a phone downloads a 728 px file instead of the original.
- * - Every later image stays lazy. It gets the same `srcset` only when `laterImages` is true.
- *   That is off by default: on an image-heavy post (Percy, 17 screenshots) the extra markup is
- *   about 2.3 KB, which its unchanged HTML budget (34,000 B) cannot hold. Turning it on is a
- *   budget decision for the owner (DESIGN-2.md AT-72 and section 11).
+ * - Every later image stays lazy. It gets the same `srcset` when `laterImages` is true, as the
+ *   site's config sets it: on the image-heavy Percy post (17 screenshots, 1,289 to 2,400 px) the
+ *   markup costs about 2.2 KB of HTML and saves a phone the full-size files (DESIGN-2.md AT-72).
  *
  * Astro's image service makes the files: it drops any width above the original and adds the
  * original back as the largest candidate, so a small image is never enlarged.
@@ -22,6 +21,9 @@ export default function rehypeLeadImage({ laterImages = false } = {}) {
   const responsive = (properties) => {
     properties.widths ??= PROSE_IMAGE_WIDTHS;
     properties.sizes ??= PROSE_IMAGE_SIZES;
+    // An animated GIF is a 256-colour screen recording: at the default quality its 1456 px WebP
+    // outweighed the GIF itself (1.5 and 2.2 MB against 1.2 and 1.3), at 55 it is 0.7 and 1.1 MB.
+    if (/\.gif$/i.test(String(properties.src ?? ''))) properties.quality ??= 55;
   };
 
   return (tree) => {

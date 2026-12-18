@@ -14,6 +14,12 @@ export default defineConfig({
   devToolbar: {
     enabled: false
   },
+  // Two animated GIFs in the dark-theme post decode to 562 and 888 million pixels (151 and 251
+  // frames). Over sharp's default limit (268 million) the build shipped each unresized, 1.2 and
+  // 1.4 MB under a .webp name; within it a phone gets 233 and 117 KB animated WebP (AT-72).
+  image: {
+    service: { entrypoint: "astro/assets/services/sharp", config: { limitInputPixels: 1_000_000_000 } }
+  },
   markdown: {
     shikiConfig: {
       transformers: [
@@ -32,7 +38,7 @@ export default defineConfig({
         rehypeSlug,
         [rehypeAutolinkHeadings, { behavior: "append" }],
         // Lead image eager, srcset and sizes on every prose image (DESIGN-2.md F13).
-        rehypeLeadImage
+        [rehypeLeadImage, { laterImages: true }]
       ]
     })
   },

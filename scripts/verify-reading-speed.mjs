@@ -98,7 +98,15 @@ for (const post of posts) {
       const largest = candidates.at(-1);
       if (smallest.width > SMALLEST_MAX) fail(post, `${label} smallest candidate ${smallest.width}w > ${SMALLEST_MAX}w`);
       if (!(smallest.bytes < largest.bytes)) {
-        fail(post, `${label} smallest candidate (${smallest.bytes} B) is not smaller than the largest (${largest.bytes} B)`);
+        // A flat diagram barely wider than the column (843 px) re-encodes larger when scaled down:
+        // anti-aliased edges cost more than the pixels saved. Both candidates are column-sized then,
+        // so that is information. Every other srcset whose small file is not smaller (an
+        // unresized passthrough) still fails.
+        if (largest.width <= smallest.width * 1.2) {
+          info.push(`${post}: ${label} candidates ${smallest.width}w (${smallest.bytes} B) and ${largest.width}w (${largest.bytes} B) are both column-sized`);
+        } else {
+          fail(post, `${label} smallest candidate (${smallest.bytes} B) is not smaller than the largest (${largest.bytes} B)`);
+        }
       }
     } else if (vector) {
       info.push(`${post}: ${label} is vector; one file serves every width`);

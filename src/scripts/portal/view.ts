@@ -169,6 +169,7 @@ export function probe(c: Core): void {
     height: () => canvas.height,
     restBytes: () => r.rest?.bytes ?? 0,
     tilesPerFrame: () => r.tilesPerFrame,
+    refine: () => r.state,
     drawCalls: () => draws,
     plateMode: () => (st.solid ? 'solid' : 'plates'),
   };
