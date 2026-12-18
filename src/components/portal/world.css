@@ -52,6 +52,12 @@
   container-type: size;
 }
 
+/* Without a live engine (poster, loading, static: Low Power Mode, reduced motion, no JS) the
+   stage holds the gateway's view of the ring from outside. Pinned, it sat behind "Inside" and the
+   plaques, and a pause mid-scroll left the ring alone on an empty field. So only a live scene stays
+   pinned; the poster scrolls away with the gateway it belongs to. */
+.world:not([data-portal-state='live']) .world-stage { position: relative; }
+
 /*
  * The poster (4.3): pure CSS, no image request, matched to the engine's first frame so the
  * 200 ms crossfade reads as the light coming on. Same five layers as the spec; the stops and
