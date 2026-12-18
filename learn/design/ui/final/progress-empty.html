@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress · Derive</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+
+<script>(function(){var k='derive-theme',t=localStorage.getItem(k);if(t)document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)').matches,cur=d.dataset.theme||(m?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem(k,n)})})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="lg-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--paper)"/><line x1="0" y1="0" x2="0" y2="3" stroke="var(--pen)" stroke-width="1.3"/></pattern>
+<pattern id="unstable" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wrong)" stroke-width="1.4"/></pattern>
+<pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="1.5"/></pattern>
+</defs></svg>
+
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="head"><div class="head__in">
+  <a class="wordmark" href="today.html" aria-label="Derive, today"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span class="wordmark__name">Derive</span></a>
+  
+  
+  <nav class="head__nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html">Map</a>
+    <a class="hide-sm" href="progress.html" aria-current="page">Progress</a>
+    <a class="due-chip" href="review.html" data-zero aria-label="0 reviews due"><b>0</b> due</a>
+    <a class="icon-btn hide-sm" href="search.html" aria-label="Search lessons (/)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a>
+    <a class="icon-btn" href="settings.html" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.0 10.3L21.4 10.7L21.4 13.3L19.0 13.7L18.7 14.8L18.2 15.7L19.6 17.7L17.7 19.6L15.7 18.2L14.8 18.7L13.7 19.0L13.3 21.4L10.7 21.4L10.3 19.0L9.2 18.7L8.3 18.2L6.3 19.6L4.4 17.7L5.8 15.7L5.3 14.8L5.0 13.7L2.6 13.3L2.6 10.7L5.0 10.3L5.3 9.2L5.8 8.3L4.4 6.3L6.3 4.4L8.3 5.8L9.2 5.3L10.3 5.0L10.7 2.6L13.3 2.6L13.7 5.0L14.8 5.3L15.7 5.8L17.7 4.4L19.6 6.3L18.2 8.3L18.7 9.2Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <button class="icon-btn hide-sm" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
+</div></header>
+<main class="book" id="main">
+  <header class="span-lead page-top"><p class="kicker"><span class="label">Progress</span></p><h1>Nothing to show yet</h1>
+    <p class="lead" style="margin-top:var(--s3)">Progress counts answers, so it fills in after your first lesson: what you hold, what is fading, and how your own grades compare with graded questions.</p>
+    <div class="actions" style="margin-top:var(--s4)"><a class="btn btn--pen" href="today-empty.html">Back to Today</a></div></header>
+</main>
+
+<footer class="foot"><div class="foot__in">
+  <span>Derive · an open-source school for AI</span>
+  <span>Code MIT · lessons CC BY-SA 4.0</span>
+  <p class="status" aria-label="Storage status"><span class="ok">Local</span><span>· saved 09:14</span><span>· sync off</span><span>· target retention 0.90</span></p>
+  <nav aria-label="Footer"><a href="settings.html#data">Export progress</a><a href="settings.html">Settings</a><a href="keys.html">Keys <kbd>?</kbd></a><a href="landing.html">About</a></nav>
+</div></footer>
+<div class="live" aria-live="polite" id="live"></div>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam, question 6 · Derive</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.exam { display: grid; grid-template-columns: 16rem minmax(0, 40rem) 17rem; gap: var(--s6); max-width: 86rem; margin: 0 auto; padding: var(--s5) var(--gutter) var(--s7); }
+.exam__nav { position: sticky; top: calc(var(--header-h) + var(--s3)); align-self: start; }
+.exam__side { align-self: start; display: grid; gap: var(--s4); font-size: var(--fs-caption); color: var(--ink-2); }
+.exam__item h1 { font-size: var(--fs-h3); margin-top: var(--s1); }
+.calc { border: var(--hair) solid var(--rule-strong); border-radius: var(--r1); padding: var(--s2); background: var(--paper-raised); }
+.calc output { display: block; font-family: var(--font-mono); font-size: 1rem; text-align: right; padding: var(--s1); border-bottom: var(--hair) solid var(--rule); margin-bottom: var(--s1); }
+.calc__keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.calc__keys button { min-height: 2rem; border: var(--hair) solid var(--rule); background: var(--paper); border-radius: var(--r1); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink); cursor: pointer; }
+.result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--rule-heavy) solid var(--ink); margin-top: var(--s4); }
+.result-grid > div { padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: var(--hair) solid var(--rule); }
+.result-grid b { display: block; font-size: var(--fs-h2); font-weight: 400; font-variant-numeric: lining-nums; }
+.missed { list-style: none; padding: 0; margin: 0; }
+.missed > li { padding: var(--s4) 0; border-top: var(--hair) solid var(--rule); }
+.missed details { margin-top: var(--s2); }
+.missed summary { cursor: pointer; display: inline-flex; min-height: var(--target-min); align-items: center; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: .2em; }
+.repairs { list-style: none; padding: 0; margin: 0; }
+.repairs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); padding: var(--s2) 0; border-bottom: var(--hair) solid var(--rule); align-items: center; font-size: var(--fs-small); }
+@media (max-width: 1279px) { .exam { grid-template-columns: 14rem minmax(0, 1fr); } .exam__side { grid-column: 2; } }
+@media (max-width: 1023px) { .exam { grid-template-columns: minmax(0, 1fr); } .exam__nav { position: static; order: 2; } .exam__side { grid-column: 1; order: 3; } .result-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>(function(){var k='derive-theme',t=localStorage.getItem(k);if(t)document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)').matches,cur=d.dataset.theme||(m?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem(k,n)})})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="lg-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--paper)"/><line x1="0" y1="0" x2="0" y2="3" stroke="var(--pen)" stroke-width="1.3"/></pattern>
+<pattern id="unstable" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wrong)" stroke-width="1.4"/></pattern>
+<pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="1.5"/></pattern>
+</defs></svg>
+
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="head head--focus"><div class="head__in">
+  <a class="wordmark" href="today.html" aria-label="Derive, today"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span class="wordmark__name">Derive</span></a>
+  <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Neural networks exam</span></nav>
+  
+  <div class="head__nav"><span class="timer" role="timer" aria-label="Active time used">13:40</span><span class="faint small hide-sm">of 40:00 · paused when hidden</span><a class="btn" href="states-exam.html#submit">Submit</a></div>
+</div></header>
+<main class="exam" id="main">
+  <nav class="navi" aria-label="Questions by lesson">
+  <div class="navi__grp"><span class="label">Hidden layers</span><div class="navi__items"><a href="#" data-done aria-label="Question 1, answered">1</a></div></div><div class="navi__grp"><span class="label">Build autograd</span><div class="navi__items"><a href="#" data-done aria-label="Question 2, answered">2</a><a href="#" data-done data-flag aria-label="Question 3, answered, flagged">3</a></div></div><div class="navi__grp"><span class="label">Backprop through a batch by…</span><div class="navi__items"><a href="#" data-done aria-label="Question 4, answered">4</a></div></div><div class="navi__grp"><span class="label">Initialisation</span><div class="navi__items"><a href="#" data-done aria-label="Question 5, answered">5</a><a href="#" aria-current="step" aria-label="Question 6">6</a></div></div><div class="navi__grp"><span class="label">Momentum</span><div class="navi__items"><a href="#" data-done aria-label="Question 7, answered">7</a></div></div><div class="navi__grp"><span class="label">Learning-rate schedules</span><div class="navi__items"><a href="#" data-done aria-label="Question 8, answered">8</a></div></div><div class="navi__grp"><span class="label">Normalisation layers keep…</span><div class="navi__items"><a href="#" data-done aria-label="Question 9, answered">9</a></div></div><div class="navi__grp"><span class="label">Residual connections</span><div class="navi__items"><a href="#" data-done aria-label="Question 10, answered">10</a></div></div><div class="navi__grp"><span class="label">Read the loss curve</span><div class="navi__items"><a href="#" aria-label="Question 11">11</a><a href="#" aria-label="Question 12">12</a></div></div><div class="navi__grp"><span class="label">The training recipe</span><div class="navi__items"><a href="#" aria-label="Question 13">13</a></div></div><div class="navi__grp"><span class="label">Convolutions</span><div class="navi__items"><a href="#" aria-label="Question 14">14</a></div></div><div class="navi__grp"><span class="label">Dropout</span><div class="navi__items"><a href="#" aria-label="Question 15">15</a></div></div><div class="navi__grp"><span class="label">Transfer learning</span><div class="navi__items"><a href="#" aria-label="Question 16">16</a></div></div><div class="navi__grp"><span class="label">A language model from counts…</span><div class="navi__items"><a href="#" aria-label="Question 17">17</a></div></div>
+  <div class="navi__grp"><span class="label">From earlier tracks</span><div class="navi__items"><a href="#" data-done aria-label="Question 18, answered">18</a><a href="#" data-done aria-label="Question 19, answered">19</a><a href="#" aria-label="Question 20">20</a><a href="#" aria-label="Question 21">21</a><a href="#" aria-label="Question 22">22</a><a href="#" aria-label="Question 23">23</a><a href="#" aria-label="Question 24">24</a></div></div>
+</nav>
+  <section class="exam__item" aria-labelledby="item-h">
+    <p class="statebar">State shown: Monday 14 December, 10:16, question 6 of 24.</p>
+    <p class="kicker"><span class="label">Question 6 of 24</span><span class="tag">numeric</span><span class="faint small">Initialisation</span></p>
+    <h1 id="item-h">A layer has 512 inputs, each with variance 1, and ReLU activations. What standard deviation does He initialisation give the weights?</h1>
+    <div class="field" style="margin-top:var(--s4)"><label for="ans">Your answer, to three decimal places</label><input class="input input--mono" id="ans" inputmode="decimal" value="0.062" style="max-width:12rem"></div>
+    <div class="actions" style="margin-top:var(--s4)"><a class="btn" href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Question 5<span class="k">K</span></a><a class="btn btn--pen" href="#">Question 7<span class="k">J</span></a><button class="btn btn--quiet" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>Flag</button></div>
+    <div class="field" style="margin-top:var(--s5)"><label for="pad">Working pad, not marked</label><textarea class="pad" id="pad">Var(w) = 2 / fan_in = 2 / 512
+sd = sqrt(2/512) = sqrt(0.00390625)</textarea></div>
+  </section>
+  <aside class="exam__side" aria-label="Exam rules and tools">
+    <div class="banner"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.3"/></svg><p>No Show me, no tutor and no marking until you finish. That is what lets a pass mean something.</p></div>
+    <div class="calc" aria-label="Calculator"><output>0.0625</output><div class="calc__keys"><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button">÷</button><button type="button">√</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">×</button><button type="button">x²</button><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">−</button><button type="button">ln</button><button type="button">0</button><button type="button">.</button><button type="button">=</button><button type="button">+</button><button type="button">C</button></div></div>
+    <p>11 of 24 answered · 1 flagged</p>
+  </aside>
+</main>
+<div class="live" aria-live="polite" id="live"></div>
+
+</body>
+</html>

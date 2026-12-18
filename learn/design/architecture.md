@@ -23,7 +23,7 @@ Status: design, validated by a spike (`spike/`). Every claim marked **verified**
                     │                            D1 database "Progress"
                     ▼
      Browser: HtmlHydrate adopts the prerendered DOM; progress lives in
-     localStorage as an event log; optional sync merges with D1 by set union.
+     IndexedDB as an event log; optional sync merges with D1 by set union.
 ```
 
 ## Stack decisions
@@ -55,7 +55,7 @@ content/                       authored curriculum, one folder per lesson
   <track>/<lesson>/practice.ts practice items and review cards, typed
 src/
   domain/                      pure: curriculum graph, events, fold, FSRS, mastery, grading
-  progress/                    ProgressStore service (event log in localStorage), sync client
+  progress/                    ProgressStore service (event log in IndexedDB), sync client
   curriculum/                  generated curriculum index and queries over it
   labs/<lab-id>/               one folder per lab: math.ts (pure), Lab.ts (component), island.ts (attribute Schema)
   components/                  app components used across slices (Practice, ReviewCard, MathView…)

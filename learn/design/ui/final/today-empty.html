@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Derive</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.today__head { grid-row: 1; padding-top: var(--s7); }
+.today__head h1 { margin-top: var(--s2); }
+.today__head .lead { margin-top: var(--s3); }
+.today__side { grid-row: 1 / span 3; padding-top: calc(var(--s7) + 0.3rem); align-self: start; font-size: var(--fs-small); display: grid; gap: var(--s5); }
+.today__side .label { display: block; margin-bottom: var(--s1); }
+.today__side .toc li { font-size: var(--fs-caption); }
+.big { font-size: var(--fs-h2); line-height: 1.1; font-variant-numeric: lining-nums; }
+.big small { font-size: var(--fs-small); color: var(--ink-3); }
+.bar1 { height: 4px; background: var(--paper-sunk); margin-top: var(--s1); position: relative; box-shadow: inset 0 0 0 1px var(--rule); }
+.bar1 i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pen); }
+.plan { list-style: none; padding: 0; margin: var(--s6) 0 0; counter-reset: p; }
+.plan > li { counter-increment: p; position: relative; padding: var(--s4) 0 var(--s5); border-top: var(--hair) solid var(--rule); }
+.plan > li:first-child { border-top: var(--rule-heavy) solid var(--ink); }
+.plan > li::before { content: counter(p); position: absolute; right: calc(100% + var(--rail-gap) * 0.55); top: var(--s4); font-size: var(--fs-h2); line-height: 1.15; color: var(--ink-3); font-weight: 300; font-variant-numeric: lining-nums; }
+.plan h2 { font-size: var(--fs-h2); }
+.plan .meta-row { margin-top: var(--s1); }
+.plan .detail { margin-top: var(--s3); font-size: var(--fs-small); color: var(--ink-2); line-height: 1.55; }
+.plan .actions { margin-top: var(--s4); }
+.opening { margin-top: var(--s3); padding-left: var(--s3); border-left: var(--hair) solid var(--rule-strong); font-size: var(--fs-small); }
+.opening .label { display: block; }
+.fadelist { list-style: none; padding: 0; margin: 0; font-size: var(--fs-caption); }
+.fadelist li { display: grid; grid-template-columns: 1.3rem 1fr; gap: 0.3em; padding: 0.3em 0; border-bottom: var(--hair) solid var(--rule); line-height: 1.35; }
+.fadelist li .lg { margin-top: 0.15em; }
+.fadelist .road { color: var(--pen); }
+.weekbars { width: 100%; max-width: 300px; height: auto; }
+@media (max-width: 1023px) {
+  .today__head { padding-top: var(--s5); }
+  .today__side { grid-row: auto; padding-top: var(--s5); order: 3; }
+  .plan > li::before { position: static; display: block; font-size: var(--fs-h3); }
+}</style>
+<script>(function(){var k='derive-theme',t=localStorage.getItem(k);if(t)document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)').matches,cur=d.dataset.theme||(m?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem(k,n)})})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="lg-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--paper)"/><line x1="0" y1="0" x2="0" y2="3" stroke="var(--pen)" stroke-width="1.3"/></pattern>
+<pattern id="unstable" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wrong)" stroke-width="1.4"/></pattern>
+<pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="1.5"/></pattern>
+</defs></svg>
+
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="head"><div class="head__in">
+  <a class="wordmark" href="today.html" aria-label="Derive, today"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span class="wordmark__name">Derive</span></a>
+  
+  
+  <nav class="head__nav" aria-label="Main">
+    <a href="today.html" aria-current="page">Today</a>
+    <a href="map.html">Map</a>
+    <a class="hide-sm" href="progress.html">Progress</a>
+    <a class="due-chip" href="review.html" data-zero aria-label="0 reviews due"><b>0</b> due</a>
+    <a class="icon-btn hide-sm" href="search.html" aria-label="Search lessons (/)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a>
+    <a class="icon-btn" href="settings.html" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.0 10.3L21.4 10.7L21.4 13.3L19.0 13.7L18.7 14.8L18.2 15.7L19.6 17.7L17.7 19.6L15.7 18.2L14.8 18.7L13.7 19.0L13.3 21.4L10.7 21.4L10.3 19.0L9.2 18.7L8.3 18.2L6.3 19.6L4.4 17.7L5.8 15.7L5.3 14.8L5.0 13.7L2.6 13.3L2.6 10.7L5.0 10.3L5.3 9.2L5.8 8.3L4.4 6.3L6.3 4.4L8.3 5.8L9.2 5.3L10.3 5.0L10.7 2.6L13.3 2.6L13.7 5.0L14.8 5.3L15.7 5.8L17.7 4.4L19.6 6.3L18.2 8.3L18.7 9.2Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <button class="icon-btn hide-sm" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
+</div></header>
+<main class="book" id="main">
+  <header class="today__head">
+    <p class="kicker"><span class="label">Today · first visit</span></p>
+    <h1>Start with “Rereading feels like learning; answering is what works”</h1>
+    <p class="lead">About 20 minutes. There is nothing to review yet: cards arrive with your first lesson.</p>
+    <div class="actions" style="margin-top:var(--s4)"><a class="btn btn--pen btn--lg" href="lesson-start.html">Start the lesson<span class="k">L</span></a><a class="btn btn--lg" href="start.html">Where to start · 10 min</a></div>
+  </header>
+  <aside class="in-margin today__side" aria-label="Before your first lesson">
+    <div><span class="label">Where you are</span><div class="big">0 <small>of 127 spine lessons mastered</small></div><div class="bar1" aria-hidden="true"><i style="width:0"></i></div></div>
+    <div class="side"><span class="label">Map and Progress</span>The map shows every lesson as an empty circle until you open it. Progress has nothing to draw until you learn a lesson; then it shows what you hold and what is fading.</div>
+    <div class="side"><span class="label">Your data</span>Progress lives in this browser. Export it or turn on sync in <a href="settings.html">Settings</a> to keep a copy elsewhere.</div>
+  </aside>
+  <div class="today__main">
+    <ol class="plan">
+      <li><h2>Learn one lesson</h2><p class="detail">Each lesson opens with a question to answer before you read. Its cards join your review the next day.</p></li>
+      <li><h2>Or find your level first</h2><p class="detail">If you know some of this already, “Where to start” asks 10 questions in about 10 minutes and suggests tracks to prove instead of reading.</p></li>
+    </ol>
+  </div>
+</main>
+
+<footer class="foot"><div class="foot__in">
+  <span>Derive · an open-source school for AI</span>
+  <span>Code MIT · lessons CC BY-SA 4.0</span>
+  <p class="status" aria-label="Storage status"><span class="ok">Local</span><span>· saved 09:14</span><span>· sync off</span><span>· target retention 0.90</span></p>
+  <nav aria-label="Footer"><a href="settings.html#data">Export progress</a><a href="settings.html">Settings</a><a href="keys.html">Keys <kbd>?</kbd></a><a href="landing.html">About</a></nav>
+</div></footer>
+<div class="live" aria-live="polite" id="live"></div>
+
+</body>
+</html>

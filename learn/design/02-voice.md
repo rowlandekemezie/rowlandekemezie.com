@@ -21,7 +21,7 @@ to a colleague they respect: exact, concrete, no performance.
 9. **Headings say something.** "Why attention divides by √d" not "Scaling". Never "Introduction",
    "Overview", "Conclusion", "Summary".
 10. **Respect the reader.** Never "simply", "just", "easy", "obviously", "of course". If it were
-    obvious they would not need the lesson.
+    obvious they would not need the lesson. The review grade names Again, Hard, Good and Easy are labels, not this word.
 
 ## Socratic questions
 

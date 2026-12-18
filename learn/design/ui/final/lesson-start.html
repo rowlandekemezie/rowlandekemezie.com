@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention is a soft dictionary lookup · Derive</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="katex/katex.css">
+<link rel="stylesheet" href="components.css">
+<style>@media (max-width: 600px) { .lesson__head .meta-row { display: none; } .lesson__head .promise { font-size: var(--fs-body); } }</style>
+<script>(function(){var k='derive-theme',t=localStorage.getItem(k);if(t)document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)').matches,cur=d.dataset.theme||(m?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem(k,n)})})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="lg-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--paper)"/><line x1="0" y1="0" x2="0" y2="3" stroke="var(--pen)" stroke-width="1.3"/></pattern>
+<pattern id="unstable" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wrong)" stroke-width="1.4"/></pattern>
+<pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="1.5"/></pattern>
+</defs></svg>
+
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="head"><div class="head__in">
+  <a class="wordmark" href="today.html" aria-label="Derive, today"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span class="wordmark__name">Derive</span></a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="map.html">Map</a><span class="sep" aria-hidden="true">/</span><a href="track.html">Transformers</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Attention is a soft dictionary lookup</span></nav>
+  
+  <nav class="head__nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html">Map</a>
+    <a class="hide-sm" href="progress.html">Progress</a>
+    <a class="due-chip" href="review.html" aria-label="14 reviews due"><b>14</b> due</a>
+    <a class="icon-btn hide-sm" href="search.html" aria-label="Search lessons (/)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a>
+    <a class="icon-btn" href="settings.html" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.0 10.3L21.4 10.7L21.4 13.3L19.0 13.7L18.7 14.8L18.2 15.7L19.6 17.7L17.7 19.6L15.7 18.2L14.8 18.7L13.7 19.0L13.3 21.4L10.7 21.4L10.3 19.0L9.2 18.7L8.3 18.2L6.3 19.6L4.4 17.7L5.8 15.7L5.3 14.8L5.0 13.7L2.6 13.3L2.6 10.7L5.0 10.3L5.3 9.2L5.8 8.3L4.4 6.3L6.3 4.4L8.3 5.8L9.2 5.3L10.3 5.0L10.7 2.6L13.3 2.6L13.7 5.0L14.8 5.3L15.7 5.8L17.7 4.4L19.6 6.3L18.2 8.3L18.7 9.2Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <button class="icon-btn hide-sm" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
+</div></header>
+<main class="book lesson" id="main">
+  <nav class="rail" aria-label="In this lesson"><div class="rail__stick"><span class="label">In this lesson</span><ol class="steps"><li data-s="current"><svg class="rm" viewBox="0 0 24 16" role="img" aria-label="Open"><title>Open</title><circle class="open" cx="6" cy="8" r="4.5"/></svg><a href="#q1" aria-current="step">Q1 What one vector keeps</a></li><li data-s="sealed"><span></span><span>Q2 Lab: which key wins</span></li><li data-s="sealed"><span></span><span>Q3 What each word hands over</span></li><li data-s="sealed"><span></span><span>Q4 Scores into weights</span></li><li data-s="sealed"><span></span><span>Q5 The spread of q·k</span></li><li data-s="sealed"><span></span><span>Q6 Keeping the future out</span></li>
+    <li data-s="sealed"><span></span><span>Practice · 6 items</span></li>
+    <li data-s="sealed"><span></span><span>Close and cards</span></li></ol>
+    <div class="rail__meta"><span>About 50 minutes: 25 reading, 25 practice</span><span>Saved at every answer.</span></div></div></nav>
+  
+  <header class="lesson__head">
+    <p class="kicker"><span class="label">Transformers · lesson 3 of 11</span></p>
+    <h1>Attention is a soft dictionary lookup</h1>
+    <p class="lead promise">Implement causal scaled dot-product attention, and say what each operation is for and what it costs.</p>
+    <div class="meta-row"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg> 25 min reading</span><span>25 min practice</span><span>6 questions</span><span>1 lab</span><span>6 practice items</span></div>
+  </header>
+  
+  <aside class="in-margin lesson__aside" aria-label="About this lesson">
+    <div><span class="label">After this lesson you can</span><ol class="objs"><li><span>Compute an attention output by hand for three tokens.</span></li><li><span>Derive the variance of <span class="m"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>⋅</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">q\cdot k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> for random vectors and explain the <span class="m nw"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>d</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1822em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">d</span></span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span></span></span></span>.</span></span></li><li><span>Implement the causal mask and verify that no output depends on later tokens.</span></li><li><span>Compute attention’s FLOPs and score-matrix memory as functions of <span class="m"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span></span> and <span class="m nw"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>.</span></span></li><li><span>Show that attention without position information is permutation-equivariant.</span></li></ol></div>
+    <div><span class="label">Uses</span><ol class="req"><li><svg class="lg" viewBox="-1.5 -1.5 19 19" role="img" aria-label="Learned"><title>Learned</title><circle class="o" cx="8" cy="8" r="6.5"/><path class="f" d="M8 8 L8 1.5 A6.5 6.5 0 0 1 8 14.5 Z"/></svg><span><a class="xref" href="track.html">An embedding is a lookup table you train</a></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" role="img" aria-label="Mastered"><title>Mastered</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/></svg><span><a class="xref" href="track.html">Every input a model sees is a vector; the dot product compares two of them</a></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a class="xref" href="track.html">Probability is bookkeeping for uncertainty</a><span class="faint"> May have faded (last reviewed 52 days ago). <a href="review.html">Refresh: 4 cards, about 2 min</a></span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a class="xref" href="track.html">Build autograd: reverse-mode differentiation in about 100 lines</a><span class="faint"> May have faded (last reviewed 38 days ago). <a href="review.html">Refresh: 5 cards, about 2 min</a></span></span></li></ol></div>
+    <div class="side"><span class="label">How the questions work</span>Answer before you read on. A wrong answer gets a follow-up question, then the first question again. Show me reveals the answer and changes no review schedule and no mastery level.</div>
+  </aside>
+  <article class="prose" aria-label="Lesson">
+    <section class="qa" id="q1" data-state="open" aria-label="Question 1, open">
+      <fieldset class="qa__turn"><legend class="qa__q"><span class="qa__mark">Q1 <svg class="rm" viewBox="0 0 24 16" role="img" aria-label="Open"><title>Open</title><circle class="open" cx="6" cy="8" r="4.5"/></svg></span>“The trophy did not fit in the suitcase because it was too big.” A recurrent network has carried the sentence in one vector of 512 numbers, overwritten a little at every word. <span class="qa__ask">When it reaches “it”, which word does that vector hold more precisely, “trophy” or “suitcase”?</span></legend>
+        <div class="opts opts--row"><label class="opt"><input type="radio" name="q1" value="a"><span class="opt__l">a</span><span>trophy</span></label><label class="opt"><input type="radio" name="q1" value="b" checked><span class="opt__l">b</span><span>suitcase</span></label><label class="opt"><input type="radio" name="q1" value="c"><span class="opt__l">c</span><span>Both equally: the vector holds the whole sentence</span></label></div></fieldset>
+      <div class="qa__commit qa__commit--sticky"><button class="btn btn--pen" type="button">Commit (b) suitcase<span class="k">↵</span></button><button class="btn btn--quiet" type="button">Show me</button></div>
+    </section>
+    <div class="fold" aria-label="Sealed until you commit Q1"><span class="fold__tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="1"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Sealed until you commit Q1</span>
+      <p class="manifest"><span><b>1</b> paragraph</span><span><b>Q2</b> and <b>Lab 1</b></span><span>about <b>3</b> min to the lab</span></p>
+    </div>
+  </article>
+</main>
+
+<footer class="foot"><div class="foot__in">
+  <span>Derive · an open-source school for AI</span>
+  <span>Code MIT · lessons CC BY-SA 4.0</span>
+  <p class="status" aria-label="Storage status"><span class="ok">Local</span><span>· saved 09:14</span><span>· sync off</span><span>· target retention 0.90</span></p>
+  <nav aria-label="Footer"><a href="settings.html#data">Export progress</a><a href="settings.html">Settings</a><a href="keys.html">Keys <kbd>?</kbd></a><a href="landing.html">About</a></nav>
+</div></footer>
+<div class="live" aria-live="polite" id="live"></div>
+
+</body>
+</html>

@@ -88,6 +88,18 @@ for Rowland.
 | I7 | Where the lab number scripts live | Moved to `labs/checks/` with the other 19. | One place for lab checks. |
 | I8 | One form for volatile lessons (C14) | In the design files, a line after Sources: ``- Volatile: `verified: 2026-12`, `volatile: true` (C14). <what dates, and what does not>.`` It becomes frontmatter when lessons are converted. | One form the validator and the converter can both read. |
 
+## From the final UI design
+
+| # | Contradiction found | Decision | Why |
+| --- | --- | --- | --- |
+| U1 | Track files give their own exam lengths and pass marks (math: 70 min, 75%) against `learning-system.md` §6.3 (24 items, about 40 min, 0.80) | The §6.3 rules hold for every boss exam: pass 0.80, every lesson ≥ 0.50, retake after 48 h, answers never touch FSRS. Item count is max(24, 2 × the track's lessons on the learner's path), so each lesson can be scored; the time limit is the sum of the items' estimates. Track files state the blueprint, not their own rules. The career mock loop is that track's capstone, not a boss exam. | One set of exam rules; a per-lesson floor needs at least two items per lesson. |
+| U2 | `labs.md` skips asking the question again after a follow-up | `learning-system.md` §2.3 holds: after a follow-up the original question is asked again, in labs too. `labs.md` §3 is corrected in the integration pass. | One Socratic state machine, which the formal model checks. |
+| U3 | "Every lesson in the track learned" would block spine learners on elite and elective lessons | Read as every lesson of the track on the learner's path (spine, or the chosen role's route, plus any elite or elective lesson they started). | Learners must not be blocked by lessons their path does not include. |
+| U4 | The judgement asks for a sync-conflict screen; merge is a set union | No conflict screen. The UI says what a merge added ("Merged 31 answers from your laptop"). | There are no conflicts to resolve by construction. |
+| U5 | Exam result: show the right answer (§6.3) or keep missed items as questions (judgement) | Question first, with "Try it again, then show the answer". | Retrieval before feedback; the answer is still one action away. |
+| U6 | Exam navigator grouped by objective or by lesson | By lesson, matching the per-lesson pass rule. | |
+| U7 | "Easy" is banned in the voice guide and is an FSRS grade | Grade names are labels; `02-voice.md` rule 10 now says so. | |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Derive</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.today__head { grid-row: 1; padding-top: var(--s7); }
+.today__head h1 { margin-top: var(--s2); }
+.today__head .lead { margin-top: var(--s3); }
+.today__side { grid-row: 1 / span 3; padding-top: calc(var(--s7) + 0.3rem); align-self: start; font-size: var(--fs-small); display: grid; gap: var(--s5); }
+.today__side .label { display: block; margin-bottom: var(--s1); }
+.today__side .toc li { font-size: var(--fs-caption); }
+.big { font-size: var(--fs-h2); line-height: 1.1; font-variant-numeric: lining-nums; }
+.big small { font-size: var(--fs-small); color: var(--ink-3); }
+.bar1 { height: 4px; background: var(--paper-sunk); margin-top: var(--s1); position: relative; box-shadow: inset 0 0 0 1px var(--rule); }
+.bar1 i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pen); }
+.plan { list-style: none; padding: 0; margin: var(--s6) 0 0; counter-reset: p; }
+.plan > li { counter-increment: p; position: relative; padding: var(--s4) 0 var(--s5); border-top: var(--hair) solid var(--rule); }
+.plan > li:first-child { border-top: var(--rule-heavy) solid var(--ink); }
+.plan > li::before { content: counter(p); position: absolute; right: calc(100% + var(--rail-gap) * 0.55); top: var(--s4); font-size: var(--fs-h2); line-height: 1.15; color: var(--ink-3); font-weight: 300; font-variant-numeric: lining-nums; }
+.plan h2 { font-size: var(--fs-h2); }
+.plan .meta-row { margin-top: var(--s1); }
+.plan .detail { margin-top: var(--s3); font-size: var(--fs-small); color: var(--ink-2); line-height: 1.55; }
+.plan .actions { margin-top: var(--s4); }
+.opening { margin-top: var(--s3); padding-left: var(--s3); border-left: var(--hair) solid var(--rule-strong); font-size: var(--fs-small); }
+.opening .label { display: block; }
+.fadelist { list-style: none; padding: 0; margin: 0; font-size: var(--fs-caption); }
+.fadelist li { display: grid; grid-template-columns: 1.3rem 1fr; gap: 0.3em; padding: 0.3em 0; border-bottom: var(--hair) solid var(--rule); line-height: 1.35; }
+.fadelist li .lg { margin-top: 0.15em; }
+.fadelist .road { color: var(--pen); }
+.weekbars { width: 100%; max-width: 300px; height: auto; }
+@media (max-width: 1023px) {
+  .today__head { padding-top: var(--s5); }
+  .today__side { grid-row: auto; padding-top: var(--s5); order: 3; }
+  .plan > li::before { position: static; display: block; font-size: var(--fs-h3); }
+}</style>
+<script>(function(){var k='derive-theme',t=localStorage.getItem(k);if(t)document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var d=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)').matches,cur=d.dataset.theme||(m?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem(k,n)})})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="lg-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--paper)"/><line x1="0" y1="0" x2="0" y2="3" stroke="var(--pen)" stroke-width="1.3"/></pattern>
+<pattern id="unstable" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wrong)" stroke-width="1.4"/></pattern>
+<pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="1.5"/></pattern>
+</defs></svg>
+
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="head"><div class="head__in">
+  <a class="wordmark" href="today.html" aria-label="Derive, today"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span class="wordmark__name">Derive</span></a>
+  
+  
+  <nav class="head__nav" aria-label="Main">
+    <a href="today.html" aria-current="page">Today</a>
+    <a href="map.html">Map</a>
+    <a class="hide-sm" href="progress.html">Progress</a>
+    <a class="due-chip" href="review.html" aria-label="14 reviews due"><b>14</b> due</a>
+    <a class="icon-btn hide-sm" href="search.html" aria-label="Search lessons (/)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a>
+    <a class="icon-btn" href="settings.html" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.0 10.3L21.4 10.7L21.4 13.3L19.0 13.7L18.7 14.8L18.2 15.7L19.6 17.7L17.7 19.6L15.7 18.2L14.8 18.7L13.7 19.0L13.3 21.4L10.7 21.4L10.3 19.0L9.2 18.7L8.3 18.2L6.3 19.6L4.4 17.7L5.8 15.7L5.3 14.8L5.0 13.7L2.6 13.3L2.6 10.7L5.0 10.3L5.3 9.2L5.8 8.3L4.4 6.3L6.3 4.4L8.3 5.8L9.2 5.3L10.3 5.0L10.7 2.6L13.3 2.6L13.7 5.0L14.8 5.3L15.7 5.8L17.7 4.4L19.6 6.3L18.2 8.3L18.7 9.2Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <button class="icon-btn hide-sm" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
+</div></header>
+<main class="book" id="main">
+  <header class="today__head">
+    <p class="kicker"><span class="label">Today · Thursday 17 December</span></p>
+    <h1>Fourteen reviews, then Attention</h1>
+    <p class="lead">About 57 minutes. When both are done, so are you for today.</p>
+    <p style="margin-top:var(--s3)">The reviews come first: six lessons you know are fading, and two of them sit on the road to Attention.</p>
+  </header>
+  <aside class="in-margin today__side" aria-label="Where you are">
+    <div><span class="label">Where you are</span><div class="big">49 <small>of 127 spine lessons mastered</small></div><div class="bar1" aria-hidden="true"><i style="width:38.6%"></i></div>
+      <p class="caption" style="margin-top:var(--s1)">Transformers: 2 of 9 learned. Phase 4 of 9.</p></div>
+    <div><span class="label">The next seven days</span><svg class="weekbars" viewBox="0 0 300 144" width="300" height="144" role="img" aria-labelledby="wk-t"><title id="wk-t">Cards due each day for seven days: Thu 14, Fri 11, Sat 13, Sun 7, Mon 12, Tue 10, Wed 12.</title><line class="ax" x1="0" x2="300" y1="120" y2="120"/><rect class="bar-pen" x="15" y="26" width="30" height="94"/><text class="t-ink" x="30" y="20" text-anchor="middle">14</text><text class="t-tick" x="30" y="137" text-anchor="middle">Today</text><rect class="bar-soft" x="55" y="46.14285714285714" width="30" height="73.85714285714286"/><text class="t-ink" x="70" y="40.14285714285714" text-anchor="middle">11</text><text class="t-tick" x="70" y="137" text-anchor="middle">Fri</text><rect class="bar-soft" x="95" y="32.71428571428571" width="30" height="87.28571428571429"/><text class="t-ink" x="110" y="26.714285714285708" text-anchor="middle">13</text><text class="t-tick" x="110" y="137" text-anchor="middle">Sat</text><rect class="bar-soft" x="135" y="73" width="30" height="47"/><text class="t-ink" x="150" y="67" text-anchor="middle">7</text><text class="t-tick" x="150" y="137" text-anchor="middle">Sun</text><rect class="bar-soft" x="175" y="39.42857142857143" width="30" height="80.57142857142857"/><text class="t-ink" x="190" y="33.42857142857143" text-anchor="middle">12</text><text class="t-tick" x="190" y="137" text-anchor="middle">Mon</text><rect class="bar-soft" x="215" y="52.85714285714286" width="30" height="67.14285714285714"/><text class="t-ink" x="230" y="46.85714285714286" text-anchor="middle">10</text><text class="t-tick" x="230" y="137" text-anchor="middle">Tue</text><rect class="bar-soft" x="255" y="39.42857142857143" width="30" height="80.57142857142857"/><text class="t-ink" x="270" y="33.42857142857143" text-anchor="middle">12</text><text class="t-tick" x="270" y="137" text-anchor="middle">Wed</text></svg>
+      <p class="caption">Cards per day. A new lesson adds about 5. Sunday is light: a good day for the build, attention.py (about 2 h).</p>
+      <details class="astable"><summary>Show as table</summary><table class="tbl"><thead><tr><th>Day</th><th class="r">Cards</th></tr></thead><tbody><tr><td>Today</td><td class="r">14</td></tr><tr><td>Fri</td><td class="r">11</td></tr><tr><td>Sat</td><td class="r">13</td></tr><tr><td>Sun</td><td class="r">7</td></tr><tr><td>Mon</td><td class="r">12</td></tr><tr><td>Tue</td><td class="r">10</td></tr><tr><td>Wed</td><td class="r">12</td></tr></tbody></table></details></div>
+    <div><span class="label">Fading</span><ol class="fadelist"><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref">Probability is bookkeeping for uncertainty</a> <span class="faint">· Math · last reviewed 52 days ago</span> <span class="road">· on the road to Attention</span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref">Build autograd: reverse-mode differentiation in about 100 lines</a> <span class="faint">· Neural nets · last reviewed 38 days ago</span> <span class="road">· on the road to Attention</span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref">Eigenvectors: the directions a matrix only stretches</a> <span class="faint">· Math · last reviewed 61 days ago</span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref"><code>einsum</code>: one notation for every contraction</a> <span class="faint">· Code · last reviewed 44 days ago</span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref">The only score that counts is on data you never touched</a> <span class="faint">· ML · last reviewed 33 days ago</span></span></li><li><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading role="img" aria-label="Mastered, fading"><title>Mastered, fading</title><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg><span><a href="track.html" class="xref">KL divergence: the extra bits you pay for the wrong model</a> <span class="faint">· Math · last reviewed 47 days ago</span></span></li></ol><p class="caption" style="margin-top:var(--s1)">Fading means predicted recall under 70%. The level you reached stays; a review brings recall back.</p></div>
+    <div><p class="legend" aria-label="Key to lesson states"><span><svg class="lg" viewBox="-1.5 -1.5 19 19" aria-hidden="true"><circle class="o" cx="8" cy="8" r="6.5"/><path class="f" d="M8 8 L8 1.5 A6.5 6.5 0 0 1 8 14.5 Z"/></svg>Learned</span><span><svg class="lg" viewBox="-1.5 -1.5 19 19" aria-hidden="true"><circle class="o" cx="8" cy="8" r="6.5"/><path class="f" d="M8 8 L8 1.5 A6.5 6.5 0 1 1 1.5 8 Z"/></svg>Retained</span><span><svg class="lg" viewBox="-1.5 -1.5 19 19" aria-hidden="true"><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/></svg>Mastered</span><span><svg class="lg" viewBox="-1.5 -1.5 19 19" data-fading aria-hidden="true"><circle class="o" cx="8" cy="8" r="6.5"/><circle class="f" cx="8" cy="8" r="6.5"/><circle class="fd" cx="8" cy="8" r="8.6"/></svg>Fading</span></p></div>
+  </aside>
+  <div class="today__main">
+    <ol class="plan">
+      <li>
+        <h2>Review</h2>
+        <div class="meta-row"><span><b class="num">14</b> cards</span><span>about 7 min</span><span>Attention’s two fading prerequisites first</span></div>
+        <p class="detail">Interleaved: 3 from Math, 1 from Code, 2 from ML, 5 from Neural nets and 3 from Transformers.</p>
+        <div class="actions"><a class="btn btn--pen btn--lg" href="review.html">Start review (14 cards, about 7 min)<span class="k">R</span></a></div>
+      </li>
+      <li>
+        <h2>Attention is a soft dictionary lookup</h2>
+        <div class="meta-row"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg> 25 min reading, 25 practice</span><span>6 questions</span><span>1 lab, at Q2</span></div>
+        <div class="opening"><span class="label">It opens with</span>“The trophy did not fit in the suitcase because it was too big.” An RNN has carried the sentence in one 512-number vector, overwritten a little at every step. When it reaches “it”, which word does that vector hold more precisely, “trophy” or “suitcase”?</div>
+        <p class="detail">The lesson saves at every answer: you can stop after the reading and practise tomorrow.</p>
+        <div class="actions"><a class="btn btn--lg" href="lesson-start.html">Start the lesson<span class="k">L</span></a><a class="btn btn--quiet" href="map.html">Choose another lesson</a></div>
+      </li>
+      <li>
+        <h2>That is the day</h2>
+        <p class="detail">Tomorrow: 11 reviews, including the first look back at Attention. You can work ahead, but each new lesson adds cards to next week, and new cards stop at 8 a day to keep review inside its budget.</p>
+      </li>
+    </ol>
+  </div>
+</main>
+
+<footer class="foot"><div class="foot__in">
+  <span>Derive · an open-source school for AI</span>
+  <span>Code MIT · lessons CC BY-SA 4.0</span>
+  <p class="status" aria-label="Storage status"><span class="ok">Local</span><span>· saved 09:14</span><span>· sync off</span><span>· target retention 0.90</span></p>
+  <nav aria-label="Footer"><a href="settings.html#data">Export progress</a><a href="settings.html">Settings</a><a href="keys.html">Keys <kbd>?</kbd></a><a href="landing.html">About</a></nav>
+</div></footer>
+<div class="live" aria-live="polite" id="live"></div>
+
+</body>
+</html>
