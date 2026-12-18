@@ -1,5 +1,5 @@
 # Getting hired and getting great (`career`)
-Phase: 9 · Lessons: 11 · Core hours: 39.7 · Spine hours: 34.6
+Phase: 9 · Lessons: 11 · Core hours: 40.0 · Spine hours: 34.8
 
 Hours in every track file count reading + practice + build for each lesson. Core hours cover every
 lesson in the track (spine, elite and elective); spine hours cover spine lessons only. Boss exams and
@@ -28,8 +28,9 @@ Competence that no one can see does not get hired, and the five job titles in th
 
 ### `career.roles` — Five titles, five hiring bars
 - Path: spine
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). The share of postings in each role, and the titles companies use, change year to year.
 - Promise: Map any job posting to the role it really is, say what that role's interview loop tests, and name the evidence that gets you through it.
-- Minutes: read 18 · practice 20
+- Minutes: read 18 · practice 23
 - Prerequisites: `start.map`
 - Objectives:
   - O1: Classify a posting as ML engineer, AI engineer, research engineer, research scientist or applied scientist from its responsibilities, not its title.
@@ -40,8 +41,11 @@ Competence that no one can see does not get hired, and the five job titles in th
 - Socratic sequence:
   1. Q: Posting A: "own the feature pipeline and online serving of our ranking models; join the on-call rotation." Posting B: "write and optimise distributed training code for our largest pretraining runs." Same title. Would one portfolio get you both interviews? → No; A is an ML engineer role, B a research engineer role with an infrastructure lean. Wrong: "yes, the title is the same" → Follow-up: name one project you would show A that B's hiring manager would not care about.
   2. Q: Posting C: "build retrieval and agent features on top of hosted models; own the eval suite; work with product on latency and cost." Which role, and which capstone is the strongest evidence for it? → AI engineer; the Phase 5 capstone (a shipped LLM feature with an eval suite and a measured baseline).
+     - Wrong: "ML engineer, it involves models" → Follow-up: does the posting mention training a model? What does it say you would own?
   3. Q: A lab's research-engineer interview asks you to implement causal multi-head attention with tests in 45 minutes. Which of your builds was practice for that? → The `tf.attention` build and the `career.coding` set.
+     - Wrong: "general algorithm practice" → Follow-up: the task is attention with tests. Which build had you write exactly that and check it against a reference?
   4. Q: You are a strong backend engineer who has finished the spine through Phase 5. Which role is closest, and what is still missing? → AI engineer; the gap is usually evaluation depth and LLM system design arithmetic. The lesson then lays out the role table.
+     - Wrong: "research engineer, the spine covered transformers" → Follow-up: what does a research-engineer loop test that backend work did not give you, and what evidence of it do you have yet?
 - Outline:
   - The table (titles vary by company; read the responsibilities):
 
@@ -57,10 +61,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   - What is uncertain: the share of roles in each row changes year to year; check current postings before choosing, and the gap analysis in the build does that.
 - Lab: Worked prediction. Predict first: for five anonymised real postings, write the role before reading the responsibilities section, using only the title and company type. Then read the responsibilities and count how many you changed.
 - Practice (hardest first):
-  1. [short design answer] Classify three provided postings and justify each with two quoted phrases. Rubric: correct role for each; quotes are responsibilities, not titles or perks; for any posting that straddles two roles, says which evidence to lead with.
-  2. [choice] "Design and run pretraining data ablations; implement new architectures in our training codebase; analyse scaling results." → **Research engineer.** Distractors: "Research scientist" — the posting asks to implement and run, not to set the agenda or publish. "AI engineer" — nothing is built on top of a model for users. "ML engineer" — no production serving or ownership of a product model.
-  3. [choice] What most often separates senior from junior on an engineering ladder? → **The size and ambiguity of the problems owned without direction.** Distractors: "Years of experience" — a proxy, not the criterion. "Number of frameworks known" — tools are not scope. "Publications" — relevant to research scientists only.
-  4. [free recall] For each of the five roles, name the single strongest piece of portfolio evidence. → As in the table's last column.
+  1. [short design answer] (O1) Classify three provided postings and justify each with two quoted phrases. Rubric: correct role for each; quotes are responsibilities, not titles or perks; for any posting that straddles two roles, says which evidence to lead with.
+  2. [short design answer] (O3) From your own skills inventory, choose a target role and write its gap list. Rubric: the role follows from evidence (what you have built and want to do next), not from a title; at most five gaps; each gap tied to a round of that role's loop or to the portfolio evidence it expects; each gap mapped to a lesson, build or capstone with a date.
+  3. [choice] (O1) "Design and run pretraining data ablations; implement new architectures in our training codebase; analyse scaling results." → **Research engineer.** Distractors: "Research scientist" — the posting asks to implement and run, not to set the agenda or publish. "AI engineer" — nothing is built on top of a model for users. "ML engineer" — no production serving or ownership of a product model.
+  4. [choice] (O4) What most often separates senior from junior on an engineering ladder? → **The size and ambiguity of the problems owned without direction.** Distractors: "Years of experience" — a proxy, not the criterion. "Number of frameworks known" — tools are not scope. "Publications" — relevant to research scientists only.
+  5. [free recall] (O2) For each of the five roles, name the single strongest piece of portfolio evidence. → As in the table's last column.
 - Review cards:
   - AI engineer is hired for → shipping LLM features that measurably work within cost and latency.
   - Research engineer is hired for → implementing and scaling ideas correctly and fast.
@@ -72,7 +77,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 ### `career.portfolio` — A portfolio that proves skill in two minutes
 - Path: spine
 - Promise: Choose the three capstones that match a target role and present each as a checkable claim with one number, one figure and one command to reproduce it.
-- Minutes: read 18 · practice 25
+- Minutes: read 18 · practice 28
 - Prerequisites: `career.roles`
 - Objectives:
   - O1: Select three capstones that map to a target role's interview loop, with the reason for each.
@@ -83,8 +88,11 @@ Competence that no one can see does not get hired, and the five job titles in th
 - Socratic sequence:
   1. Q: A reviewer opens your repository. What is on the first screen, and what must be there for them to keep reading? → The result: a number, the comparison it beats, and how to rerun it. Wrong: "a description of the architecture" → Follow-up: if the architecture is impressive and the result is missing, what does the reviewer know about whether it works?
   2. Q: Project 1: a polished chatbot demo calling a hosted model. Project 2: a from-scratch GPT whose loss matches a reference implementation within 1%, with tests and an MFU measurement. For a research-engineer role, which is stronger, and why? → Project 2; it proves implementation, testing and measurement, which the role is hired for.
+     - Wrong: "Project 1, it looks finished and anyone can use it" → Follow-up: what in Project 1 shows that you can implement, test or measure a model?
   3. Q: A README says "achieves great results on sentiment analysis". List what is missing. → The metric and its value, the dataset and split, the baseline, the variance, the command to reproduce.
+     - Wrong: "a link to a demo" → Follow-up: with a demo, can a reviewer tell whether "great" means 70% or 95%, and compared with what?
   4. Q: You have eight capstones, one per phase from 1 to 8. Which three lead for an AI-engineer application? → Phase 5 (LLM feature with evals), Phase 7 (serving with latency and cost numbers), and Phase 4 (from-scratch depth). The lesson then gives the page template and the role mapping.
+     - Wrong: "the three most recent, Phases 6 to 8" → Follow-up: which capstones show building, evaluating and serving LLM features, the work an AI engineer is hired for?
 - Outline:
   - Evidence a reviewer can check beats claims they must trust: from-scratch implementations with tests, measured results with baselines and variance, write-ups that state limits.
   - Role → capstones to lead with: ML engineer: Phase 2, Phase 7, Phase 5. AI engineer: Phase 5, Phase 7, Phase 4. Research engineer: Phase 4, Phase 7, Phase 8. Research scientist: Phase 8 plus an original extension, Phase 6, Phase 4. Applied scientist: Phase 2, Phase 8, Phase 5.
@@ -94,10 +102,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Write-ups with numbers (a blog post that measures something) travel further than code alone.
 - Lab: Worked prediction. Predict first: shown four anonymised README first screens for two seconds each, which would a reviewer open further? Then read the hiring-manager annotations on each.
 - Practice (hardest first):
-  1. [short design answer] Rewrite a provided weak README opening into the template. Rubric: claim with a number and its comparison in the first line; dataset, split and seeds stated; one command to reproduce with expected runtime; limitations section that names a specific condition.
-  2. [choice] Strongest evidence for a research-engineer application? → **A from-scratch GPT with tests matching a reference's loss within 1%, plus an MFU profile.** Distractors: "A fine-tuned chatbot demo" — shows API use, not implementation. "Three course certificates" — not checkable skill. "A Kaggle top-50% finish" — weak signal without a write-up of what you learned.
-  3. [ordering] Order a project page: limitations; one figure; one-line claim with number; command to reproduce; what is inside; next steps. → Claim → figure → command → what is inside → limitations → next steps.
-  4. [free recall] Three things a reviewer checks in the first two minutes. → A result with a comparison; a command that runs; tests or evaluation code.
+  1. [short design answer] (O2) Rewrite a provided weak README opening into the template. Rubric: claim with a number and its comparison in the first line; dataset, split and seeds stated; one command to reproduce with expected runtime; limitations section that names a specific condition.
+  2. [short design answer] (O4) Outline a five-minute talk on one project. Rubric: the claim with its number in the first 30 seconds; one figure; one decision you changed because of evidence, with the evidence named; one limitation; minutes per section adding up to 5.
+  3. [choice] (O1) Strongest evidence for a research-engineer application? → **A from-scratch GPT with tests matching a reference's loss within 1%, plus an MFU profile.** Distractors: "A fine-tuned chatbot demo" — shows API use, not implementation. "Three course certificates" — not checkable skill. "A Kaggle top-50% finish" — weak signal without a write-up of what you learned.
+  4. [ordering] (O2) Order a project page: limitations; one figure; one-line claim with number; command to reproduce; what is inside; next steps. → Claim → figure → command → what is inside → limitations → next steps.
+  5. [free recall] (O3) Three things a reviewer checks in the first two minutes. → A result with a comparison; a command that runs; tests or evaluation code.
 - Review cards:
   - First line of a project page → the claim with its number and comparison.
   - Capstones to lead with for an AI engineer → Phase 5, Phase 7, Phase 4.
@@ -120,7 +129,9 @@ Competence that no one can see does not get hired, and the five job titles in th
 - Socratic sequence:
   1. Q: 40 applications; 10% become screens; 50% of screens reach an onsite; 30% of onsites give an offer. Expected offers? → 0.6. Which rate is cheapest to raise? → Usually the screen rate, through referrals and better-targeted applications. Wrong: "the onsite rate, practise interviews more" → Follow-up: how many onsites does this funnel produce? How much can practice gain on 2 onsites?
   2. Q: Bullet: "Worked on a recommendation system using PyTorch." What does a reviewer need that is missing? → What you did, the result, the scale: e.g. "Rebuilt candidate retrieval with two-tower embeddings; recall@100 0.41 → 0.58 offline, +2.1% clicks in an A/B test over 3M users."
+     - Wrong: "list more of the tools used" → Follow-up: adding tool names tells the reviewer what you touched. What did you change, and by how much?
   3. Q: You message an engineer at a lab you admire. Which version gets a reply: a request for a referral, or two sentences about a reproduction of their team's paper with a link and one specific question? → The second; it is specific, shows work, and asks for something small.
+     - Wrong: "the referral request, it is direct" → Follow-up: what does the engineer know about you from that message, and what do they risk by referring you?
 - Outline:
   - Résumé: one page; each bullet = action + result with a number or a link; projects listed as claims, with links to the project pages.
   - Channels: referrals and direct contact convert better than cold applications at most companies; apply cold anyway, in volume, to targeted roles.
@@ -129,10 +140,10 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Public work (reproductions, write-ups, open-source PRs) creates inbound interest that applications do not.
 - Lab: Worked prediction. Predict first: for your current funnel numbers, which single-stage improvement raises expected offers most per hour of effort? Then compute each option by hand and compare.
 - Practice (hardest first):
-  1. [short design answer] Rewrite three provided weak bullets. Rubric: each has an action and a measured result or link; no adjectives about yourself; under two lines; the most important result first.
-  2. [numeric] 40 applications at 10% → screen, 50% → onsite, 30% → offer. Expected offers? With a 20% screen rate? → **0.6; 1.2.**
-  3. [short design answer] Write a cold message to an engineer whose paper you reproduced. Rubric: under 100 words; names the specific work; links your result; one concrete question or small ask; no request for a job in the first message.
-  4. [choice] Your screen rate is 3% after 60 applications. First change? → **Retarget: tighten the role match, rewrite the top third of the résumé around the role's evidence, and add referrals.** Distractors: "Apply to 200 more" — scales a broken stage. "Practise system design" — screens are not the bottleneck there. "Add more skills to the skills list" — keyword lists do not show results.
+  1. [short design answer] (O1) Rewrite three provided weak bullets. Rubric: each has an action and a measured result or link; no adjectives about yourself; under two lines; the most important result first.
+  2. [numeric] (O2) 40 applications at 10% → screen, 50% → onsite, 30% → offer. Expected offers? With a 20% screen rate? → **0.6; 1.2.**
+  3. [short design answer] (O3) Write a cold message to an engineer whose paper you reproduced. Rubric: under 100 words; names the specific work; links your result; one concrete question or small ask; no request for a job in the first message.
+  4. [choice] (O2, O4) Your screen rate is 3% after 60 applications. First change? → **Retarget: tighten the role match, rewrite the top third of the résumé around the role's evidence, and add referrals.** Distractors: "Apply to 200 more" — scales a broken stage. "Practise system design" — screens are not the bottleneck there. "Add more skills to the skills list" — keyword lists do not show results.
 - Review cards:
   - Résumé bullet form → action + measured result or link.
   - Expected offers → applications × stage rates.
@@ -144,7 +155,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 ### `career.interviews` — How AI interview loops are built and scored
 - Path: spine
 - Promise: Name the rounds of your target loop, explain how interviewers turn what you say into a score, and plan preparation by round weight and gap.
-- Minutes: read 15 · practice 20
+- Minutes: read 15 · practice 25
 - Prerequisites: `career.roles`
 - Objectives:
   - O1: List the rounds of the loop for each role and the competency each scores.
@@ -155,8 +166,11 @@ Competence that no one can see does not get hired, and the five job titles in th
 - Socratic sequence:
   1. Q: A five-round loop; each interviewer writes evidence and a score for one competency. You excel in system design and clearly miss in coding. What does the decision meeting see? → A strong score and a clear "no" on a required competency; at many companies the miss decides. Wrong: "the average looks fine" → Follow-up: if the role needs both, what is the committee's risk in hiring someone with no evidence of the one you missed?
   2. Q: While you talk, what is the interviewer writing? → Evidence for rubric items: what you did, said and missed, often verbatim.
+     - Wrong: "a score as you go" → Follow-up: scores are set later, in the debrief. What does the interviewer need from the session to defend a score there?
   3. Q: You think silently for three minutes. What can they write? → Nothing. So what changes? → Think aloud: state assumptions, options and why you choose one.
+     - Wrong: "that you are careful" → Follow-up: the notes can hold only what you say or write. What did they hear in those three minutes?
   4. Q: Six weeks to prepare. Mock scores out of 4: coding 2, ML depth 3, system design 2, behavioural 3, with equal round weights. How do you split the time? → Mostly coding and system design, in proportion to the gap; keep a smaller share for the others. The lesson then gives the loop map and planning method.
+     - Wrong: "a quarter each, the rounds weigh the same" → Follow-up: the rounds weigh the same but your gaps do not. Where does a week of practice move a score most?
 - Outline:
   - Loops by role (from `career.roles`); phone screen, then 4–6 rounds; take-homes for some AI-engineer roles; research talks for scientists.
   - Interviewers record evidence against rubrics; hiring committees or managers combine them; a required competency with no evidence usually blocks an offer.
@@ -165,9 +179,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Mocks with a peer using the rubrics in `career.ml-theory` through `career.behavioural` are the closest practice to the real loop.
 - Lab: Worked prediction. Predict first: for a recorded mock answer, which rubric items will the interviewer mark as met? Then read the interviewer's notes and compare.
 - Practice (hardest first):
-  1. [short design answer] Write a six-week preparation plan from given mock scores and round weights. Rubric: time allocated by weight × gap with the arithmetic shown; a weekly re-measurement; mocks with a peer in at least four of the six weeks; specific lesson builds or question sets per round.
-  2. [numeric] Rounds with weights (coding 0.3, ML depth 0.2, system design 0.3, behavioural 0.2) and gaps to a score of 4 (2, 1, 2, 1). 30 hours of preparation split in proportion to weight × gap. Hours for system design? → Weights × gaps: 0.6, 0.2, 0.6, 0.2; total 1.6; system design 0.6/1.6 × 30 = **11.25 hours.**
-  3. [choice] An interviewer's notes say "no evidence for problem decomposition". The candidate solved the problem. Most likely reason? → **The candidate coded silently, so the interviewer could not see the decomposition.** Distractors: "The interviewer was biased" — possible but not the most likely from these notes. "The solution was wrong" — it was right. "The problem was too small" — a small problem still shows its steps when they are said aloud.
+  1. [short design answer] (O3) Write a six-week preparation plan from given mock scores and round weights. Rubric: time allocated by weight × gap with the arithmetic shown; a weekly re-measurement; mocks with a peer in at least four of the six weeks; specific lesson builds or question sets per round.
+  2. [short design answer] (O4) You have run a mock coding round as the interviewer. Write the feedback you hand back. Rubric: one line per rubric competency with a score and the evidence observed (what the candidate said or did, with times), not impressions; any competency with no evidence named as such; the single change that would raise the lowest score.
+  3. [numeric] (O3) Rounds with weights (coding 0.3, ML depth 0.2, system design 0.3, behavioural 0.2) and gaps to a score of 4 (2, 1, 2, 1). 30 hours of preparation split in proportion to weight × gap. Hours for system design? → Weights × gaps: 0.6, 0.2, 0.6, 0.2; total 1.6; system design 0.6/1.6 × 30 = **11.25 hours.**
+  4. [choice] (O2) An interviewer's notes say "no evidence for problem decomposition". The candidate solved the problem. Most likely reason? → **The candidate coded silently, so the interviewer could not see the decomposition.** Distractors: "The interviewer was biased" — possible but not the most likely from these notes. "The solution was wrong" — it was right. "The problem was too small" — a small problem still shows its steps when they are said aloud.
+  5. [free recall] (O1) List the rounds of a research-engineer loop and what each scores. → A phone screen, then implementation coding, often a model component from scratch (correct, tested code under time); ML depth (mechanisms and derivations); systems (memory, parallelism and serving arithmetic); research discussion (judgement about experiments and papers); behavioural (ownership and collaboration).
 - Review cards:
   - What an interviewer writes → evidence for rubric items, often your own words.
   - What would happen if you solved a problem silently? → Little evidence for reasoning gets recorded.
@@ -195,9 +211,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   2. Q: Logits with standard deviation 11.3 go into a softmax over 1,000 keys. What does the output look like, and what happens to its gradient? → Most of the weight lands on one or two keys; the softmax Jacobian $\mathrm{diag}(p) - pp^\top$ is near zero, so gradients to the scores vanish.
      - Wrong: "it is still a valid distribution, so nothing changes" → Follow-up: if one probability is 0.99, what are the entries of $\mathrm{diag}(p) - pp^\top$?
   3. Q: Which scale factor brings the variance back to 1? And what if the interviewer asks about scaling by $1/d_k$ instead? → $1/\sqrt{128}$. With $1/d_k$ the variance is $1/128$, the logits are nearly equal and attention starts nearly uniform.
+     - Wrong: "$1/128$, to cancel the 128" → Follow-up: multiplying by c multiplies the variance by $c^2$. Which c gives $128c^2 = 1$?
   4. Q: Softmax followed by cross-entropy, logits $z$, one-hot target $y$. What is $\partial L / \partial z$? → $p - y$.
      - Wrong: "$-1/p_y$" → Follow-up: that is $\partial L/\partial p_y$; what does the chain rule through the softmax add, and what do you get for the logits of the wrong classes?
   5. Q: The interviewer says: "Training loss falls, validation loss rises from step 3,000. What's happening?" What do you ask before answering? → Dataset size and number of epochs, whether training and validation come from the same distribution, the learning-rate schedule, and whether it is a fine-tune on a small set. The lesson then gives the four-part answer structure and the question bank.
+     - Wrong: "overfitting; add dropout" → Follow-up: the same curves appear when the validation set comes from another distribution or when the learning rate jumps at step 3,000. Would dropout fix either?
 - Outline:
   - A strong answer has four parts: the claim, the mechanism, a derivation or a number, and the case where it fails. Interviewers score the reasoning, so say it aloud.
   - The recurring questions, each with a strong-answer rubric in the lesson: bias–variance and double descent; $1/\sqrt{d_k}$; the softmax–cross-entropy gradient; Adam, warmup and decoupled weight decay; pre-norm versus post-norm; reading loss curves; KV cache size; DPO versus PPO; why LoRA works; calibration; metrics under class imbalance.
@@ -206,12 +224,12 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Numbers beat adjectives: "standard deviation 11.3" scores, "too large" does not.
 - Lab: `attention-lab` in dimension mode (`scale`). Predict first: at $d = 256$ with 8 random unit-variance keys and no $1/\sqrt{d}$ scale, is the largest of the 8 weights typically near 1/8, near 0.35, or above 0.9? Then switch the scale off and on and read the score histogram (about 0.94 unscaled, 0.36 scaled).
 - Practice (hardest first):
-  1. [short design answer] Mock question: "Your fine-tune's training loss keeps falling and validation loss rises after step 3,000. Walk me through it." Rubric: asks at least two clarifying questions (data size, epochs, split construction); names memorisation from repeated data as the leading hypothesis with a check (gap against epoch count); names at least one alternative (validation set from a different distribution, leakage, schedule) with its check; proposes fixes in order (early stopping on validation loss, more or less-repeated data, lower learning rate or lower LoRA rank, regularisation); says which observation would separate the hypotheses.
-  2. [derivation-to-number] Attention with $d_k = 64$, components independent with mean 0 and variance 1. Standard deviation of $q \cdot k$ before and after scaling? → **8 before, 1 after.**
-  3. [derivation-to-number] Logits $z = [2, 1, 0]$, target class 0. Gradient of cross-entropy with respect to $z$, to 3 decimals? → $p = [7.389, 2.718, 1] / 11.107 = [0.665, 0.245, 0.090]$, so **$[-0.335, 0.245, 0.090]$** (±0.005 each).
-  4. [cloze] For softmax followed by cross-entropy with one-hot target $y$, the gradient with respect to the logits is ___. → **$p - y$**
-  5. [choice] Why do most large language models use pre-norm? → **The residual stream keeps an identity path from input to output, so gradients reach early layers without passing through a normalisation, and training is stable without a long warmup.** Distractors: "Pre-norm reaches better final quality in every setting" — not established; post-norm can match it with careful warmup. "Pre-norm uses fewer parameters" — the parameter count is the same. "Post-norm cannot be used with attention" — the original transformer used post-norm.
-  6. [short design answer] "DPO or PPO-based RLHF for a new chat model?" Rubric: states that DPO optimises a closed-form loss on fixed preference pairs with no reward model or sampling in the loop; states that PPO-based RLHF trains a reward model and samples from the current policy; compares memory (policy, reference, reward model and value model for PPO against policy and reference for DPO); names reward hacking as PPO's main failure and the offline, fixed-data nature as DPO's limit; makes the choice conditional on data, compute and whether a verifiable reward exists.
+  1. [short design answer] (O1, O4) Mock question: "Your fine-tune's training loss keeps falling and validation loss rises after step 3,000. Walk me through it." Rubric: asks at least two clarifying questions (data size, epochs, split construction); names memorisation from repeated data as the leading hypothesis with a check (gap against epoch count); names at least one alternative (validation set from a different distribution, leakage, schedule) with its check; proposes fixes in order (early stopping on validation loss, more or less-repeated data, lower learning rate or lower LoRA rank, regularisation); says which observation would separate the hypotheses.
+  2. [derivation-to-number] (O3) Attention with $d_k = 64$, components independent with mean 0 and variance 1. Standard deviation of $q \cdot k$ before and after scaling? → **8 before, 1 after.**
+  3. [derivation-to-number] (O2) Logits $z = [2, 1, 0]$, target class 0. Gradient of cross-entropy with respect to $z$, to 3 decimals? → $p = [7.389, 2.718, 1] / 11.107 = [0.665, 0.245, 0.090]$, so **$[-0.335, 0.245, 0.090]$** (±0.005 each).
+  4. [cloze] (O2) For softmax followed by cross-entropy with one-hot target $y$, the gradient with respect to the logits is ___. → **$p - y$**
+  5. [choice] (O1) Why do most large language models use pre-norm? → **The residual stream keeps an identity path from input to output, so gradients reach early layers without passing through a normalisation, and training is stable without a long warmup.** Distractors: "Pre-norm reaches better final quality in every setting" — not established; post-norm can match it with careful warmup. "Pre-norm uses fewer parameters" — the parameter count is the same. "Post-norm cannot be used with attention" — the original transformer used post-norm.
+  6. [short design answer] (O5) "DPO or PPO-based RLHF for a new chat model?" Rubric: states that DPO optimises a closed-form loss on fixed preference pairs with no reward model or sampling in the loop; states that PPO-based RLHF trains a reward model and samples from the current policy; compares memory (policy, reference, reward model and value model for PPO against policy and reference for DPO); names reward hacking as PPO's main failure and the offline, fixed-data nature as DPO's limit; makes the choice conditional on data, compute and whether a verifiable reward exists.
 - Review cards:
   - Variance of $q \cdot k$ for independent unit-variance components → $d_k$.
   - Gradient of softmax plus cross-entropy with respect to the logits → $p - y$.
@@ -223,6 +241,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 
 ### `career.coding` — ML coding rounds test whether you can write the maths correctly against a clock
 - Path: spine
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Round formats and each company's rules on AI coding assistants in interviews change often.
 - Promise: Implement stable softmax, causal multi-head attention, top-p sampling, beam search and a training loop from memory in interview time, with tests, and find the numerical bugs others leave in.
 - Minutes: read 15 · practice 40
 - Prerequisites: `career.interviews`, `code.numpy`, `code.pytorch`, `tf.attention`, `tf.sampling`
@@ -236,6 +255,7 @@ Competence that no one can see does not get hired, and the five job titles in th
   1. Q: `x = np.array([1000., 1000.])`. What does `np.exp(x) / np.exp(x).sum()` return in float64? → `[nan, nan]`: $e^{1000}$ overflows to `inf`, and `inf / inf` is `nan`.
      - Wrong: "`[0.5, 0.5]`" → Follow-up: the largest float64 is about $1.8 \times 10^{308}$; what is $e^{1000}$ in powers of 10?
   2. Q: $\mathrm{softmax}(x) = \mathrm{softmax}(x - c)$ for any constant $c$. Which $c$ guarantees that no exponent overflows? → $c = \max(x)$; the largest exponent becomes $e^0 = 1$.
+     - Wrong: "$c = \mathrm{mean}(x)$" → Follow-up: `x = [2000., 0.]` has mean 1000. What is $e^{2000-1000}$ in float64?
   3. Q: With $c = \max(x)$, `x = [0., -1000.]` gives `exp([0, -1000]) = [1, 0]` after underflow. Is the softmax wrong? And what does `np.log` of it return? → The softmax `[1, 0]` is correct to float precision, but the log gives `[0, -inf]`, which poisons a loss. So log-softmax is computed as $x - \mathrm{logsumexp}(x)$, giving `[0, -1000]`.
      - Wrong: "underflow is as bad as overflow" → Follow-up: what is the true value of $e^{-1000}/(1 + e^{-1000})$, and how far is 0 from it?
   4. Q: You have 30 minutes to implement causal multi-head attention. What do you write first, the attention function or a test? → A shape test and a tiny reference: a loop over positions with explicit masking that the vectorised version must match. The lesson then gives the five components and the working order.
@@ -246,9 +266,10 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Working order: restate the task, write the shapes, write a test, implement, run, state the complexity.
   - The recurring bugs: mask applied after the softmax; heads split along the wrong axis; top-p dropping the token that crosses the threshold; evaluation without `model.eval()` and `torch.no_grad()`; `zero_grad` in the wrong place.
   - Say the shape of every tensor as you create it; the interviewer can then follow, and you catch axis errors early.
+  - Rules on AI coding assistants differ by company and by round, and change often. Ask the recruiter what is allowed in each round, and practise the five implementations without one.
 - Lab: `sampling-lab` in top-p mode. Predict first: with sorted probabilities $[0.5, 0.3, 0.15, 0.05]$ and $p = 0.9$, which tokens survive, and what is the renormalised probability of the third? Then set $p = 0.9$ and read the kept set.
 - Practice (hardest first):
-  1. [find-the-bug] Pick the line.
+  1. [find-the-bug] (O3) Pick the line.
      ```python
      1  probs = softmax(logits / T)
      2  order = np.argsort(probs)[::-1]
@@ -259,7 +280,7 @@ Competence that no one can see does not get hired, and the five job titles in th
      7  return out / out.sum()
      ```
      → **Line 5.** `cum <= p` drops the token that crosses the threshold; when the top token's probability exceeds $p$ it keeps nothing and line 7 divides by zero. Fix: `keep = order[(cum - sorted_p) < p]`.
-  2. [find-the-bug] Pick the line.
+  2. [find-the-bug] (O3) Pick the line.
      ```python
      1  scores = q @ k.transpose(-2, -1) / math.sqrt(d_k)
      2  weights = torch.softmax(scores, dim=-1)
@@ -267,9 +288,9 @@ Competence that no one can see does not get hired, and the five job titles in th
      4  return weights @ v
      ```
      → **Line 3.** The mask is applied after the softmax, so future positions still took part in the normalisation and rows no longer sum to 1. Fix: `scores = scores.masked_fill(mask == 0, float("-inf"))` before line 2.
-  3. [predict-output] `x = np.array([0., -1000.])`. Output of `np.log(np.exp(x) / np.exp(x).sum())`, and of `x - logsumexp(x)`? → **`[0., -inf]` with a divide-by-zero warning; `[0., -1000.]`.**
-  4. [short design answer] Implement beam search of width $B$ for a model that returns next-token log-probabilities. Rubric: keeps $B$ hypotheses with summed log-probabilities; expands each over the vocabulary and keeps the top $B$ overall; moves finished hypotheses out at the end-of-sequence token; applies length normalisation or states the bias toward short outputs without it; states the cost per step ($B \cdot V$ scores, top-$B$ selection); tests with a toy model where greedy and beam search disagree, and checks that $B = 1$ equals greedy.
-  5. [numeric] Top-p with $p = 0.9$ on $[0.5, 0.3, 0.15, 0.05]$. Renormalised probability of the third token? → **0.158** (±0.001); the kept mass is 0.95.
+  3. [predict-output] (O3) `x = np.array([0., -1000.])`. Output of `np.log(np.exp(x) / np.exp(x).sum())`, and of `x - logsumexp(x)`? → **`[0., -inf]` with a divide-by-zero warning; `[0., -1000.]`.**
+  4. [short design answer] (O1, O2, O4) Implement beam search of width $B$ for a model that returns next-token log-probabilities. Rubric: keeps $B$ hypotheses with summed log-probabilities; expands each over the vocabulary and keeps the top $B$ overall; moves finished hypotheses out at the end-of-sequence token; applies length normalisation or states the bias toward short outputs without it; states the cost per step ($B \cdot V$ scores, top-$B$ selection); tests with a toy model where greedy and beam search disagree, and checks that $B = 1$ equals greedy.
+  5. [numeric] (O1) Top-p with $p = 0.9$ on $[0.5, 0.3, 0.15, 0.05]$. Renormalised probability of the third token? → **0.158** (±0.001); the kept mass is 0.95.
 - Review cards:
   - Stable softmax → subtract $\max(x)$ before exponentiating.
   - Where the causal mask goes → on the scores, as $-\infty$, before the softmax.
@@ -299,6 +320,7 @@ Competence that no one can see does not get hired, and the five job titles in th
   3. Q: Which label do you train on, clicks? → Clicks alone reward clickbait. Use a weighted combination of signals tied to the goal (long dwell, likes, shares, with hides and reports as negatives) and keep a separate online metric (for example sessions per user or 28-day retention) to check it.
      - Wrong: "clicks are what we want" → Follow-up: what feed maximises clicks this week, and what does it do to retention over a quarter?
   4. Q: Card fraud. Chargebacks, the labels, arrive 30–90 days after a transaction. You retrain every week on last week's transactions. What goes wrong? → Most of last week's fraud has no label yet, so it is trained as legitimate; the model learns that new fraud patterns are normal. Train on a window old enough for labels to mature, add early proxy labels from manual review, and keep a small holdout that is never blocked so blocked transactions still yield labels. The lesson then gives the template.
+     - Wrong: "nothing; weekly retraining keeps the model fresh" → Follow-up: a fraudulent transaction from last Tuesday has no chargeback yet. Which label does it carry in this week's training set?
 - Outline:
   - The template, with minutes for a 45-minute round: clarify the goal and constraints (5); define offline and online metrics (5); estimate scale (3); data and labels (7); architecture, usually a funnel (10); features and models (7); evaluation and rollout (5); monitoring and failure modes (3).
   - Numbers anchor every choice: requests per second, the latency budget per stage, candidate counts per stage, storage, and machines.
@@ -308,11 +330,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Offline gains must be confirmed online in an A/B test with guardrail metrics and a decision rule written before the test starts.
 - Lab: Worked prediction. Predict first: the request has a 100 ms p99 budget, and network plus feature fetch take 20 ms. How much remains for retrieval and the two ranking stages, and which stage gets the largest share? Then fill the budget table in the lesson's design worksheet and compare with the reference design (80 ms; the heavy ranker gets the largest share, because quality per candidate matters most where the final order is set).
 - Practice (hardest first):
-  1. [short design answer] Design fraud detection for card payments: 2,000 transactions per second, a decision within 100 ms, chargebacks 30–90 days later. Rubric: clarifies the cost of a false block against a missed fraud and the possible actions (approve, step-up check, review, block); picks a metric that reflects those costs (expected cost, or recall at the precision the review team can handle), not accuracy; trains on matured labels and uses review outcomes as early labels; computes features point-in-time to avoid leakage; combines rules, a model and a review queue; keeps an unblocked random holdout to measure and label what the model blocks; monitors drift and adaptation by fraudsters; rolls out in shadow mode, then by A/B test.
-  2. [numeric] 50 million daily users, 20 feed loads each per day. Average requests per second? → **11,574** (±2%).
-  3. [numeric] The heavy ranker costs 50 µs of CPU per candidate and scores 100 candidates per request. Peak is 35,000 requests per second, and cores should run at no more than 60% utilisation. Cores needed for this stage? → $35{,}000 \times 100 \times 50\,\mu s = 175$ busy cores; $175 / 0.6 \approx$ **292 cores** (±5%).
-  4. [choice] A new model gains 0.02 offline AUC. The A/B test, powered to detect the expected effect, shows no change in the online metric. Most likely explanation? → **AUC rewards better ordering across all candidates, but users see only the top 10; the gains sit where no one looks.** Distractors: "The A/B test was too short" — the test was powered for the effect. "The AUC was computed wrongly" — no evidence for it. "The model overfits" — overfitting would show in held-out offline AUC.
-  5. [ordering] Order the template: architecture; features and models; clarify the goal; monitoring; metrics; data and labels; scale estimate; evaluation and rollout. → **Clarify the goal → metrics → scale estimate → data and labels → architecture → features and models → evaluation and rollout → monitoring.**
+  1. [short design answer] (O1, O4, O5) Design fraud detection for card payments: 2,000 transactions per second, a decision within 100 ms, chargebacks 30–90 days later. Rubric: clarifies the cost of a false block against a missed fraud and the possible actions (approve, step-up check, review, block); picks a metric that reflects those costs (expected cost, or recall at the precision the review team can handle), not accuracy; trains on matured labels and uses review outcomes as early labels; computes features point-in-time to avoid leakage; combines rules, a model and a review queue; keeps an unblocked random holdout to measure and label what the model blocks; monitors drift and adaptation by fraudsters; rolls out in shadow mode, then by A/B test.
+  2. [numeric] (O2) 50 million daily users, 20 feed loads each per day. Average requests per second? → **11,574** (±2%).
+  3. [numeric] (O2, O3) The heavy ranker costs 50 µs of CPU per candidate and scores 100 candidates per request. Peak is 35,000 requests per second, and cores should run at no more than 60% utilisation. Cores needed for this stage? → $35{,}000 \times 100 \times 50\,\mu s = 175$ busy cores; $175 / 0.6 \approx$ **292 cores** (±5%).
+  4. [choice] (O4) A new model gains 0.02 offline AUC. The A/B test, powered to detect the expected effect, shows no change in the online metric. Most likely explanation? → **AUC rewards better ordering across all candidates, but users see only the top 10; the gains sit where no one looks.** Distractors: "The A/B test was too short" — the test was powered for the effect. "The AUC was computed wrongly" — no evidence for it. "The model overfits" — overfitting would show in held-out offline AUC.
+  5. [ordering] (O1) Order the template: architecture; features and models; clarify the goal; monitoring; metrics; data and labels; scale estimate; evaluation and rollout. → **Clarify the goal → metrics → scale estimate → data and labels → architecture → features and models → evaluation and rollout → monitoring.**
 - Review cards:
   - $10^9$ requests per day in requests per second → about 11,574.
   - A typical ranking funnel → $10^9 \to 1{,}000 \to 100 \to 10$, with a heavier model at each stage.
@@ -324,6 +346,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 
 ### `career.llm-system-design` — LLM system design adds tokens, memory and failures no unit test catches
 - Path: spine
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Hardware figures (80 GB, 989 TFLOP/s and 3.35 TB/s are H100-class reference values, C10) and hosted-model prices date quickly; the sizing method does not.
 - Promise: Design a RAG system, an agent and a self-served model deployment in interview time, sizing memory, GPUs, latency and cost from first principles and naming the failure modes with a control for each.
 - Minutes: read 22 · practice 40
 - Prerequisites: `career.ml-system-design`, `tf.kv-cache`, `eng.rag`, `eng.agents`, `eng.security`, `evals.llm-judge`, `sys.serving`
@@ -341,7 +364,9 @@ Competence that no one can see does not get hired, and the five job titles in th
   3. Q: Use groups of 4 GPUs with tensor parallelism: 17.5 GB of weights per GPU, 74 GB usable per GPU after activations and runtime. How many users at 4,000 tokens fit per group, and how many groups serve 1,000? → $(74 - 17.5) \times 4 = 226$ GB of KV per group, $226 \times 10^9 / 163{,}840 \approx 1.38$M tokens, about 344 users; 3 groups, 12 GPUs.
      - Wrong: "$655 / 80 \approx 9$ GPUs" → Follow-up: where do the weights go in that count, and how much of each GPU do they take?
   4. Q: Prefill for a 4,000-token prompt costs about $2 \times 70 \times 10^9 \times 4{,}000$ FLOPs. On one group at 989 TFLOP/s per GPU and 50% utilisation, how long? If 50 users send 4,000-token prompts at the same moment across 3 groups, how long does the last one wait for its first token? → $5.6 \times 10^{14} / (4 \times 989 \times 10^{12} \times 0.5) \approx 0.28$ s; about 17 prompts per group, so the last waits about 4.8 s. Prefix caching of shared system prompts, chunked prefill and a cap on concurrent prefills address it.
+     - Wrong: "0.28 s, every prompt takes 0.28 s" → Follow-up: a group runs prefills one after another at full speed. If 17 arrive together, when does the 17th finish?
   5. Q: A RAG assistant over 2 million documents cites a document that does not contain the claim it supports. Where can the system catch this before the user sees it? → After generation: check that each cited passage supports its claim (quoted-span match or an entailment check), drop or flag unsupported claims, and track citation precision in the evaluation suite. The lesson then gives the LLM design template.
+     - Wrong: "improve the retriever" → Follow-up: the retriever found a real document; the claim is not in it. Which stage wrote the claim, and what can check it before the user sees it?
 - Outline:
   - The LLM template adds five things to ML system design: model choice (hosted or self-served, and size), the context budget, token and cost arithmetic, an evaluation plan (a golden set, a judge calibrated against human labels, online signals), and a security plan (prompt injection, data exfiltration, tool permissions).
   - Sizing a self-served deployment takes four numbers: weight memory, KV bytes per token, concurrent tokens and usable memory per GPU. Then check prefill compute for time to first token and memory bandwidth for decode.
@@ -352,12 +377,12 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Cost per request: input tokens times input price plus output tokens times output price when hosted; GPU-hours divided by requests served when self-served. State both and where they cross.
 - Lab: Worked prediction. Predict first: with the model above (80 layers, 8 KV heads, head dimension 128), how many 4-GPU groups serve 1,000 users at 4,000 tokens with an fp8 KV cache, and how many with a bf16 KV cache? Then compute both with the four-number method and compare (3 and 6).
 - Practice (hardest first):
-  1. [short design answer] Design question answering with citations over 2 million internal documents for 500 employees, p95 latency under 5 s, with per-document access control. Rubric: clarifies document types, update rate and access rules; ingests with chunking and metadata that carries permissions; applies the permission filter at retrieval, not after generation; uses hybrid retrieval and a re-ranker; generates with citations and checks them; evaluates retrieval recall@k, faithfulness and citation precision with a judge calibrated against human labels; splits the latency budget across retrieval, re-ranking and generation; estimates cost per query; names prompt injection from document content and a control for it; monitors unanswered and low-confidence queries.
-  2. [derivation-to-number] KV bytes per token for 80 layers, 8 KV heads, head dimension 128, fp8 cache. → **163,840 bytes.**
-  3. [numeric] Same model, 1,000 users at 4,000 tokens each. Total KV cache in GB ($10^9$ bytes)? → **655 GB** (±1%).
-  4. [numeric] Prefill of 4,000 tokens on a 70B dense model, on 4 GPUs at 989 TFLOP/s each and 50% utilisation. Time in seconds? → **0.28 s** (±0.02).
-  5. [short design answer] Design a coding agent that edits a repository and opens pull requests. Rubric: lists its tools with permissions (read files, run tests in a sandbox, write to a branch; no push to the main branch, no access to secrets); sets step and cost budgets; requires human review before merge; evaluates on a fixed task suite with hidden tests and several trials per task, reporting the pass rate with an interval; logs full traces; names prompt injection through repository files and issue text, with a control outside the model.
-  6. [choice] Users report that the assistant answers confidently from a superseded policy. What do you check first? → **Whether retrieval returned the current document: index freshness and retrieval recall on that query.** Distractors: "Switch to a larger model" — the model answers from what retrieval gave it. "Lower the temperature" — does not change which document was retrieved. "Add 'use only current policies' to the prompt" — the model cannot tell which passage is current without metadata.
+  1. [short design answer] (O1) Design question answering with citations over 2 million internal documents for 500 employees, p95 latency under 5 s, with per-document access control. Rubric: clarifies document types, update rate and access rules; ingests with chunking and metadata that carries permissions; applies the permission filter at retrieval, not after generation; uses hybrid retrieval and a re-ranker; generates with citations and checks them; evaluates retrieval recall@k, faithfulness and citation precision with a judge calibrated against human labels; splits the latency budget across retrieval, re-ranking and generation; estimates cost per query; names prompt injection from document content and a control for it; monitors unanswered and low-confidence queries.
+  2. [derivation-to-number] (O2) KV bytes per token for 80 layers, 8 KV heads, head dimension 128, fp8 cache. → **163,840 bytes.**
+  3. [numeric] (O2) Same model, 1,000 users at 4,000 tokens each. Total KV cache in GB ($10^9$ bytes)? → **655 GB** (±1%).
+  4. [numeric] (O2) Prefill of 4,000 tokens on a 70B dense model, on 4 GPUs at 989 TFLOP/s each and 50% utilisation. Time in seconds? → **0.28 s** (±0.02).
+  5. [short design answer] (O3) Design a coding agent that edits a repository and opens pull requests. Rubric: lists its tools with permissions (read files, run tests in a sandbox, write to a branch; no push to the main branch, no access to secrets); sets step and cost budgets; requires human review before merge; evaluates on a fixed task suite with hidden tests and several trials per task, reporting the pass rate with an interval; logs full traces; names prompt injection through repository files and issue text, with a control outside the model.
+  6. [choice] (O1, O4) Users report that the assistant answers confidently from a superseded policy. What do you check first? → **Whether retrieval returned the current document: index freshness and retrieval recall on that query.** Distractors: "Switch to a larger model" — the model answers from what retrieval gave it. "Lower the temperature" — does not change which document was retrieved. "Add 'use only current policies' to the prompt" — the model cannot tell which passage is current without metadata.
 - Review cards:
   - KV bytes per token → $2 \times$ layers $\times$ KV heads $\times$ head dimension $\times$ bytes per value.
   - Prefill FLOPs → about $2 \times$ parameters $\times$ prompt tokens.
@@ -384,6 +409,7 @@ Competence that no one can see does not get hired, and the five job titles in th
   2. Q: "Tell me about a failure." You describe a project that slipped because another team missed its deadline. What competency does that give evidence for? → Almost none; there is no mistake of yours and nothing you changed. What would? → A decision you made, what it cost, what you changed, and evidence that the change worked.
      - Wrong: "it shows I can handle setbacks" → Follow-up: what did you do differently afterwards, and how would the interviewer know?
   3. Q: The loop asks about conflict, failure, ambiguity, impact, influence without authority, a technical decision, a deadline and feedback you received. You have 8 stories. Can one story serve two questions? → Yes, but map them so every competency has at least one story and no story is told twice in the same loop. The lesson then gives the form and the bank.
+     - Wrong: "no, each question needs its own story" → Follow-up: a story where you settled a disagreement about a technical decision under a deadline. How many of the eight questions does it answer?
 - Outline:
   - Situation and task take two sentences. The action is most of the answer and is in the first person. The result has a number and what you learned.
   - Keep 6–10 stories, each tagged with the competencies it shows and the numbers in it.
@@ -392,10 +418,10 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Your questions are scored too, and they are how you learn about the team: how success in the role is measured, what shipped last quarter and how it was evaluated, who makes decisions.
 - Lab: Worked prediction. Predict first: in a provided transcript of a three-minute answer, what share of the sentences describe the candidate's own actions? Then highlight those sentences and count (fewer than one in five in the provided weak answer).
 - Practice (hardest first):
-  1. [short design answer] Write a STAR answer to "Tell me about a technical decision you would make differently now." Rubric: first person throughout the action; the decision named; what you knew when you made it; its cost with a number; what you now do differently; under 300 words.
-  2. [short design answer] Fill the story bank table: 8 stories against the 8 competencies in step 3. Rubric: every competency covered; every story carries a number; no story is tagged with a competency it does not show.
-  3. [choice] Best answer to "Why are you leaving your current job?" → **One or two sentences on what you want next that this role offers, specific to this team.** Distractors: "A detailed account of problems with your manager" — raises doubt about you and gives no evidence for the role. "The pay" — may be true, but shows nothing the loop scores. "I'm not sure yet" — signals that you have no target.
-  4. [free recall] Four questions to ask an interviewer that reveal how the team works. → For example: how success in this role is measured at six months; what the team shipped last quarter and how it was evaluated; how roadmap or research decisions are made and by whom; what happened on the last project that did not work.
+  1. [short design answer] (O1, O3) Write a STAR answer to "Tell me about a technical decision you would make differently now." Rubric: first person throughout the action; the decision named; what you knew when you made it; its cost with a number; what you now do differently; under 300 words.
+  2. [short design answer] (O2) Fill the story bank table: 8 stories against the 8 competencies in step 3. Rubric: every competency covered; every story carries a number; no story is tagged with a competency it does not show.
+  3. [choice] (O1) Best answer to "Why are you leaving your current job?" → **One or two sentences on what you want next that this role offers, specific to this team.** Distractors: "A detailed account of problems with your manager" — raises doubt about you and gives no evidence for the role. "The pay" — may be true, but shows nothing the loop scores. "I'm not sure yet" — signals that you have no target.
+  4. [free recall] (O4) Four questions to ask an interviewer that reveal how the team works. → For example: how success in this role is measured at six months; what the team shipped last quarter and how it was evaluated; how roadmap or research decisions are made and by whom; what happened on the last project that did not work.
 - Review cards:
   - Longest part of a STAR answer → the action, in the first person.
   - What would happen if your failure story blamed another team? → No evidence of ownership or learning gets recorded.
@@ -407,7 +433,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 ### `career.offers` — An offer is a cash flow with risk attached; compare it as one
 - Path: elective
 - Promise: Put two offers on the same footing, with vesting, cliffs and private-company equity discounted under assumptions you state, and negotiate with facts.
-- Minutes: read 15 · practice 15
+- Minutes: read 15 · practice 17
 - Prerequisites: `career.search`
 - Objectives:
   - O1: Compute an offer's yearly value from base salary, expected bonus and equity vesting with a cliff.
@@ -421,6 +447,7 @@ Competence that no one can see does not get hired, and the five job titles in th
   2. Q: B is private. Assume a 50% chance the equity is ever worth the latest valuation and a 50% chance it is worth nothing. Expected yearly value of B? And at 25%? → $170 + 100 \times 0.5 = 220$k, above A; at 25%, $195$k, below A. The ranking turns on an assumption, so state it.
      - Wrong: "use the face value; that is what the company says it is worth" → Follow-up: what is a share worth if there is never a sale, listing or buyback?
   3. Q: B's 400k is in options with a strike price equal to today's value per share. If the company's value never rises, what are the options worth? → About zero: an option's value is the gap between the share price and the strike. So ask whether "400k" means shares times today's price or the gap above the strike. The lesson then gives the method.
+     - Wrong: "400k, the number on the offer" → Follow-up: an option lets you buy a share at the strike price. If the share price equals the strike, what do you gain by buying?
 - Outline:
   - Annualise: base, expected bonus, and equity vesting in the first year and in later years; the first year differs when there is a cliff or a signing bonus.
   - Public-company stock units are close to cash at today's price, with volatility. Private-company equity needs a stated probability of liquidity and a discount.
@@ -429,10 +456,11 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Terms beyond pay change what the job is worth to you: the team, compute access for research roles, publication policy, location.
 - Lab: Worked prediction. Predict first: at what probability of liquidity do offers A and B from the hook have equal expected yearly value? Then solve $200 = 170 + 100p$ and compare ($p = 0.3$).
 - Practice (hardest first):
-  1. [derivation-to-number] Offer A: 200k base. Offer B: 170k base and 400k of equity vesting evenly over 4 years, worth face value with probability $p$ and nothing otherwise. Break-even $p$? → **0.30.**
-  2. [numeric] Four-year vesting, one-year cliff, monthly after the cliff. Fraction vested at month 18? → **0.375** ($18/48$).
-  3. [short design answer] Write a request to raise an offer, using a competing offer. Rubric: states continued interest; gives the competing figure as a fact; names the component to change and the amount; no ultimatum you do not mean; under 150 words.
-  4. [choice] The largest risk in comparing a private-company equity grant at face value? → **It assumes a sale or listing at the latest valuation, which may never happen.** Distractors: "Tax always takes half" — depends on jurisdiction and is not the main risk. "Vesting is too slow" — the schedule is known in advance. "It can never be sold before a listing" — tender offers and acquisitions also create liquidity.
+  1. [derivation-to-number] (O2) Offer A: 200k base. Offer B: 170k base and 400k of equity vesting evenly over 4 years, worth face value with probability $p$ and nothing otherwise. Break-even $p$? → **0.30.**
+  2. [numeric] (O1) Four-year vesting, one-year cliff, monthly after the cliff. Fraction vested at month 18? → **0.375** ($18/48$).
+  3. [short design answer] (O4) Write a request to raise an offer, using a competing offer. Rubric: states continued interest; gives the competing figure as a fact; names the component to change and the amount; no ultimatum you do not mean; under 150 words.
+  4. [choice] (O2) The largest risk in comparing a private-company equity grant at face value? → **It assumes a sale or listing at the latest valuation, which may never happen.** Distractors: "Tax always takes half" — depends on jurisdiction and is not the main risk. "Vesting is too slow" — the schedule is known in advance. "It can never be sold before a listing" — tender offers and acquisitions also create liquidity.
+  5. [choice] (O3) Where does a stock option's value come from, compared with a restricted stock unit's? → **An option is worth only the share price above its strike, and you pay the strike to exercise; an RSU is worth the full share price when it vests.** Distractors: "Both are worth the full share price" — the option holder pays the strike. "Options never expire" — they lapse after a fixed term, often within months of leaving. "RSUs must be bought" — they are granted, and taxed as income at vesting in most countries.
 - Review cards:
   - What vests before a one-year cliff → nothing; at the cliff, the first year's share vests at once.
   - Break-even probability between a higher base and private equity → solve $\text{base}_A = \text{base}_B + \text{yearly equity} \times p$.
@@ -444,7 +472,7 @@ Competence that no one can see does not get hired, and the five job titles in th
 ### `career.operating` — The strongest people run short loops, read with a system, write decisions down and score their predictions
 - Path: elite
 - Promise: Measure and shorten your iteration loop, run a reading system, write a one-page decision document, and keep a scored record of your predictions.
-- Minutes: read 18 · practice 20
+- Minutes: read 18 · practice 22
 - Prerequisites: `career.roles`, `research.experiments`
 - Objectives:
   - O1: Measure time to first signal and shorten it with a proxy you have checked against full runs.
@@ -458,7 +486,9 @@ Competence that no one can see does not get hired, and the five job titles in th
   2. Q: 40 new papers a week appear in your area, and you can read 3 in depth. How do you choose? → Triage by abstract, main figure and claims; read in depth the ones that would change what you do; reproduce one a month.
      - Wrong: "read the most-cited" → Follow-up: how many citations does a paper released this week have?
   3. Q: You predicted "this change helps" with probabilities 0.9, 0.6 and 0.2. It helped the first time and not the other two. Brier score? What does always saying 0.5 score? → $((0.9-1)^2 + 0.6^2 + 0.2^2)/3 = 0.41/3 \approx 0.137$; always 0.5 scores 0.25. Lower is better.
+     - Wrong: "0.57, the mean of 0.9, 0.6 and 0.2" → Follow-up: the Brier score averages the squared gap between each forecast and what happened, 1 or 0. What is the gap for the first prediction?
   4. Q: Your team must choose between two approaches. Option one: a 30-minute meeting. Option two: a one-page document with the decision, options, evidence and recommendation, circulated before a 15-minute meeting. Which leaves a decision someone can review in six months? → The document. The lesson then sets out the four practices.
+     - Wrong: "the meeting, it is faster" → Follow-up: in six months someone asks why you chose. What do they read?
 - Outline:
   - Iteration speed: measure time to first signal; shorten it with smaller proxies checked against full runs, cached data and automated evaluation.
   - Taste is a trained prediction of which problems and results matter. Train it by writing predictions before results and scoring them.
@@ -468,11 +498,12 @@ Competence that no one can see does not get hired, and the five job titles in th
   - Choose problems that matter if they work and where you can make progress. Hamming asked: what are the important problems in your field, and why aren't you working on them?
 - Lab: Worked prediction. Predict first: your own Brier score on 10 forecasts about experiments you will run this week. Record the forecasts, run the experiments, then compute the score and compare it with 0.25.
 - Practice (hardest first):
-  1. [short design answer] Write a one-page decision document choosing between two evaluation approaches for a RAG system, from the data provided. Rubric: decision in the first sentence; each option with its evidence and cost; what result would change the decision; under 400 words.
-  2. [numeric] Brier score for predictions $[0.9, 0.6, 0.2]$ with outcomes $[1, 0, 0]$? → **0.137** (±0.001).
-  3. [numeric] Brier score of always predicting 0.5, whatever the outcomes? → **0.25.**
-  4. [choice] Your 10-minute proxy disagrees with the full run on 4 of 10 past comparisons. What next? → **Stop deciding on this proxy and find one that agrees on past comparisons (larger model, more tokens, a different metric) before running more.** Distractors: "Run more proxy experiments" — more of a signal already shown to mislead. "Use only full runs from now on" — gives up the speed without trying a better proxy. "Average the proxy and full results" — mixes a biased signal into the decision.
-  5. [free recall] The four practices of this lesson. → **Short checked iteration loops; a reading system; written decisions; scored predictions.**
+  1. [short design answer] (O3) Write a one-page decision document choosing between two evaluation approaches for a RAG system, from the data provided. Rubric: decision in the first sentence; each option with its evidence and cost; what result would change the decision; under 400 words.
+  2. [numeric] (O4) Brier score for predictions $[0.9, 0.6, 0.2]$ with outcomes $[1, 0, 0]$? → **0.137** (±0.001).
+  3. [numeric] (O2) 40 new papers a week appear in your area. You triage each in 3 minutes, read 3 in depth at 2 hours each, and reproduce one paper a month at 16 hours. Hours per week? → 2 + 6 + 16 × 12 / 52 = **11.7 h** (tolerance ±0.2).
+  4. [numeric] (O4) Brier score of always predicting 0.5, whatever the outcomes? → **0.25.**
+  5. [choice] (O1) Your 10-minute proxy disagrees with the full run on 4 of 10 past comparisons. What next? → **Stop deciding on this proxy and find one that agrees on past comparisons (larger model, more tokens, a different metric) before running more.** Distractors: "Run more proxy experiments" — more of a signal already shown to mislead. "Use only full runs from now on" — gives up the speed without trying a better proxy. "Average the proxy and full results" — mixes a biased signal into the decision.
+  6. [free recall] (O1–O4) The four practices of this lesson. → **Short checked iteration loops; a reading system; written decisions; scored predictions.**
 - Review cards:
   - Brier score → mean squared difference between predicted probability and outcome; lower is better; always 0.5 scores 0.25.
   - What would happen if you shortened your loop with a proxy you had not checked? → Fast decisions on a signal that may point the wrong way.
@@ -511,3 +542,5 @@ Competence that no one can see does not get hired, and the five job titles in th
 | Technical rounds (theory and coding) | Below 2 on either round | 2 on both | 3 on both | 4 on one and at least 3 on the other |
 | System design | No numbers, or numbers wrong by an order of magnitude | Numbers present with errors that change the design | Numbers right; design follows from them; failure modes named | Also names the controls and the evaluation that would show the design works |
 | Communication (behavioural and writing) | Stories without first-person actions or results | Stories have actions but few numbers | Every story has a first-person action and a measured result; documents lead with the claim | Peers' evidence notes quote specific results from every round |
+
+**Time.** About 12 hours of learner working time on top of the career builds it reuses, counted apart from the lesson hours.

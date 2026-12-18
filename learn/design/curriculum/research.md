@@ -1,5 +1,5 @@
 # Research skills (`research`)
-Phase: 8 · Lessons: 8 · Core hours: 19.0 · Spine hours: 13.4
+Phase: 8 · Lessons: 8 · Core hours: 19.2 · Spine hours: 13.6
 
 Hours in every track file count reading + practice + build for each lesson. Core hours cover every
 lesson in the track (spine, elite and elective); spine hours cover spine lessons only. Boss exams and
@@ -28,7 +28,7 @@ Research engineers and scientists are paid to find out what is true about models
 ### `research.reading` — Read a paper in 30 minutes and know exactly what it claims
 - Path: spine
 - Promise: Extract a paper's claims, the evidence behind each, and what would falsify the main one, in 30 minutes, and decide whether it deserves a deeper read.
-- Minutes: read 18 · practice 30
+- Minutes: read 18 · practice 36
 - Prerequisites: `evals.statistics`, `dl.training-diagnostics`
 - Objectives:
   - O1: Apply a three-pass read and produce a claims ledger: claim, evidence location, evidence type, strength, falsifier.
@@ -39,10 +39,10 @@ Research engineers and scientists are paid to find out what is true about models
 - Hook: arXiv's machine-learning categories receive hundreds of new papers a day. You will read a small fraction of them carefully; the skill is picking that fraction and getting the claim out of each in half an hour.
 - Socratic sequence:
   1. Q: An abstract says "+2.1 points over the state of the art on benchmark X". Before reading further, which three numbers do you go looking for? → The seed-to-seed spread (or confidence interval); the baselines' tuning and compute budget; the benchmark's size or noise level. Wrong: "the model's parameter count" → Follow-up: if the run-to-run spread on X is 3 points, what does a 2.1-point gain from one run tell you?
-  2. Q: You have 30 minutes. What do you read in the first five? → Title, abstract, every figure and table with its caption, and the conclusion. Why the figures before the method? → They show the claim and its evidence; the method matters only if the evidence holds.
-  3. Q: The main table's baseline numbers are copied from a paper published two years earlier. What question goes in your ledger? → Were the baselines rerun with the same data, compute and tuning budget as the new method?
-  4. Q: Write the main claim as one sentence that could turn out false. What experiment would falsify it? → For example: "Method M improves X by ≥ 1 point at equal compute"; falsified by a compute-matched, equally tuned baseline across seeds that closes the gap.
-  5. Q: Thirty minutes are up. Deep read, skim or drop: on what basis? → Relevance to your work, strength of evidence, novelty of the method. The lesson then lays out the three passes and the ledger format.
+  2. Q: You have 30 minutes. What do you read in the first five? → Title, abstract, every figure and table with its caption, and the conclusion. Why the figures before the method? → They show the claim and its evidence; the method matters only if the evidence holds. Wrong: "the method section first, to understand what they did" → Follow-up: if the main table shows a gain inside the noise, how much of the method do you need to read?
+  3. Q: The main table's baseline numbers are copied from a paper published two years earlier. What question goes in your ledger? → Were the baselines rerun with the same data, compute and tuning budget as the new method? Wrong: "none; published numbers are the fairest comparison" → Follow-up: two years of better data, tuning tricks and compute separate the two runs. Which of those did the new method get and the baseline not?
+  4. Q: Write the main claim as one sentence that could turn out false. What experiment would falsify it? → For example: "Method M improves X by ≥ 1 point at equal compute"; falsified by a compute-matched, equally tuned baseline across seeds that closes the gap. Wrong: "M is a better method" → Follow-up: what single result would show that sentence false? If none would, it is not yet a claim.
+  5. Q: Thirty minutes are up. Deep read, skim or drop: on what basis? → Relevance to your work, strength of evidence, novelty of the method. Wrong: "deep-read anything from a well-known lab" → Follow-up: does the lab's name change the ledger entries you wrote about baselines and spread? The lesson then lays out the three passes and the ledger format.
 - Outline:
   - Pass 1 (5 minutes): title, abstract, figures and tables, conclusion. Output: the claimed result and where its evidence is.
   - Pass 2 (15 minutes): method and main experiments. Output: pseudocode, the baselines, the evaluation protocol.
@@ -53,10 +53,12 @@ Research engineers and scientists are paid to find out what is true about models
   - Keep a reading log; a year of ledgers is a map of your field.
 - Lab: Worked prediction. Predict first: given only the abstract and main table of the LoRA paper, write which row is the key comparison and one thing the table does not tell you. Then compare with the instructor's ledger.
 - Practice (hardest first):
-  1. [short design answer] Produce a claims ledger for a provided paper's abstract and main table. Rubric: at least three claims; each with evidence location, type and strength; at least one falsifier that names a concrete experiment; at least one missing control identified.
-  2. [choice] A table shows the new method +1.2 points over a baseline; the baseline numbers are copied from a three-year-old paper; the new method used 4× the training compute. Biggest concern? → **Compute and tuning are not matched, so the gain may come from the extra compute.** Distractors: "1.2 points is too small to matter" — size is not the flaw. "Old benchmarks are saturated" — not shown here. "The method is too complex" — irrelevant to whether the claim holds.
-  3. [ordering] Order these reading actions: read the appendix and code; read the abstract and figures; write pseudocode of the method; decide whether to continue; re-derive the key equation. → Abstract and figures → decide whether to continue → pseudocode → re-derive → appendix and code.
-  4. [free recall] Three things to check before believing a headline number. → Variance across seeds; baseline tuning and compute parity; evaluation-set leakage or contamination.
+  1. [short design answer] (O1) Produce a claims ledger for a provided paper's abstract and main table. Rubric: at least three claims; each with evidence location, type and strength; at least one falsifier that names a concrete experiment; at least one missing control identified.
+  2. [short design answer] (O4) From a provided method section, write the training loop as pseudocode from the text alone and list what the text leaves unspecified. Rubric: the pseudocode runs top to bottom without guessing; every gap named (for example learning-rate schedule, warm-up, batch construction, data filtering, number of seeds); each gap marked as found in the appendix, found in the code, or found nowhere.
+  3. [short design answer] (O5) Write your deep-read, skim or drop criteria, then apply them to three provided abstracts. Rubric: criteria written before reading (relevance to the current project, strength of the claim, code or data released, independent replication); each abstract classified with the criterion that decided it; at most one deep read.
+  4. [choice] (O2, O3) A table shows the new method +1.2 points over a baseline; the baseline numbers are copied from a three-year-old paper; the new method used 4× the training compute. Biggest concern? → **Compute and tuning are not matched, so the gain may come from the extra compute.** Distractors: "1.2 points is too small to matter" — size is not the flaw. "Old benchmarks are saturated" — not shown here. "The method is too complex" — irrelevant to whether the claim holds.
+  5. [ordering] (O1) Order these reading actions: read the appendix and code; read the abstract and figures; write pseudocode of the method; decide whether to continue; re-derive the key equation. → Abstract and figures → decide whether to continue → pseudocode → re-derive → appendix and code.
+  6. [free recall] (O3) Three things to check before believing a headline number. → Variance across seeds; baseline tuning and compute parity; evaluation-set leakage or contamination.
 - Review cards:
   - Three passes and their outputs → claim and evidence location; pseudocode and protocol; re-derivation and code check.
   - Claims ledger columns → claim, evidence location, type, strength, falsifier.
@@ -78,9 +80,9 @@ Research engineers and scientists are paid to find out what is true about models
 - Hook: Melis et al. tuned a plain LSTM with the same hyperparameter-search budget as newer architectures, and it beat them on standard language-modelling benchmarks. Several published improvements had been improvements in tuning budget.
 - Socratic sequence:
   1. Q: Five seeds of a method score normally around μ with standard deviation 0.5. You report the best one. Expected inflation over μ? → About 0.58 (the expected maximum of five standard normals is about 1.16). Wrong: "none, it is a real run" → Follow-up: if you reran with five new seeds and again took the best, would the best usually be above or below μ?
-  2. Q: You run 20 ablations, none with a true effect, each tested at p < 0.05. Expected false positives? Probability of at least one? → 1; 1 − 0.95²⁰ ≈ 64%.
-  3. Q: The new method got 100 hyperparameter trials; the baseline got 5, from its original paper. What could the gap be measuring? → Search budget, not the method.
-  4. Q: A model scores 92% on a benchmark released two years before its training-data cut-off. What do you check before trusting the number? → Contamination: n-gram overlap with training data, canary strings, and performance on a freshly written equivalent set. The lesson then catalogues the confounds and how to size them.
+  2. Q: You run 20 ablations, none with a true effect, each tested at p < 0.05. Expected false positives? Probability of at least one? → 1; 1 − 0.95²⁰ ≈ 64%. Wrong: "none expected; each test is only 5% likely to be wrong" → Follow-up: 5% of 20 tests is how many? And what is the chance all 20 come back clean?
+  3. Q: The new method got 100 hyperparameter trials; the baseline got 5, from its original paper. What could the gap be measuring? → Search budget, not the method. Wrong: "the method's advantage, since both were tuned" → Follow-up: give two identical methods 100 and 5 trials. Which scores higher?
+  4. Q: A model scores 92% on a benchmark released two years before its training-data cut-off. What do you check before trusting the number? → Contamination: n-gram overlap with training data, canary strings, and performance on a freshly written equivalent set. Wrong: "nothing, 92% is a strong score" → Follow-up: the test set was public for two years before the training data were collected. Where might its questions have ended up? The lesson then catalogues the confounds and how to size them.
 - Outline:
   - Under-tuned baselines and unequal search budgets (Melis et al.; Lipton and Steinhardt).
   - Seed variance and best-of-k reporting (Henderson et al. for RL; Dodge et al. on reporting expected validation performance as a function of budget).
@@ -91,10 +93,10 @@ Research engineers and scientists are paid to find out what is true about models
   - Rank concerns by how much each could move the conclusion, then ask for the specific experiment that would settle each.
 - Lab: `eval-significance` in seed mode. Predict first: across 1,000 simulated "papers" that each report the best of 5 seeds for a method with zero true effect, what fraction will show a gain of at least 0.5 points over a single-seed baseline (σ = 0.5)? Then run the simulation.
 - Practice (hardest first):
-  1. [short design answer] Write a five-point critique of a provided abstract and results table, ranked by how much each point could change the conclusion. Rubric: identifies compute or tuning mismatch if present; asks for variance; checks evaluation hygiene; ranks by impact with a sentence of reasoning each; proposes the experiment that would settle the top concern.
-  2. [derivation-to-number] Seeds score N(μ, 0.5²). Expected inflation from reporting the best of 5? (E[max of 5 standard normals] ≈ 1.163.) → **0.58 points** (tolerance ±0.01).
-  3. [numeric] 20 independent tests at α = 0.05, no true effects. P(at least one "significant")? Bonferroni per-test threshold? → **0.64; 0.0025.**
-  4. [choice] A model's benchmark score drops from 92% to 71% on a freshly written set of equivalent difficulty. Most likely explanation? → **Contamination of the original benchmark in training data.** Distractors: "The new set is harder" — it was built to be equivalent; check that, but contamination fits the size of the drop. "Random variation" — 21 points on a full benchmark is not seed noise. "Prompt format change" — possible; test by holding the format fixed.
+  1. [short design answer] (O1, O4) Write a five-point critique of a provided abstract and results table, ranked by how much each point could change the conclusion. Rubric: identifies compute or tuning mismatch if present; asks for variance; checks evaluation hygiene; ranks by impact with a sentence of reasoning each; proposes the experiment that would settle the top concern.
+  2. [derivation-to-number] (O2) Seeds score N(μ, 0.5²). Expected inflation from reporting the best of 5? (E[max of 5 standard normals] ≈ 1.163.) → **0.58 points** (tolerance ±0.01).
+  3. [numeric] (O3) 20 independent tests at α = 0.05, no true effects. P(at least one "significant")? Bonferroni per-test threshold? → **0.64; 0.0025.**
+  4. [choice] (O1) A model's benchmark score drops from 92% to 71% on a freshly written set of equivalent difficulty. Most likely explanation? → **Contamination of the original benchmark in training data.** Distractors: "The new set is harder" — it was built to be equivalent; check that, but contamination fits the size of the drop. "Random variation" — 21 points on a full benchmark is not seed noise. "Prompt format change" — possible; test by holding the format fixed.
 - Review cards:
   - Family-wise error for k tests → $1-(1-\alpha)^k$.
   - What would happen to reported gains if every paper took the best of 5 seeds? → They would be inflated by about 1.16 σ on average.
@@ -116,11 +118,11 @@ Research engineers and scientists are paid to find out what is true about models
   - O5: Choose baselines that are strong, compute-matched and tuned with equal budget, and plan a sweep.
 - Hook: Method A beats B by 0.5 points over 3 seeds each, and the seed-to-seed standard deviation is 0.8. The standard error of that difference is 0.65; the result is indistinguishable from noise.
 - Socratic sequence:
-  1. Q: A beats B by 0.5 points, averaged over 3 seeds each; per-seed standard deviation 0.8 for both. Standard error of the difference? Is 0.5 convincing? → 0.8 × √(2/3) ≈ 0.65; no, it is less than one standard error.
+  1. Q: A beats B by 0.5 points, averaged over 3 seeds each; per-seed standard deviation 0.8 for both. Standard error of the difference? Is 0.5 convincing? → 0.8 × √(2/3) ≈ 0.65; no, it is less than one standard error. Wrong: "0.8/√3 ≈ 0.46, so 0.5 is over one standard error" → Follow-up: the difference has two noisy means, each with variance 0.64/3. What is the variance of their difference?
   2. Q: How many seeds per arm to detect a 0.5-point difference with 80% power at α = 0.05? → 2(1.96 + 0.84)² × 0.64 / 0.25 ≈ 41. Wrong: "10 is plenty" → Follow-up: with 10 per arm, compute the standard error of the difference and compare it with 0.5.
-  3. Q: Run A and B with the same seeds and data order, and their per-seed scores correlate at ρ = 0.75. Variance of the difference per seed pair? Standard error at 3 pairs? → 2σ²(1 − ρ) = 0.32; √(0.32/3) ≈ 0.33. What did pairing buy? → Half the standard error, as if you had run four times as many unpaired seeds.
-  4. Q: Your method has three components and you can afford 24 runs. Design the table. → Full method, three leave-one-out variants, baseline, plus one more configuration (e.g. the strongest single component added to the baseline), each with 4 seeds: 6 × 4 = 24. What can it not tell you? → Interactions between pairs of components.
-  5. Q: Why write the metric and threshold down before running? → Otherwise, among the metrics you compute, you will report the one that came out best. The lesson then gives the design procedure.
+  3. Q: Run A and B with the same seeds and data order, and their per-seed scores correlate at ρ = 0.75. Variance of the difference per seed pair? Standard error at 3 pairs? → 2σ²(1 − ρ) = 0.32; √(0.32/3) ≈ 0.33. Wrong: "0.65 again, pairing changes nothing" → Follow-up: Var(A − B) = Var(A) + Var(B) − 2Cov(A, B). What is the covariance at ρ = 0.75? What did pairing buy? → Half the standard error, as if you had run four times as many unpaired seeds.
+  4. Q: Your method has three components and you can afford 24 runs. Design the table. → Full method, three leave-one-out variants, baseline, plus one more configuration (e.g. the strongest single component added to the baseline), each with 4 seeds: 6 × 4 = 24. Wrong: "the full method and the baseline, 12 seeds each" → Follow-up: that shows the method beats the baseline. Which of the three components is responsible? What can the six-row design not tell you? → Interactions between pairs of components.
+  5. Q: Why write the metric and threshold down before running? → Otherwise, among the metrics you compute, you will report the one that came out best. Wrong: "to save time later" → Follow-up: you compute five metrics and choose which to report afterwards. Which one will you choose, and what does its p-value then mean? The lesson then gives the design procedure.
 - Outline:
   - Hypothesis first: a sentence that could be false, a metric, a comparison and a threshold, written down before the run.
   - Variance has sources: seed, data order, evaluation sampling. Estimate them before choosing the number of runs.
@@ -131,11 +133,11 @@ Research engineers and scientists are paid to find out what is true about models
   - Sweeps: random search beats grid search when few hyperparameters matter (Bergstra and Bengio); search on a log scale; fix a stopping rule in advance.
 - Lab: `eval-significance` in seed mode. Predict first: for a true difference of 0.5 and σ = 0.8, what fraction of 3-seed comparisons will show A ahead of B at all, and what fraction will show it "significant"? Then run 1,000 simulated comparisons, then switch to paired seeds.
 - Practice (hardest first):
-  1. [derivation-to-number] σ = 0.8, δ = 0.5, α = 0.05 two-sided, 80% power, unpaired. Seeds per arm? → **41** (40.1, rounded up).
-  2. [numeric] Paired design, σ = 0.8, ρ = 0.75, 3 pairs. Standard error of the mean difference? → **0.33** (tolerance ±0.01).
-  3. [find-the-bug] Pick the step that invalidates this plan. 1: split data into train, validation and test. 2: sweep the learning rate on validation. 3: choose the best checkpoint by test accuracy. 4: report test accuracy of that checkpoint. 5: compare with the baseline's reported test accuracy. → **Step 3**: selecting on the test set makes the reported test accuracy optimistic. Distractors: step 5, "comparing with reported numbers" — a real weakness (rerun the baseline) but it does not invalidate the test number itself. Step 2 — tuning on validation is correct.
-  4. [short design answer] An ablation plan for a method with three components and a budget of 24 runs. Rubric: full model, leave-one-out for each component, baseline, at least 3 seeds per configuration, metric and threshold stated in advance, and an explicit note of the interactions the design cannot detect.
-  5. [free recall] Why does pairing seeds reduce the variance of a comparison? → Variance shared by both arms under the same seed cancels in the difference: Var = 2σ²(1 − ρ).
+  1. [derivation-to-number] (O2) σ = 0.8, δ = 0.5, α = 0.05 two-sided, 80% power, unpaired. Seeds per arm? → **41** (40.1, rounded up).
+  2. [numeric] (O3) Paired design, σ = 0.8, ρ = 0.75, 3 pairs. Standard error of the mean difference? → **0.33** (tolerance ±0.01).
+  3. [find-the-bug] (O1) Pick the step that invalidates this plan. 1: split data into train, validation and test. 2: sweep the learning rate on validation. 3: choose the best checkpoint by test accuracy. 4: report test accuracy of that checkpoint. 5: compare with the baseline's reported test accuracy. → **Step 3**: selecting on the test set makes the reported test accuracy optimistic. Distractors: step 5, "comparing with reported numbers" — a real weakness (rerun the baseline) but it does not invalidate the test number itself. Step 2 — tuning on validation is correct.
+  4. [short design answer] (O4, O5) An ablation plan for a method with three components and a budget of 24 runs. Rubric: full model, leave-one-out for each component, baseline, at least 3 seeds per configuration, metric and threshold stated in advance, a baseline tuned with the same sweep budget as the method, and an explicit note of the interactions the design cannot detect.
+  5. [free recall] (O3) Why does pairing seeds reduce the variance of a comparison? → Variance shared by both arms under the same seed cancels in the difference: Var = 2σ²(1 − ρ).
 - Review cards:
   - Seeds per arm for power → $2(z_{\alpha/2}+z_\beta)^2\sigma^2/\delta^2$.
   - Standard error of a difference, unpaired → $\sigma\sqrt{2/n}$.
@@ -148,7 +150,7 @@ Research engineers and scientists are paid to find out what is true about models
 ### `research.reproducing` — Reproduce a result at a scale you can afford
 - Path: spine
 - Promise: Write a reproduction spec, choose what to shrink and what to hold fixed so the effect should survive, match a reference numerically before training, and report the outcome honestly.
-- Minutes: read 20 · practice 25
+- Minutes: read 20 · practice 27
 - Prerequisites: `research.experiments`, `llm.pretraining`
 - Objectives:
   - O1: Choose what to shrink (width, depth, data, steps) and what to hold fixed (ratios, schedule shape, the mechanism's preconditions).
@@ -158,10 +160,10 @@ Research engineers and scientists are paid to find out what is true about models
 - Hook: Henderson et al. ran the same RL algorithms from different public codebases with the same hyperparameters and got results that differed as much as different algorithms did.
 - Socratic sequence:
   1. Q: The paper trained on 1,024 GPUs; you have one. Which quantities must stay fixed for the effect to plausibly survive shrinking? → The ratios the claim depends on (tokens per parameter, relative schedule shape, the mechanism's preconditions), not absolute sizes. Wrong: "the learning rate, exactly as in the paper" → Follow-up: if the optimal learning rate depends on width, what happens when you keep it fixed while making the model 50× narrower?
-  2. Q: Before any training run, how do you check that your implementation computes what the reference does? → Loss at initialisation, a forward pass on a fixed batch compared with the reference's outputs, and gradients on the same batch.
-  3. Q: Vocabulary 50,257 and a correctly initialised output layer. Expected loss at step 0? You see 27. What is wrong? → ln 50,257 ≈ 10.8; logits far too large, usually an initialisation or scaling bug.
-  4. Q: Your reproduction shows half the paper's effect. List three explanations before concluding the paper is wrong. → The effect depends on scale; a detail is missing from the paper; your bug; seed variance on either side.
-  5. Q: How do you report it? → State the claim, your criterion fixed in advance, what you got with intervals, and the candidate explanations you could not rule out. The lesson then gives the spec template.
+  2. Q: Before any training run, how do you check that your implementation computes what the reference does? → Loss at initialisation, a forward pass on a fixed batch compared with the reference's outputs, and gradients on the same batch. Wrong: "train it and compare the loss curves" → Follow-up: a curve that differs after a day could have a dozen causes. Which checks find a bug within minutes?
+  3. Q: Vocabulary 50,257 and a correctly initialised output layer. Expected loss at step 0? You see 27. What is wrong? → ln 50,257 ≈ 10.8; logits far too large, usually an initialisation or scaling bug. Wrong: "27 is fine, the loss falls quickly" → Follow-up: a uniform guess over 50,257 tokens costs ln 50,257 nats. How can a fresh model do much worse than uniform?
+  4. Q: Your reproduction shows half the paper's effect. List three explanations before concluding the paper is wrong. → The effect depends on scale; a detail is missing from the paper; your bug; seed variance on either side. Wrong: "the paper is wrong" → Follow-up: list what differs between their run and yours. Which of those differences could halve the effect with no error in the paper?
+  5. Q: How do you report it? → State the claim, your criterion fixed in advance, what you got with intervals, and the candidate explanations you could not rule out. Wrong: "we could not reproduce the result" → Follow-up: from that sentence, can a reader tell what you tried, what you got, or why? The lesson then gives the spec template.
 - Outline:
   - Pick a claim that is testable small: grokking, induction-head formation, the superposition phase diagram, LoRA's rank sensitivity, μP learning-rate transfer.
   - Scale down with invariants; keep a sweep over at least three sizes when the claim is about scaling.
@@ -170,10 +172,11 @@ Research engineers and scientists are paid to find out what is true about models
   - When it does not reproduce: list unknowns, read the code, ask the authors, and report all of it. A careful non-reproduction is a result.
 - Lab: `scaling-laws` in reproduction mode. Predict first: when you shrink a model 50× and keep the paper's token count, does the tokens-per-parameter ratio move toward or away from the paper's regime, and by how much? Then set both and read where your run sits on the paper's curve.
 - Practice (hardest first):
-  1. [short design answer] Write a reproduction spec for "induction heads form in a phase change visible as a bump in the loss curve", with a budget of 2 GPU-hours. Rubric: states the claim and the observable (a bump in loss coinciding with a jump in prefix-matching score); model size and data chosen to fit the budget; success criterion and tolerance fixed in advance; at least 3 seeds; a list of known unknowns.
-  2. [numeric] Loss at initialisation for vocabulary 50,257 with a correctly initialised output layer? → ln 50,257 = **10.825** (tolerance ±0.01).
-  3. [choice] A scaling-law claim must be tested on one GPU. Which design keeps the test meaningful? → **At least three model sizes spanning an order of magnitude, with the paper's tokens-per-parameter ratio held fixed.** Distractors: "One small model trained for longer" — one size cannot show a trend. "The paper's largest size for fewer steps" — changes the regime the claim is about. "Same token count as the paper at small size" — shifts the ratio by orders of magnitude.
-  4. [ordering] Order the reproduction steps: write the spec and success criterion; claims ledger from a careful read; full small-scale run with seeds; match numerics on a fixed batch; short run compared with the reference curve; write-up. → Ledger → spec → numerics → short run → full run → write-up.
+  1. [short design answer] (O2) Write a reproduction spec for "induction heads form in a phase change visible as a bump in the loss curve", with a budget of 2 GPU-hours. Rubric: states the claim and the observable (a bump in loss coinciding with a jump in prefix-matching score); model size and data chosen to fit the budget; success criterion and tolerance fixed in advance; at least 3 seeds; a list of known unknowns.
+  2. [numeric] (O3) Loss at initialisation for vocabulary 50,257 with a correctly initialised output layer? → ln 50,257 = **10.825** (tolerance ±0.01).
+  3. [choice] (O1) A scaling-law claim must be tested on one GPU. Which design keeps the test meaningful? → **At least three model sizes spanning an order of magnitude, with the paper's tokens-per-parameter ratio held fixed.** Distractors: "One small model trained for longer" — one size cannot show a trend. "The paper's largest size for fewer steps" — changes the regime the claim is about. "Same token count as the paper at small size" — shifts the ratio by orders of magnitude.
+  4. [ordering] (O2, O3) Order the reproduction steps: write the spec and success criterion; claims ledger from a careful read; full small-scale run with seeds; match numerics on a fixed batch; short run compared with the reference curve; write-up. → Ledger → spec → numerics → short run → full run → write-up.
+  5. [choice] (O4) Your reproduction scores 71.5 with a seed standard deviation of 0.8 over 5 seeds; the paper reports 73.0 from one run, and the trend across model sizes matches. Best label? → **Partially reproduced: the trend holds and the headline number falls about two seed standard deviations short; report both, with every difference in setup.** Distractors: "Reproduced" — the gap is outside your seed spread. "Not reproduced" — the qualitative claim holds. "Rerun until it matches" — stopping when a run matches is selective reporting.
 - Review cards:
   - Loss at initialisation for vocabulary V → ln V.
   - What to hold fixed when shrinking → the ratios and preconditions the claim depends on.
@@ -185,7 +188,7 @@ Research engineers and scientists are paid to find out what is true about models
 ### `research.debugging` — Debugging research code when nothing crashes
 - Path: elite
 - Promise: Find silent bugs in training and evaluation code from their symptoms, apply a fixed checklist that catches most of them, and bisect a regression efficiently.
-- Minutes: read 18 · practice 25
+- Minutes: read 18 · practice 28
 - Prerequisites: `research.reproducing`, `dl.training-diagnostics`
 - Objectives:
   - O1: Apply a checklist (loss at init, overfit one batch, shape and broadcast assertions, gradient check, look at the data) and predict which bug each step catches.
@@ -195,9 +198,9 @@ Research engineers and scientists are paid to find out what is true about models
 - Hook: A causal language model reaches 0.3 nats per token on validation web text after one epoch. That is not a breakthrough: the attention mask is missing and every position can see the token it is predicting.
 - Socratic sequence:
   1. Q: A small causal LM reaches 0.3 nats per token on held-out web text after one epoch. Celebrate or investigate? → Investigate; web text is far less predictable than that. What bug would produce it? → Information from the future: a missing causal mask or misaligned labels. Wrong: "the model is that good" → Follow-up: what loss do strong large models report on similar text, and is yours far below it?
-  2. Q: You try to overfit a single batch of 8 examples and the loss will not go near zero. Name three causes. → A bug in the loss or labels, a learning rate far off, parameters not receiving gradients (frozen or detached).
-  3. Q: A metric regressed somewhere between commit 1 and commit 200. With bisection, how many runs in the worst case? → ⌈log₂ 200⌉ = 8.
-  4. Q: Your offline evaluation and the evaluation run inside training disagree by 4 points on the same checkpoint and data. What do you suspect first? → Train versus eval mode (dropout, batch norm), different preprocessing, or a different tokeniser configuration. The lesson then gives the checklist.
+  2. Q: You try to overfit a single batch of 8 examples and the loss will not go near zero. Name three causes. → A bug in the loss or labels, a learning rate far off, parameters not receiving gradients (frozen or detached). Wrong: "the model is too small to fit them" → Follow-up: even a tiny model has millions of parameters. How many numbers must it memorise to fit 8 examples?
+  3. Q: A metric regressed somewhere between commit 1 and commit 200. With bisection, how many runs in the worst case? → ⌈log₂ 200⌉ = 8. Wrong: "up to 200, one per commit" → Follow-up: test commit 100 first. Whatever the result, how many commits remain suspect?
+  4. Q: Your offline evaluation and the evaluation run inside training disagree by 4 points on the same checkpoint and data. What do you suspect first? → Train versus eval mode (dropout, batch norm), different preprocessing, or a different tokeniser configuration. Wrong: "the checkpoint was corrupted when saved" → Follow-up: both evaluations loaded the same file. What differs between them besides the weights? The lesson then gives the checklist.
 - Outline:
   - Most research bugs do not crash; they make numbers plausible and wrong.
   - Checklist: loss at init; overfit one batch; assert shapes and dtypes; check gradients flow to every parameter; print and look at real inputs and labels; compare against a reference on a fixed batch.
@@ -206,7 +209,7 @@ Research engineers and scientists are paid to find out what is true about models
   - Property tests for numerical code: invariances (permutation, scaling), round trips, agreement with a slow reference.
 - Lab: Worked prediction. Predict first: for each of five planted bugs in a provided training script, which checklist step will catch it. Then run the checklist and compare.
 - Practice (hardest first):
-  1. [find-the-bug] Pick the line.
+  1. [find-the-bug] (O2) Pick the line.
      ```
      1 x, y = batch[:, :-1], batch[:, 1:]
      2 h = model.embed(x)
@@ -216,10 +219,11 @@ Research engineers and scientists are paid to find out what is true about models
      6 loss = F.cross_entropy(logits.flatten(0, 1), y.flatten())
      ```
      → **Line 4**: a causal model needs a causal mask; with `mask=None` each position attends to later tokens. Distractors: line 1, "labels are misaligned" — the shift is correct. Line 6, "should average per sequence" — token-level mean is standard.
-  2. [numeric] Bisecting a regression across 200 commits. Worst-case number of test runs? → **8.**
-  3. [choice] Validation accuracy measured inside training is 4 points higher than the standalone evaluation script on the same checkpoint and data. Most likely? → **A mode or preprocessing difference: dropout or batch norm in train mode, or different preprocessing in one path.** Distractors: "Overfitting" — the data and checkpoint are the same. "Random seed" — evaluation of a fixed checkpoint is deterministic up to small numerical noise. "The checkpoint is corrupt" — then both would be wrong.
-  4. [numeric] A causal LM with a 50,257-token vocabulary and near-uniform outputs at initialisation. Expected cross-entropy on the first batch, in nats? → **$\ln 50{,}257 \approx 10.825$** (±0.01). A first loss far from this points to a bug in the head, the labels or the loss reduction.
-  5. [free recall] List the five checks of the checklist in the order you run them: overfit one batch; loss at initialisation; real inputs and labels; full training run; comparison with a reference on a fixed batch. → **Look at the data → loss at initialisation → compare with a reference → overfit one batch → full run.**
+  2. [short design answer] (O4) Write three property tests for a hand-written attention function. Rubric: each test states an invariance and a tolerance, for example (a) adding a constant to every score in a row leaves the output unchanged; (b) with a causal mask, changing tokens after position t leaves the output at t unchanged; (c) without a mask, permuting key–value pairs together leaves the output unchanged; plus a comparison against a reference implementation on random shapes, including sizes that are not powers of two.
+  3. [numeric] (O3) Bisecting a regression across 200 commits. Worst-case number of test runs? → **8.**
+  4. [choice] (O2) Validation accuracy measured inside training is 4 points higher than the standalone evaluation script on the same checkpoint and data. Most likely? → **A mode or preprocessing difference: dropout or batch norm in train mode, or different preprocessing in one path.** Distractors: "Overfitting" — the data and checkpoint are the same. "Random seed" — evaluation of a fixed checkpoint is deterministic up to small numerical noise. "The checkpoint is corrupt" — then both would be wrong.
+  5. [numeric] (O1) A causal LM with a 50,257-token vocabulary and near-uniform outputs at initialisation. Expected cross-entropy on the first batch, in nats? → **$\ln 50{,}257 \approx 10.825$** (±0.01). A first loss far from this points to a bug in the head, the labels or the loss reduction.
+  6. [ordering] (O1) Put the five checks of the checklist in the order you run them: overfit one batch; loss at initialisation; real inputs and labels; full training run; comparison with a reference on a fixed batch. → **Look at the data → loss at initialisation → compare with a reference → overfit one batch → full run.**
 - Review cards:
   - A suspiciously low loss on held-out data usually means → information leakage, often a missing mask or shifted labels.
   - What would happen if you could not overfit one batch? → Something prevents learning: loss, labels, learning rate or gradient flow.
@@ -240,10 +244,10 @@ Research engineers and scientists are paid to find out what is true about models
   - O4: Identify when small-scale results do not transfer: threshold metrics, instabilities that appear only at scale, data repetition.
 - Hook: Narang et al. reimplemented dozens of published Transformer modifications in one codebase and found that most did not meaningfully improve performance.
 - Socratic sequence:
-  1. Q: Loss is 4.0 at 10M parameters and 3.4 at 100M. Assume a pure power law L = aN^(−α). Predict the loss at 1B. → 3.4 × 3.4/4.0 ≈ 2.89.
+  1. Q: Loss is 4.0 at 10M parameters and 3.4 at 100M. Assume a pure power law L = aN^(−α). Predict the loss at 1B. → 3.4 × 3.4/4.0 ≈ 2.89. Wrong: "2.8, it drops 0.6 per tenfold" → Follow-up: a power law falls by the same ratio per tenfold, not the same amount. What ratio did 10M → 100M show?
   2. Q: Your new block lowers loss by 0.05 at 10M parameters. What experiment tells you whether it helps at 1B? → Fit loss-versus-compute curves for both architectures over at least three sizes and compare them where they would be used. Wrong: "repeat at 10M with more seeds" → Follow-up: more seeds at one size tell you the effect is real at that size. What do they tell you about the slope?
-  3. Q: Under standard parameterisation the best learning rate at width 256 is 3 × 10⁻³. You widen to 4,096. Will the same learning rate still be best? → Usually not; it tends to shift lower. μP rescales initialisation and per-layer learning rates so the optimum stays put, letting you tune small and transfer.
-  4. Q: Per-token accuracy rises smoothly from 0.6 to 0.9 across model sizes. Exact match on 5-token answers goes from? → 0.6⁵ ≈ 0.08 to 0.9⁵ ≈ 0.59. Is that jump evidence of a new ability? → It can be a property of the metric (Schaeffer et al.). The lesson then covers what transfers and what does not.
+  3. Q: Under standard parameterisation the best learning rate at width 256 is 3 × 10⁻³. You widen to 4,096. Will the same learning rate still be best? → Usually not; it tends to shift lower. Wrong: "yes, the learning rate belongs to the optimiser, not the width" → Follow-up: at a fixed learning rate, how does the change in a layer's output per update grow as its fan-in grows from 256 to 4,096? μP rescales initialisation and per-layer learning rates so the optimum stays put, letting you tune small and transfer.
+  4. Q: Per-token accuracy rises smoothly from 0.6 to 0.9 across model sizes. Exact match on 5-token answers goes from? → 0.6⁵ ≈ 0.08 to 0.9⁵ ≈ 0.59. Is that jump evidence of a new ability? → It can be a property of the metric (Schaeffer et al.). Wrong: "yes, exact match jumps sevenfold" → Follow-up: per-token accuracy rose smoothly. Compute exact match at 0.7 and 0.8 too. Does the jump need anything beyond the fifth power? The lesson then covers what transfers and what does not.
 - Outline:
   - Power-law fits: work in log space, include an irreducible-loss term when the data demand it, report the fit's uncertainty, and extrapolate at most about an order of magnitude with stated error.
   - Compare architectures by loss versus compute, not versus parameters.
@@ -253,10 +257,10 @@ Research engineers and scientists are paid to find out what is true about models
   - Most modifications that help small models do not survive careful comparison at scale; budget for the check.
 - Lab: `scaling-laws`. Predict first: from three points at 10M, 30M and 100M parameters, how wide will the uncertainty band be at 1B and at 10B? Then fit, add points, and watch the band.
 - Practice (hardest first):
-  1. [derivation-to-number] L = 4.0 at N = 10⁷ and 3.4 at N = 10⁸, pure power law. α and the predicted loss at 10⁹? → α = log₁₀(4.0/3.4) = **0.0706**; L(10⁹) = **2.89** (tolerance ±0.01).
-  2. [numeric] Per-token accuracy p; exact match on a 5-token answer needs all 5. Exact match at p = 0.6 and p = 0.9? → **0.078; 0.590.**
-  3. [choice] What does μP make transferable across width? → **Optimal hyperparameters such as the learning rate and initialisation scale.** Distractors: "The loss value" — loss changes with size. "The weights" — μP is a parameterisation, not weight transfer. "The number of training steps" — not what it addresses.
-  4. [short design answer] Design the experiment that decides whether a new attention variant is worth adopting for a 7B training run, with a budget of 200 GPU-hours. Rubric: at least three sizes spanning ≥ 10× compute, compute-matched baseline with equal tuning (or μP), loss-versus-compute curves with fit uncertainty, a stability check (logit and attention-entropy monitoring), a stated decision rule before running.
+  1. [derivation-to-number] (O1) L = 4.0 at N = 10⁷ and 3.4 at N = 10⁸, pure power law. α and the predicted loss at 10⁹? → α = log₁₀(4.0/3.4) = **0.0706**; L(10⁹) = **2.89** (tolerance ±0.01).
+  2. [numeric] (O4) Per-token accuracy p; exact match on a 5-token answer needs all 5. Exact match at p = 0.6 and p = 0.9? → **0.078; 0.590.**
+  3. [choice] (O2) What does μP make transferable across width? → **Optimal hyperparameters such as the learning rate and initialisation scale.** Distractors: "The loss value" — loss changes with size. "The weights" — μP is a parameterisation, not weight transfer. "The number of training steps" — not what it addresses.
+  4. [short design answer] (O3) Design the experiment that decides whether a new attention variant is worth adopting for a 7B training run, with a budget of 200 GPU-hours. Rubric: at least three sizes spanning ≥ 10× compute, compute-matched baseline with equal tuning (or μP), loss-versus-compute curves with fit uncertainty, a stability check (logit and attention-entropy monitoring), a stated decision rule before running.
 - Review cards:
   - Compare architectures by → loss versus compute across several sizes.
   - What would happen if you compared at one size only? → You would learn nothing about how the gap changes with scale.
@@ -277,10 +281,10 @@ Research engineers and scientists are paid to find out what is true about models
   - O4: Calibrate claim language to evidence: "shows", "suggests", "is consistent with".
 - Hook: "Our method significantly outperforms all baselines," over three seeds with no test. Readers who notice discount the whole paper; readers who do not repeat an unsupported claim.
 - Socratic sequence:
-  1. Q: "Our method significantly outperforms all baselines." Three seeds, no statistical test, four baselines. Which words claim more than the evidence shows? → "significantly" (no test) and "all" (four were tried).
-  2. Q: Rewrite it so every word is supported. → For example: "Across 3 seeds, our method's mean accuracy exceeds each of four baselines by 0.4–1.1 points (Table 2); intervals overlap for two of them."
-  3. Q: A bar chart without error bars shows A at 71.2 and B at 70.8. What will most readers conclude, and what should they? → That A is better; that nothing can be concluded without the spread.
-  4. Q: A limitations section says "our method may not generalise to all settings." What is wrong with that sentence? → It names no setting; a reader cannot test it. What would a useful version say? → The specific condition, e.g. "untested above 1B parameters or on non-English data", and why it might matter. The lesson then gives the write-up template.
+  1. Q: "Our method significantly outperforms all baselines." Three seeds, no statistical test, four baselines. Which words claim more than the evidence shows? → "significantly" (no test) and "all" (four were tried). Wrong: "outperforms" → Follow-up: the mean is higher against every baseline tried, so "outperforms" is supported for those. Which words assert something the data did not test?
+  2. Q: Rewrite it so every word is supported. → For example: "Across 3 seeds, our method's mean accuracy exceeds each of four baselines by 0.4–1.1 points (Table 2); intervals overlap for two of them." Wrong: "Our method outperforms the baselines." → Follow-up: which baselines, by how much, over how many seeds? Name the numbers the sentence needs.
+  3. Q: A bar chart without error bars shows A at 71.2 and B at 70.8. What will most readers conclude, and what should they? → That A is better; that nothing can be concluded without the spread. Wrong: "that A is a little better" → Follow-up: if seed-to-seed spread is 1 point, can a 0.4-point gap be told from noise?
+  4. Q: A limitations section says "our method may not generalise to all settings." What is wrong with that sentence? → It names no setting; a reader cannot test it. Wrong: "nothing; it is modest and honest" → Follow-up: which setting does it name? What would a reader do differently after reading it? What would a useful version say? → The specific condition, e.g. "untested above 1B parameters or on non-English data", and why it might matter. The lesson then gives the write-up template.
 - Outline:
   - Lead with the claim and its strongest evidence; every sentence of the abstract maps to a figure or table.
   - Figures: show every seed or an interval; put the comparison the claim rests on side by side; label axes with units.
@@ -290,10 +294,10 @@ Research engineers and scientists are paid to find out what is true about models
   - Model cards and similar documentation are the same discipline applied to released models.
 - Lab: Worked prediction. Predict first: given per-seed results for A and B (A: 71.0, 71.9, 70.7; B: 70.9, 70.2, 71.3), will the 95% interval of the mean difference exclude zero? Then plot per-seed points and the interval.
 - Practice (hardest first):
-  1. [short design answer] Rewrite a provided overclaiming abstract. Rubric: every claim cites a figure or table; claim verbs match evidence; variance stated; scope stated (model sizes, data, compute); no "significant" without a test.
-  2. [derivation-to-number] Per-seed results A: 71.0, 71.9, 70.7; B: 70.9, 70.2, 71.3, paired by seed. Mean difference and its standard error? → Differences 0.1, 1.7, −0.6; mean **0.4**; sample standard deviation 1.18; standard error **0.68** (tolerance ±0.02). Interval excludes zero? → **No.**
-  3. [choice] Which figure best supports "A beats B"? → **Per-seed points for A and B side by side with the mean difference and its interval.** Distractors: "A bar chart of the means" — hides variance. "A table of best seeds" — inflates both. "Training curves of the best run of each" — one run each, selected.
-  4. [free recall] Rewrite "our method may not generalise to all settings" into a useful limitation. → Name a specific untested condition, why it might matter, and the experiment that would test it.
+  1. [short design answer] (O1, O4) Rewrite a provided overclaiming abstract. Rubric: every claim cites a figure or table; claim verbs match evidence; variance stated; scope stated (model sizes, data, compute); no "significant" without a test.
+  2. [derivation-to-number] (O2) Per-seed results A: 71.0, 71.9, 70.7; B: 70.9, 70.2, 71.3, paired by seed. Mean difference and its standard error? → Differences 0.1, 1.7, −0.6; mean **0.4**; sample standard deviation 1.18; standard error **0.68** (tolerance ±0.02). Interval excludes zero? → **No.**
+  3. [choice] (O2) Which figure best supports "A beats B"? → **Per-seed points for A and B side by side with the mean difference and its interval.** Distractors: "A bar chart of the means" — hides variance. "A table of best seeds" — inflates both. "Training curves of the best run of each" — one run each, selected.
+  4. [free recall] (O3) Rewrite "our method may not generalise to all settings" into a useful limitation. → Name a specific untested condition, why it might matter, and the experiment that would test it.
 - Review cards:
   - Abstract rule → every claim maps to a figure or table.
   - When may you write "significantly"? → Only after a statistical test you report.
@@ -305,7 +309,7 @@ Research engineers and scientists are paid to find out what is true about models
 ### `research.problems` — Choosing problems, and killing ideas fast
 - Path: elite
 - Promise: Choose a research problem with a written rationale, design the cheapest experiment that could kill an idea, and set a kill criterion and time box before starting.
-- Minutes: read 15 · practice 20
+- Minutes: read 15 · practice 23
 - Prerequisites: `research.experiments`, `research.reading`
 - Objectives:
   - O1: Score candidate problems on importance, tractability and your comparative advantage, and choose one with a written rationale.
@@ -314,10 +318,10 @@ Research engineers and scientists are paid to find out what is true about models
   - O4: Estimate your iteration rate (experiments per week, time from idea to first number) and name what limits it.
 - Hook: Most research ideas do not work. Two researchers with equally good ideas get very different results if one can test an idea in two days and the other needs a month.
 - Socratic sequence:
-  1. Q: Idea A takes three months to a first result and would matter a lot if it works. Idea B gives a signal in two days. Which do you start, and what would change your answer? → Usually B, or a two-day test of A's key assumption; the answer changes if A has no cheap proxy and is worth its cost.
-  2. Q: Your idea is "this regulariser improves generalisation in small transformers". What is the cheapest experiment that could show it is wrong? → One small model, two settings, a few seeds, a pre-chosen metric, a day of compute.
+  1. Q: Idea A takes three months to a first result and would matter a lot if it works. Idea B gives a signal in two days. Which do you start, and what would change your answer? → Usually B, or a two-day test of A's key assumption; the answer changes if A has no cheap proxy and is worth its cost. Wrong: "A, because it matters more" → Follow-up: three months to a first result is about four results a year. If A's key assumption is false, when do you find out?
+  2. Q: Your idea is "this regulariser improves generalisation in small transformers". What is the cheapest experiment that could show it is wrong? → One small model, two settings, a few seeds, a pre-chosen metric, a day of compute. Wrong: "train a 1B model with and without it" → Follow-up: the question is whether the idea is wrong. Could a one-day run on a small model already show that?
   3. Q: Why set the kill criterion before you run, not after? → After you have invested, you will find reasons to continue. Wrong: "you can't know the right threshold in advance" → Follow-up: if you choose it afterwards, which threshold will you pick when the result is slightly below what you hoped?
-  4. Q: You finished 3 experiments last week; the median took four days from idea to number. What is the first thing to shorten? → The slowest stage: usually waiting on runs (shrink them) or setup (reuse infrastructure). The lesson then sets out the selection and kill procedure.
+  4. Q: You finished 3 experiments last week; the median took four days from idea to number. What is the first thing to shorten? → The slowest stage: usually waiting on runs (shrink them) or setup (reuse infrastructure). Wrong: "work longer hours" → Follow-up: the four days split into setup, waiting on runs and analysis. Which took most of them? The lesson then sets out the selection and kill procedure.
 - Outline:
   - Choose problems by importance, tractability and your comparative advantage (data, skills, compute others lack); write the rationale down.
   - Find the assumption that would kill the idea and test it first, at the smallest scale that can show it.
@@ -327,9 +331,10 @@ Research engineers and scientists are paid to find out what is true about models
   - Hamming's question: what are the important problems in your field, and why are you not working on them?
 - Lab: Worked prediction. Predict first: for each of five candidate ideas in a provided list, write the probability it works and the days to a first signal. Rank them by expected value per day. Then reveal the instructor's estimates and outcomes from small runs.
 - Practice (hardest first):
-  1. [short design answer] Given three candidate problems with descriptions, choose one and write a half-page rationale and a two-day kill experiment. Rubric: compares importance, tractability and comparative advantage explicitly; the kill experiment tests the idea's riskiest assumption; kill criterion and time box stated numerically.
-  2. [numeric] Idea A: 10% chance of success, value 100, 60 days to know. Idea B: 30% chance, value 20, 3 days to know. Expected value per day? → **A: 10/60 ≈ 0.17; B: 6/3 = 2.0.**
-  3. [choice] Two days into a four-week time box, the first experiment misses its pre-registered threshold by a wide margin. What do you do? → **Apply the kill criterion: stop or redesign the idea, and log why.** Distractors: "Run more seeds until it passes" — that is searching for noise. "Change the metric" — that is moving the goalposts. "Continue to the end of the time box" — the box is a maximum, not a commitment.
+  1. [short design answer] (O1, O2) Given three candidate problems with descriptions, choose one and write a half-page rationale and a two-day kill experiment. Rubric: compares importance, tractability and comparative advantage explicitly; the kill experiment tests the idea's riskiest assumption; kill criterion and time box stated numerically.
+  2. [numeric] (O1) Idea A: 10% chance of success, value 100, 60 days to know. Idea B: 30% chance, value 20, 3 days to know. Expected value per day? → **A: 10/60 ≈ 0.17; B: 6/3 = 2.0.**
+  3. [numeric] (O4) Last month you ran 14 experiments. Idea to first number took 3 days on average, 2 of them waiting in the GPU queue. Experiments per week, and what limits the rate? → **About 3.3 per week** (14 / 4.3 weeks); the queue, two-thirds of each cycle, so a smaller proxy run or reserved capacity helps most.
+  4. [choice] (O3) Two days into a four-week time box, the first experiment misses its pre-registered threshold by a wide margin. What do you do? → **Apply the kill criterion: stop or redesign the idea, and log why.** Distractors: "Run more seeds until it passes" — that is searching for noise. "Change the metric" — that is moving the goalposts. "Continue to the end of the time box" — the box is a maximum, not a commitment.
 - Review cards:
   - Problem choice criteria → importance, tractability, comparative advantage.
   - Why fix the kill criterion in advance? → Afterwards you will rationalise continuing.
@@ -365,3 +370,5 @@ Research engineers and scientists are paid to find out what is true about models
 | Experiment design | No new experiment | New experiment without a prediction | Prediction recorded, controls in place | Prediction wrong and the report explains why |
 | Statistics | Single seed | Several seeds, no intervals | Intervals on every comparison | Paired design or power analysis used correctly |
 | Writing | Claims exceed evidence | Mostly calibrated | Every claim mapped to a figure or table | Limitations name the experiment most likely to overturn the result |
+
+**Time.** About 30 hours of learner working time, counted apart from the lesson hours.

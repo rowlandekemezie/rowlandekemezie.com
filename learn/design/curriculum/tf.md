@@ -492,7 +492,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - O1: Implement a pre-norm block: $x+\text{Attn}(\text{Norm}(x))$, then
     $x+\text{MLP}(\text{Norm}(x))$.
   - O2: Compute parameters per layer ($12d^2$ for a $4d$ MLP) and for a whole model.
-  - O3: Explain why pre-norm trains deep stacks more easily than post-norm.
+  - O3: Explain why pre-norm lets a deep stack train without the long warmup post-norm needs.
   - O4: Implement SwiGLU and compute the hidden size that keeps MLP parameters equal ($8d/3$).
   - O5: Compute forward FLOPs per token ($\approx2N$) and the attention term's share.
 - Hook: Four numbers give you GPT-2 small's parameter count. 12 layers × $12\cdot768^2$ = 84.9M in

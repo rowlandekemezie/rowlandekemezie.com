@@ -86,6 +86,7 @@ for Rowland.
 | I5 | Math lessons from `math.eigen` on use NumPy | Give them an explicit `code.numpy` prerequisite, and drop the special case for Phase 1 ordering. | An edge in the graph beats a rule outside it. |
 | I6 | Is the spine the union of all five role routes? | Yes: the spine (477 h) is the default for a learner who has not picked a role. A learner who picks a role gets that role's route, the prerequisite closure of its target lessons (310–379 h), computed, never hand-listed. | The promise is the fastest path to the job the learner wants. |
 | I7 | Where the lab number scripts live | Moved to `labs/checks/` with the other 19. | One place for lab checks. |
+| I8 | One form for volatile lessons (C14) | In the design files, a line after Sources: ``- Volatile: `verified: 2026-12`, `volatile: true` (C14). <what dates, and what does not>.`` It becomes frontmatter when lessons are converted. | One form the validator and the converter can both read. |
 
 ## Open for the author
 

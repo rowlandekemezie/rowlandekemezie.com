@@ -1,5 +1,5 @@
 # Vision and multimodal (`mm`)
-Phase: 6 · Lessons: 7 · Core hours: 10.9 · Spine hours: 6.8
+Phase: 6 · Lessons: 7 · Core hours: 11.1 · Spine hours: 7.0
 
 Hours in every track file count reading + practice + build for each lesson. Core hours cover every
 lesson in the track (spine, elite and elective); spine hours cover spine lessons only. Boss exams and
@@ -39,10 +39,10 @@ Most AI products now take images, screenshots, documents or audio as input, and 
 - Hook: Trained on ImageNet's 1.3 million images, the original ViTs lost to ResNets of similar size; pretrained on 300 million images, they won (Dosovitskiy et al. 2020).
 - Socratic sequence:
   1. Q: A transformer takes a sequence of vectors. Make each pixel of a 224×224×3 image a token. How many tokens, and how many attention scores per head per layer? → 50,176 tokens; about 2.5 × 10⁹ scores. Wrong: "fine, LLMs handle long contexts" → Follow-up: GPT-2's context is 1,024 tokens. How many times longer is this, and how many times more attention scores?
-  2. Q: Cut the image into 16×16 patches instead. How many tokens, and how many numbers in each flattened patch? → 196 tokens of 768 values.
+  2. Q: Cut the image into 16×16 patches instead. How many tokens, and how many numbers in each flattened patch? → 196 tokens of 768 values. Wrong: "196 tokens of 256 values" → Follow-up: each pixel has three channels. How many numbers are in a 16×16×3 block?
   3. Q: You apply one linear layer, with the same weights, to every flattened patch. Which convolution computes exactly the same thing? → Kernel 16×16, stride 16, D output channels. Wrong: "a 3×3 convolution" → Follow-up: how many input pixels does each output of a 3×3 kernel see, and do neighbouring outputs overlap?
   4. Q: A CNN's 3×3 kernel lets only neighbouring pixels interact in early layers, with the same weights everywhere. What does a ViT assume about which patches interact in layer 1? → Nothing; any patch can attend to any. On 10,000 labelled images, which do you expect to generalise better at equal size? → The CNN. Wrong: "the ViT, attention is more expressive" → Follow-up: if a model must learn from examples that nearby pixels matter more, where do those examples come from when you only have 10,000?
-  5. Q: You trained at 224 with a 14×14 grid of learned position embeddings and now fine-tune at 384 with the same patch size. How many patches, and what do you do with the position embeddings? → 24×24 = 576 patches; resize the 14×14 grid of embeddings to 24×24 by 2D interpolation.
+  5. Q: You trained at 224 with a 14×14 grid of learned position embeddings and now fine-tune at 384 with the same patch size. How many patches, and what do you do with the position embeddings? → 24×24 = 576 patches; resize the 14×14 grid of embeddings to 24×24 by 2D interpolation. Wrong: "copy the 196 trained embeddings to the first 196 positions and initialise the rest at random" → Follow-up: in raster order, embedding 195 meant the image's bottom-right corner. In a 24-wide grid, which row and column does position 195 fall on?
 - Outline:
   - An image becomes (H/P)(W/P) tokens of dimension P²C through one linear projection; 224² at P = 16 gives 196 tokens of 768 values.
   - Patch embedding is a convolution with kernel = stride = P.
@@ -53,9 +53,9 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - CNNs still win on small data and some latency-bound edge deployments; ConvNeXt shows a CNN with a modern training recipe closes most of the gap.
 - Lab: `conv-kernel` in patch mode (`vit-tokens`). Predict first: a 224×224 image is cut into 16×16 patches by a stride-16 convolution. How many tokens, and by what factors do the token count and the attention FLOPs grow when the patch shrinks to 8? Then set kernel and stride to the patch size and read the token count (196; 784 at patch 8, so 4× the tokens and 16× the attention FLOPs).
 - Practice (hardest first):
-  1. [derivation-to-number] A ViT with patch 14 at 336×336, hidden size 1024, with a CLS token. Tokens in the sequence? Parameters in the patch embedding including bias? → 24² + 1 = **577 tokens**; patch dim 14·14·3 = 588; 588 × 1024 + 1024 = **603,136 parameters**.
-  2. [numeric] Halving the patch size at fixed resolution multiplies attention-score FLOPs by? → **16.**
-  3. [find-the-bug] Pick the line. `x` has shape (B, C, H, W) and is contiguous.
+  1. [derivation-to-number] (O1) A ViT with patch 14 at 336×336, hidden size 1024, with a CLS token. Tokens in the sequence? Parameters in the patch embedding including bias? → 24² + 1 = **577 tokens**; patch dim 14·14·3 = 588; 588 × 1024 + 1024 = **603,136 parameters**.
+  2. [numeric] (O3) Halving the patch size at fixed resolution multiplies attention-score FLOPs by? → **16.**
+  3. [find-the-bug] (O2) Pick the line. `x` has shape (B, C, H, W) and is contiguous.
      ```
      1 B, C, H, W = x.shape
      2 x = x.reshape(B, C, H // P, P, W // P, P)
@@ -64,8 +64,8 @@ Most AI products now take images, screenshots, documents or audio as input, and 
      5 tokens = x @ W_embed            # W_embed: (C*P*P, D)
      ```
      → **Line 3**: the permutation must be `(0, 2, 4, 1, 3, 5)` so each token holds one patch's pixels; this one mixes rows of different patches. Distractors: line 2, "reshape fails on non-contiguous memory" — x is contiguous here. Line 4, "should be `view`" — `reshape` is correct after a permute. Line 5, "position embeddings are missing" — they are added after patchify, not inside it.
-  4. [choice] You train from scratch on 10,000 labelled medical images at equal parameter count. Which architecture is likely to do better? → **A CNN: its locality prior substitutes for data.** Distractors: "A ViT, attention is more expressive" — expressivity is not the bottleneck at small data. "The same" — the original ViT results show strong dependence on data size. "A ViT with more heads" — heads do not add the missing prior.
-  5. [free recall] How do you fine-tune a 224-trained ViT/16 at 384? → Keep P = 16, use 24×24 patches, interpolate the 14×14 position-embedding grid to 24×24.
+  4. [choice] (O4) You train from scratch on 10,000 labelled medical images at equal parameter count. Which architecture is likely to do better? → **A CNN: its locality prior substitutes for data.** Distractors: "A ViT, attention is more expressive" — expressivity is not the bottleneck at small data. "The same" — the original ViT results show strong dependence on data size. "A ViT with more heads" — heads do not add the missing prior.
+  5. [free recall] (O5) How do you fine-tune a 224-trained ViT/16 at 384? → Keep P = 16, use 24×24 patches, interpolate the 14×14 position-embedding grid to 24×24.
 - Review cards:
   - Tokens for 224², P = 16 → 196 (+1 CLS).
   - Patch embedding as a convolution → kernel P, stride P, D output channels.
@@ -78,20 +78,20 @@ Most AI products now take images, screenshots, documents or audio as input, and 
 ### `mm.self-supervised` — Image features without labels, and the collapse every method must prevent
 - Path: elite
 - Promise: Explain how contrastive, self-distillation and masked-image objectives each avoid representation collapse, and choose a pretrained backbone and an evaluation protocol for a downstream task.
-- Minutes: read 20 · practice 20
+- Minutes: read 20 · practice 22
 - Prerequisites: `mm.vit`, `math.entropy`
 - Objectives:
-  - O1: Name representation collapse and the mechanism each method uses against it: negatives, a stop-gradient with an EMA teacher, or reconstruction.
+  - O1: Name representation collapse and the mechanism each method uses against it: negatives, a stop-gradient (with an EMA teacher in BYOL and DINO), or reconstruction.
   - O2: Compute the encoder's visible-patch count and attention-cost reduction for a masked autoencoder at a given mask ratio.
   - O3: Choose between linear probing, k-NN and fine-tuning for a label budget, and interpret a gap between them.
   - O4: Predict which augmentations a contrastive method depends on.
 - Hook: Train a network to map two augmented crops of one image to the same vector and it finds the zero-effort answer within minutes: map every image to the same vector.
 - Socratic sequence:
   1. Q: Minimise the distance between the embeddings of two augmentations of the same image. What is the loss of an encoder that outputs the zero vector for every input? → Zero, the minimum. Wrong: "it learns augmentation-invariant features" → Follow-up: which term of this loss would be higher for the constant encoder than for a good one?
-  2. Q: Add a term that pushes embeddings of different images apart. With SimCLR's batch of N images and two views each, how many negatives does each view have? → 2N − 2. At N = 8, are those negatives likely to be hard? → No; there are few of them and most are already far apart, which is why contrastive methods want large batches.
-  3. Q: A different method has no negatives: a student matches the output of a teacher that is an exponential moving average of the student, with a stop-gradient on the teacher. Predict: remove the stop-gradient. What happens to the spread of embeddings? → It collapses toward zero; the stop-gradient is what holds it up (Chen and He 2020).
-  4. Q: A third method masks 75% of patches and reconstructs the missing pixels. Can a constant output score well? → No; it must predict the content. How many of 196 patches does the encoder process? → 49.
-  5. Q: Predict: which features give a better linear probe on ImageNet, the self-distillation ones or the masked-reconstruction ones, and which gains more from full fine-tuning? → Self-distillation wins the linear probe; masked reconstruction closes the gap or passes it after fine-tuning. The lesson then states what each objective rewards.
+  2. Q: Add a term that pushes embeddings of different images apart. With SimCLR's batch of N images and two views each, how many negatives does each view have? → 2N − 2. Wrong: "N − 1, the other images" → Follow-up: each of the other N − 1 images contributes two views. How many views in the batch are neither this one nor its positive? At N = 8, are those negatives likely to be hard? → No; there are few of them and most are already far apart, which is why contrastive methods want large batches.
+  3. Q: SimSiam has no negatives and no momentum teacher. Both views go through the same encoder; a small predictor head maps one view's embedding toward the other's, and the other branch gets a stop-gradient, so it is treated as a constant target. Predict: remove the stop-gradient. What happens to the spread of embeddings? → It collapses: the per-dimension standard deviation of the normalised outputs falls toward zero and the features become useless (Chen and He 2020). The stop-gradient is what holds it up. BYOL and DINO keep a stop-gradient and also make the target branch an exponential moving average of the online one. Wrong: "nothing changes, the predictor head already breaks the symmetry" → Follow-up: with gradients flowing into both branches, what is the cheapest way to make the two outputs equal for every pair of views?
+  4. Q: A third method masks 75% of patches and reconstructs the missing pixels. Can a constant output score well? → No; it must predict the content. How many of 196 patches does the encoder process? → 49. Wrong: "196, the encoder needs the whole grid" → Follow-up: the masked patches are dropped before the encoder, not replaced by a token; the decoder handles them. How many remain at a 75% mask ratio?
+  5. Q: Self-distillation (DINO) trains features to match a teacher's distribution over learned prototypes, close to a soft class assignment. Masked reconstruction (MAE) trains features to predict pixels. Predict from the objectives: which gives the better linear probe on ImageNet, and which gains more from full fine-tuning? → Self-distillation gives the better linear probe, because its target is already class-like. Reconstruction features hold pixel-level detail that one linear layer maps to classes less well; full fine-tuning closes or reverses the gap. Wrong: "masked reconstruction, it solves the harder task" → Follow-up: the probe is a single linear layer on frozen features. Which target trained the features to be linearly separable by class? The lesson then states what each objective rewards.
 - Outline:
   - Collapse is the default solution of any "make two views agree" objective.
   - Contrastive (SimCLR): negatives from the batch prevent collapse; large batches and strong crop and colour augmentation matter.
@@ -101,13 +101,14 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - DINOv2-class backbones are a strong default for dense and retrieval tasks; which pretraining objective is best for VLM encoders is still argued.
 - Lab: Worked prediction. Predict first: in SimSiam-style training, the per-dimension standard deviation of normalised embeddings with and without the stop-gradient after 20 epochs. Reveal: about $1/\sqrt d$ with it; near zero without it.
 - Practice (hardest first):
-  1. [numeric] MAE on ViT/16 at 224², mask ratio 75%. Patches seen by the encoder, and the reduction factor in encoder self-attention FLOPs versus all patches? → **49 patches; 16×** ((196/49)²).
-  2. [numeric] SimCLR with batch N = 512, two views each. Negatives per view? → **1,022.**
-  3. [choice] What prevents collapse in DINO? → **An EMA teacher with a stop-gradient, plus centring and sharpening of the teacher's outputs.** Distractors: "A large batch of negatives" — that is SimCLR. "Pixel reconstruction" — that is MAE. "Weight decay" — it does not prevent collapse.
-  4. [short design answer] You have 2,000 labelled defect images and 2 million unlabelled factory images. Plan the first two weeks. Rubric: starts from a strong general backbone with linear-probe and k-NN baselines; considers in-domain self-supervised continuation only if the baseline shows a domain gap; fine-tunes with a held-out split by production line, not by image; reports linear probe and fine-tune numbers with confidence intervals.
+  1. [numeric] (O2) MAE on ViT/16 at 224², mask ratio 75%. Patches seen by the encoder, and the reduction factor in encoder self-attention FLOPs versus all patches? → **49 patches; 16×** ((196/49)²).
+  2. [numeric] (O1) SimCLR with batch N = 512, two views each. Negatives per view? → **1,022.**
+  3. [choice] (O1) What prevents collapse in DINO? → **An EMA teacher with a stop-gradient, plus centring and sharpening of the teacher's outputs.** Distractors: "A large batch of negatives" — that is SimCLR. "Pixel reconstruction" — that is MAE. "Weight decay" — it does not prevent collapse.
+  4. [short design answer] (O3) You have 2,000 labelled defect images and 2 million unlabelled factory images. Plan the first two weeks. Rubric: starts from a strong general backbone with linear-probe and k-NN baselines; considers in-domain self-supervised continuation only if the baseline shows a domain gap; fine-tunes with a held-out split by production line, not by image; reports linear probe and fine-tune numbers with confidence intervals.
+  5. [choice] (O4) You train SimCLR with random crops but no colour jitter. What happens to the linear probe? → **It drops sharply: two crops of one image share a colour histogram, so the network can match views by colour alone.** Distractors: "Little change; crops carry the signal" — Chen et al. found crops and colour distortion together were the critical pair. "Collapse to a constant" — the negatives still prevent collapse. "Higher accuracy, since colour is informative" — the colour shortcut solves the pretext task without learning shapes or objects.
 - Review cards:
   - What does any "make two views agree" loss converge to without a counter-measure? → A constant embedding (collapse).
-  - Three anti-collapse mechanisms → negatives; EMA teacher + stop-gradient; reconstruction.
+  - Three anti-collapse mechanisms → negatives; a stop-gradient, often with an EMA teacher; reconstruction.
   - What would happen if you removed SimSiam's stop-gradient? → Collapse.
   - Linear probe vs fine-tune → features as they are vs features as a starting point.
 - Build: SimSiam on CIFAR-10 for 20 epochs, with and without the stop-gradient. Auto-check: the logged per-dimension standard deviation of normalised embeddings exceeds $0.5/\sqrt d$ with the stop-gradient and falls below $0.1/\sqrt d$ without; k-NN accuracy above the reference run's minus 5 points. (~90 min)
@@ -116,7 +117,7 @@ Most AI products now take images, screenshots, documents or audio as input, and 
 ### `mm.clip` — CLIP: align images and text with a batch-sized classification problem
 - Path: spine
 - Promise: Implement the symmetric contrastive loss, build a zero-shot classifier from text prompts, and predict how batch size and temperature change training.
-- Minutes: read 22 · practice 25
+- Minutes: read 22 · practice 32
 - Prerequisites: `mm.vit`, `tf.embeddings`, `math.entropy`, `ml.logistic-regression`
 - Objectives:
   - O1: Implement the symmetric InfoNCE loss over an N×N similarity matrix.
@@ -127,11 +128,11 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - O6: Name CLIP's known failure modes (counting, spatial relations, typographic attacks) and write a test for one.
 - Hook: CLIP matched a supervised ResNet-50 on ImageNet zero-shot without training on one ImageNet label; its only task was to find, in a batch of 32,768 image–caption pairs, which caption belongs to which image.
 - Socratic sequence:
-  1. Q: You have 400 million (image, caption) pairs from the web and no class labels. Take a batch of 4 pairs. Describe a classification task with a known right answer for every image. → For each image, pick which of the 4 captions is its own; and for each caption, its image.
+  1. Q: You have 400 million (image, caption) pairs from the web and no class labels. Take a batch of 4 pairs. Describe a classification task with a known right answer for every image. → For each image, pick which of the 4 captions is its own; and for each caption, its image. Wrong: "generate each image's caption word by word" → Follow-up: one photo of a dog has thousands of valid captions. Must the model produce the exact words, or only tell its own caption from the other three?
   2. Q: Before training, every image–caption logit is equal. What is the cross-entropy of one row at N = 4? At N = 32,768? → ln 4 = 1.386; ln 32,768 = 10.40. Wrong: "zero, nothing has been learned yet" → Follow-up: what probability does a uniform guess assign to the correct caption, and what is −log of that?
-  3. Q: Training runs on 64 GPUs with 512 pairs each. If each GPU computes the loss on its own 512 pairs, how many negatives does an image see? With an all-gather of embeddings first? → 511; 32,767. Which gives a harder and more informative task? → The gathered one.
+  3. Q: Training runs on 64 GPUs with 512 pairs each. If each GPU computes the loss on its own 512 pairs, how many negatives does an image see? With an all-gather of embeddings first? → 511; 32,767. Wrong: "32,767 either way, the global batch is the batch" → Follow-up: without the all-gather, which embeddings can GPU 0's loss compare against? Which gives a harder and more informative task? → The gathered one.
   4. Q: After training you need a 1,000-class ImageNet classifier and have no labels. What do you send through the text encoder, and how do you decide the class of an image? → One prompt per class ("a photo of a {class}"); pick the class whose text embedding has the highest cosine similarity with the image embedding. Wrong: "fine-tune a classification head" → Follow-up: with zero labels, what would you fine-tune it on?
-  5. Q: Predict: shown a photo of an apple with a paper label reading "iPod" stuck to it, what does zero-shot CLIP predict? → "iPod". The lesson then explains why: it learned from captions, which often describe text in the image.
+  5. Q: Predict: shown a photo of an apple with a paper label reading "iPod" stuck to it, what does zero-shot CLIP predict? → "iPod". Wrong: "apple, the fruit fills most of the pixels" → Follow-up: web captions often repeat text visible in the photo. What has CLIP been trained to match when an image contains a word? The lesson then explains why: it learned from captions, which often describe text in the image.
 - Outline:
   - Two encoders produce L2-normalised embeddings; the N×N cosine similarities are multiplied by a learned logit scale.
   - Loss = mean of cross-entropy over rows (image → text) and columns (text → image); each row is an N-way classification whose negatives come from the batch.
@@ -143,9 +144,9 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - CLIP-family encoders are the vision tower inside most VLMs (`mm.vlm`).
 - Lab: `clip-contrastive`. Predict first: lower the temperature from 0.07 to 0.01 on a fixed 16×16 similarity matrix. Does the loss on the hardest negative's row rise or fall, and does the gradient concentrate on fewer negatives or spread over more? Then move the temperature and batch-size sliders.
 - Practice (hardest first):
-  1. [derivation-to-number] N = 4. Image 1's row of scaled logits is [5, 2, 1, 1], correct caption at index 0. Image-to-text cross-entropy for that row? → −ln(e⁵ / (e⁵ + e² + 2e)) = −ln(148.41 / 161.24) = **0.083 nats** (tolerance ±0.002).
-  2. [numeric] Loss at initialisation with uniform logits and N = 32,768. → ln 32,768 = **10.40 nats** (tolerance ±0.01).
-  3. [find-the-bug] Pick the line.
+  1. [derivation-to-number] (O1) N = 4. Image 1's row of scaled logits is [5, 2, 1, 1], correct caption at index 0. Image-to-text cross-entropy for that row? → −ln(e⁵ / (e⁵ + e² + 2e)) = −ln(148.41 / 161.24) = **0.083 nats** (tolerance ±0.002).
+  2. [numeric] (O2) Loss at initialisation with uniform logits and N = 32,768. → ln 32,768 = **10.40 nats** (tolerance ±0.01).
+  3. [find-the-bug] (O1) Pick the line.
      ```
      1 img = F.normalize(img_enc(x), dim=-1)
      2 txt = F.normalize(txt_enc(t), dim=-1)
@@ -155,8 +156,11 @@ Most AI products now take images, screenshots, documents or audio as input, and 
      6 loss = loss + F.cross_entropy(logits, labels)   # text -> image
      ```
      → **Line 6**: the text-to-image term needs `logits.T`, and the sum should be halved. Distractors: line 3, "should divide by `exp`" — logit_scale stores the log of the inverse temperature, so multiplying is right. Line 4, "labels must be one-hot" — `cross_entropy` takes class indices. Line 1, "normalising the wrong dimension" — −1 is the feature dimension.
-  4. [choice] 64 GPUs × 512 pairs per GPU, loss computed per GPU without gathering. How many negatives does each image have? → **511.** Distractors: "32,767" — assumes the embeddings are gathered. "4,095" — the count for 8 GPUs with a gather. "0" — the batch supplies negatives on each GPU.
-  5. [short design answer] A zero-shot CLIP classifier on 50 product categories gets 41% top-1. List three changes in order of cost and how you would measure each. Rubric: prompt templates and ensembling first; class-name disambiguation (synonyms, removing ambiguous names); few-shot linear probe on a handful of labels per class; fine-tuning last. Each measured on a held-out labelled set with a confidence interval.
+  4. [choice] (O5) 64 GPUs × 512 pairs per GPU, loss computed per GPU without gathering. How many negatives does each image have? → **511.** Distractors: "32,767" — assumes the embeddings are gathered. "4,095" — the count for 8 GPUs with a gather. "0" — the batch supplies negatives on each GPU.
+  5. [short design answer] (O3) A zero-shot CLIP classifier on 50 product categories gets 41% top-1. List three changes in order of cost and how you would measure each. Rubric: prompt templates and ensembling first; class-name disambiguation (synonyms, removing ambiguous names); few-shot linear probe on a handful of labels per class; fine-tuning last. Each measured on a held-out labelled set with a confidence interval.
+  6. [short design answer] (O6) Write a test of CLIP's counting. Rubric: images of 1 to 6 copies of one object, with background and object size balanced across counts; prompts "a photo of k <objects>" for k = 1–6; zero-shot accuracy per true count against the 1/6 chance rate, each with an interval; a control showing the object itself is recognised at every count.
+  7. [choice] (O5) SigLIP replaces CLIP's softmax loss with a sigmoid loss on each image–text pair. What does that remove? → **The normalisation over the whole batch: each pair is an independent binary label, so no row needs a denominator over every caption, devices can exchange text embeddings in chunks, and small batches work well.** Distractors: "The negatives" — every mismatched pair is still a negative. "The temperature" — SigLIP keeps a learned temperature and adds a learned bias. "Paired data" — it still trains on image–text pairs.
+  8. [free recall] (O4) What does CLIP's learned temperature control, and why is it clipped? → It scales the cosine similarities before the softmax, so it sets how sharply the loss separates the matching pair from the rest; the logit scale is capped at 100 because larger values destabilised training.
 - Review cards:
   - CLIP loss → symmetric cross-entropy over rows and columns of the N×N similarity matrix.
   - Loss at initialisation → ln N.
@@ -168,6 +172,7 @@ Most AI products now take images, screenshots, documents or audio as input, and 
 
 ### `mm.vlm` — Vision-language models: an image encoder, a projector, and an LLM
 - Path: spine
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Which connector and resolution scheme open models use changes yearly; the token and memory arithmetic does not.
 - Promise: Design a VLM's image pathway, compute its visual token budget and KV cost, and choose a training recipe and an evaluation that would catch hallucination.
 - Minutes: read 24 · practice 25
 - Prerequisites: `mm.clip`, `llm.sft`, `tf.kv-cache`, `evals.statistics`
@@ -179,25 +184,27 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - O5: Choose resolution and tiling for document reading versus natural-image questions.
 - Hook: A 2×2-tiled screenshot plus a thumbnail costs 2,880 tokens before the user types a word; ten of them in an agent's history cost 28,800.
 - Socratic sequence:
-  1. Q: A CLIP image encoder gives 576 patch embeddings of width 1,024. Your LLM's width is 4,096. What is the smallest trainable component that lets the LLM read those embeddings as if they were tokens? → A projection from 1,024 to 4,096 (linear or a 2-layer MLP) applied to each patch.
-  2. Q: Each image is now 576 tokens. A screenshot split into 2×2 tiles plus a thumbnail, each encoded separately: how many tokens? Ten screenshots? → 2,880; 28,800.
+  1. Q: A CLIP image encoder gives 576 patch embeddings of width 1,024. Your LLM's width is 4,096. What is the smallest trainable component that lets the LLM read those embeddings as if they were tokens? → A projection from 1,024 to 4,096 (linear or a 2-layer MLP) applied to each patch. Wrong: "retrain the LLM to accept 1,024-wide inputs" → Follow-up: the LLM's first layer expects 4,096 numbers per token. What is the smallest learned map from 1,024 numbers to 4,096?
+  2. Q: Each image is now 576 tokens. A screenshot split into 2×2 tiles plus a thumbnail, each encoded separately: how many tokens? Ten screenshots? → 2,880; 28,800. Wrong: "576, tiling only splits the same image" → Follow-up: each of the four tiles and the thumbnail passes through the encoder on its own. How many encoder outputs is that?
   3. Q: The LLM has 32 layers, 8 KV heads of dimension 128, bf16. KV-cache bytes for one tiled screenshot? → 2 × 32 × 8 × 128 × 2 = 131,072 B per token × 2,880 ≈ 377 MB. Wrong: "images are free once encoded" → Follow-up: does the LLM attend to image tokens at every layer during decoding? What must it keep for each?
-  4. Q: A resampler compresses every image to 64 learned query tokens. Which task suffers more: "describe this photo" or "what is the invoice total"? → The invoice: small text needs many pixels and many tokens.
-  5. Q: Your VLM says "yes" to "Is there a dog?" on 80% of images that contain no dog. Before changing the model, which experiment shows whether it uses the image at all? → Ask the same questions with the image removed (a blind baseline), and measure the yes-rate on a set balanced between present and absent objects. The lesson then names the language prior.
+  4. Q: A resampler compresses every image to 64 learned query tokens. Which task suffers more: "describe this photo" or "what is the invoice total"? → The invoice: small text needs many pixels and many tokens. Wrong: "the description, it needs the whole scene" → Follow-up: the total is in 8-point type in one corner of a scanned page. How much of 64 tokens' capacity can go to that corner?
+  5. Q: Your VLM says "yes" to "Is there a dog?" on 80% of images that contain no dog. Before changing the model, which experiment shows whether it uses the image at all? → Ask the same questions with the image removed (a blind baseline), and measure the yes-rate on a set balanced between present and absent objects. Wrong: "fine-tune on more images without dogs" → Follow-up: that changes the model before you know the cause. Which measurement shows whether the answer depends on the image at all? The lesson then names the language prior.
 - Outline:
   - Late fusion: a (mostly frozen) vision encoder, a projector, visual tokens interleaved with text in the LLM.
   - An MLP projector keeps every patch; cross-attention with a Perceiver-style resampler compresses to a fixed count (Flamingo uses 64). The trade is detail against tokens.
   - Recipe: (1) train the projector on image–caption pairs with both towers frozen, so the new layer learns the mapping without damaging either; (2) instruction-tune projector and LLM on multimodal conversations, sometimes the vision encoder at a low learning rate; (3) preference tuning against hallucination. Data quality dominates architecture choices at this scale.
   - Resolution: reading documents needs pixels. Any-resolution tiling and token merging (pooling, pixel shuffle) trade tokens for legibility.
+  - Native resolution: encode each image at its own size and aspect ratio with a variable number of patches instead of resizing to a square. NaViT packs patches from several images into one sequence; Qwen2-VL passes a variable token count to the LLM and gives each visual token time, height and width positions (M-RoPE).
+  - Video multiplies the budget: tokens per frame × frames sampled. A 10-minute clip at 2 frames per second and 256 tokens per frame is 307,200 tokens, so video models pool tokens across neighbouring frames.
   - Hallucination from the language prior: the LLM answers what is usually true. Blind baselines score far above chance on many VQA benchmarks (Goyal et al. built VQA v2 to reduce this); balanced object-presence probes (POPE) measure it.
   - Early fusion, where images are tokens in the LLM's own vocabulary, is the next lesson; many open VLMs use the late-fusion recipe above.
 - Lab: Worked prediction. Predict first: how many 576-token images fit in a 32,768-token context with 2,048 reserved for text, and how much KV memory those image tokens take for the model above. Then compute both and compare with the reveal (53 images; 30,528 tokens × 131,072 B ≈ 4.0 GB).
 - Practice (hardest first):
-  1. [derivation-to-number] The LLM above (32 layers, 8 KV heads, head dim 128, bf16). One image as 2×2 tiles + thumbnail at 576 tokens each. KV-cache bytes for the image tokens? → 2,880 × 131,072 = **377,487,360 B ≈ 377 MB** (tolerance ±1%).
-  2. [numeric] 32,768-token context, 2,000 tokens reserved for text, 576 tokens per image. Maximum whole images? → floor(30,768 / 576) = **53.**
-  3. [ordering] Order the training stages: instruction-tune projector and LLM on multimodal conversations; choose or pretrain a contrastive vision encoder; preference-tune against hallucination; train the projector on captions with both towers frozen. → Vision encoder → projector on captions → instruction tuning → preference tuning.
-  4. [choice] Your VLM answers "yes" to "Is there a dog?" on 80% of dog-free images. Best first diagnostic? → **Run the same questions without images and on a balanced present/absent probe; measure the yes-rate on absent objects.** Distractors: "Increase resolution" — the dog is absent, not small. "Add projector layers" — capacity is not the evidence here. "Lower the sampling temperature" — a systematic yes-bias is not sampling noise.
-  5. [short design answer] Choose an architecture and resolution for extracting fields from scanned invoices. Rubric: high-resolution tiling or a native-resolution encoder with the token budget computed; considers an OCR-plus-LLM pipeline as the baseline to beat; evaluates field-level exact match on held-out vendors with confidence intervals; names a failure to probe (small totals, rotated scans).
+  1. [derivation-to-number] (O1) The LLM above (32 layers, 8 KV heads, head dim 128, bf16). One image as 2×2 tiles + thumbnail at 576 tokens each. KV-cache bytes for the image tokens? → 2,880 × 131,072 = **377,487,360 B ≈ 377 MB** (tolerance ±1%).
+  2. [numeric] (O1) 32,768-token context, 2,000 tokens reserved for text, 576 tokens per image. Maximum whole images? → floor(30,768 / 576) = **53.**
+  3. [ordering] (O3) Order the training stages: instruction-tune projector and LLM on multimodal conversations; choose or pretrain a contrastive vision encoder; preference-tune against hallucination; train the projector on captions with both towers frozen. → Vision encoder → projector on captions → instruction tuning → preference tuning.
+  4. [choice] (O4) Your VLM answers "yes" to "Is there a dog?" on 80% of dog-free images. Best first diagnostic? → **Run the same questions without images and on a balanced present/absent probe; measure the yes-rate on absent objects.** Distractors: "Increase resolution" — the dog is absent, not small. "Add projector layers" — capacity is not the evidence here. "Lower the sampling temperature" — a systematic yes-bias is not sampling noise.
+  5. [short design answer] (O2, O5) Choose an architecture and resolution for extracting fields from scanned invoices. Rubric: high-resolution tiling or a native-resolution encoder with the token budget computed; considers an OCR-plus-LLM pipeline as the baseline to beat; evaluates field-level exact match on held-out vendors with confidence intervals; names a failure to probe (small totals, rotated scans); picks an MLP projector that keeps every patch token rather than a 64-query resampler, which compresses small print away.
 - Review cards:
   - Visual tokens for CLIP ViT-L/14 at 336² → 576.
   - What would happen to KV memory if you tiled every image 2×2 plus a thumbnail? → ×5 per image.
@@ -205,7 +212,7 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - Blind baseline → same questions, no image; measures how much the language prior alone answers.
   - MLP projector vs resampler → every patch kept vs a fixed small token count.
 - Build: Evaluate an open VLM on 200 yes/no object questions balanced by presence, plus the same questions with the image removed. Report accuracy and the yes-rate on absent objects, each with a Wilson 95% interval. Auto-check: output JSON schema; balance of the question set; the grader recomputes the intervals with a reference function and compares. (~90 min)
-- Sources: Alayrac et al. 2022, "Flamingo: a Visual Language Model for Few-Shot Learning", arXiv:2204.14198. Liu et al. 2023, "Visual Instruction Tuning", arXiv:2304.08485. Liu et al. 2023, "Improved Baselines with Visual Instruction Tuning", arXiv:2310.03744. Jaegle et al. 2021, "Perceiver: General Perception with Iterative Attention", arXiv:2103.03206. Goyal et al. 2017, "Making the V in VQA Matter", arXiv:1612.00837. Li et al. 2023, "Evaluating Object Hallucination in Large Vision-Language Models", arXiv:2305.10355.
+- Sources: Alayrac et al. 2022, "Flamingo: a Visual Language Model for Few-Shot Learning", arXiv:2204.14198. Liu et al. 2023, "Visual Instruction Tuning", arXiv:2304.08485. Liu et al. 2023, "Improved Baselines with Visual Instruction Tuning", arXiv:2310.03744. Jaegle et al. 2021, "Perceiver: General Perception with Iterative Attention", arXiv:2103.03206. Goyal et al. 2017, "Making the V in VQA Matter", arXiv:1612.00837. Li et al. 2023, "Evaluating Object Hallucination in Large Vision-Language Models", arXiv:2305.10355. Dehghani et al. 2023, "Patch n' Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution", arXiv:2307.06304. Wang et al. 2024, "Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution", arXiv:2409.12191.
 
 ### `mm.native` — Native multimodal models: one token stream for every modality
 - Path: elite
@@ -219,11 +226,11 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - O4: Compute token rates for a residual-VQ audio codec and compare them with text.
 - Hook: A 256×256 image through a VQ tokenizer with 16× downsampling and an 8,192-entry codebook becomes 256 tokens, 3,328 bits, from 1,572,864 bits of raw pixels.
 - Socratic sequence:
-  1. Q: An LLM samples its output from a softmax over a vocabulary. For the same softmax to emit an image, what must an image become? → A sequence of integers from a finite codebook.
-  2. Q: An encoder turns a 256×256 image into a 16×16 grid of vectors; each vector is replaced by its nearest entry in an 8,192-entry codebook. Tokens per image, and bits per image? → 256 tokens × 13 bits = 3,328 bits.
+  1. Q: An LLM samples its output from a softmax over a vocabulary. For the same softmax to emit an image, what must an image become? → A sequence of integers from a finite codebook. Wrong: "a vector of pixel values the softmax predicts directly" → Follow-up: a softmax gives a distribution over a finite list. How many distinct 256×256 RGB images are there?
+  2. Q: An encoder turns a 256×256 image into a 16×16 grid of vectors; each vector is replaced by its nearest entry in an 8,192-entry codebook. Tokens per image, and bits per image? → 256 tokens × 13 bits = 3,328 bits. Wrong: "8,192 bits" → Follow-up: how many bits does one index into 8,192 entries need, and how many indices does one image have?
   3. Q: Choosing the nearest codebook entry is an argmin. What gradient does the reconstruction loss send back to the encoder through it? → None. So what do you do? → Copy the decoder's input gradient straight to the encoder's output (straight-through), and add losses that pull codebook entries and encoder outputs toward each other. Wrong: "argmin has gradient zero, that's fine" → Follow-up: if the gradient is zero, which encoder weights change during training?
-  4. Q: An audio codec emits 75 frames per second with 8 codebooks per frame. Tokens per second? Speech runs at about 3 text tokens per second. Ratio? → 600; about 200×.
-  5. Q: Predict: put image tokens and text tokens in one vocabulary and train one transformer on mixed sequences. Name one thing it can do that a LLaVA-style model cannot without an extra decoder. → Generate images (interleaved with text) as ordinary tokens. The lesson then covers the costs: token counts and reported training instabilities.
+  4. Q: An audio codec emits 75 frames per second with 8 codebooks per frame. Tokens per second? Speech runs at about 3 text tokens per second. Ratio? → 600; about 200×. Wrong: "75, one per frame" → Follow-up: each frame carries one index from each of 8 codebooks, and each index is a token. How many per second?
+  5. Q: Predict: put image tokens and text tokens in one vocabulary and train one transformer on mixed sequences. Name one thing it can do that a LLaVA-style model cannot without an extra decoder. → Generate images (interleaved with text) as ordinary tokens. Wrong: "answer questions about images" → Follow-up: a LLaVA-style model already does that. What can its output vocabulary not contain? The lesson then covers the costs: token counts and reported training instabilities.
 - Outline:
   - VQ-VAE: nearest-codebook quantisation; straight-through gradient; codebook loss and commitment loss with stop-gradients on opposite sides.
   - Codebook collapse (few entries used) and fixes: EMA codebook updates, finite scalar quantisation with no learned codebook.
@@ -232,9 +239,9 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - Audio: residual VQ codecs stack several codebooks per frame; token rate = frame rate × codebooks.
 - Lab: Worked prediction. Predict first: tokens per second for speech through a 75 Hz, 8-codebook codec, versus the same speech transcribed as text. Reveal: 600 versus about 3.
 - Practice (hardest first):
-  1. [derivation-to-number] 512×512 image, f = 16, codebook of 16,384 entries. Tokens and bits? → 32² = **1,024 tokens**; 14 bits each = **14,336 bits**.
-  2. [numeric] A codec at 50 frames/s with 4 residual codebooks of 1,024 entries. Tokens per second and bitrate? → **200 tokens/s; 2,000 bit/s (2 kbps).**
-  3. [find-the-bug] Pick the line.
+  1. [derivation-to-number] (O1) 512×512 image, f = 16, codebook of 16,384 entries. Tokens and bits? → 32² = **1,024 tokens**; 14 bits each = **14,336 bits**.
+  2. [numeric] (O4) A codec at 50 frames/s with 4 residual codebooks of 1,024 entries. Tokens per second and bitrate? → **200 tokens/s; 2,000 bit/s (2 kbps).**
+  3. [find-the-bug] (O2) Pick the line.
      ```
      1 z_e = enc(x)
      2 idx = torch.cdist(z_e, codebook).argmin(-1)
@@ -244,7 +251,7 @@ Most AI products now take images, screenshots, documents or audio as input, and 
      6 loss = mse(x_hat, x) + mse(z_q, z_e.detach()) + beta * mse(z_e, z_q.detach())
      ```
      → **Line 4**: must be `z_e + (z_q - z_e).detach()`; as written, no reconstruction gradient reaches the encoder. Distractors: line 6, "the detaches are reversed" — the codebook term detaches the encoder and the commitment term detaches the codebook, which is correct. Line 2, "should be argmax" — this is a distance, not a similarity.
-  4. [choice] What can an early-fusion model do that a late-fusion VLM cannot without adding a decoder? → **Emit images as tokens interleaved with text.** Distractors: "Read images at higher resolution" — resolution depends on the tokenizer or encoder, not on fusion. "Use fewer tokens per image" — VQ tokenizers often use more. "Avoid training instabilities" — early fusion reported more of them, not fewer.
+  4. [choice] (O3) What can an early-fusion model do that a late-fusion VLM cannot without adding a decoder? → **Emit images as tokens interleaved with text.** Distractors: "Read images at higher resolution" — resolution depends on the tokenizer or encoder, not on fusion. "Use fewer tokens per image" — VQ tokenizers often use more. "Avoid training instabilities" — early fusion reported more of them, not fewer.
 - Review cards:
   - Straight-through estimator → $z_e+\mathrm{sg}(z_q-z_e)$.
   - Bits per VQ image → tokens × log₂ K.
@@ -265,10 +272,10 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - O4: Design a pipeline from open-vocabulary detection and promptable segmentation, and name its failure modes.
 - Hook: Classic detectors output thousands of overlapping candidate boxes and depend on a hand-tuned suppression step; set the threshold wrong and people standing close together disappear.
 - Socratic sequence:
-  1. Q: A detector outputs three boxes on one person, scores 0.9, 0.85 and 0.8, all overlapping the true box. Scored against one ground-truth box, how many false positives? → Two; duplicates count against you. So what did classic detectors add? → Non-maximum suppression.
-  2. Q: Boxes [0, 0, 4, 4] and [2, 2, 6, 6] (x1, y1, x2, y2). IoU? → intersection 4, union 28, IoU = 1/7 ≈ 0.143.
+  1. Q: A detector outputs three boxes on one person, scores 0.9, 0.85 and 0.8, all overlapping the true box. Scored against one ground-truth box, how many false positives? → Two; duplicates count against you. Wrong: "none, all three cover the right person" → Follow-up: the evaluator matches each ground-truth box to at most one prediction. What happens to the other two? So what did classic detectors add? → Non-maximum suppression.
+  2. Q: Boxes [0, 0, 4, 4] and [2, 2, 6, 6] (x1, y1, x2, y2). IoU? → intersection 4, union 28, IoU = 1/7 ≈ 0.143. Wrong: "0.25, intersection over one box's area" → Follow-up: IoU divides by the union. What area do the two boxes cover together?
   3. Q: Now the model always outputs a set of 100 predictions, and the loss first matches each ground-truth object to exactly one prediction, one-to-one. What target does a duplicate prediction get? → "No object", so it is penalised and the model learns not to duplicate. Wrong: "it still matches the same object" → Follow-up: in a one-to-one matching, how many predictions can one object be matched to?
-  4. Q: You want "the mask of the thing the user clicked". Besides the image, what input must the model take? → A prompt: a point, box or text. The lesson then shows promptable segmentation.
+  4. Q: You want "the mask of the thing the user clicked". Besides the image, what input must the model take? → A prompt: a point, box or text. Wrong: "nothing else; segment everything and return the largest mask" → Follow-up: the user clicked the cup, not the table it stands on. Where would the model learn which one? The lesson then shows promptable segmentation.
 - Outline:
   - IoU and precision/recall at a threshold; mAP averages precision over recall levels, classes and (in COCO) IoU thresholds.
   - DETR: a fixed set of query slots, Hungarian matching between predictions and objects, set-level loss; no anchors, no suppression.
@@ -277,10 +284,10 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - Pipeline failure modes: small objects, crowded scenes, label vocabulary mismatch, latency of the image encoder.
 - Lab: Worked prediction. Predict first: which image region does a trained object query attend to in the last decoder layer, the object's centre or its edges? Reveal: provided last-layer decoder attention maps from a trained DETR, which concentrate on the object's extremities, as Carion et al. report.
 - Practice (hardest first):
-  1. [derivation-to-number] Boxes [0, 0, 4, 4] and [2, 2, 6, 6]. IoU? → **1/7 ≈ 0.143.**
-  2. [numeric] 3 ground-truth objects; 5 predictions, of which 2 match distinct objects at IoU ≥ 0.5, 1 duplicates an already-matched object, 2 match nothing. Precision and recall at IoU 0.5? → **Precision 2/5 = 0.4; recall 2/3 ≈ 0.667.**
-  3. [choice] Why does DETR not need non-maximum suppression? → **One-to-one matching in the loss gives duplicates a "no object" target.** Distractors: "Its boxes never overlap" — overlap is allowed. "It uses a higher score threshold" — thresholds do not remove duplicates. "Transformers cannot output duplicates" — they can; the loss discourages it.
-  4. [short design answer] Count and outline every forklift in warehouse video at 5 fps on one GPU. Rubric: open-vocabulary detector or fine-tuned detector with labelled frames; promptable segmenter run on detections only; image encoder cost per frame computed against the 200 ms budget; evaluation on held-out cameras with precision and recall at a stated IoU.
+  1. [derivation-to-number] (O1) Boxes [0, 0, 4, 4] and [2, 2, 6, 6]. IoU? → **1/7 ≈ 0.143.**
+  2. [numeric] (O2) 3 ground-truth objects; 5 predictions, of which 2 match distinct objects at IoU ≥ 0.5, 1 duplicates an already-matched object, 2 match nothing. Precision and recall at IoU 0.5? → **Precision 2/5 = 0.4; recall 2/3 ≈ 0.667.**
+  3. [choice] (O3) Why does DETR not need non-maximum suppression? → **One-to-one matching in the loss gives duplicates a "no object" target.** Distractors: "Its boxes never overlap" — overlap is allowed. "It uses a higher score threshold" — thresholds do not remove duplicates. "Transformers cannot output duplicates" — they can; the loss discourages it.
+  4. [short design answer] (O4) Count and outline every forklift in warehouse video at 5 fps on one GPU. Rubric: open-vocabulary detector or fine-tuned detector with labelled frames; promptable segmenter run on detections only; image encoder cost per frame computed against the 200 ms budget; evaluation on held-out cameras with precision and recall at a stated IoU.
 - Review cards:
   - IoU → intersection area ÷ union area.
   - What would happen without suppression in a classic detector? → Several boxes per object, each extra one a false positive.
@@ -301,22 +308,22 @@ Most AI products now take images, screenshots, documents or audio as input, and 
   - O4: Budget end-to-end latency for a cascaded voice agent and name what can be streamed.
 - Hook: 30 seconds of 16 kHz audio is 480,000 samples; Whisper's encoder sees it as 1,500 positions.
 - Socratic sequence:
-  1. Q: 30 s of audio at 16 kHz. How many samples? Could each be a transformer token? → 480,000; no, far too many.
-  2. Q: A spectrogram with a 25 ms window and a 10 ms hop. Frames in 30 s? Then a convolution with stride 2? → 3,000 frames; 1,500 positions.
+  1. Q: 30 s of audio at 16 kHz. How many samples? Could each be a transformer token? → 480,000; no, far too many. Wrong: "yes, that fits in a long-context model" → Follow-up: attention cost grows with the square of length. How many times more is 480,000² than 1,500²?
+  2. Q: A spectrogram with a 25 ms window and a 10 ms hop. Frames in 30 s? Then a convolution with stride 2? → 3,000 frames; 1,500 positions. Wrong: "1,200 frames, 30 s divided by 25 ms" → Follow-up: windows overlap, and a new one starts every hop. How many 10 ms hops fit in 30 s?
   3. Q: The recogniser's decoder is a language model trained on 680,000 hours of web audio with its transcripts. Predict: given 10 s of silence, does it output nothing? → Often not; a language-model decoder can produce fluent text the audio does not contain. Wrong: "silence gives empty output" → Follow-up: what text appears in the training transcripts at the end of many web videos, where the audio is music or silence?
-  4. Q: A cascaded voice agent: the system waits 500 ms of silence to decide the user has finished, speech recognition takes 300 ms, the LLM's time to first token is 400 ms, speech synthesis needs 200 ms for its first audio. When does the user hear a reply? → 1.4 s after they stop speaking. Which stages can stream to shorten that? → Recognition during speech, LLM tokens into synthesis as they arrive.
+  4. Q: A cascaded voice agent: the system waits 500 ms of silence to decide the user has finished, speech recognition takes 300 ms, the LLM's time to first token is 400 ms, speech synthesis needs 200 ms for its first audio. When does the user hear a reply? → 1.4 s after they stop speaking. Wrong: "400 ms, the LLM's time to first token" → Follow-up: list what runs before the LLM starts and after its first token. Which of those run one after another? Which stages can stream to shorten that? → Recognition during speech, LLM tokens into synthesis as they arrive.
 - Outline:
-  - Log-mel spectrograms: 25 ms windows, 10 ms hop, 80 mel bins in Whisper; a 2D input a transformer encoder can patch or convolve.
+  - Log-mel spectrograms: 25 ms windows, 10 ms hop, 80 mel bins in Whisper (128 in large-v3); a 2D input a transformer encoder can patch or convolve.
   - Whisper: encoder–decoder trained on 680,000 hours of weakly supervised data; multilingual, with task tokens.
   - WER = (S + D + I) / N; it can exceed 100%.
   - Failure modes: hallucination on silence or music, accents and domain vocabulary; voice-activity detection helps.
   - Voice agents: cascaded (ASR → LLM → TTS) versus speech-to-speech models on codec tokens (`mm.native`); latency is dominated by endpointing and first-token times.
 - Lab: Worked prediction. Predict first: the WER of a transcript that has every word right but inserts "thanks for watching" at the end of a 10-word reference. Reveal: 3/10 = 30%.
 - Practice (hardest first):
-  1. [derivation-to-number] Reference of 10 words; the hypothesis has 1 substitution, 1 deletion and 2 insertions. WER? → (1 + 1 + 2)/10 = **40%.**
-  2. [numeric] 20 s of audio, 10 ms hop, encoder convolution stride 2. Encoder positions? → **1,000.**
-  3. [numeric] The voice agent from the sequence with endpointing cut to 250 ms and recognition streamed so only 100 ms remain after the user stops. Time to first audio? → 250 + 100 + 400 + 200 = **950 ms.**
-  4. [choice] A recogniser outputs fluent sentences during long silences. First fix? → **Voice-activity detection to skip non-speech segments.** Distractors: "Lower the decoding temperature" — reduces variety, not the cause. "A larger model" — the failure comes from the training data. "Raise the sample rate" — irrelevant to silence.
+  1. [derivation-to-number] (O2) Reference of 10 words; the hypothesis has 1 substitution, 1 deletion and 2 insertions. WER? → (1 + 1 + 2)/10 = **40%.**
+  2. [numeric] (O1) 20 s of audio, 10 ms hop, encoder convolution stride 2. Encoder positions? → **1,000.**
+  3. [numeric] (O4) The voice agent from the sequence with endpointing cut to 250 ms and recognition streamed so only 100 ms remain after the user stops. Time to first audio? → 250 + 100 + 400 + 200 = **950 ms.**
+  4. [choice] (O3) A recogniser outputs fluent sentences during long silences. First fix? → **Voice-activity detection to skip non-speech segments.** Distractors: "Lower the decoding temperature" — reduces variety, not the cause. "A larger model" — the failure comes from the training data. "Raise the sample rate" — irrelevant to silence.
 - Review cards:
   - Frames per second at a 10 ms hop → 100.
   - WER → (S + D + I) / N.
