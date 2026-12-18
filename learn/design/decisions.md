@@ -33,6 +33,16 @@ for Rowland.
 | L4 | Who checks external constants | Each constant lives in one module with its source, table or page number, and the date checked. CI fails if a constant lacks a citation. A human checks the cited value before each release that changes it. | CI can catch drift, not a wrong first reading. |
 | L5 | Lab challenges as mastery evidence | A passed challenge, done without hints, counts as one auto-graded answer for the objectives it names, the same weight as a practice item. Every lab's predict question becomes a review card. | Mastery stays "auto-graded, unhinted, delayed" across the whole system; no second evidence scale. |
 
+## From the phases 0–3 curriculum
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| C1 | Phase 0 has no capstone | Phase 0 is exempt from the capstone rule. Its 10-minute check gates nothing. | It teaches the method, not a skill a project could show. |
+| C2 | `math` and `code` only work interleaved | The recommended order is computed from the prerequisite graph and shown on Today and on each track page; the UI never says "finish track X first". The interleaved order in `phases-0-3-summary.md` is the test fixture for that computation. | The graph already encodes the order; a fixed track order would contradict it. |
+| C3 | Where builds run | v1: a local grader. Each build ships as a folder with a starter, public tests (pytest + Hypothesis) and a `grade` command whose result the learner imports into their progress. It is self-reported evidence, marked as such. GPU builds run on the learner's GPU or a free hosted notebook, with the same grader. In-browser Python (Pyodide) for small CPU builds comes after launch. | The repository is open source, so tests cannot be hidden; the grader states that honestly. Running builds on our servers would cost money and attract abuse. |
+| C4 | Hours convention | Adopted for every track: reading + practice + build per lesson; core = all lessons, spine = spine lessons; exams and capstones separate. Sent to the other architects. | Totals must add up across tracks. |
+| C5 | Scope calls (trees and boosting spine; RNN elite; SVM, k-means elective; and the rest) | Accepted pending the integration critic's review. The voice lint skips Sources sections, because cited titles are not our copy. | |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)
