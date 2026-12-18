@@ -43,6 +43,17 @@ for Rowland.
 | C4 | Hours convention | Adopted for every track: reading + practice + build per lesson; core = all lessons, spine = spine lessons; exams and capstones separate. Sent to the other architects. | Totals must add up across tracks. |
 | C5 | Scope calls (trees and boosting spine; RNN elite; SVM, k-means elective; and the rest) | Accepted pending the integration critic's review. The voice lint skips Sources sections, because cited titles are not our copy. | |
 
+## From the phases 6–9 curriculum
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| C6 | RLHF (Phase 4) comes before the `rl` track (Phase 6) | Phase 4 teaches REINFORCE with a baseline for the contextual-bandit case (prompt as context, completion as one action, reward at the end) and the KL-regularised objective. `rl` generalises to MDPs, value functions and PPO, and requires that lesson. | The bandit case is the simpler one, so teaching it first is the right order, not a duplication. |
+| C7 | No vision or RL row in the outcomes | Added rows for generative and multimodal, reinforcement learning, and systems to `01-outcomes.md` §1. | Every track's exit competences must point at a row that an exam tests. |
+| C8 | Career is the heaviest track (39.7 core h, ~80% builds) | Keep. | Getting hired is one of the stated goals, and mock interviews only work as practice done for real. |
+| C9 | Trained-model assets for labs and worked predictions | Precompute them from open-weight models whose licence allows redistribution (for example GPT-2 small), with a script in the repository that regenerates them; files over 1 MB go to R2. | Same rule as L1 and L3: reproducible, licensed, not in git. |
+| C10 | GPU budgets (≤ 8 h Phase 6, ≤ 12 h Phase 8) and H100-class reference numbers | Keep the budgets. Each GPU capstone states its rented cost at the time of writing and offers a reduced variant that fits a free hosted notebook, graded on the same rubric with scaled thresholds. Datasheet numbers stay as worked examples, labelled "an H100-class GPU", with the mechanism (roofline) as the lesson. | A learner without money must still be able to finish. |
+| C11 | New labs `batching-sim` and `activation-patching` | Accepted as tier-2 proposals; the integration pass adds them to `labs.md`. | Both teach something no other lab shows. |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)

@@ -14,8 +14,10 @@ This is the point of everything else.
 | Deep learning | Implement reverse-mode autodiff and train an MLP with it. Diagnose a broken run from its loss curve (learning rate too high, dead units, bad init). Explain why residual connections and normalisation make depth trainable. |
 | Language models | Implement BPE, scaled dot-product attention and a small GPT from scratch. Estimate training compute (≈6ND) and KV-cache memory for a given model. Explain what SFT, RLHF, DPO and RL with verifiable rewards each change, and when to use which. |
 | AI engineering | Ship an LLM feature with an eval suite and a measured baseline. Build RAG and measure retrieval quality separately from generation. Build a tool-using agent with guardrails against prompt injection. Budget cost and latency. |
-| Beyond text, systems | Explain diffusion as learned denoising and implement a toy one. Reason about data, tensor and pipeline parallelism and their memory costs. Read a roofline plot. |
-| Frontier | Explain superposition and what sparse autoencoders find. Read a paper, reproduce its main result at small scale, and say what would falsify it. |
+| Generative and multimodal | Explain diffusion as learned denoising and implement a toy one. Explain how a ViT turns an image into tokens, what CLIP's contrastive loss aligns, and how a vision-language model feeds image features to an LLM. |
+| Reinforcement learning | Derive the policy-gradient estimator and say why a baseline lowers its variance without biasing it. Explain what PPO's clipping and an RLHF KL penalty each prevent. |
+| Systems | Reason about data, tensor and pipeline parallelism and their memory costs. Read a roofline plot. Size a serving setup (KV cache, batch size, GPU count) for a target latency and throughput. |
+| Frontier | Explain superposition and what sparse autoencoders find. Red-team a model and report each finding with how to reproduce it. Read a paper, reproduce its main result at small scale, and say what would falsify it. |
 | Career | Hold a portfolio of capstones that each prove a competence above. Pass ML and AI engineering interviews: theory, coding, and ML system design. |
 
 **Acceptance**
@@ -126,7 +128,10 @@ makes practice feel fast.
 
 **Acceptance**
 - Every content page is prerendered HTML.
-- A lesson page without labs ships less than 60 KB of JavaScript, gzipped.
+- A lesson page without labs ships at most 150 KB of JavaScript, gzipped: at most 120 KB of framework
+  (Effect UI's measured floor is about 103 KB) and at most 30 KB for the lesson. A 2D lab adds at
+  most 25 KB; a 3D lab at most 180 KB, loaded only when opened. The page is readable before any of
+  it loads. (Revised from 60 KB after the spike; see `architecture.md`.)
 - Largest Contentful Paint under 1.5 s on a throttled 4G profile; no layout shift from math or labs.
 - Lighthouse 95 or better on performance, accessibility, best practices and SEO for Landing, Map
   and a lesson.
@@ -135,7 +140,7 @@ makes practice feel fast.
 
 **Acceptance**
 - A TLA+ (or Quint) model of learner progress, scheduling and sync, model-checked in CI.
-- Model-based tests (fast-check commands) drive the real implementation and compare it with the
+- Model-based tests (generated command sequences, with shrinking) drive the real implementation and compare it with the
   model after every step.
 - Property-based tests for every pure module: scheduler, sync merge, prerequisite graph, grading,
   and the math kernels behind labs.
