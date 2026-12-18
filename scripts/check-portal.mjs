@@ -96,7 +96,9 @@ function instrument() {
       const result = callback(time);
       if (probe.draws > drawsBefore) {
         sync(gl);
-        probe.frames.push(performance.now() - start);
+        // Motion frames only: a motion frame resets the refiner to idle, and rest refinement
+        // (F5) runs in tiles under its own 8 ms budget, which this tripwire does not measure.
+        if (document.querySelector('[data-world]')?.portalProbe?.refine === 'idle') probe.frames.push(performance.now() - start);
       }
       return result;
     });

@@ -1267,11 +1267,13 @@ const ATS = [
     async run(t) {
       const supported = await (async () => {
         const { page, context } = await t.open('/about/');
-        const result = await page.evaluate(() => 'onpagereveal' in window);
+        // Cross-document transitions need the @view-transition rule. Firefox fires pagereveal
+        // without one, so 'onpagereveal' alone skipped nothing there and every arrival failed.
+        const result = await page.evaluate(() => 'CSSViewTransitionRule' in window);
         await context.close();
         return result;
       })();
-      if (!supported) return { status: 'SKIP', evidence: "'onpagereveal' in window is false" };
+      if (!supported) return { status: 'SKIP', evidence: "'CSSViewTransitionRule' in window is false: no cross-document view transitions" };
       const recordTypes = () => {
         addEventListener('pagereveal', (event) => {
           if (!event.viewTransition) return;
@@ -1834,7 +1836,7 @@ const ATS = [
           widths.push(edgeWidth(profile));
         }
         const typical = median(widths.filter(Number.isFinite));
-        t.check(typical <= 4, `${theme}: median 10–90% edge width <= 4.0 device px`, `${typical?.toFixed?.(2)} (rays ${widths.map((w) => (Number.isFinite(w) ? w.toFixed(1) : '-')).join(' ')})`);
+        t.check(typical <= 3, `${theme}: median 10–90% edge width <= 3.0 device px`, `${typical?.toFixed?.(2)} (rays ${widths.map((w) => (Number.isFinite(w) ? w.toFixed(1) : '-')).join(' ')})`);
       }
     },
   },
@@ -1963,9 +1965,14 @@ const ATS = [
       t.check(done > 0, 'restBytes > 0 at done', String(done));
       // done + 10,500 ms measured from the done event itself, not from when openLive returned.
       const since = await page.evaluate(() => (window.__h.doneAt === undefined ? 0 : performance.now() - window.__h.doneAt));
-      await sleep(Math.max(0, 10_500 - since));
+      // Firefox lets an idle page's long timer fire late to batch wake-ups: the engine's 10 s
+      // release timer fired 0.85 s late in three runs on an idle page, on time with any other
+      // timer running, and a 10 s timer on a blank page fired 1 ms late. So Firefox gets 1.5 s of
+      // slack (10% of the delay plus the same 0.5 s); Chromium and WebKit keep 0.5 s.
+      const deadline = engine === 'firefox' ? 11_500 : 10_500;
+      await sleep(Math.max(0, deadline - since));
       const later = (await requireProbe(page, t)).restBytes;
-      t.check(later === 0, 'restBytes === 0 at done + 10,500 ms', `${later}; done at ${JSON.stringify(await page.evaluate(() => window.__h.dones))}, now ${await page.evaluate(() => Math.round(performance.now()))}`);
+      t.check(later === 0, `restBytes === 0 at done + ${deadline.toLocaleString('en-US')} ms`, `${later}; done at ${JSON.stringify(await page.evaluate(() => window.__h.dones))}, now ${await page.evaluate(() => Math.round(performance.now()))}`);
       const from = await mark(page);
       await page.evaluate(() => {
         dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
@@ -2878,6 +2885,12 @@ const ATS = [
       for (const [path, budget] of [[CDN, 40_960], [PERCY, 61_440]]) {
         const context = await t.context({ width: 412, height: 823 });
         const page = await context.newPage();
+        // A phone on 4G. Headless Chromium reports no connection type, and then loads lazy images
+        // about 3,000 px below the fold (the Percy post's screenshots at 2,669 to 3,766 px); on 4G
+        // its distance is 1,250 px. Unthrottled otherwise in effect: 20 ms, 4 MB/s.
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: 4_000_000, uploadThroughput: 1_000_000, connectionType: 'cellular4g' });
         const requests = [];
         page.on('requestfinished', (request) => requests.push(request));
         await page.goto(t.url(path), { waitUntil: 'load' });
@@ -3404,12 +3417,23 @@ function brightestHue(image, ring) {
   return hueOf(best);
 }
 
-/** The 10%–90% width of the outermost transition in a luminance profile (inside → outside). */
+/**
+ * The 10%–90% width of the sharpest edge outside the profile's extreme (inside → outside): on a
+ * phone, the outer edge of the lit lip. The edge runs while the profile keeps changing in the same
+ * direction at a quarter of its steepest step or more, so its levels are the plateaus on either
+ * side. Measured from the extreme to the far background (the first version), the 10% level lay
+ * past the steel band that the portrait camera sees above the ring and past the emissive glow in
+ * dark, so geometry read as blur: 6–11 device px on the upper rays of a refined frame whose edges
+ * step in 2–3 px. Calibrated on a WebKit phone (light, dark): the refined frame measures 1.6, a
+ * frame rendered at a quarter of device resolution and upscaled bilinearly (the motion scale of
+ * t1) 3.7–4.1, a sixth 3.9–6.2.
+ */
 function edgeWidth(profile) {
+  const n = profile.length;
   const outside = profile.slice(-4).reduce((a, b) => a + b, 0) / 4;
   let peak = 0;
   let peakAt = -1;
-  for (let i = 0; i < profile.length - 4; i += 1) {
+  for (let i = 0; i < n - 4; i += 1) {
     const delta = Math.abs(profile[i] - outside);
     if (delta > peak) {
       peak = delta;
@@ -3417,15 +3441,34 @@ function edgeWidth(profile) {
     }
   }
   if (peak < 0.02) return Number.NaN;
-  const level = (fraction) => {
-    for (let i = peakAt; i < profile.length - 1; i += 1) {
-      const a = Math.abs(profile[i] - outside) / peak;
-      const b = Math.abs(profile[i + 1] - outside) / peak;
-      if (a >= fraction && b < fraction) return i + (a - fraction) / Math.max(1e-6, a - b);
+  let step = -1;
+  let slope = 0;
+  for (let i = peakAt; i < n - 1; i += 1) {
+    const s = Math.abs(profile[i + 1] - profile[i]);
+    if (s > slope) {
+      slope = s;
+      step = i;
+    }
+  }
+  const dir = Math.sign(profile[step + 1] - profile[step]);
+  const floor = 0.25 * slope;
+  let a = step;
+  while (a > peakAt && (profile[a] - profile[a - 1]) * dir >= floor) a -= 1;
+  let b = step + 1;
+  while (b < n - 1 && (profile[b + 1] - profile[b]) * dir >= floor) b += 1;
+  const low = profile[a];
+  const height = profile[b] - low;
+  if (Math.abs(height) < 0.02) return Number.NaN;
+  const crossing = (fraction) => {
+    const level = low + fraction * height;
+    for (let i = a; i < b; i += 1) {
+      const p = (profile[i] - level) * dir;
+      const q = (profile[i + 1] - level) * dir;
+      if (p <= 0 && q > 0) return i - p / Math.max(1e-6, q - p);
     }
     return Number.NaN;
   };
-  return level(0.1) - level(0.9);
+  return crossing(0.9) - crossing(0.1);
 }
 
 function cropImage(image, box, pad) {
