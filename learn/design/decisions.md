@@ -54,10 +54,21 @@ for Rowland.
 | C10 | GPU budgets (≤ 8 h Phase 6, ≤ 12 h Phase 8) and H100-class reference numbers | Keep the budgets. Each GPU capstone states its rented cost at the time of writing and offers a reduced variant that fits a free hosted notebook, graded on the same rubric with scaled thresholds. Datasheet numbers stay as worked examples, labelled "an H100-class GPU", with the mechanism (roofline) as the lesson. | A learner without money must still be able to finish. |
 | C11 | New labs `batching-sim` and `activation-patching` | Accepted as tier-2 proposals; the integration pass adds them to `labs.md`. | Both teach something no other lab shows. |
 
+## From the phases 4–5 curriculum
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| C12 | Where Python builds run, and who owns the model adapter | Same as C3: a local grader. The project owns one Python package that holds the grader, a provider-agnostic model adapter and an offline mock model, so every `eng` and `evals` build runs with no API key. Real providers are optional and bring-your-own-key. | One runtime for every build; no server cost; nothing blocked on a paid key. |
+| C13 | Reference runs for build checks ("within 0.5% of reference perplexity") | Each reference is produced by a script in the repository, stored with its seed, hardware and date, and pinned per release. CPU references are recomputed in CI; GPU references are re-run by a maintainer before a release that changes them. | A threshold against an unpinned reference is not a test. |
+| C14 | Content that goes stale (MCP, provider features, prices) | Lessons carry `verified: YYYY-MM` and `volatile: true` in frontmatter. The build warns when a volatile lesson is more than 12 months past its date. Prices are labelled as examples with their date. | Keeps the volatile parts visible without blocking the build. |
+| C15 | `rl.policy-gradient` repeats the bandit case now taught in `llm.rlhf` | The integration pass cuts it to a recap and starts `rl` from MDPs. | Follows C6. |
+| C16 | `labs.md` §8 out of date after the curriculum moved lab uses | The integration pass rewrites §8 from the track files. | The track files are the source of truth for which lesson uses which lab. |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)
-  and **Charted** (C). The UI judge will recommend one.
+  and **Charted** (C). The UI judge recommends **Derive** (`ui/judgement.md`, "Name"); trademarks and
+  domains are not checked. Mockups use Derive from one constant, so a rename is one change.
 - **Tutor hosting** (above).
 - **Content license.** Proposal: CC BY-SA 4.0 for lessons, MIT for code.
 - **Repository.** Recommendation: a new repository, served at `rowlandekemezie.com/learn` by a
