@@ -86,48 +86,26 @@
   font-weight: 650;
 }
 
-/* ---------- Stage: the dark opening ----------
- * The site's own dark theme, whatever theme the reader chose. Chart colors checked with the
- * dataviz validator on #1b1e16:
- *   beat / trailed #2bb08b / #e0664a (all checks pass, CVD ΔE 8.7)
- *   categorical #c98a3f · #26a884 · #8f86f0 (all pass)
- * Full bleed without breaking the page grid: a spread box-shadow, clipped top and bottom.
+/* ---------- Stage: the opening ----------
+ * Follows the reader's theme. Beat / trailed dots checked with the dataviz validator on the
+ * page background:
+ *   light #0f8a6c / #b4452f on #f7f5ef (all checks pass, CVD ΔE 8.2)
+ *   dark  #2bb08b / #e0664a on #1b1e16 (all checks pass, CVD ΔE 8.7)
  */
 .ledger .stage {
-  --stage-bg: #1b1e16;
-  --bg: #1b1e16;
-  --text: #f0eddd;
-  --muted: #b8baa6;
-  --heading: #fff9e8;
-  --line: #4b5040;
-  --rule: #4b5040;
-  --card: #202319;
-  --surface: #25291e;
-  --accent: #d29a52;
-  --focus: #e7b66f;
-  --viz-s1: #c98a3f;
-  --viz-s2: #26a884;
-  --viz-s3: #8f86f0;
-  --viz-context: #5f6353;
+  --stage-bg: var(--bg);
+  position: relative;
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  padding: 0 0 clamp(3rem, 6vw, 5rem);
+  color: var(--text);
+}
+:root[data-theme='dark'] .ledger .stage {
   --viz-pos: #2bb08b;
   --viz-neg: #e0664a;
   --viz-grid: #2e3226;
   --viz-axis: #5a5f4d;
-  --viz-surface: var(--stage-bg);
   --viz-wash: rgba(201, 138, 63, 0.14);
-  --tooltip-bg: #f0eddd;
-  --tooltip-ink: #1b1e16;
-  --tooltip-muted: #4b4d40;
-  position: relative;
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  margin-top: -2rem;
-  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem);
-  background: var(--stage-bg);
-  box-shadow: 0 0 0 100vmax var(--stage-bg);
-  clip-path: inset(0 -100vmax);
-  color: var(--text);
-  color-scheme: dark;
 }
 .stage-head {
   display: grid;
@@ -857,9 +835,6 @@
   }
 }
 @media (max-width: 40rem) {
-  .ledger .stage {
-    margin-top: -1.5rem;
-  }
   .quadrant-controls {
     gap: 0 1.5rem;
   }
@@ -894,11 +869,6 @@
   }
 }
 @media print {
-  .ledger .stage {
-    box-shadow: none;
-    clip-path: none;
-    color-scheme: light;
-  }
   .quadrant-controls,
   .explorer-pickers {
     display: none;
