@@ -92,13 +92,33 @@ for Rowland.
 
 | # | Contradiction found | Decision | Why |
 | --- | --- | --- | --- |
-| U1 | Track files give their own exam lengths and pass marks (math: 70 min, 75%) against `learning-system.md` §6.3 (24 items, about 40 min, 0.80) | The §6.3 rules hold for every boss exam: pass 0.80, every lesson ≥ 0.50, retake after 48 h, answers never touch FSRS. Item count is max(24, 2 × the track's lessons on the learner's path), so each lesson can be scored; the time limit is the sum of the items' estimates. Track files state the blueprint, not their own rules. The career mock loop is that track's capstone, not a boss exam. | One set of exam rules; a per-lesson floor needs at least two items per lesson. |
+| U1 | Track files give their own exam lengths and pass marks (math: 70 min, 75%) against `learning-system.md` §6.3 (24 items, about 40 min, 0.80) | The §6.3 rules hold for every boss exam: pass 0.80, every lesson ≥ 0.50, retake after 48 h, answers never touch FSRS. Item count and scope: see V5, which supersedes the count first set here. Track files state the blueprint, not their own rules. The career mock loop is that track's capstone, not a boss exam. | One set of exam rules; a per-lesson floor needs at least two items per lesson. |
 | U2 | `labs.md` skips asking the question again after a follow-up | `learning-system.md` §2.3 holds: after a follow-up the original question is asked again, in labs too. `labs.md` §3 is corrected in the integration pass. | One Socratic state machine, which the formal model checks. |
 | U3 | "Every lesson in the track learned" would block spine learners on elite and elective lessons | Read as every lesson of the track on the learner's path (spine, or the chosen role's route, plus any elite or elective lesson they started). | Learners must not be blocked by lessons their path does not include. |
 | U4 | The judgement asks for a sync-conflict screen; merge is a set union | No conflict screen. The UI says what a merge added ("Merged 31 answers from your laptop"). | There are no conflicts to resolve by construction. |
 | U5 | Exam result: show the right answer (§6.3) or keep missed items as questions (judgement) | Question first, with "Try it again, then show the answer". | Retrieval before feedback; the answer is still one action away. |
 | U6 | Exam navigator grouped by objective or by lesson | By lesson, matching the per-lesson pass rule. | |
 | U7 | "Easy" is banned in the voice guide and is an FSRS grade | Grade names are labels; `02-voice.md` rule 10 now says so. | |
+
+## From verification (`verification.md` §2 findings and §8)
+
+Every finding F1–F12 is accepted with the fix `verification.md` models and TLC passes; the
+integration pass writes them into `learning-system.md` and corrects the invariants §6 flags
+(I-5, I-8, I-12, I-29, I-31, I-32, I-36, I-37, I-39, I-43, I-44, I-52, I-53, I-55, I-61; I-26 moves
+to property tests, I-30 becomes guidance).
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| V1 | §5.2 mastery table disagrees with the §5.1 closed form in four rows (F8) | Delete the table. Implement §5.1 as an incremental fold; derive Fading from (peak, card, now), never store it. | One definition, checked by TLC, is better than two that drift. |
+| V2 | An exam item answered twice | The first effective answer by key counts (as I-43); the exam UI locks an item once committed. | Same rule everywhere; deterministic after sync. |
+| V3 | I-5 once sync is in the path | (a) for launch: a device that pulls an id it holds with different bytes keeps the smaller bytes, counts it in diagnostics and tells the learner, with an export link. Move to AES-GCM-SIV with the id as associated data if the diagnostic ever fires in the wild. | The case needs corruption; detection is cheap, and corruption cannot spread through the server. |
+| V4 | A prediction shown on one device is replaced after sync (F7) | Show both: "You predicted 0.3 here and 0.7 on another device first. The result is compared with 0.7." §2.6 says "never replaced by a later commit" instead of "immutable". | Convergence needs one winner; honesty needs the learner to see it. |
+| V5 | Exam composition (I-53), superseding U1's item count | 24 items, about 40 minutes. At least 2 items for every lesson in the exam's scope; up to 7 from prerequisite tracks when they exist, otherwise all from the track. A track with more than 12 lessons on the learner's path has one exam per half. Pass rules as U1. | Keeps the per-lesson floor meaningful and every exam the same length. |
+| V6 | Prove a track lets placement answers alone reach Retained (F11) | Prove a track skips lessons already learned, as Test out does. | Keeps placement as real evidence without double counting. |
+| V7 | An exam started offline on two devices (F12) | Enforce the cooldown and one-exam rule on the start screen against the events the device holds; the fold counts every complete passing exam (monotone). The start screen says "An exam is in progress on another device" when it sees an unfinished one younger than the time limit. | A pass must never be revoked by a sync. |
+| V8 | FSRS version in the forgetting-curve lab | FSRS-6 throughout `labs.md`; recompute its figures from the FSRS-6 defaults (`ts-fsrs` 6.0.1). | Decision 1 and R2. |
+| V9 | `architecture.md` describes the `unfoldOnCommit` mutant as the design | "Committing an answer appends an event; revealing the step unfolds the next segment." | A wrong answer shows a follow-up and keeps the segment folded. |
+| V10 | Lab event names in `labs.md` §3.6 | `learning-system.md` §8 owns the schema; `labs.md` points to it. "fast-check test" becomes "an `effect/Arbitrary` property". | One event schema. |
 
 ## Open for the author
 
