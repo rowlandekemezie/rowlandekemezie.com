@@ -1019,6 +1019,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   2403.04132. Zheng et al. 2023, "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", arXiv
   2306.05685. Bradley, Terry 1952, "Rank Analysis of Incomplete Block Designs: I. The Method of
   Paired Comparisons", Biometrika.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Arena rankings, leaderboard standings and which benchmarks are saturated change monthly; the statistics for reading a gap do not.
 
 ### `evals.online` — Online evals: an offline gain is a hypothesis until users confirm it
 - Path: elite

@@ -119,10 +119,10 @@ const leadIdx = new Map(lead.map((l, i) => [l.id, i]))
 // 3. Everywhere else, prerequisites when first needed: walk the tracks in the brief's order and each track in file
 //    order; before a lesson, place every prerequisite not yet placed, depth-first. A track then
 //    interleaves with another exactly where a prerequisite edge forces it.
-// Phase 5 (`eng`, `evals`) is interleaved by its edges under rule 3. Phase 1 (`math`, `code`)
-// needs rule 2: phases-0-3-summary.md says math builds from `math.eigen` on use NumPy, but no
-// `math` lesson lists a `code` prerequisite.
-export const INTERLEAVED = { 1: ["math", "code"] }
+// Phase 1 (`math`, `code`) and Phase 5 (`eng`, `evals`) both interleave through their edges under
+// rule 3: math lessons from `math.eigen` on require `code.numpy` (decision I5). Rule 2 is kept for
+// any future phase whose summary asks for interleaving the graph does not force; none does now.
+export const INTERLEAVED = {}
 
 export function pathOrder(keep, depsMap = deps) {
   const placed = new Set()

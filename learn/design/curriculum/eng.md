@@ -161,6 +161,7 @@ through a web page the agent read.
   (~90 min)
 - Sources: Pope et al. 2022, "Efficiently Scaling Transformer Inference", arXiv 2211.05102. Brooker
   2015, "Exponential Backoff And Jitter", AWS Architecture Blog.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Prices, cache discounts, batch-API terms and thinking-budget controls change with provider releases; the cost and latency arithmetic does not.
 
 ### `eng.prompting` — A prompt is a specification: test it like code
 - Path: spine
@@ -344,6 +345,7 @@ through a web page the agent read.
   (~120 min)
 - Sources: Willard, Louf 2023, "Efficient Guided Generation for Large Language Models", arXiv
   2307.09702. JSON Schema specification, json-schema.org.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Which providers offer JSON and schema-constrained modes, and which schema features they accept, change often; constrained decoding and validate-then-retry do not.
 
 ### `eng.tool-use` — Tool use: the model writes the call, your code runs it
 - Path: spine
@@ -450,6 +452,7 @@ through a web page the agent read.
 - Sources: Schick et al. 2023, "Toolformer: Language Models Can Teach Themselves to Use Tools", arXiv
   2302.04761. Yao et al. 2022, "ReAct: Synergizing Reasoning and Acting in Language Models", arXiv
   2210.03629. Model Context Protocol specification, modelcontextprotocol.io (Anthropic, 2024).
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). The MCP specification and the tools providers host change quickly; the loop of model-written call, code-run tool and returned result does not.
 
 ### `eng.retrieval` — Retrieval is a ranking problem: measure recall before adding an LLM
 - Path: spine
@@ -1145,6 +1148,7 @@ through a web page the agent read.
   Zaharia, Zou 2023, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving
   Performance", arXiv 2305.05176. Chen, Zaharia, Zou 2023, "How is ChatGPT's behavior changing over
   time?", arXiv 2307.09009.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Model snapshot names, alias policies and deprecation dates change with each provider; pinning versions, tracing calls and gating changes on the eval do not.
 
 ### `eng.adapt` — Prompt, retrieve or fine-tune: decide by what's missing, then by the bill
 - Path: elite

@@ -112,7 +112,8 @@
      "practice": 15,
      "build": 40,
      "prereq": [
-      "math.matrices"
+      "math.matrices",
+      "code.numpy"
      ],
      "lab": "linear-transform",
      "objectives": 4,
@@ -134,9 +135,10 @@
      "practice": 15,
      "build": 40,
      "prereq": [
-      "math.eigen"
+      "math.eigen",
+      "code.numpy"
      ],
-     "lab": "svd-compress",
+     "lab": "lora-rank",
      "objectives": 4,
      "objText": [
       "State $A = U\\Sigma V^\\top$ with the shapes of each factor for an $m\\times n$ matrix.",
@@ -156,7 +158,8 @@
      "practice": 12,
      "build": 40,
      "prereq": [
-      "start.map"
+      "start.map",
+      "code.numpy"
      ],
      "lab": null,
      "objectives": 4,
@@ -178,7 +181,8 @@
      "practice": 15,
      "build": 30,
      "prereq": [
-      "math.derivatives"
+      "math.derivatives",
+      "code.numpy"
      ],
      "lab": "backprop-stepper",
      "objectives": 4,
@@ -201,7 +205,8 @@
      "build": 45,
      "prereq": [
       "math.chain-rule",
-      "math.vectors"
+      "math.vectors",
+      "code.numpy"
      ],
      "lab": "gradient-descent-3d",
      "objectives": 4,
@@ -224,7 +229,8 @@
      "build": 60,
      "prereq": [
       "math.gradients",
-      "math.matrices"
+      "math.matrices",
+      "code.numpy"
      ],
      "lab": null,
      "objectives": 4,
@@ -247,7 +253,8 @@
      "build": 60,
      "prereq": [
       "math.matrix-calculus",
-      "math.eigen"
+      "math.eigen",
+      "code.numpy"
      ],
      "lab": "gradient-descent-3d",
      "objectives": 4,
@@ -269,7 +276,8 @@
      "practice": 12,
      "build": 30,
      "prereq": [
-      "start.map"
+      "start.map",
+      "code.numpy"
      ],
      "lab": null,
      "objectives": 4,
@@ -291,9 +299,10 @@
      "practice": 12,
      "build": 30,
      "prereq": [
-      "math.probability"
+      "math.probability",
+      "code.numpy"
      ],
-     "lab": "bayes-update",
+     "lab": "base-rate",
      "objectives": 4,
      "objText": [
       "Apply Bayes' rule to compute a posterior from a prior and likelihoods.",
@@ -313,9 +322,10 @@
      "practice": 19,
      "build": 40,
      "prereq": [
-      "math.probability"
+      "math.probability",
+      "code.numpy"
      ],
-     "lab": "sampling-distribution",
+     "lab": null,
      "objectives": 6,
      "objText": [
       "Compute $E[X]$ and $\\operatorname{Var}[X]$ for a discrete distribution.",
@@ -338,9 +348,10 @@
      "build": 30,
      "prereq": [
       "math.expectation",
-      "math.eigen"
+      "math.eigen",
+      "code.numpy"
      ],
-     "lab": "sampling-distribution",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Compute probabilities for $\\mathcal{N}(\\mu, \\sigma^2)$ with z-scores and the 68–95–99.7 rule.",
@@ -360,7 +371,8 @@
      "practice": 17,
      "build": 45,
      "prereq": [
-      "math.gaussian"
+      "math.gaussian",
+      "code.numpy"
      ],
      "lab": "eval-significance",
      "objectives": 4,
@@ -383,9 +395,10 @@
      "build": 40,
      "prereq": [
       "math.gaussian",
-      "math.derivatives"
+      "math.derivatives",
+      "code.numpy"
      ],
-     "lab": "regression-fit",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Write the likelihood and negative log-likelihood (NLL) of i.i.d. data under a model.",
@@ -406,7 +419,8 @@
      "build": 30,
      "prereq": [
       "math.mle",
-      "math.expectation"
+      "math.expectation",
+      "code.numpy"
      ],
      "lab": "entropy-kl",
      "objectives": 4,
@@ -428,7 +442,8 @@
      "practice": 17,
      "build": 40,
      "prereq": [
-      "math.entropy"
+      "math.entropy",
+      "code.numpy"
      ],
      "lab": "entropy-kl",
      "objectives": 4,
@@ -451,7 +466,8 @@
      "build": 40,
      "prereq": [
       "math.gradients",
-      "math.kl"
+      "math.kl",
+      "code.numpy"
      ],
      "lab": null,
      "objectives": 4,
@@ -551,7 +567,7 @@
      "prereq": [
       "code.axes"
      ],
-     "lab": "broadcast-visualizer",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Apply the broadcasting rules to predict a result shape or an error.",
@@ -596,7 +612,7 @@
      "prereq": [
       "code.numpy"
      ],
-     "lab": "float-precision",
+     "lab": "1e8",
      "objectives": 4,
      "objText": [
       "State the largest value and the machine epsilon of fp32, fp16 and bf16, and predict overflow and underflow.",
@@ -744,7 +760,7 @@
       "math.svd",
       "code.numpy"
      ],
-     "lab": "regression-fit",
+     "lab": null,
      "objectives": 5,
      "objText": [
       "Derive the normal equations $X^\\top Xw = X^\\top y$ from the squared loss.",
@@ -841,7 +857,7 @@
      "prereq": [
       "ml.gradient-descent"
      ],
-     "lab": "regression-fit",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Standardise features with training-set statistics only and apply them to new data.",
@@ -864,7 +880,7 @@
       "ml.features",
       "math.uncertainty"
      ],
-     "lab": "regression-fit",
+     "lab": null,
      "objectives": 5,
      "objText": [
       "State what the training, validation and test sets are each for, and what reusing the test set does.",
@@ -888,7 +904,7 @@
       "ml.generalization",
       "math.bayes"
      ],
-     "lab": "regression-fit",
+     "lab": null,
      "objectives": 5,
      "objText": [
       "Add L2 (ridge) and L1 (lasso) penalties to a loss and compute their gradients or subgradients.",
@@ -937,7 +953,7 @@
       "math.bayes",
       "math.uncertainty"
      ],
-     "lab": "threshold-explorer",
+     "lab": "base-rate",
      "objectives": 5,
      "objText": [
       "Compute precision, recall, F1, false positive rate and specificity from a confusion matrix.",
@@ -983,7 +999,7 @@
      "prereq": [
       "ml.generalization"
      ],
-     "lab": "boosting-stepper",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Compute Gini impurity and the best split for a small dataset.",
@@ -1006,7 +1022,7 @@
       "ml.trees",
       "ml.gradient-descent"
      ],
-     "lab": "boosting-stepper",
+     "lab": null,
      "objectives": 4,
      "objText": [
       "Run a round of gradient boosting with squared loss by hand and compute the new error.",
@@ -1030,7 +1046,7 @@
       "math.expectation",
       "ml.features"
      ],
-     "lab": "pca-3d",
+     "lab": "linear-transform",
      "objectives": 4,
      "objText": [
       "Compute principal components via the SVD of centred data and relate them to the covariance's eigenvectors.",
@@ -1200,7 +1216,7 @@
       "dl.tensor-backprop",
       "math.expectation"
      ],
-     "lab": "signal-propagation",
+     "lab": "training-doctor",
      "objectives": 4,
      "objText": [
       "Derive the Xavier/Glorot and He (Kaiming) weight variances.",
@@ -1269,7 +1285,7 @@
      "prereq": [
       "dl.init"
      ],
-     "lab": "signal-propagation",
+     "lab": "training-doctor",
      "objectives": 4,
      "objText": [
       "Compute LayerNorm and RMSNorm outputs by hand and name the axes BatchNorm and LayerNorm use.",
@@ -1291,7 +1307,7 @@
      "prereq": [
       "dl.normalization"
      ],
-     "lab": "signal-propagation",
+     "lab": "training-doctor",
      "objectives": 4,
      "objText": [
       "State the degradation problem with He et al.'s evidence and distinguish it from overfitting.",
@@ -1635,7 +1651,7 @@
      "objText": [
       "Implement a pre-norm block: $x+\\text{Attn}(\\text{Norm}(x))$, then $x+\\text{MLP}(\\text{Norm}(x))$.",
       "Compute parameters per layer ($12d^2$ for a $4d$ MLP) and for a whole model.",
-      "Explain why pre-norm trains deep stacks more easily than post-norm.",
+      "Explain why pre-norm lets a deep stack train without the long warmup post-norm needs.",
       "Implement SwiGLU and compute the hidden size that keeps MLP parameters equal ($8d/3$).",
       "Compute forward FLOPs per token ($\\approx2N$) and the attention term's share."
      ],

@@ -47,22 +47,22 @@ Minutes = read + practice + build.
 |---|---|---|---|---|
 | `math.vectors` | Every input a model sees is a vector; the dot product compares two of them | spine | 60 | `start.map` |
 | `math.matrices` | A matrix is a function: what $Wx$ does to space | spine | 79 | `math.vectors` |
-| `math.eigen` | Eigenvectors: the directions a matrix only stretches | spine | 75 | `math.matrices` |
-| `math.svd` | SVD: every matrix is a rotation, a stretch and a rotation | spine | 75 | `math.eigen` |
-| `math.derivatives` | A derivative is the best linear guess for a small change | spine | 70 | `start.map` |
-| `math.chain-rule` | The chain rule: multiply local slopes along the path | spine | 63 | `math.derivatives` |
-| `math.gradients` | The gradient points uphill; training walks the other way | spine | 80 | `math.chain-rule`, `math.vectors` |
-| `math.matrix-calculus` | Matrix calculus by shape-checking | spine | 100 | `math.gradients`, `math.matrices` |
-| `math.hessian` | Curvature decides your learning rate | elite | 95 | `math.matrix-calculus`, `math.eigen` |
-| `math.probability` | Probability is bookkeeping for uncertainty | spine | 62 | `start.map` |
-| `math.bayes` | Bayes' rule: why a 99%-accurate test is usually wrong when it says yes | spine | 60 | `math.probability` |
-| `math.expectation` | Expectation and variance: the two numbers behind every estimate | spine | 81 | `math.probability` |
-| `math.gaussian` | The Gaussian: one curve behind noise, initialisation and diffusion | spine | 62 | `math.expectation`, `math.eigen` |
-| `math.uncertainty` | Standard error: how much to trust a number from 200 examples | spine | 80 | `math.gaussian` |
-| `math.mle` | Maximum likelihood: where MSE and cross-entropy come from | spine | 77 | `math.gaussian`, `math.derivatives` |
-| `math.entropy` | Entropy: the average surprise, measured in bits | spine | 62 | `math.mle`, `math.expectation` |
-| `math.kl` | KL divergence: the extra bits you pay for the wrong model | spine | 77 | `math.entropy` |
-| `math.constrained` | Lagrange multipliers: optimise under a budget | elite | 72 | `math.gradients`, `math.kl` |
+| `math.eigen` | Eigenvectors: the directions a matrix only stretches | spine | 75 | `math.matrices`, `code.numpy` |
+| `math.svd` | SVD: every matrix is a rotation, a stretch and a rotation | spine | 75 | `math.eigen`, `code.numpy` |
+| `math.derivatives` | A derivative is the best linear guess for a small change | spine | 70 | `start.map`, `code.numpy` |
+| `math.chain-rule` | The chain rule: multiply local slopes along the path | spine | 63 | `math.derivatives`, `code.numpy` |
+| `math.gradients` | The gradient points uphill; training walks the other way | spine | 80 | `math.chain-rule`, `math.vectors`, `code.numpy` |
+| `math.matrix-calculus` | Matrix calculus by shape-checking | spine | 100 | `math.gradients`, `math.matrices`, `code.numpy` |
+| `math.hessian` | Curvature decides your learning rate | elite | 95 | `math.matrix-calculus`, `math.eigen`, `code.numpy` |
+| `math.probability` | Probability is bookkeeping for uncertainty | spine | 62 | `start.map`, `code.numpy` |
+| `math.bayes` | Bayes' rule: why a 99%-accurate test is usually wrong when it says yes | spine | 60 | `math.probability`, `code.numpy` |
+| `math.expectation` | Expectation and variance: the two numbers behind every estimate | spine | 81 | `math.probability`, `code.numpy` |
+| `math.gaussian` | The Gaussian: one curve behind noise, initialisation and diffusion | spine | 62 | `math.expectation`, `math.eigen`, `code.numpy` |
+| `math.uncertainty` | Standard error: how much to trust a number from 200 examples | spine | 80 | `math.gaussian`, `code.numpy` |
+| `math.mle` | Maximum likelihood: where MSE and cross-entropy come from | spine | 77 | `math.gaussian`, `math.derivatives`, `code.numpy` |
+| `math.entropy` | Entropy: the average surprise, measured in bits | spine | 62 | `math.mle`, `math.expectation`, `code.numpy` |
+| `math.kl` | KL divergence: the extra bits you pay for the wrong model | spine | 77 | `math.entropy`, `code.numpy` |
+| `math.constrained` | Lagrange multipliers: optimise under a budget | elite | 72 | `math.gradients`, `math.kl`, `code.numpy` |
 
 ### `code` (Phase 1)
 | Lesson | Title | Path | Min | Requires |
@@ -121,8 +121,10 @@ Minutes = read + practice + build.
 
 ## The spine path, in recommended order
 
-`math` and `code` are interleaved, because math builds from `math.eigen` on are NumPy functions and
-`code.pytorch` needs `math.chain-rule`. This order respects every prerequisite (checked by script).
+`math` and `code` interleave where their prerequisite links force it: math lessons from `math.eigen`
+on require `code.numpy`, because their builds are NumPy functions, and `code.pytorch` needs
+`math.chain-rule`. No other ordering rule applies. This order respects every prerequisite (checked
+by script).
 Elite lessons, marked ◆, slot in where shown; electives, marked ◇, can be taken any time after their
 prerequisites.
 
@@ -133,7 +135,7 @@ prerequisites.
 3. **Phase 1, calculus with PyTorch** — `math.derivatives`, `math.chain-rule`, `code.einsum`,
    `code.floating-point`, `math.gradients`, `code.pytorch`, `math.matrix-calculus`, ◆`math.hessian`,
    `code.training-loop`, ◆`code.testing-numerics`, ◇`code.profiling`, ◇`code.dataframes` (best
-   taken before `ml.validation`).
+   taken before the leakage lesson in Phase 2).
 4. **Phase 1, probability and information** — `math.probability`, `math.bayes`,
    `math.expectation`, `math.gaussian`, `math.uncertainty`, `math.mle`, `math.entropy`, `math.kl`,
    ◆`math.constrained`. Then the `math` and `code` boss exams and the Phase 1 capstone (`tinynum`).
@@ -155,31 +157,27 @@ through `dl.language-model` (→ `tf.tokenization`, `tf.attention`), `dl.residua
 
 ## Labs
 
-### New lab ids (not in the seed list)
-| Id | Used by | Why it is needed |
-|---|---|---|
-| `forgetting-curve` | `start.method` | Shows recall decaying and resetting under spaced reviews, so the learner sees why the review queue exists before trusting it. |
-| `svd-compress` | `math.svd` | Rank-$k$ image reconstruction makes "singular values are energy" visible; no seed lab covers SVD. |
-| `sampling-distribution` | `math.expectation`, `math.gaussian` | Draws repeated samples and builds the distribution of the mean, the picture behind standard errors and the central limit theorem. |
-| `broadcast-visualizer` | `code.broadcasting` | Animates shape alignment and stretching; broadcasting bugs are the most common silent error in ML code. |
-| `float-precision` | `code.floating-point` | Shows the representable numbers near a value in fp32/fp16/bf16, overflow and absorption; needed for stable softmax and mixed precision. |
-| `threshold-explorer` | `ml.evaluation` | Moves a threshold along score distributions and updates the confusion matrix, precision–recall and ROC together. |
-| `boosting-stepper` | `ml.trees`, `ml.boosting` | Grows a tree split by split, then adds trees fit to residuals; neither is covered by `decision-boundary`. |
-| `pca-3d` | `ml.pca` | A rotatable 3-D point cloud with its principal axes and the 2-D projection; the seed `linear-transform` is 2-D only. |
-| `signal-propagation` | `dl.init`, `dl.normalization`, `dl.residuals` | Per-layer activation and gradient histograms through depth under different inits, normalisation and shortcuts: the core evidence of Phase 3. |
-| `training-doctor` | `dl.training-diagnostics`, `dl.schedules` (recorded runs) | Hidden sabotages (learning rate, init, shuffling, label noise) to diagnose from curves and layer statistics; the exit competence "diagnose a broken run" rests on it. |
+Every lab these files name has a spec in `labs.md` (decision I1). Lab ids that had no spec were
+mapped to an existing lab where one teaches the same thing, or turned into a worked prediction whose
+reveal states the computed result:
 
-### Modes requested of seed labs
-- `linear-transform`: eigen mode (`math.eigen`).
-- `gradient-descent-3d`: quadratic mode (`math.hessian`), optimizer-race mode (`dl.optimizers`).
-- `regression-fit`: likelihood (`math.mle`), projection (`ml.linear-regression`), basis
-  (`ml.features`), resample (`ml.generalization`), penalty (`ml.regularization`).
-- `entropy-kl`: fitting mode, forward vs reverse KL (`math.kl`).
-- `decision-boundary`: multiclass (`ml.multiclass`), MLP mode with dropout and weight-decay toggles
-  (`dl.mlp`, `dl.regularization`).
-- `backprop-stepper`: tensor mode (`dl.tensor-backprop`), sequence mode for unrolled recurrences
-  (`dl.rnn`).
-- Also used as seeded: `bayes-update`, `eval-significance`, `conv-kernel`.
+| Former id | Lessons | Now |
+|---|---|---|
+| `svd-compress` | `math.svd` | `lora-rank` (`which-compresses`), then the photograph with the rank slider |
+| `bayes-update` | `math.bayes` | `base-rate` (`test-positive`), people mode |
+| `threshold-explorer` | `ml.evaluation` | `base-rate` (`roc-or-pr`), scores mode, with challenge `fraud` |
+| `pca-3d` | `ml.pca` | `linear-transform` (`pca-axis`), with challenge `principal-axis` |
+| `signal-propagation` | `dl.init`, `dl.normalization`, `dl.residuals` | `training-doctor` clinic mode (`depth-init`; pre-norm LayerNorm; residual connections with the bad init) |
+| `sampling-distribution` | `math.expectation`, `math.gaussian` | Worked predictions with a code cell (π estimates; means of exponential and Cauchy draws) |
+| `regression-fit` | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` | Worked predictions with computed reveals; the seed lab was merged away and no current lab teaches these setups |
+| `broadcast-visualizer`, `float-precision` | `code.broadcasting`, `code.floating-point` | Worked predictions run in the sandbox |
+| `boosting-stepper` | `ml.trees`, `ml.boosting` | Worked predictions with a code cell (scikit-learn) |
+
+Modes these lessons name that the specs do not have yet are listed in `labs.md` §8.3:
+`decision-boundary` multiclass (`ml.multiclass`), `backprop-stepper` tensor and sequence
+(`dl.tensor-backprop`, `dl.rnn`), `gradient-descent-3d` optimizer race (`dl.optimizers`),
+`training-doctor` recorded warmup runs (`dl.schedules`) and `forgetting-curve` projected daily
+reviews (`start.method`).
 
 Every lab reference in the track files states the learner's prediction before the lab is touched.
 
@@ -187,7 +185,8 @@ Every lab reference in the track files states the learner's prediction before th
 - Builds are Python scripts checked by hidden pytest cases and Hypothesis properties; each Build line
   ends with its time, "(~N min)".
 - Practice item types are limited to those in the brief; at least half of each lesson's items are
-  non-recognition (checked by script).
+  non-recognition, and each item carries the objectives it assesses, e.g. `(O1, O3)`; every
+  objective has at least one item (checked by script).
 - Sources list only works whose existence and venue are certain; some lessons cite fewer sources
   rather than guess.
 - The voice lint should skip Sources: the title of He et al. (2015), cited in `dl.init`, contains a

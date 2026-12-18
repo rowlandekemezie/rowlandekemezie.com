@@ -90,27 +90,27 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Generators for lazy batching; context managers (`with torch.no_grad():`, files).
   - One environment per project (`uv` or `venv`), pinned versions, Python 3.12 or later.
   - Stop here: metaclasses, async and writing decorators are not needed.
-- Lab: Worked prediction. Prediction first: four snippets (steps 1–3 plus `[[0] * 3] * 2`) are
+- Lab: Worked prediction. Predict first: four snippets (steps 1–3 plus `[[0] * 3] * 2`) are
   answered before each runs in the page's Python sandbox and prints its output.
 - Practice (hardest first):
-  1. [predict-output] `grid = [[0] * 3] * 2; grid[0][0] = 1; print(grid)` → `[[1, 0, 0], [1, 0, 0]]`
+  1. [predict-output] (O1) `grid = [[0] * 3] * 2; grid[0][0] = 1; print(grid)` → `[[1, 0, 0], [1, 0, 0]]`
      (both rows are the same list).
-  2. [predict-output] The `add_tag` snippet from step 1, but called as `add_tag("lr", [])` then
+  2. [predict-output] (O1) The `add_tag` snippet from step 1, but called as `add_tag("lr", [])` then
      `add_tag("bs")`. → `['lr'] ['bs'] False`.
-  3. [cloze] `xs = list(range(10))`. `xs[-3:]` is __; `xs[::3]` is __. → `[7, 8, 9]`; `[0, 3, 6, 9]`.
-  4. [choice] What does `@dataclass class C: tags: list = []` do? → Raises `ValueError` at class
+  3. [cloze] (O1) `xs = list(range(10))`. `xs[-3:]` is __; `xs[::3]` is __. → `[7, 8, 9]`; `[0, 3, 6, 9]`.
+  4. [choice] (O2) What does `@dataclass class C: tags: list = []` do? → Raises `ValueError` at class
      definition: mutable defaults are rejected; use `field(default_factory=list)`. Distractors: shares
      one list between instances — that is the plain-function bug, which dataclasses refuse. Creates a
      new list per instance — only `default_factory` does that. Silently converts it to a tuple — no
      such conversion exists.
-  5. [choice] A script that ran last year fails on a colleague's fresh install with
+  5. [choice] (O4) A script that ran last year fails on a colleague's fresh install with
      `AttributeError: module 'numpy' has no attribute 'float'`. What would have prevented this? → A
      lock file pinning every dependency's version (for example `uv lock`), with the environment
      built from it; NumPy 1.24 removed the `np.float` alias. Distractors: installing into the system
      Python with `sudo` — mixes every project's packages and pins nothing. Wrapping the import in
      `try`/`except` — hides the failure instead of fixing the version. Upgrading Python — the change
      is in NumPy, not the interpreter.
-  6. [free recall] What do `__len__` and `__getitem__` buy you, and which PyTorch class relies on them?
+  6. [free recall] (O3) What do `__len__` and `__getitem__` buy you, and which PyTorch class relies on them?
 - Review cards:
   - When is a default argument evaluated? → Once, when the `def` statement runs.
   - Does `y = x` copy a list? → No; both names refer to one object.
@@ -124,6 +124,7 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Python Software Foundation. *The Python Tutorial* and *The Python Language Reference: Data
     model*. docs.python.org.
   - Python Software Foundation. `dataclasses` module documentation.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Tool choices and versions (`uv`, Python 3.12 or later) change; one pinned environment per project does not.
 
 ### `code.numpy` — NumPy: stop writing loops over numbers
 - Path: spine
@@ -165,10 +166,10 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Creating arrays: `zeros`, `arange`, `linspace`, `reshape` (no copy when the layout allows).
   - Memory: `size × itemsize` bytes; a (1024, 1024, 3) float32 array is 12 MiB.
   - Where NumPy stops: no GPU and no autograd, which is why `code.pytorch` exists.
-- Lab: Worked prediction. Prediction first: "How much faster is `np.dot` than a Python loop over 10⁶
+- Lab: Worked prediction. Predict first: "How much faster is `np.dot` than a Python loop over 10⁶
   elements: 2×, 20× or 200×?" The page then times both in the sandbox and prints the ratio.
 - Practice (hardest first):
-  1. [find-the-bug] This raises a broadcasting error on line 3. Which line holds the bug?
+  1. [find-the-bug] (O3) This raises a broadcasting error on line 3. Which line holds the bug?
      ```python
      X = rng.normal(size=(100, 3)); w = rng.normal(size=(3,)); y = rng.normal(size=(100,))
      y_pred = X * w                          # line 2
@@ -177,18 +178,18 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 2: `X * w` is elementwise and gives (100, 3); the model needs `X @ w`, shape (100,).
      Distractors: line 3 — the error surfaces there, but (100, 3) minus (100,) fails only because
      line 2 produced the wrong shape. Line 1 — the shapes created there are the intended ones.
-  2. [cloze] Replace the loop with one NumPy expression. `total = 0.0; for i in range(len(y)): total
+  2. [cloze] (O2) Replace the loop with one NumPy expression. `total = 0.0; for i in range(len(y)): total
      += (y[i] - p[i]) ** 2; mse = total / len(y)` becomes `mse = __`. → `((y - p) ** 2).mean()`
      (also accepted: `np.mean((y - p) ** 2)`), for `y` and `p` of the same shape.
-  3. [predict-output] `a = np.arange(6).reshape(2, 3); print(a.sum(axis=0), a.sum(axis=1), a.mean())`
+  3. [predict-output] (O1) `a = np.arange(6).reshape(2, 3); print(a.sum(axis=0), a.sum(axis=1), a.mean())`
      → `[3 5 7] [ 3 12] 2.5`.
-  4. [predict-output] `x = np.array([1, 2, 3]); print((x / 2).dtype, x // 2)` → `float64 [0 1 1]`.
-  5. [numeric] Memory of a float32 array of shape (1024, 1024, 3), in MiB. → 12.
-  6. [choice] Why pass `rng = np.random.default_rng(0)` around instead of calling `np.random.seed(0)`?
+  4. [predict-output] (O1) `x = np.array([1, 2, 3]); print((x / 2).dtype, x // 2)` → `float64 [0 1 1]`.
+  5. [numeric] (O5) Memory of a float32 array of shape (1024, 1024, 3), in MiB. → 12.
+  6. [choice] (O4) Why pass `rng = np.random.default_rng(0)` around instead of calling `np.random.seed(0)`?
      → A generator object is explicit state that no other library can advance behind your back.
      Distractors: the generator is faster — speed is not the reason. `seed` is removed in NumPy 2 —
      it still exists (legacy). The two produce identical streams — they use different algorithms.
-  7. [free recall] Why is a vectorised NumPy expression faster than the equivalent Python loop?
+  7. [free recall] (O2) Why is a vectorised NumPy expression faster than the equivalent Python loop?
 - Review cards:
   - `axis=k` in a reduction means? → The axis that is summed away.
   - `*` vs `@`? → Elementwise product vs matrix product.
@@ -240,11 +241,11 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Boolean masks filter; `np.where` selects; `argmax(axis=-1)` turns logits into predictions.
   - Gather with paired integer arrays: `probs[np.arange(B), y]`.
   - Annotate shapes in comments: `# (B, T, C)`.
-- Lab: Worked prediction. Prediction first: for `a = np.arange(24).reshape(2, 3, 4)` the learner
+- Lab: Worked prediction. Predict first: for `a = np.arange(24).reshape(2, 3, 4)` the learner
   writes the shapes of `a[0]`, `a[:, 1]`, `a[..., -1]`, `a.sum(1)`, `a.sum(1, keepdims=True)`,
   `a.transpose(0, 2, 1)`; the sandbox prints them.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O4)
      ```python
      # x: (B, T, C) batch of sequences; want (B, C, T) for a conv over time
      x_ct = x.reshape(B, C, T)               # line 1
@@ -253,16 +254,16 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      ```
      → Line 1: must be `x.transpose(0, 2, 1)`. Distractors: line 2 — averaging over time with
      `keepdims` is right for (B, C, T). Line 3 — broadcasting (B, C, 1) against (B, C, T) is right.
-  2. [predict-output] `a = np.arange(5); b = a[1:4]; b[0] = 99; c = a[[0, 1]]; c[0] = -1; print(a)`
+  2. [predict-output] (O2) `a = np.arange(5); b = a[1:4]; b[0] = 99; c = a[[0, 1]]; c[0] = -1; print(a)`
      → `[ 0 99  2  3  4]`.
-  3. [predict-output] `a = np.zeros((2, 3, 4))`. Shapes of `a.sum(axis=(0, 2))`,
+  3. [predict-output] (O1) `a = np.zeros((2, 3, 4))`. Shapes of `a.sum(axis=(0, 2))`,
      `a.max(axis=-1, keepdims=True)`, `a[:, None]`. → `(3,)`, `(2, 3, 1)`, `(2, 1, 3, 4)`.
-  4. [cloze] True-class probabilities from `probs` (B, K) and `y` (B,): `probs[____, y]`. →
+  4. [cloze] (O3) True-class probabilities from `probs` (B, K) and `y` (B,): `probs[____, y]`. →
      `np.arange(B)`.
-  5. [multi-select] Which return views of a contiguous 1-D `a`? `a[2:5]`, `a[[2, 3, 4]]`, `a[a > 0]`,
+  5. [multi-select] (O2) Which return views of a contiguous 1-D `a`? `a[2:5]`, `a[[2, 3, 4]]`, `a[a > 0]`,
      `a.reshape(-1)`. → `a[2:5]` and `a.reshape(-1)`. Distractors: `a[[2, 3, 4]]` — integer indexing
      copies. `a[a > 0]` — a mask selects an irregular subset, so it copies.
-  6. [free recall] What is the difference between `reshape` and `transpose`?
+  6. [free recall] (O4) What is the difference between `reshape` and `transpose`?
 - Review cards:
   - Slices: view or copy? → View. Integer or boolean indexing → copy.
   - What does `keepdims=True` keep? → The reduced axis, with length 1, so the result broadcasts back.
@@ -314,11 +315,12 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - The `(N,)` vs `(N, 1)` trap. Defend with `assert y.shape == yhat.shape`.
   - PyTorch broadcasts by the same rules. In the backward pass, the gradient of a broadcast input is
     summed over the stretched axes; that is why the bias gradient sums over the batch.
-- Lab: `broadcast-visualizer` (new). Prediction first: "What shape is (5, 1, 3) + (4, 1)?" The learner
-  commits, then types the shapes; the lab draws the aligned axes, highlights stretched ones, and shows
-  the result shape or the error.
+- Lab: Worked prediction. Predict first: "What shape is (5, 1, 3) + (4, 1)? And (5, 2, 3) + (4, 1)?"
+  → (5, 4, 3); the second raises `ValueError: operands could not be broadcast together`, because
+  aligned from the right, 2 meets 4. A figure draws the aligned axes and highlights the stretched
+  ones, and the sandbox runs both lines.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O3)
      ```python
      yhat = X @ W + b           # X: (N, D), W: (D, 1), b: (1,)  -> (N, 1)
      err = yhat - y             # y: (N,)
@@ -327,18 +329,18 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 2: (N, 1) − (N,) broadcasts to (N, N). Fix: `yhat[:, 0] - y` or `yhat - y[:, None]`.
      Distractors: line 1 — `b` of shape (1,) broadcasts correctly onto (N, 1). Line 3 — the mean is
      fine once `err` has the right shape.
-  2. [numeric] Memory, in GB, of `a[:, None, :] - b[None, :, :]` for $N = M = 10{,}000$, $d = 128$,
+  2. [numeric] (O2) Memory, in GB, of `a[:, None, :] - b[None, :, :]` for $N = M = 10{,}000$, $d = 128$,
      float32. → $10^4\cdot10^4\cdot128\cdot4 = 51.2$ GB (tolerance 0.5). The distance matrix itself is
      0.4 GB.
-  3. [predict-output] Result shapes: (8, 1, 6, 1) + (7, 1, 5); (3, 4) + (3,); (5, 1) * (1, 4). →
+  3. [predict-output] (O1) Result shapes: (8, 1, 6, 1) + (7, 1, 5); (3, 4) + (3,); (5, 1) * (1, 4). →
      (8, 7, 6, 5); error; (5, 4).
-  4. [choice] Bias `b` (C,) is broadcast over a batch to give (B, C) outputs. Its gradient is: → the
+  4. [choice] (O4) Bias `b` (C,) is broadcast over a batch to give (B, C) outputs. Its gradient is: → the
      upstream gradient summed over axis 0. Distractors: the mean over the batch — divides twice if
      the loss is already a mean. The first row of the upstream gradient — uses one example. Shape
      (B, C) with no reduction — a gradient must have its parameter's shape.
-  5. [cloze] Subtract each row's max from logits (B, K): `logits - logits.max(axis=1, ____)`. →
+  5. [cloze] (O4) Subtract each row's max from logits (B, K): `logits - logits.max(axis=1, ____)`. →
      `keepdims=True`.
-  6. [free recall] State the broadcasting rule in one sentence.
+  6. [free recall] (O1) State the broadcasting rule in one sentence.
 - Review cards:
   - Broadcasting rule? → Align from the right; each pair of sizes must be equal or contain a 1.
   - (N, 1) − (N,) gives? → (N, N).
@@ -392,19 +394,29 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Attention, bilinear forms and per-example gradients are each one string.
   - Cost of a two-operand `einsum`: the product of all distinct letter sizes. Count before you run.
   - Use `@` for a plain matmul when it reads better; both call the same kernels in most cases.
-- Lab: Worked prediction. Prediction first: shapes and multiply-add counts for three strings, then
+- Lab: Worked prediction. Predict first: shapes and multiply-add counts for three strings, then
   the sandbox runs them and prints `out.shape`.
 - Practice (hardest first):
-  1. [derivation-to-number] Multiply-adds for `"bhqd,bhkd->bhqk"` with $b = 8$, $h = 12$,
+  1. [derivation-to-number] (O4) Multiply-adds for `"bhqd,bhkd->bhqk"` with $b = 8$, $h = 12$,
      $q = k = 1024$, $d = 64$. → $6.44\times10^9$ (tolerance 1%).
-  2. [predict-output] `einsum("btc,cd->btd", (4, 10, 32), (32, 16))` shape; `einsum("ij,ij->i",
+  2. [find-the-bug] (O3) `q` and `k` are (B, H, T, D); the scores should be (B, H, T, T).
+     ```python
+     scores = torch.einsum("bhqd,bhkd->bhqd", q, k)   # line 1
+     scores = scores / D ** 0.5                       # line 2
+     att = scores.softmax(dim=-1)                     # line 3
+     ```
+     → Line 1: the output keeps `d` and drops `k`, so `k` is summed: every query is multiplied
+     elementwise by the sum of all keys, and the result is (B, H, T, D). The output letters must be
+     `bhqk`, which sums `d`. Distractors: line 2 — scaling by $\sqrt D$ is correct. Line 3 — softmax
+     over the last axis, the keys, is correct once the scores are (B, H, T, T).
+  3. [predict-output] (O2) `einsum("btc,cd->btd", (4, 10, 32), (32, 16))` shape; `einsum("ij,ij->i",
      (5, 3), (5, 3))` shape. → (4, 10, 16); (5,).
-  3. [cloze] $x^\top A y$ for $x$ (n,), $A$ (n, m), $y$ (m,): `einsum("____", x, A, y)`. →
+  4. [cloze] (O1) $x^\top A y$ for $x$ (n,), $A$ (n, m), $y$ (m,): `einsum("____", x, A, y)`. →
      `"i,ij,j->"`.
-  4. [choice] `einsum("ij,jk->", A, B)` computes: → the sum of all entries of $AB$. Distractors:
+  5. [choice] (O1) `einsum("ij,jk->", A, B)` computes: → the sum of all entries of $AB$. Distractors:
      the trace of $AB$ — that needs `"ij,ji->"`. The matrix $AB$ — the output would be `ik`.
      The elementwise product summed — that needs matching index pairs `ij,ij->`.
-  5. [free recall] When is a letter summed in an `einsum` string?
+  6. [free recall] (O1) When is a letter summed in an `einsum` string?
 - Review cards:
   - `einsum` for a batch matmul? → `"bij,bjk->bik"`.
   - When is an index summed? → When it appears in the inputs and not in the output.
@@ -466,11 +478,14 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Mixed precision: bf16 (or fp16) compute, fp32 master weights and optimizer state, fp32
     reductions (Micikevicius et al. 2018).
   - Float addition is not associative, so parallel reductions differ bit-for-bit between runs.
-- Lab: `float-precision` (new). Prediction first: "Which of `1e8 + 1`, `65504 + 32`, `256 + 1` change
-  value in fp32, fp16 and bf16?" Then the learner types expressions and sees each dtype's result and
-  the nearby representable numbers on a number line.
+- Lab: Worked prediction. Predict first: "Which of `1e8 + 1`, `65504 + 32`, `256 + 1` change value
+  in fp32, fp16 and bf16?" → fp32: `1e8 + 1` is unchanged, `65504 + 32` gives 65536, `256 + 1`
+  gives 257. fp16: `1e8` is already `inf`, `65504 + 32` overflows to `inf`, `256 + 1` gives 257.
+  bf16: none change; `1e8` is stored as 100,139,008 and 65504 as 65536, and the addend is absorbed
+  each time, including `256 + 1`. The sandbox (NumPy with `ml_dtypes`) prints each result and the
+  nearest representable neighbours.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O2)
      ```python
      def log_softmax(z):                                       # z: (B, K)
          m = z.max(axis=1, keepdims=True)                      # line 1
@@ -480,21 +495,21 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 2: it ignores `m`; it must be `m + np.log(np.exp(z - m).sum(axis=1, keepdims=True))`.
      Distractors: line 1 — computing the row max is the first step of the fix. Line 3 — correct once
      `lse` is stable.
-  2. [predict-output]
+  2. [predict-output] (O1, O3)
      ```python
      x = np.float32(1e8); print(x + np.float32(1) == x)
      print(np.float16(70000))
      print(np.float32(0.1) + np.float32(0.2) == np.float32(0.3), 0.1 + 0.2 == 0.3)
      ```
      → `True`, `inf`, `True False` (the rounding happens to agree in float32 and not in float64).
-  3. [numeric] Largest logit $z$ for which `exp(z)` is finite in fp16. → $\ln 65504 = 11.09$
+  3. [numeric] (O1) Largest logit $z$ for which `exp(z)` is finite in fp16. → $\ln 65504 = 11.09$
      (tolerance 0.01).
-  4. [numeric] $256 + 1$ in bf16. → 256.
-  5. [choice] Why bf16 rather than fp16 for training large models? → Same exponent range as fp32, so
+  4. [numeric] (O3) $256 + 1$ in bf16. → 256.
+  5. [choice] (O4) Why bf16 rather than fp16 for training large models? → Same exponent range as fp32, so
      no loss scaling is needed. Distractors: more precision than fp16 — it has less (8 vs 11
      significant bits). Less memory than fp16 — both are 16 bits. Faster on all hardware — it depends
      on the hardware.
-  6. [free recall] Why does mixed precision keep an fp32 copy of the weights?
+  6. [free recall] (O4) Why does mixed precision keep an fp32 copy of the weights?
 - Review cards:
   - Why subtract the max in softmax? → `exp` cannot overflow, and softmax is unchanged by a shared
     shift.
@@ -562,11 +577,11 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Devices: every tensor in an operation must be on the same device. GPU work is asynchronous; time
     it with `torch.cuda.synchronize()` (`code.profiling`).
   - Stop here: `torch.compile`, custom autograd functions and distributed training come in `sys`.
-- Lab: Worked prediction. Prediction first: step 2 of the sequence and the parameter count of
+- Lab: Worked prediction. Predict first: step 2 of the sequence and the parameter count of
   `Linear(784, 256) → ReLU → Linear(256, 10)`, then the sandbox (CPU PyTorch where available, or the
   recorded output) reveals both.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O4)
      ```python
      opt.zero_grad()                              # line 1
      probs = torch.softmax(model(x), dim=-1)      # line 2
@@ -576,13 +591,24 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 2: `F.cross_entropy` expects logits and applies log-softmax itself; applying softmax first
      squashes the gradients and training stalls. Pass `model(x)` directly. Distractors: line 1 —
      zeroing before the forward pass is correct. Line 4 — the order is correct.
-  2. [numeric] Parameters in `nn.Sequential(nn.Linear(784, 256), nn.ReLU(), nn.Linear(256, 10))`. →
+  2. [numeric] (O3) Parameters in `nn.Sequential(nn.Linear(784, 256), nn.ReLU(), nn.Linear(256, 10))`. →
      $784\cdot256 + 256 + 256\cdot10 + 10 = 203{,}530$.
-  3. [predict-output] The loop in step 2 of the sequence. → `tensor(12.)`.
-  4. [predict-output] `nn.Linear(3, 5).weight.shape` → `torch.Size([5, 3])`.
-  5. [ordering] Order one training step: `loss.backward()`, `opt.step()`, `opt.zero_grad()`,
+  3. [predict-output] (O2) The loop in step 2 of the sequence. → `tensor(12.)`.
+  4. [predict-output] (O3) `nn.Linear(3, 5).weight.shape` → `torch.Size([5, 3])`.
+  5. [ordering] (O4) Order one training step: `loss.backward()`, `opt.step()`, `opt.zero_grad()`,
      `loss = loss_fn(model(x), y)`. → `zero_grad`, forward and loss, `backward`, `step`.
-  6. [choice] Which code records no graph? → Code inside `with torch.no_grad():`. Distractors:
+  6. [predict-output] (O1) On a machine with a GPU:
+     ```python
+     x = torch.ones(3, device="cuda")
+     y = torch.from_numpy(np.ones(3))
+     print(y.dtype)
+     print(x + y)
+     ```
+     → `torch.float64` (`from_numpy` keeps NumPy's default float64 and shares its memory), then a
+     `RuntimeError`: expected all tensors to be on the same device, cuda:0 and cpu. Fix with
+     `y.to(x.device, torch.float32)`. Going back needs `x.cpu().numpy()`; `.numpy()` on a CUDA
+     tensor raises an error.
+  7. [choice] (O2) Which code records no graph? → Code inside `with torch.no_grad():`. Distractors:
      `model.eval()` — changes dropout and batch-norm behaviour, not graph recording. Tensors created
      with `dtype=torch.float32` — dtype has nothing to do with it. Code run on the CPU — graphs are
      recorded on any device.
@@ -648,11 +674,11 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
     GPU needs deterministic algorithms and costs speed.
   - Plot raw and smoothed loss, log-scaled where it helps.
   - This loop is the skeleton for every build through Phase 4.
-- Lab: Worked prediction. Prediction first: shown a loss curve with a jump at the resume step, the
+- Lab: Worked prediction. Predict first: shown a loss curve with a jump at the resume step, the
   learner picks which object was missing from the checkpoint; the reveal replays the run with each
   piece restored in turn.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O2)
      ```python
      @torch.no_grad()
      def evaluate(model, loader):
@@ -666,28 +692,28 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 1: it must be `model.eval()`; in train mode dropout is active and batch norm updates its
      running statistics from validation data. Distractors: line 3 — `.item()` detaches the value and
      the weighting by batch size is right. Line 4 — a correct per-example average.
-  2. [multi-select] What must a checkpoint contain to resume exactly? Model `state_dict`; optimizer
+  2. [multi-select] (O4) What must a checkpoint contain to resume exactly? Model `state_dict`; optimizer
      `state_dict`; scheduler state; global step; RNG states; the `DataLoader` object; the loss plot.
      → The first five. Distractors: the `DataLoader` object — rebuild it from config, seeded by
      step. The loss plot — logs are not training state.
-  3. [predict-output] A dataset of 1,050 examples, batch size 100: batches per epoch with
+  3. [predict-output] (O1) A dataset of 1,050 examples, batch size 100: batches per epoch with
      `drop_last=False` and with `drop_last=True`. → 11 (last has 50) and 10.
-  4. [numeric] 50,000 training examples, batch size 128, `drop_last=True`, 20 epochs, gradient
+  4. [numeric] (O1) 50,000 training examples, batch size 128, `drop_last=True`, 20 epochs, gradient
      accumulation over 2 batches. How many optimizer steps does the scheduler see? → 390 batches per
      epoch, 195 steps per epoch, 3,900 steps.
-  5. [choice] Early in training, validation loss is below training loss. Most likely reason in a model
+  5. [choice] (O5) Early in training, validation loss is below training loss. Most likely reason in a model
      with dropout? → Training loss is measured with dropout on and averaged over an epoch of older
      weights. Distractors: leakage — possible, but not the first suspect when the gap is small and
      early. A bug in the loss — the same loss function serves both. Underfitting — does not explain
      the ordering.
-  6. [choice] You seed Python, NumPy and torch, use `num_workers=0` and no augmentation. Two runs on
+  6. [choice] (O3) You seed Python, NumPy and torch, use `num_workers=0` and no augmentation. Two runs on
      the same GPU differ in the fourth decimal of the loss after 1,000 steps. Most likely cause? →
      GPU kernels that accumulate with atomic adds, in a different order each run; float addition is
      not associative. `torch.use_deterministic_algorithms(True)` (with `CUBLAS_WORKSPACE_CONFIG` set)
      makes runs repeat exactly, at some cost in speed. Distractors: a missed seed — with all three seeded and no workers, data order
      and initial weights are identical. Dropout — it draws from the seeded torch generator, so it
      repeats. Faulty hardware — differences this small are ordinary round-off.
-  7. [free recall] Name the two separate switches evaluation needs and what each does.
+  7. [free recall] (O2) Name the two separate switches evaluation needs and what each does.
 - Review cards:
   - Contents of a resumable checkpoint? → Model, optimizer, scheduler, step, RNG states.
   - `model.eval()` vs `torch.no_grad()`? → Layer behaviour vs graph recording.
@@ -738,15 +764,15 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Metamorphic tests: transform the input in a way whose effect on the output you know.
   - Model smoke tests: output shapes, initial loss ≈ $\ln K$, a single batch overfits to near 0.
   - Seeded golden files for regressions; tiny CPU models so CI runs in seconds.
-- Lab: Worked prediction. Prediction first: "How many random cases will Hypothesis need to break this
+- Lab: Worked prediction. Predict first: "How many random cases will Hypothesis need to break this
   `mse` that mixes (N,) and (N, 1)?" The sandbox runs the property test and reports the shrunk
   counterexample.
 - Practice (hardest first):
-  1. [short design answer] List three properties to test for LayerNorm without its affine part. →
+  1. [short design answer] (O3) List three properties to test for LayerNorm without its affine part. →
      Rubric: each output row has mean ≈ 0 and variance ≈ 1; output unchanged when a constant is added
      to an input row; output unchanged when an input row is multiplied by a positive constant;
      (bonus) input-gradients sum to ≈ 0 along the normalised axis.
-  2. [find-the-bug] Which line makes this test flaky?
+  2. [find-the-bug] (O1) Which line makes this test flaky?
      ```python
      z = rng.normal(size=(64, 10)) * 30     # line 1
      p = softmax(z)                          # line 2
@@ -754,10 +780,10 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      ```
      → Line 3: exact equality on floats; use `np.testing.assert_allclose(p.sum(1), 1, rtol=1e-6)`.
      Distractors: line 1 — large logits are a good stress test. Line 2 — the function under test.
-  3. [choice] Tolerance for a bf16 matmul against an fp32 reference: → rtol ≈ $10^{-2}$.
+  3. [choice] (O1) Tolerance for a bf16 matmul against an fp32 reference: → rtol ≈ $10^{-2}$.
      Distractors: $10^{-7}$ — fp32 epsilon; too tight even for fp32 sums. 0 — exact equality. 0.5 —
      would pass broken kernels.
-  4. [find-the-bug] This gradient check fails on an operation whose backward is correct. Which line?
+  4. [find-the-bug] (O2) This gradient check fails on an operation whose backward is correct. Which line?
      ```python
      x = torch.randn(8, 5, requires_grad=True)          # line 1
      f = lambda t: my_logsumexp(t, dim=1)                # line 2
@@ -767,7 +793,7 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      1.0, so the finite differences are mostly round-off. Create `x` with `dtype=torch.float64`.
      Distractors: line 2 — wrapping the operation in a function is how `gradcheck` is called. Line 3
      — the default step and tolerances are designed for float64 inputs.
-  5. [free recall] What is a metamorphic test? Give one for a classifier's loss.
+  5. [free recall] (O4) What is a metamorphic test? Give one for a classifier's loss.
 - Review cards:
   - Tolerance for bf16 comparisons? → rtol around $10^{-2}$.
   - Which dtype for `gradcheck`? → float64.
@@ -812,12 +838,12 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - `torch.profiler` ranks operations; look at the top five before optimising anything.
   - Input-bound vs compute-bound: GPU utilisation, step-time spikes, data-loader timing.
   - Achieved FLOP/s = counted FLOPs / time; compare with peak to see the headroom (`sys.gpu`).
-- Lab: Worked prediction. Prediction first: the learner predicts the "2 ms vs 40 ms" gap in step 1
+- Lab: Worked prediction. Predict first: the learner predicts the "2 ms vs 40 ms" gap in step 1
   before a recorded profile trace is revealed.
 - Practice (hardest first):
-  1. [numeric] A 4096×4096 by 4096×4096 matmul takes 10 ms. Achieved TFLOP/s? →
+  1. [numeric] (O4) A 4096×4096 by 4096×4096 matmul takes 10 ms. Achieved TFLOP/s? →
      $2\cdot4096^3/0.01 = 13.7$ TFLOP/s (tolerance 1%).
-  2. [find-the-bug]
+  2. [find-the-bug] (O1)
      ```python
      t0 = time.perf_counter()               # line 1
      for _ in range(100): y = model(x)      # line 2
@@ -826,14 +852,14 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      → Line 3 (or the line before it): no `torch.cuda.synchronize()` before stopping the timer, so `dt`
      measures kernel launches. Distractors: line 1 — `perf_counter` is the right clock. Line 2 —
      looping 100 times is good practice.
-  3. [choice] GPU utilisation 40%, rises with more data-loader workers: → input-bound. Distractors:
+  3. [choice] (O3) GPU utilisation 40%, rises with more data-loader workers: → input-bound. Distractors:
      compute-bound — more workers would not help. Memory-bound kernels — unrelated to data loading.
      Too large a batch — would raise utilisation, not lower it.
-  4. [numeric] `torch.profiler` ranks a 100 ms training step: matmuls 60 ms, data loading 20 ms,
+  4. [numeric] (O2) `torch.profiler` ranks a 100 ms training step: matmuls 60 ms, data loading 20 ms,
      layer norm 10 ms, everything else 10 ms. You make layer norm 10× faster. New step time, in ms?
      → $100 - 10 + 1 = 91$ (tolerance 0.5). Making the matmuls 2× faster instead gives 70 ms: work
      on the top of the ranking first.
-  5. [free recall] Two reasons a naive timer misreports GPU time.
+  5. [free recall] (O1) Two reasons a naive timer misreports GPU time.
 - Review cards:
   - Why synchronise before timing GPU code? → Kernel launches are asynchronous.
   - Achieved FLOP/s for an $n\times n$ by $n\times n$ matmul taking $t$ seconds? → $2n^3/t$.
@@ -922,11 +948,11 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
     fixed from the training data, then `torch.from_numpy`, which shares memory with the array.
   - Stop here: MultiIndex, reshaping with pivot and melt beyond the basics, plotting and styling are
     looked up when needed.
-- Lab: Worked prediction. Prediction first: the learner writes the row counts of three joins on the
+- Lab: Worked prediction. Predict first: the learner writes the row counts of three joins on the
   step 1 tables (inner, left, and a merge where `users` also repeats user 1) before the page's Python
   sandbox runs them and prints each `len`.
 - Practice (hardest first):
-  1. [find-the-bug] This fraud model scores far better offline than in production. Which line?
+  1. [find-the-bug] (O4) This fraud model scores far better offline than in production. Which line?
      ```python
      df = df.sort_values("ts")                                                   # line 1
      df["user_mean"] = df.groupby("user_id")["amount"].transform("mean")         # line 2
@@ -936,20 +962,20 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
      Use `transform(lambda s: s.shift(1).expanding().mean())`. Distractors: line 1 — sorting by time
      is what makes `shift(1)` mean "the previous transaction". Line 3 — a time cutoff is the right
      split for time-ordered data.
-  2. [predict-output] With the tables from step 1:
+  2. [predict-output] (O2) With the tables from step 1:
      `print(len(users.merge(orders, on="user_id")), len(users.merge(orders, on="user_id", how="left")))`
      → `4 5`.
-  3. [numeric] Same tables; user 1's orders are 10, 20 and 30, user 2's is 100. Mean total spend per
+  3. [numeric] (O2, O3) Same tables; user 1's orders are 10, 20 and 30, user 2's is 100. Mean total spend per
      user, over all three users? → 53.33 (tolerance 0.01). Anticipated wrong answers: 40 is the mean
      order, the wrong level of aggregation; 80 drops user 3, as an inner join would.
-  4. [predict-output] `df = pd.read_csv(io.StringIO("zip,age\n02139,31\n10001,\n"));
+  4. [predict-output] (O1) `df = pd.read_csv(io.StringIO("zip,age\n02139,31\n10001,\n"));
      print(df["zip"].tolist(), df["age"].dtype)` → `[2139, 10001] float64`.
-  5. [choice] `torch.tensor(df.to_numpy())` raises `TypeError` about `numpy.object_`. Fix? → Select a
+  5. [choice] (O5) `torch.tensor(df.to_numpy())` raises `TypeError` about `numpy.object_`. Fix? → Select a
      fixed list of numeric feature columns, encode the string column first, and call
      `.to_numpy(dtype=np.float32)`. Distractors: drop the NaNs — NaN is a valid float and not the
      cause. Copy the array first — a copy keeps the `object` dtype. Reset the index — the index is
      not part of `to_numpy`.
-  6. [free recall] Why aggregate the many side of a one-to-many relation before joining it?
+  6. [free recall] (O2, O3) Why aggregate the many side of a one-to-many relation before joining it?
 - Review cards:
   - What does `validate="one_to_one"` do in `merge`? → Raises `MergeError` if a key repeats on either
     side, so a join cannot multiply rows silently.
@@ -975,6 +1001,7 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
   - Polars documentation: *User guide* (for the polars equivalents).
   - Kapoor, S., & Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-
     based science. *Patterns*, 4(9), 100804.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). The pandas 3 and Polars APIs shown here change between releases; join cardinality and point-in-time features do not.
 
 ## Boss exam
 - Format: 75 minutes, 26 items plus one 25-minute coding task run against hidden tests. 6 items come

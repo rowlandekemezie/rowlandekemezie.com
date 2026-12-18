@@ -61,7 +61,7 @@ designed for; §8 lists the lessons that use each lab now, computed from the tra
 | 22 | `rag-retrieval` | `RetrievalLab` | Measure retrieval before generation | 2 | `eng.rag` | HTML + SVG |
 | 23 | `agent-loop` | `AgentLab` | Where an injection goes | 2 | `eng.agents`, `eng.tool-use`, `eng.security`, `safety.red-teaming` | HTML + SVG |
 | 24 | `clip-contrastive` | `ContrastiveLab` | Pick your caption out of N | 2 | `mm.clip`, `mm.vlm` | SVG |
-| 25 | `policy-gradient` | `PolicyGradientLab` | REINFORCE on a triangle | 2 | `rl.policy-gradient`, `rl.ppo`, `llm.reasoning-rl` | SVG |
+| 25 | `policy-gradient` | `PolicyGradientLab` | REINFORCE on a triangle | 2 | `llm.rlhf`, `rl.ppo`, `llm.reasoning-rl` | SVG |
 | 26 | `batching-sim` | `BatchingLab` | A request stream on one GPU | 2 | `sys.serving` | Canvas 2D + SVG; Worker |
 | 27 | `activation-patching` | `PatchingLab` | Which activations the answer needs | 2 | `safety.interp` | SVG |
 | 28 | `rope` | `RopeLab` | Position as rotation | 3 | `tf.positional` | SVG |
@@ -2747,7 +2747,12 @@ Matrix as a table. ≤ 10 KB gzipped.
 
 | Tier | Island | Anchor lessons | Also used in | Stage |
 | --- | --- | --- | --- | --- |
-| 2 | `PolicyGradientLab` | `rl.policy-gradient` | `rl.ppo`, `llm.reasoning-rl` | SVG |
+| 2 | `PolicyGradientLab` | `llm.reasoning-rl` | `rl.ppo` | SVG |
+
+`llm.rlhf` derives REINFORCE with a baseline for the bandit case (decision C15) and keeps its
+one lab, `rlhf-kl`; it teaches the baseline with a worked prediction. This lab's
+`positive-reward` question and baseline control open in `llm.reasoning-rl`, where the group
+baseline is introduced, and `rl.ppo` uses the clip controls.
 
 **Insight.** REINFORCE raises the log-probability of each sampled action in proportion to its
 reward; subtracting a baseline that does not depend on the sampled action leaves the average update
@@ -3131,56 +3136,56 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | math | `math.vectors` | spine | worked prediction |
 | math | `math.matrices` | spine | `linear-transform` |
 | math | `math.eigen` | spine | `linear-transform`: eigen mode |
-| math | `math.svd` | spine | `svd-compress` (no spec) |
+| math | `math.svd` | spine | `lora-rank`: `which-compresses` |
 | math | `math.derivatives` | spine | worked prediction |
 | math | `math.chain-rule` | spine | `backprop-stepper` |
 | math | `math.gradients` | spine | `gradient-descent-3d` |
 | math | `math.matrix-calculus` | spine | worked prediction |
 | math | `math.hessian` | elite | `gradient-descent-3d`: quadratic mode |
 | math | `math.probability` | spine | worked prediction |
-| math | `math.bayes` | spine | `bayes-update` (no spec) |
-| math | `math.expectation` | spine | `sampling-distribution` (no spec) |
-| math | `math.gaussian` | spine | `sampling-distribution` (no spec) |
+| math | `math.bayes` | spine | `base-rate`: `test-positive` |
+| math | `math.expectation` | spine | worked prediction |
+| math | `math.gaussian` | spine | worked prediction |
 | math | `math.uncertainty` | spine | `eval-significance` |
-| math | `math.mle` | spine | `regression-fit` (no spec): likelihood mode |
+| math | `math.mle` | spine | worked prediction |
 | math | `math.entropy` | spine | `entropy-kl` |
 | math | `math.kl` | spine | `entropy-kl`: fitting mode |
 | math | `math.constrained` | elite | worked prediction |
 | code | `code.python` | spine | worked prediction |
 | code | `code.numpy` | spine | worked prediction |
 | code | `code.axes` | spine | worked prediction |
-| code | `code.broadcasting` | spine | `broadcast-visualizer` (no spec) |
+| code | `code.broadcasting` | spine | worked prediction |
 | code | `code.einsum` | spine | worked prediction |
-| code | `code.floating-point` | spine | `float-precision` (no spec) |
+| code | `code.floating-point` | spine | worked prediction |
 | code | `code.pytorch` | spine | worked prediction |
 | code | `code.training-loop` | spine | worked prediction |
 | code | `code.testing-numerics` | elite | worked prediction |
 | code | `code.profiling` | elective | worked prediction |
 | code | `code.dataframes` | elective | worked prediction |
-| ml | `ml.linear-regression` | spine | `regression-fit` (no spec): projection mode |
-| ml | `ml.gradient-descent` | spine | `gradient-descent-3d` |
+| ml | `ml.linear-regression` | spine | worked prediction |
+| ml | `ml.gradient-descent` | spine | `gradient-descent-3d`: `house-prices` |
 | ml | `ml.logistic-regression` | spine | `decision-boundary` |
 | ml | `ml.multiclass` | spine | `decision-boundary`: multiclass mode |
-| ml | `ml.features` | spine | `regression-fit` (no spec): basis mode |
-| ml | `ml.generalization` | spine | `regression-fit` (no spec): resample mode |
-| ml | `ml.regularization` | spine | `regression-fit` (no spec): penalty mode |
+| ml | `ml.features` | spine | worked prediction |
+| ml | `ml.generalization` | spine | worked prediction |
+| ml | `ml.regularization` | spine | worked prediction |
 | ml | `ml.validation` | spine | worked prediction |
-| ml | `ml.evaluation` | spine | `threshold-explorer` (no spec) |
+| ml | `ml.evaluation` | spine | `base-rate`: `roc-or-pr`, `fraud` |
 | ml | `ml.calibration` | elite | worked prediction |
-| ml | `ml.trees` | spine | `boosting-stepper` (no spec): tree mode, forest mode |
-| ml | `ml.boosting` | spine | `boosting-stepper` (no spec) |
-| ml | `ml.pca` | spine | `pca-3d` (no spec) |
+| ml | `ml.trees` | spine | worked prediction |
+| ml | `ml.boosting` | spine | worked prediction |
+| ml | `ml.pca` | spine | `linear-transform`: `pca-axis`, `principal-axis` |
 | ml | `ml.nearest-neighbors` | elite | worked prediction |
 | ml | `ml.kmeans` | elective | worked prediction |
 | ml | `ml.svm` | elective | worked prediction |
 | dl | `dl.mlp` | spine | `decision-boundary`: MLP mode |
 | dl | `dl.backprop` | spine | `backprop-stepper` |
 | dl | `dl.tensor-backprop` | spine | `backprop-stepper`: tensor mode |
-| dl | `dl.init` | spine | `signal-propagation` (no spec) |
+| dl | `dl.init` | spine | `training-doctor`: `depth-init` |
 | dl | `dl.optimizers` | spine | `gradient-descent-3d`: optimizer-race mode |
 | dl | `dl.schedules` | spine | worked prediction, and revisits `training-doctor` |
-| dl | `dl.normalization` | spine | `signal-propagation` (no spec): normalisation mode |
-| dl | `dl.residuals` | spine | `signal-propagation` (no spec): residual mode |
+| dl | `dl.normalization` | spine | `training-doctor` |
+| dl | `dl.residuals` | spine | `training-doctor` |
 | dl | `dl.training-diagnostics` | spine | `training-doctor` |
 | dl | `dl.recipe` | spine | worked prediction |
 | dl | `dl.cnn` | spine | `conv-kernel` |
@@ -3260,9 +3265,9 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | sys | `sys.roofline` | spine | `roofline` |
 | sys | `sys.profiling` | spine | worked prediction |
 | sys | `sys.kernels` | elite | worked prediction |
-| sys | `sys.training-memory` | spine | `parallelism-planner`: `training-memory`, single-GPU memory mode |
+| sys | `sys.training-memory` | spine | `parallelism-planner` |
 | sys | `sys.distributed` | spine | `parallelism-planner`: data-parallel mode |
-| sys | `sys.model-parallel` | spine | `parallelism-planner`: `pipeline-schedule`, pipeline timeline |
+| sys | `sys.model-parallel` | spine | `parallelism-planner`: `bubble` |
 | sys | `sys.parallelism-planning` | spine | `parallelism-planner`: full mode |
 | sys | `sys.serving` | spine | `batching-sim`, `roofline` |
 | sys | `sys.serving-fast` | elite | worked prediction |
@@ -3272,7 +3277,7 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | safety | `safety.red-teaming` | spine | `agent-loop`: attack mode |
 | safety | `safety.interp` | spine | `activation-patching` |
 | safety | `safety.superposition` | spine | `superposition` |
-| safety | `safety.sae` | spine | `superposition`: `sae-train`, SAE mode |
+| safety | `safety.sae` | spine | `superposition`: `recover` |
 | safety | `safety.circuits` | elite | worked prediction |
 | safety | `safety.oversight` | elite | worked prediction |
 | safety | `safety.control` | elite | `agent-loop`: control mode |
@@ -3304,7 +3309,7 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | --- | --- | --- | --- |
 | `gradient-descent-3d` | 1 | `math.gradients`, `math.hessian`, `ml.gradient-descent`, `dl.optimizers` | 4 |
 | `backprop-stepper` | 1 | `math.chain-rule`, `dl.backprop`, `dl.tensor-backprop`, `dl.rnn` | 4 |
-| `training-doctor` | 1 | `dl.schedules`, `dl.training-diagnostics`, `tf.gpt` | 3 |
+| `training-doctor` | 1 | `dl.init`, `dl.schedules`, `dl.normalization`, `dl.residuals`, `dl.training-diagnostics`, `tf.gpt` | 6 |
 | `bpe-tokenizer` | 1 | `tf.tokenization` | 1 |
 | `embedding-space-3d` | 1 | `tf.embeddings` | 1 |
 | `attention-lab` | 1 | `tf.attention`, `career.ml-theory` | 2 |
@@ -3315,12 +3320,12 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | `diffusion-2d` | 1 | `gen.diffusion`, `gen.guidance`, `gen.flow-matching` | 3 |
 | `roofline` | 1 | `tf.kv-cache`, `tf.long-context`, `llm.inference`, `sys.gpu`, `sys.roofline`, `sys.serving` | 6 |
 | `superposition` | 1 | `safety.superposition`, `safety.sae` | 2 |
-| `linear-transform` | 2 | `math.matrices`, `math.eigen` | 2 |
+| `linear-transform` | 2 | `math.matrices`, `math.eigen`, `ml.pca` | 3 |
 | `entropy-kl` | 2 | `math.entropy`, `math.kl`, `gen.vae` | 3 |
-| `base-rate` | 2 | `evals.metrics` | 1 |
+| `base-rate` | 2 | `math.bayes`, `ml.evaluation`, `evals.metrics` | 3 |
 | `decision-boundary` | 2 | `ml.logistic-regression`, `ml.multiclass`, `dl.mlp`, `dl.regularization` | 4 |
 | `conv-kernel` | 2 | `dl.cnn`, `mm.vit` | 2 |
-| `lora-rank` | 2 | `llm.lora` | 1 |
+| `lora-rank` | 2 | `math.svd`, `llm.lora` | 2 |
 | `quantization` | 2 | `llm.quantization` | 1 |
 | `parallelism-planner` | 2 | `sys.training-memory`, `sys.distributed`, `sys.model-parallel`, `sys.parallelism-planning` | 4 |
 | `rag-retrieval` | 2 | `eng.retrieval`, `eng.rag` | 2 |
@@ -3332,18 +3337,8 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | `rope` | 3 | `tf.positional` | 1 |
 | `rl-gridworld` | 3 | `rl.mdp`, `rl.td`, `rl.actor-critic`, `rl.search` | 4 |
 | `forgetting-curve` | 3 | `start.method` | 1 |
-| `svd-compress` | no spec | `math.svd` | 1 |
-| `bayes-update` | no spec | `math.bayes` | 1 |
-| `sampling-distribution` | no spec | `math.expectation`, `math.gaussian` | 2 |
-| `regression-fit` | no spec | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` | 5 |
-| `broadcast-visualizer` | no spec | `code.broadcasting` | 1 |
-| `float-precision` | no spec | `code.floating-point` | 1 |
-| `threshold-explorer` | no spec | `ml.evaluation` | 1 |
-| `boosting-stepper` | no spec | `ml.trees`, `ml.boosting` | 2 |
-| `pca-3d` | no spec | `ml.pca` | 1 |
-| `signal-propagation` | no spec | `dl.init`, `dl.normalization`, `dl.residuals` | 3 |
 
-169 lessons: 77 use a specified lab, 18 use only an id with no spec, 79 use a worked prediction (5 of them also revisit a lab). Labs in this document used by no lesson: none. Ids used by lessons with no spec here: `svd-compress`, `bayes-update`, `sampling-distribution`, `regression-fit`, `broadcast-visualizer`, `float-precision`, `threshold-explorer`, `boosting-stepper`, `pca-3d`, `signal-propagation`.
+169 lessons: 84 use a specified lab, 0 use only an id with no spec, 90 use a worked prediction (5 of them also revisit a lab). Labs in this document used by no lesson: none. Ids used by lessons with no spec here: none.
 <!-- /labmap:labs -->
 
 Every lab specified in this document is used by at least one lesson. Some are used by one lesson
@@ -3360,16 +3355,7 @@ edit to the track file, which the track critics own; until then the validator re
 <!-- labmap:unspecified -->
 | Id in the track files | Lessons | What this document says |
 | --- | --- | --- |
-| `svd-compress` | `math.svd` | no spec |
-| `bayes-update` | `math.bayes` | retired seed id; §2 renamed it `base-rate` |
-| `sampling-distribution` | `math.expectation`, `math.gaussian` | no spec |
-| `regression-fit` | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` | retired seed id; §2 merged it into `gradient-descent-3d` and `decision-boundary` |
-| `broadcast-visualizer` | `code.broadcasting` | §2 cut it in favour of predict-the-shape practice items |
-| `float-precision` | `code.floating-point` | no spec |
-| `threshold-explorer` | `ml.evaluation` | no spec; `base-rate` (`roc-or-pr`) covers thresholds, PR and ROC |
-| `boosting-stepper` | `ml.trees`, `ml.boosting` | no spec |
-| `pca-3d` | `ml.pca` | no spec; `linear-transform` (`pca-axis`) covers PCA in 2D |
-| `signal-propagation` | `dl.init`, `dl.normalization`, `dl.residuals` | §2 folded it into `training-doctor` |
+| — | — | Every lab id in the track files has a spec. |
 <!-- /labmap:unspecified -->
 
 Proposals:
@@ -3398,9 +3384,7 @@ were found by `labModes` in `_check/parse.mjs` and by reading the Lab fields.
 | `backprop-stepper` | tensor mode; sequence mode (an unrolled recurrence with per-step gradients, recurrent weight 0.9 over 20 steps) | `dl.tensor-backprop`; `dl.rnn` |
 | `gradient-descent-3d` | optimizer-race mode (the spec's up to four "racers" may be it: name it once) | `dl.optimizers` |
 | `roofline` | introduction mode | `sys.gpu` |
-| `parallelism-planner` | single-GPU memory mode (`training-memory`); pipeline timeline (`pipeline-schedule`) | `sys.training-memory`; `sys.model-parallel` |
 | `eval-significance` | rollout mode | `sys.mlops` |
-| `superposition` | SAE mode (`sae-train`) | `safety.sae` |
 | `scaling-laws` | reproduction mode | `research.reproducing` |
 | `agent-loop` | control mode: audit budget, monitor recall, three attacker policies over 500 episodes | `safety.control` |
 | `sampling-lab` | a distribution the learner types ([0.5, 0.3, 0.15, 0.05] for top-p); the spec offers peaked, flat and live only | `career.coding` |
@@ -3421,7 +3405,7 @@ value below and checks it against the lesson's text (§11).
 | `math.hessian` | With eigenvalues 50 and 0.5, η = 0.039 converges and η = 0.041 diverges | `gradient-descent-3d` `eigen-edge` | §4.1 Properties |
 | `ml.gradient-descent` | κ about 10⁵ and about a million steps unscaled; about 50 standardised | `gradient-descent-3d` `house-prices`: κ 1.12 × 10⁵, 763,814 steps; κ 10.0, 47 steps | §4.1 Properties |
 | `math.uncertainty` | 82% against 79% on 200 items: standard error 4.0 points unpaired, 2.2 paired | `eval-significance` `math-uncertainty`: 3.96 and 2.23 | §4.10 Properties |
-| `ml.nearest-neighbors` | Median farthest/nearest distance ratio for 1,000 uniform points: about 60, 3.7, 1.4, 1.12 at d = 2, 10, 100, 1,000 | None: a worked prediction. The build runs the simulation (200 queries, seed 7): 70.8, 3.80, 1.44, 1.12 | `reveal-numbers.mjs`: d = 2 within 40–100 (it swings with the queries: 68 over 20,000), d ≥ 10 within about 5% |
+| `ml.nearest-neighbors` | Median farthest/nearest distance ratio for 1,000 uniform points: about 70, 3.7, 1.4, 1.12 at d = 2, 10, 100, 1,000 | None: a worked prediction. The build runs the simulation (200 queries, seed 7): 70.8, 3.80, 1.44, 1.12 | `reveal-numbers.mjs`: d = 2 within 40–100 (it swings with the queries: 68 over 20,000), d ≥ 10 within about 5% |
 
 Reveals that follow from a formula need no data preset, only a lab that offers the setup:
 `sys.roofline` (crossing near 295, 148 with fp8 weights, ridge 590), `mm.vit` (196 tokens, 784 at

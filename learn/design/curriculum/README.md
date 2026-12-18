@@ -40,17 +40,17 @@ The track files: [`start`](start.md), [`math`](math.md), [`code`](code.md), [`ml
 | 2 | `ml` Learning from data | 16 | 12 / 2 / 2 | 19.7 | 22.3 | 24.9 | 120 min | Phase 2, ~12 h |
 | 3 | `dl` Neural networks | 16 | 14 / 1 / 1 | 28.8 | 30.9 | 31.4 | 90 min | Phase 3, ~15 h |
 | 4 | `tf` Transformers | 11 | 9 / 1 / 1 | 24.0 | 24.8 | 25.3 | 60 min | — |
-| 4 | `llm` Training LLMs | 13 | 10 / 2 / 1 | 23.6 | 28.0 | 28.6 | 75 min | Phase 4, ~20 h |
+| 4 | `llm` Training LLMs | 13 | 10 / 2 / 1 | 27.5 | 31.8 | 32.4 | 75 min | Phase 4, ~20 h |
 | 5 | `eng` Building with models | 12 | 9 / 2 / 1 | 28.2 | 31.0 | 31.6 | 75 min | — |
 | 5 | `evals` Evaluating LLM systems | 10 | 8 / 2 / 0 | 21.0 | 23.8 | 23.8 | 75 min | Phase 5, ~25 h |
 | 6 | `gen` Generative models | 7 | 5 / 1 / 1 | 10.3 | 12.5 | 13.0 | 45 min | — |
 | 6 | `mm` Vision and multimodal | 7 | 3 / 2 / 2 | 7.0 | 9.8 | 11.1 | 40 min | — |
-| 6 | `rl` Reinforcement learning | 7 | 5 / 1 / 1 | 11.2 | 15.1 | 15.8 | 50 min | Phase 6, ~20 h* |
-| 7 | `sys` ML systems | 12 | 9 / 3 / 0 | 22.1 | 29.5 | 29.5 | 60 min | Phase 7, ~24 h* |
+| 6 | `rl` Reinforcement learning | 7 | 5 / 1 / 1 | 11.2 | 15.1 | 15.8 | 50 min | Phase 6, ~20 h |
+| 7 | `sys` ML systems | 12 | 9 / 3 / 0 | 22.2 | 29.6 | 29.6 | 60 min | Phase 7, ~24 h |
 | 8 | `safety` Safety and interpretability | 8 | 5 / 3 / 0 | 14.1 | 17.9 | 17.9 | 50 min | — |
-| 8 | `research` Research skills | 8 | 3 / 5 / 0 | 13.5 | 19.1 | 19.1 | 50 min | Phase 8, ~30 h* |
-| 9 | `career` Getting hired and getting great | 11 | 9 / 1 / 1 | 34.6 | 39.2 | 39.8 | 150 min | Phase 9, ~12 h* |
-| | **All** | **169** | **127 / 29 / 13** | **290.0** | **340.0** | **349.9** | **18.7 h** | **~168 h** |
+| 8 | `research` Research skills | 8 | 3 / 5 / 0 | 13.6 | 19.2 | 19.2 | 50 min | Phase 8, ~30 h |
+| 9 | `career` Getting hired and getting great | 11 | 9 / 1 / 1 | 34.8 | 39.4 | 40.0 | 150 min | Phase 9, ~12 h |
+| | **All** | **169** | **127 / 29 / 13** | **294.2** | **344.3** | **354.3** | **18.7 h** | **~168 h** |
 
 By phase:
 
@@ -60,14 +60,12 @@ By phase:
 | 1 | `math`, `code` | 29 | 31.1 | 35.4 | 37.6 | 170 min | ~10 h |
 | 2 | `ml` | 16 | 19.7 | 22.3 | 24.9 | 120 min | ~12 h |
 | 3 | `dl` | 16 | 28.8 | 30.9 | 31.4 | 90 min | ~15 h |
-| 4 | `tf`, `llm` | 24 | 47.6 | 52.8 | 53.9 | 135 min | ~20 h |
+| 4 | `tf`, `llm` | 24 | 51.5 | 56.6 | 57.7 | 135 min | ~20 h |
 | 5 | `eng`, `evals` | 22 | 49.2 | 54.9 | 55.4 | 150 min | ~25 h |
-| 6 | `gen`, `mm`, `rl` | 21 | 28.5 | 37.5 | 39.9 | 135 min | ~20 h* |
-| 7 | `sys` | 12 | 22.1 | 29.5 | 29.5 | 60 min | ~24 h* |
-| 8 | `safety`, `research` | 16 | 27.6 | 37.0 | 37.0 | 100 min | ~30 h* |
-| 9 | `career` | 11 | 34.6 | 39.2 | 39.8 | 150 min | ~12 h* |
-
-\* The capstone sections for phases 6, 7, 8, 9 give no time estimate, so these hours come from `phases-6-9-summary.md`.
+| 6 | `gen`, `mm`, `rl` | 21 | 28.5 | 37.5 | 39.9 | 135 min | ~20 h |
+| 7 | `sys` | 12 | 22.2 | 29.6 | 29.6 | 60 min | ~24 h |
+| 8 | `safety`, `research` | 16 | 27.6 | 37.1 | 37.1 | 100 min | ~30 h |
+| 9 | `career` | 11 | 34.8 | 39.4 | 40.0 | 150 min | ~12 h |
 <!-- /overview:tracks -->
 
 ## Time to job-ready and to frontier
@@ -80,9 +78,9 @@ decision C10 requires each GPU capstone to offer a reduced variant that fits a f
 <!-- overview:time -->
 | Path | Lessons h | Boss exams h | Capstones h | Total h | At 1 h a day | At 2 h a day |
 | --- | --- | --- | --- | --- | --- | --- |
-| Spine: zero to job-ready | 290.0 | 18.7 | 168 | 477 | 477 days, about 15.7 months | 238 days, about 7.8 months |
-| Elite: zero to frontier | 340.0 | 18.7 | 168 | 527 | 527 days, about 17.3 months | 263 days, about 8.7 months |
-| Everything, electives included | 349.9 | 18.7 | 168 | 537 | 537 days, about 17.6 months | 268 days, about 8.8 months |
+| Spine: zero to job-ready | 294.2 | 18.7 | 168 | 481 | 481 days, about 15.8 months | 240 days, about 7.9 months |
+| Elite: zero to frontier | 344.3 | 18.7 | 168 | 531 | 531 days, about 17.4 months | 266 days, about 8.7 months |
+| Everything, electives included | 354.3 | 18.7 | 168 | 541 | 541 days, about 17.8 months | 270 days, about 8.9 months |
 <!-- /overview:time -->
 
 ## The order to take them in
@@ -95,16 +93,17 @@ another. The rule:
    prerequisite.
 2. Where a phase summary says two tracks must interleave and the graph does not force it, the
    tracks advance together: the next lesson is the first ready one from the track the learner is
-   least far through. This applies to Phase 1 only (`math` with `code`).
+   least far through. No phase needs this now.
 3. Everywhere else, prerequisites are placed when first needed: take the tracks in the brief's order and
-   each track in file order, and before a lesson, place any prerequisite not yet placed. `eng` and
-   `evals` interleave in Phase 5 this way, because their prerequisite links force it.
+   each track in file order, and before a lesson, place any prerequisite not yet placed. `math` and
+   `code` interleave in Phase 1 this way (math lessons from `math.eigen` on require `code.numpy`),
+   and `eng` and `evals` in Phase 5, because their prerequisite links force it.
 
 <!-- overview:order -->
 Spine: 127 lessons. Every lesson comes after all its prerequisites. No lesson needs a lesson from a later phase.
 
 0. **Phase 0.** `start.method`, `start.map`. Then boss exam `start`.
-1. **Phase 1.** `math.vectors`, `code.python`, `math.matrices`, `math.eigen`, `code.numpy`, `math.svd`, `math.derivatives`, `code.axes`, `math.chain-rule`, `math.gradients`, `code.broadcasting`, `math.matrix-calculus`, `math.probability`, `code.einsum`, `math.bayes`, `math.expectation`, `code.floating-point`, `math.gaussian`, `math.uncertainty`, `code.pytorch`, `math.mle`, `math.entropy`, `code.training-loop`, `math.kl`. Then boss exams `math`, `code` and the Phase 1 capstone (in `code.md`).
+1. **Phase 1.** `math.vectors`, `math.matrices`, `code.python`, `code.numpy`, `math.eigen`, `math.svd`, `math.derivatives`, `math.chain-rule`, `math.gradients`, `math.matrix-calculus`, `math.probability`, `math.bayes`, `math.expectation`, `math.gaussian`, `math.uncertainty`, `math.mle`, `math.entropy`, `math.kl`, `code.axes`, `code.broadcasting`, `code.einsum`, `code.floating-point`, `code.pytorch`, `code.training-loop`. Then boss exams `math`, `code` and the Phase 1 capstone (in `code.md`).
 2. **Phase 2.** `ml.linear-regression`, `ml.gradient-descent`, `ml.logistic-regression`, `ml.multiclass`, `ml.features`, `ml.generalization`, `ml.regularization`, `ml.validation`, `ml.evaluation`, `ml.trees`, `ml.boosting`, `ml.pca`. Then boss exam `ml` and the Phase 2 capstone (in `ml.md`).
 3. **Phase 3.** `dl.mlp`, `dl.backprop`, `dl.tensor-backprop`, `dl.init`, `dl.optimizers`, `dl.schedules`, `dl.normalization`, `dl.residuals`, `dl.training-diagnostics`, `dl.recipe`, `dl.cnn`, `dl.regularization`, `dl.transfer`, `dl.language-model`. Then boss exam `dl` and the Phase 3 capstone (in `dl.md`).
 4. **Phase 4.** `tf.tokenization`, `tf.embeddings`, `tf.attention`, `tf.multi-head`, `tf.positional`, `tf.transformer-block`, `tf.gpt`, `tf.sampling`, `tf.kv-cache`, `llm.pretraining`, `llm.scaling-laws`, `llm.sft`, `llm.lora`, `llm.rlhf`, `llm.dpo`, `llm.reasoning-rl`, `llm.quantization`, `llm.moe`, `llm.inference`. Then boss exams `tf`, `llm` and the Phase 4 capstone (in `llm.md`).
@@ -116,9 +115,9 @@ Spine: 127 lessons. Every lesson comes after all its prerequisites. No lesson ne
 
 Elite path: the spine plus 29 lessons. Each ◆ lesson slots in after the spine lesson shown:
 
-- ◆`math.hessian` after `math.matrix-calculus` (requires `math.matrix-calculus`, `math.eigen`)
-- ◆`code.testing-numerics` after `math.kl` (requires `code.training-loop`, `math.derivatives`)
-- ◆`math.constrained` after `math.kl` (requires `math.gradients`, `math.kl`)
+- ◆`math.hessian` after `math.matrix-calculus` (requires `math.matrix-calculus`, `math.eigen`, `code.numpy`)
+- ◆`math.constrained` after `math.kl` (requires `math.gradients`, `math.kl`, `code.numpy`)
+- ◆`code.testing-numerics` after `code.training-loop` (requires `code.training-loop`, `math.derivatives`)
 - ◆`ml.calibration` after `ml.evaluation` (requires `ml.evaluation`, `ml.multiclass`)
 - ◆`ml.nearest-neighbors` after `ml.pca` (requires `ml.generalization`, `code.broadcasting`)
 - ◆`dl.rnn` after `dl.language-model` (requires `dl.language-model`, `math.eigen`)
@@ -150,7 +149,7 @@ Electives (13), any time after their prerequisites: ◇`code.profiling`, ◇`cod
 
 The orders written in the phase summaries, checked against the graph:
 
-- `phases-0-3-summary.md`: 52 spine lessons; does not match the graph. Violations: ml.validation comes before its prerequisite ml.generalization; ml.validation comes before its prerequisite ml.features. The computed order above puts 21 of 52 lessons in the same position.
+- `phases-0-3-summary.md`: 52 spine lessons; respects every prerequisite and lists every spine lesson of its phases. The computed order above puts 29 of 52 lessons in the same position.
 - `phases-4-5-summary.md`: 36 spine lessons; respects every prerequisite and lists every spine lesson of its phases. The computed order above puts 28 of 36 lessons in the same position.
 <!-- /overview:order -->
 
@@ -169,15 +168,15 @@ capstones. Research-engineer and research-scientist candidates should take the e
 (`phases-6-9-summary.md`); the table counts the spine only.
 
 <!-- overview:roles -->
-The elite path adds 29 lessons and 50.0 h over the spine; the most in `sys` (7.4 h), `research` (5.6 h), `career` (4.6 h).
+The elite path adds 29 lessons and 50.1 h over the spine; the most in `sys` (7.4 h), `research` (5.7 h), `career` (4.7 h).
 
 | Role | Hired for | Capstones to lead with | Tracks skipped on the way | Spine lessons h | Exams h | Capstones h | Total h |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ML engineer | End-to-end ownership, data and metric judgement, reliability | Phase 2, Phase 7, Phase 5 | `gen`, `mm`, `rl`, `safety`, `research` | 233.8 | 14.8 | 61 | 310 |
-| AI engineer | Shipping LLM features that measurably work, within cost and latency | Phase 5, Phase 7, Phase 4 | `gen`, `mm`, `rl`, `safety`, `research` | 233.8 | 14.8 | 69 | 318 |
-| Research engineer | Implementing and scaling ideas correctly and fast | Phase 4, Phase 7, Phase 8 | `gen`, `mm` | 272.7 | 17.3 | 74 | 364 |
-| Research scientist | Choosing problems and producing original findings | Phase 8, Phase 6, Phase 4 (Phase 8 with an original extension) | none | 290.0 | 18.7 | 70 | 379 |
-| Applied scientist | Modelling plus rigorous offline and online experimentation | Phase 2, Phase 8, Phase 5 | `gen`, `mm` | 272.7 | 17.3 | 67 | 357 |
+| ML engineer | End-to-end ownership, data and metric judgement, reliability | Phase 2, Phase 7, Phase 5 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 14.8 | 61 | 314 |
+| AI engineer | Shipping LLM features that measurably work, within cost and latency | Phase 5, Phase 7, Phase 4 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 14.8 | 69 | 322 |
+| Research engineer | Implementing and scaling ideas correctly and fast | Phase 4, Phase 7, Phase 8 | `gen`, `mm` | 276.9 | 17.3 | 74 | 368 |
+| Research scientist | Choosing problems and producing original findings | Phase 8, Phase 6, Phase 4 (Phase 8 with an original extension) | none | 294.2 | 18.7 | 70 | 383 |
+| Applied scientist | Modelling plus rigorous offline and online experimentation | Phase 2, Phase 8, Phase 5 | `gen`, `mm` | 276.9 | 17.3 | 67 | 361 |
 <!-- /overview:roles -->
 
 ## Where the graph is narrow
@@ -188,15 +187,15 @@ their repairs should come first on Today (`../learning-system.md` §1.2). The lo
 time a learner needs to reach its last lesson, however they reorder the rest.
 
 <!-- overview:graph -->
-Edges: 374 prerequisite links among 169 lessons. `start.map` precedes all 167 lessons after Phase 0, so it is left out below.
+Edges: 390 prerequisite links among 169 lessons. `start.map` precedes all 167 lessons after Phase 0, so it is left out below.
 
 | Lesson | Path | Lessons that depend on it, directly | ... at any distance |
 | --- | --- | --- | --- |
-| `math.vectors` | spine | 5 | 154 |
+| `math.vectors` | spine | 5 | 159 |
+| `code.python` | spine | 2 | 158 |
+| `code.numpy` | spine | 21 | 157 |
 | `math.derivatives` | spine | 4 | 144 |
 | `math.matrices` | spine | 4 | 143 |
-| `code.python` | spine | 2 | 142 |
-| `code.numpy` | spine | 5 | 141 |
 | `math.probability` | spine | 6 | 140 |
 | `math.eigen` | spine | 5 | 140 |
 | `math.chain-rule` | spine | 3 | 140 |
@@ -205,15 +204,15 @@ Edges: 374 prerequisite links among 169 lessons. `start.map` precedes all 167 le
 | `math.gradients` | spine | 5 | 134 |
 | `math.mle` | spine | 4 | 134 |
 
-Most direct dependants: `evals.statistics` (12), `math.expectation` (9), `tf.sampling` (9), `dl.optimizers` (8), `tf.attention` (8), `tf.transformer-block` (8).
+Most direct dependants: `code.numpy` (21), `evals.statistics` (12), `math.expectation` (9), `tf.sampling` (9), `dl.optimizers` (8), `tf.attention` (8).
 
-Longest prerequisite chain: 38 lessons, from `start.method` to `evals.online`:
+Longest prerequisite chain: 39 lessons, from `start.method` to `evals.online`:
 
-`start.method` → `start.map` → `math.vectors` → `math.matrices` → `math.eigen` → `math.gaussian` → `math.mle` → `ml.linear-regression` → `ml.gradient-descent` → `ml.logistic-regression` → `ml.multiclass` → `dl.mlp` → `dl.backprop` → `dl.tensor-backprop` → `dl.init` → `dl.normalization` → `dl.residuals` → `dl.training-diagnostics` → `dl.recipe` → `dl.language-model` → `tf.tokenization` → `tf.embeddings` → `tf.attention` → `tf.multi-head` → `tf.transformer-block` → `tf.gpt` → `tf.sampling` → `tf.kv-cache` → `llm.quantization` → `llm.inference` → `eng.cost-latency` → `eng.prompting` → `eng.structured-output` → `eng.tool-use` → `eng.agents` → `eng.security` → `eng.production` → `evals.online`
+`start.method` → `start.map` → `code.python` → `code.numpy` → `math.probability` → `math.expectation` → `math.gaussian` → `math.mle` → `ml.linear-regression` → `ml.gradient-descent` → `ml.logistic-regression` → `ml.multiclass` → `dl.mlp` → `dl.backprop` → `dl.tensor-backprop` → `dl.init` → `dl.normalization` → `dl.residuals` → `dl.training-diagnostics` → `dl.recipe` → `dl.language-model` → `tf.tokenization` → `tf.embeddings` → `tf.attention` → `tf.multi-head` → `tf.transformer-block` → `tf.gpt` → `tf.sampling` → `tf.kv-cache` → `llm.quantization` → `llm.inference` → `eng.cost-latency` → `eng.prompting` → `eng.structured-output` → `eng.tool-use` → `eng.agents` → `eng.security` → `eng.production` → `evals.online`
 
-Longest chain by minutes: 81.5 h over 37 lessons, ending at `career.llm-system-design`:
+Longest chain by minutes: 83.8 h over 38 lessons, ending at `career.llm-system-design`:
 
-`start.method` → `start.map` → `math.vectors` → `math.matrices` → `math.eigen` → `math.gaussian` → `math.mle` → `ml.linear-regression` → `ml.gradient-descent` → `ml.logistic-regression` → `ml.multiclass` → `dl.mlp` → `dl.backprop` → `dl.tensor-backprop` → `dl.init` → `dl.normalization` → `dl.residuals` → `dl.training-diagnostics` → `dl.recipe` → `dl.language-model` → `tf.tokenization` → `tf.embeddings` → `tf.attention` → `tf.multi-head` → `tf.transformer-block` → `tf.gpt` → `tf.sampling` → `tf.kv-cache` → `llm.quantization` → `llm.inference` → `eng.cost-latency` → `eng.prompting` → `eng.structured-output` → `eng.tool-use` → `eng.agents` → `eng.security` → `career.llm-system-design`
+`start.method` → `start.map` → `code.python` → `code.numpy` → `math.derivatives` → `math.chain-rule` → `math.gradients` → `math.matrix-calculus` → `ml.linear-regression` → `ml.gradient-descent` → `ml.logistic-regression` → `ml.multiclass` → `dl.mlp` → `dl.backprop` → `dl.tensor-backprop` → `dl.init` → `dl.normalization` → `dl.residuals` → `dl.training-diagnostics` → `dl.recipe` → `dl.language-model` → `tf.tokenization` → `tf.embeddings` → `tf.attention` → `tf.multi-head` → `tf.transformer-block` → `tf.gpt` → `tf.sampling` → `tf.kv-cache` → `llm.quantization` → `llm.inference` → `eng.cost-latency` → `eng.prompting` → `eng.structured-output` → `eng.tool-use` → `eng.agents` → `eng.security` → `career.llm-system-design`
 <!-- /overview:graph -->
 
 ## What the content check finds
@@ -223,17 +222,8 @@ build; warnings are for a person to read. Each check, and the outcome or decisio
 listed at the top of the script.
 
 <!-- overview:check -->
-169 lessons; 146 errors, 10 warnings.
+169 lessons; 0 errors, 0 warnings.
 
 | Check | Severity | Count | Where |
 | --- | --- | --- | --- |
-| `build-format` | error | 1 | llm 1 |
-| `header-hours` | error | 2 | llm 2 |
-| `lab-unknown` | error | 18 | math 5, code 2, ml 8, dl 3 |
-| `objective-untagged` | error | 123 | start 2, math 18, code 11, ml 16, dl 16, gen 7, mm 7, rl 7, sys 12, safety 8, research 8, career 11 |
-| `socratic-wrong` | error | 1 | start 1 |
-| `voice-rule10` | error | 1 | research 1 |
-| `capstone-hours` | warning | 4 | rl 1, sys 1, research 1, career 1 |
-| `lab-question` | warning | 3 | sys 2, safety 1 |
-| `voice-context` | warning | 3 | tf 1, mm 1, safety 1 |
 <!-- /overview:check -->

@@ -830,16 +830,14 @@ what a run will cost before launching it, and which post-training method fits a 
   - Verifiable reward → a checker, not a learned model
   - What would happen to wrong answers if each response's loss were averaged over its own length →
     long wrong answers get a smaller per-token penalty, so they grow
-- Build: `grpo.py`. Start from a small `tf.gpt` model pretrained and SFT'd on arithmetic strings,
+- Build: `grpo.py`, on a CPU. Start from a small `tf.gpt` model pretrained and SFT'd on arithmetic strings,
   then train on 3-digit addition with reward = exact match of the parsed answer. Checked by
   `pytest tests/test_grpo.py`:
   - property tests on the advantage function: zero mean, unit std for non-degenerate groups, all
     zeros for degenerate ones;
   - the clipped objective matches reference fixtures;
   - after training, held-out pass@1 beats the SFT checkpoint by at least 10 points, with a 95%
-    bootstrap interval that excludes 0.
-
-  (~180 min on CPU)
+    bootstrap interval that excludes 0. (~180 min)
 - Sources: Shao et al. 2024, "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open
   Language Models", arXiv 2402.03300. DeepSeek-AI 2025, "DeepSeek-R1: Incentivizing Reasoning
   Capability in LLMs via Reinforcement Learning", arXiv 2501.12948. Lightman et al. 2023, "Let's

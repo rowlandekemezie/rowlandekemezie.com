@@ -90,33 +90,33 @@ yourself honestly) and the map (what each phase gives you and which parts your t
     end in a build with automated checks.
   - The daily shape: reviews first (15 minutes or less), then one lesson. The session ends when both
     are done. No streaks, no points.
-- Lab: `forgetting-curve` (new). Prediction first: "Raise target retention from 0.90 to 0.97.
+- Lab: `forgetting-curve`. Predict first: "Raise target retention from 0.90 to 0.97.
   Does your daily review count rise by about 10%, double, or more than triple?" Then the learner
   drags target retention from 0.70 to 0.97 and watches next intervals and projected daily reviews
   for 300 cards over a year. The result shows the curve turning sharply upward above 0.95.
 - Practice (hardest first; at least 3, at least half non-recognition):
-  1. [numeric] The scheduler models recall probability $t$ days after a review as
+  1. [numeric] (O2) The scheduler models recall probability $t$ days after a review as
      $R(t) = \left(1 + 0.980\,t/S\right)^{-0.1542}$. A card has stability $S = 20$ days and your
      target retention is 0.8. In how many days is it due? → $t = \tfrac{S}{0.980}\,(0.8^{-1/0.1542} - 1)
      = 66.3$ days (tolerance ±1 day).
-  2. [numeric] Same card, target retention 0.9. When is it due? → 20 days (tolerance ±0.2): this
+  2. [numeric] (O2) Same card, target retention 0.9. When is it due? → 20 days (tolerance ±0.2): this
      formula is built so that $R(S) = 0.9$.
-  3. [short design answer] Your daily reviews have grown to 45 minutes and you have 20. Name two
+  3. [short design answer] (O4) Your daily reviews have grown to 45 minutes and you have 20. Name two
      changes and the cost of each. → Rubric: (a) lower target retention, e.g. 0.9 → 0.85: fewer
      reviews, more forgotten cards; (b) pause new lessons or lower the new-card cap: slower progress,
      queue shrinks within days. Zero credit for "skip reviews for a week" (overdue cards come back
      as failures and the queue grows) or "press Easy more often" (the schedule then lies).
-  4. [choice] You recalled the answer, but only after 40 seconds and one false start. Grade? →
+  4. [choice] (O3) You recalled the answer, but only after 40 seconds and one false start. Grade? →
      Hard. Distractors: Again — Again means you failed to recall; you did recall it. Good — Good
      means recalled with normal effort; a false start is not normal. Easy — Easy is instant recall
      with no effort.
-  5. [choice] You have 60 minutes for one lesson. Which plan gives the best recall at one week?
+  5. [choice] (O1) You have 60 minutes for one lesson. Which plan gives the best recall at one week?
      → Read once, then three rounds of closed-book recall, checking against the text after each.
      Distractors: Read three times — mistakes fluency for memory. Read once and highlight —
      highlighting involves no retrieval; Dunlosky et al. (2013) rate it low utility. Read once and
      build a concept map with the text open — elaboration with the page open is not retrieval;
      Karpicke & Blunt (2011) found retrieval practice beat concept mapping.
-  6. [free recall] Why does review mix tracks instead of drilling one? → Self-graded against: the
+  6. [free recall] (O1) Why does review mix tracks instead of drilling one? → Self-graded against: the
      job does not label problems; mixing trains choosing the method, and spacing comes for free.
 - Review cards:
   - Why does testing yourself beat rereading at one week? → Retrieval strengthens the path back to
@@ -145,6 +145,7 @@ yourself honestly) and the map (what each phase gives you and which parts your t
     repetition scheduling. *KDD 2022*.
   - open-spaced-repetition, `py-fsrs` 6.x, default parameters (`w20 = 0.1542`) and the forgetting
     curve, checked 2026-12. The app pins one release (decision 1); its defaults replace these.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). FSRS releases and their default parameters (the decay 0.1542 used here) change; the retrieval and spacing results do not.
 
 ### `start.map` — Nine words in one model card, and the lesson that teaches each
 - Path: spine
@@ -168,9 +169,12 @@ yourself honestly) and the map (what each phase gives you and which parts your t
 - Socratic sequence:
   1. Q: Before reading anything: sort these twelve terms into the phase where you think each is
      taught: gradient descent, LoRA, attention, KL divergence, PPO, RAG, BatchNorm, BPE, SVD,
-     KV cache, diffusion, cross-entropy. → The map fills in and shows each placement. Typical miss:
-     "KL divergence goes with RLHF in Phase 4" → Follow-up: KL also appears in VAEs (Phase 6) and in
-     distillation. If three phases use it, where does it have to be taught first?
+     KV cache, diffusion, cross-entropy. → The map fills in and shows each placement. Wrong:
+     "gradient descent goes in Phase 3, with neural networks" → Follow-up: linear regression in
+     Phase 2 is fitted by gradient descent. Can Phase 2 use a method that is first taught in Phase
+     3? Another common miss: "KL divergence goes with RLHF in Phase 4" → Follow-up: KL also appears
+     in VAEs (Phase 6) and in distillation. If three phases use it, where does it have to be taught
+     first?
   2. Q: LoRA fine-tunes a model by learning a low-rank update to each weight matrix. Which earlier
      idea must you already have to understand "low-rank"? → Matrix rank and the SVD (`math.svd`).
      Wrong: "fine-tuning" → Follow-up: fine-tuning tells you what LoRA is for. Which part of the
@@ -201,27 +205,27 @@ yourself honestly) and the map (what each phase gives you and which parts your t
     they do, how far reasoning gains from RL transfer across domains, whether interpretability
     methods scale to the largest models.
   - The map is dated and versioned. Foundations get the most hours because they decay slowest.
-- Lab: Worked prediction on the Map screen (rendered as an island). Prediction first: the learner
+- Lab: Worked prediction on the Map screen (rendered as an island). Predict first: the learner
   sorts the twelve terms from step 1 into phases before the map is revealed; the map then lights up
   each term's real location and draws its prerequisite chain back to `start.method`.
 - Practice (hardest first; at least 3, at least half non-recognition):
-  1. [short design answer] You are a backend engineer with 10 hours a week, aiming at an AI engineer
+  1. [short design answer] (O3) You are a backend engineer with 10 hours a week, aiming at an AI engineer
      role in six months. Which phases do you take at elite depth, which at spine depth, and what do
      you try to place out of? → Rubric: elite depth in Phases 4–5 (transformers, LLM training at
      spine-plus, engineering and evals); spine depth in Phases 1–3 (cannot be skipped, because
      evals and debugging need them); Phase 7 serving lessons; places out of `code.python`
      if they pass. Fails if it skips Phase 1–3 entirely or plans more than ~260 hours.
-  2. [ordering] Order by prerequisite: `llm.rlhf`, `math.derivatives`, `tf.attention`,
+  2. [ordering] (O2) Order by prerequisite: `llm.rlhf`, `math.derivatives`, `tf.attention`,
      `dl.backprop`, `math.chain-rule`. → `math.derivatives`, `math.chain-rule`, `dl.backprop`,
      `tf.attention`, `llm.rlhf`.
-  3. [numeric] Using $C \approx 6ND$, how many FLOP does it take to train a 7B-parameter model on
+  3. [numeric] (O4) Using $C \approx 6ND$, how many FLOP does it take to train a 7B-parameter model on
      2T tokens? → $8.4\times10^{22}$ FLOP (tolerance 1%).
-  4. [choice] LoRA is taught in which phase? → Phase 4, Language models (`llm.lora`). Distractors:
+  4. [choice] (O1) LoRA is taught in which phase? → Phase 4, Language models (`llm.lora`). Distractors:
      Phase 1 — it uses low rank, but the math lesson is `math.svd`; LoRA itself needs a trained
      LLM to adapt. Phase 5 — fine-tuning feels like product work, but it changes weights, which is
      training. Phase 7 — parameter efficiency sounds like systems, but the method is a training
      technique.
-  5. [free recall] What is the difference between the spine and the elite path? → Self-graded
+  5. [free recall] (O3) What is the difference between the spine and the elite path? → Self-graded
      against: spine = minimum to be hired; elite = spine plus the lessons that separate the top
      engineers; electives are neither.
 - Review cards:

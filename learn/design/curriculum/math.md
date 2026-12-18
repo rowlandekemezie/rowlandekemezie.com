@@ -34,8 +34,8 @@ piece introduced by the place it is used later, and nothing that is not used lat
 
 ## Entry and exit
 - Requires: `start.map`. Builds in this track are small Python/NumPy functions checked by hidden
-  tests, so do `code.python` and `code.numpy` early; `phases-0-3-summary.md` gives an interleaved
-  order.
+  tests, so every lesson from `math.eigen` on lists `code.numpy` as a prerequisite;
+  `phases-0-3-summary.md` gives the order that results.
 - Exit competences (all from the Foundations row of `01-outcomes.md` §1):
   - Compute a matrix-vector product by hand and say what it does geometrically (`math.matrices`).
   - Differentiate a composite function with the chain rule, including variables used twice
@@ -92,22 +92,22 @@ piece introduced by the place it is used later, and nothing that is not used lat
     is projection.
   - Random high-dimensional vectors are nearly orthogonal, which is why models can store many
     features in few dimensions (`safety.superposition`).
-- Lab: Worked prediction. Prediction first: "Rank $d_1 = (3,4)$ and $d_2 = (10,0)$ against
+- Lab: Worked prediction. Predict first: "Rank $d_1 = (3,4)$ and $d_2 = (10,0)$ against
   $q = (3,4)$ by dot product, then by cosine." The reveal plots the three arrows with both scores.
 - Practice (hardest first):
-  1. [derivation-to-number] $a = (1, 2, 2)$, $b = (3, 0, 4)$. What is the length of the projection
+  1. [derivation-to-number] (O1, O3) $a = (1, 2, 2)$, $b = (3, 0, 4)$. What is the length of the projection
      of $b$ onto $a$? → $\frac{a\cdot b}{\|a\|} = 11/3 = 3.667$ (tolerance 0.01).
-  2. [numeric] Cosine similarity of the same $a$ and $b$. → $11/15 = 0.733$ (tolerance 0.001).
-  3. [choice] Two vectors with i.i.d. $\mathcal{N}(0,1)$ entries in $d = 1{,}000$. Typical $|\cos|$?
+  2. [numeric] (O2) Cosine similarity of the same $a$ and $b$. → $11/15 = 0.733$ (tolerance 0.001).
+  3. [choice] (O4) Two vectors with i.i.d. $\mathcal{N}(0,1)$ entries in $d = 1{,}000$. Typical $|\cos|$?
      → About 0.03. Distractors: 0.5 — carries the 2D picture, where all angles are equally likely,
      into high dimension. 0.001 — uses $1/d$ instead of $1/\sqrt{d}$. 0.7 — assumes random vectors
      share a direction.
-  4. [cloze] For $x = (-3, 4)$: $\|x\|_2 =$ __ and $\|x\|_1 =$ __. → 5; 7.
-  5. [choice] You multiply a document vector by 3. Its dot product with the query and its cosine
+  4. [cloze] (O1) For $x = (-3, 4)$: $\|x\|_2 =$ __ and $\|x\|_1 =$ __. → 5; 7.
+  5. [choice] (O2) You multiply a document vector by 3. Its dot product with the query and its cosine
      similarity become: → ×3 and unchanged. Distractors: unchanged and unchanged — treats the dot
      product as length-free. ×9 and ×3 — squares the scale. ×3 and ×3 — treats cosine like a dot
      product.
-  6. [free recall] Write both formulas for $a\cdot b$ and say what the second one tells you that the
+  6. [free recall] (O1, O2) Write both formulas for $a\cdot b$ and say what the second one tells you that the
      first hides.
 - Review cards:
   - $a\cdot b$ in geometric form? → $\|a\|\|b\|\cos\theta$.
@@ -169,30 +169,30 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Never form $A^{-1}$ to solve $Ax = b$; call a solver. Inverses lose accuracy (`code.floating-point`).
   - $(AB)^\top = B^\top A^\top$ appears in every backward pass (`math.matrix-calculus`).
   - Rank counts independent output directions; low rank means compressible (`math.svd`, `llm.lora`).
-- Lab: `linear-transform`. Prediction first: "This matrix has columns $(1, 2)$ and $(2, 4)$. What
+- Lab: `linear-transform`. Predict first: "This matrix has columns $(1, 2)$ and $(2, 4)$. What
   will the grid look like after the map?" Then the learner drags the two column vectors and watches
   the grid, the unit square's area (the determinant) and a test vector move; the plane collapses to a
   line when the columns align.
 - Practice (hardest first):
-  1. [numeric] $X$ is 1024×4096 and $W$ is 4096×4096. How many FLOPs does $XW$ take, counting
+  1. [numeric] (O3) $X$ is 1024×4096 and $W$ is 4096×4096. How many FLOPs does $XW$ take, counting
      multiplies and adds separately? → $2\cdot1024\cdot4096\cdot4096 = 3.44\times10^{10}$
      (tolerance 1%).
-  2. [derivation-to-number] $W = \begin{pmatrix}1 & 2 & 0\\ -1 & 0 & 3\end{pmatrix}$,
+  2. [derivation-to-number] (O1) $W = \begin{pmatrix}1 & 2 & 0\\ -1 & 0 & 3\end{pmatrix}$,
      $x = (2, -1, 1)$. Compute $Wx$. → $(0, 1)$.
-  3. [multi-select] $A$ is 3×4, $B$ is 4×2, $C$ is 2×3. Which products are defined? $AB$, $BA$,
+  3. [multi-select] (O3) $A$ is 3×4, $B$ is 4×2, $C$ is 2×3. Which products are defined? $AB$, $BA$,
      $ABC$, $CAB$, $BCA$. → $AB$ (3×2), $ABC$ (3×3), $CAB$ (2×2), $BCA$ (4×4). Distractor $BA$ —
      assumes multiplication commutes; 4×2 times 3×4 does not chain.
-  4. [derivation-to-number] $A$ is 3×5 and $B$ is 5×2. What shape is $(AB)^\top$, and which of
+  4. [derivation-to-number] (O5) $A$ is 3×5 and $B$ is 5×2. What shape is $(AB)^\top$, and which of
      $A^\top B^\top$ and $B^\top A^\top$ equals it? Then: you need $x$ from $Ax = b$ for a square
      $A$. Which call do you make? → 2×3; $B^\top A^\top$ (2×5 times 5×3), while $A^\top B^\top$ is
      5×3 times 2×5 and is not even defined; `np.linalg.solve(A, b)`, not `np.linalg.inv(A) @ b`,
      because the solver does fewer operations and loses less accuracy.
-  5. [numeric] Area of the unit square after $\begin{pmatrix}3 & 1\\ 2 & 4\end{pmatrix}$. → 10.
-  6. [choice] $M = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$ does what? → Rotates 90°
+  5. [numeric] (O4) Area of the unit square after $\begin{pmatrix}3 & 1\\ 2 & 4\end{pmatrix}$. → 10.
+  6. [choice] (O2) $M = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$ does what? → Rotates 90°
      counter-clockwise. Distractors: reflects across $y = x$ — that is
      $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Rotates clockwise — reads the rows as the images of
      the basis vectors. Scales by −1 — confuses the minus sign with negation of the whole vector.
-  7. [free recall] Give the two ways to compute $Wx$ and say when each is the better mental model.
+  7. [free recall] (O1) Give the two ways to compute $Wx$ and say when each is the better mental model.
 - Review cards:
   - What are the columns of $W$? → The images of the basis vectors under $x \mapsto Wx$.
   - Cost of $(m\times n)(n\times p)$? → $mnp$ multiply-adds, $2mnp$ FLOP.
@@ -213,7 +213,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can find eigenvalues and eigenvectors of a 2×2 matrix, predict what repeated
   multiplication does, and compute a condition number.
 - Minutes: read 20 · practice 15
-- Prerequisites: `math.matrices`
+- Prerequisites: `math.matrices`, `code.numpy`
 - Objectives:
   - O1: Compute the eigenvalues and eigenvectors of a 2×2 matrix.
   - O2: Predict the long-run direction and growth of $x_{t+1} = Ax_t$ from the eigenvalues.
@@ -257,25 +257,25 @@ piece introduced by the place it is used later, and nothing that is not used lat
     descent needs on the order of $\kappa$ steps (`ml.gradient-descent`).
   - Some real matrices (rotations) have no real eigenvectors. The SVD (`math.svd`) covers every
     matrix.
-- Lab: `linear-transform` in eigen mode. Prediction first: "Start a vector at 80° and press
+- Lab: `linear-transform` in eigen mode. Predict first: "Start a vector at 80° and press
   'apply A' ten times. Where will it point?" Then the learner iterates $A^t x$ and sees eigenvector
   lines that map onto themselves while other vectors swing toward the top eigenvector.
 - Practice (hardest first):
-  1. [derivation-to-number] $A = \begin{pmatrix}4 & 1\\ 2 & 3\end{pmatrix}$. Give both eigenvalues
+  1. [derivation-to-number] (O1) $A = \begin{pmatrix}4 & 1\\ 2 & 3\end{pmatrix}$. Give both eigenvalues
      and the eigenvector of the larger one. → $\lambda = 5, 2$; eigenvector $(1, 1)$ for 5.
-  2. [numeric] Condition number of $S = \begin{pmatrix}5 & 3\\ 3 & 5\end{pmatrix}$. → Eigenvalues
+  2. [numeric] (O4) Condition number of $S = \begin{pmatrix}5 & 3\\ 3 & 5\end{pmatrix}$. → Eigenvalues
      8 and 2, $\kappa = 4$.
-  3. [choice] Start at $(1, 0)$ and repeat $x \leftarrow Ax/\|Ax\|$ with the $A$ of item 1. Where does
+  3. [choice] (O2) Start at $(1, 0)$ and repeat $x \leftarrow Ax/\|Ax\|$ with the $A$ of item 1. Where does
      $x$ end up? → $(0.707, 0.707)$. Distractors: $(1, 0)$ — assumes the direction is preserved.
      $(1, -2)/\sqrt5$ — picks the eigenvector of the smaller eigenvalue. $(0, 1)$ — assumes the
      iteration rotates by 90°.
-  4. [numeric] A 50-step linear recurrence has top eigenvalue 0.95. By what factor does the
+  4. [numeric] (O2) A 50-step linear recurrence has top eigenvalue 0.95. By what factor does the
      component along its eigenvector shrink? → $0.95^{50} = 0.0769$ (tolerance 0.002).
-  5. [multi-select] For a real symmetric matrix: real eigenvalues; orthogonal eigenvectors for
+  5. [multi-select] (O3) For a real symmetric matrix: real eigenvalues; orthogonal eigenvectors for
      distinct eigenvalues; always invertible; all eigenvalues positive. → First two. Distractors:
      always invertible — a zero eigenvalue is allowed. All positive — that is positive definite,
      a stronger condition.
-  6. [free recall] What does $\kappa$ measure and why does gradient descent care?
+  6. [free recall] (O4) What does $\kappa$ measure and why does gradient descent care?
 - Review cards:
   - Characteristic equation of a 2×2 $A$? → $\lambda^2 - \operatorname{tr}(A)\lambda + \det A = 0$.
   - Why does $A^t x$ line up with one direction? → Every component is multiplied by its $\lambda^t$;
@@ -296,7 +296,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can state the SVD, compute the best rank-$k$ approximation and its error from the
   singular values, and count what a low-rank factorisation saves.
 - Minutes: read 20 · practice 15
-- Prerequisites: `math.eigen`
+- Prerequisites: `math.eigen`, `code.numpy`
 - Objectives:
   - O1: State $A = U\Sigma V^\top$ with the shapes of each factor for an $m\times n$ matrix.
   - O2: Compute the relative error of the best rank-$k$ approximation from the singular values
@@ -333,24 +333,32 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - The pseudoinverse via SVD solves least squares even when $A^\top A$ is singular
     (`ml.linear-regression`).
   - Used later in PCA (`ml.pca`), LoRA (`llm.lora`), compression and analysing activations.
-- Lab: `svd-compress` (new). Prediction first: "At what rank $k$ will this 512×512 photo look
-  indistinguishable from the original: 5, 50 or 400?" Then a slider sets $k$; the reconstruction,
-  the singular value spectrum, numbers stored and relative error update together.
+- Lab: `lora-rank` (`which-compresses`). Predict first: three 128×128 matrices: rank 4 plus small
+  noise; singular values falling as $i^{-1.5}$; i.i.d. Gaussian entries. A rank-8 factorisation
+  stores 2,048 of their 16,384 numbers. Which can rank 8 reproduce within 10% relative error? → The
+  first two: they need rank 4 (2.2% error) and rank 6 (9.9%). The Gaussian matrix needs rank 99,
+  because its spectrum is flat. The learner then loads the photograph, moves the rank slider and
+  reads the error and the numbers stored at each rank.
 - Practice (hardest first):
-  1. [derivation-to-number] A matrix has singular values $(10, 5, 2, 1)$. What is the relative
+  1. [derivation-to-number] (O2) A matrix has singular values $(10, 5, 2, 1)$. What is the relative
      Frobenius error of its best rank-2 approximation? → $\sqrt{4+1}/\sqrt{100+25+4+1} = 0.196$
      (tolerance 0.002).
-  2. [numeric] Largest singular value of $\begin{pmatrix}3 & 0\\ 4 & 5\end{pmatrix}$. →
+  2. [numeric] (O4) Largest singular value of $\begin{pmatrix}3 & 0\\ 4 & 5\end{pmatrix}$. →
      $A^\top A = \begin{pmatrix}25 & 20\\ 20 & 25\end{pmatrix}$, eigenvalues 45 and 5,
      $\sigma_1 = \sqrt{45} = 6.708$ (tolerance 0.01).
-  3. [numeric] Numbers stored by a rank-16 factorisation of a 1024×4096 matrix. → $16\cdot5120 =
+  3. [numeric] (O3) Numbers stored by a rank-16 factorisation of a 1024×4096 matrix. → $16\cdot5120 =
      81{,}920$ (1.95% of 4,194,304).
-  4. [choice] Which 1000×1000 matrix compresses worst at rank 10? → A matrix of i.i.d. Gaussian
+  4. [predict-output] (O1) $A$ is 768×3072. Give the shapes of $U$, $\Sigma$ and $V$ in
+     `np.linalg.svd(A)` and in `np.linalg.svd(A, full_matrices=False)`. → Full: $U$ 768×768,
+     $\Sigma$ 768×3072 (NumPy returns its 768 diagonal entries as a vector), $V$ 3072×3072. Thin: $U$
+     768×768, $\Sigma$ 768×768, $V$ 3072×768 (NumPy returns $V^\top$, 768×3072). There are at most
+     $\min(m, n) = 768$ singular values.
+  5. [choice] (O2) Which 1000×1000 matrix compresses worst at rank 10? → A matrix of i.i.d. Gaussian
      entries. Distractors: a photograph — natural images have fast-decaying spectra. A user–movie
      ratings matrix — a few tastes explain most ratings. An outer product $uv^\top$ — rank 1,
      compressed exactly.
-  5. [cloze] $\sigma_i(A)^2$ are the eigenvalues of __. → $A^\top A$ (or $AA^\top$).
-  6. [free recall] State the Eckart–Young theorem and the error formula.
+  6. [cloze] (O4) $\sigma_i(A)^2$ are the eigenvalues of __. → $A^\top A$ (or $AA^\top$).
+  7. [free recall] (O2) State the Eckart–Young theorem and the error formula.
 - Review cards:
   - Shapes in the thin SVD of an $m\times n$ matrix ($m\ge n$)? → $U$: $m\times n$, $\Sigma$:
     $n\times n$, $V^\top$: $n\times n$.
@@ -372,7 +380,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can differentiate the functions ML uses, predict a small change from a derivative,
   and check a derivative numerically with the right step size.
 - Minutes: read 18 · practice 12
-- Prerequisites: `start.map`
+- Prerequisites: `start.map`, `code.numpy`
 - Objectives:
   - O1: Compute derivatives of polynomial, exponential, logarithmic and quotient expressions.
   - O2: Predict $f(x+h)$ with $f(x) + f'(x)h$ and say how the error scales with $h$.
@@ -407,23 +415,23 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Gradient checking compares analytic and numeric derivatives by relative error; around $10^{-7}$
     in float64 means agreement, above $10^{-4}$ usually means a bug.
   - Kinks such as ReLU at 0 use a subgradient; frameworks pick 0 there and nothing breaks in practice.
-- Lab: Worked prediction. Prediction first: steps 1 and 2 of the sequence, committed before a plot
+- Lab: Worked prediction. Predict first: steps 1 and 2 of the sequence, committed before a plot
   shows the curve, the tangent line and the gap at $h = 0.1$ and $h = 0.01$.
 - Practice (hardest first):
-  1. [derivation-to-number] Derive $\sigma'(x)$ in terms of $\sigma(x)$, then evaluate $\sigma'(4)$.
+  1. [derivation-to-number] (O3) Derive $\sigma'(x)$ in terms of $\sigma(x)$, then evaluate $\sigma'(4)$.
      → $\sigma(4)(1-\sigma(4)) = 0.0177$ (tolerance 0.0002).
-  2. [predict-output] In float64, `(exp(h) - exp(-h)) / (2*h)` estimates $\frac{d}{dx}e^x$ at 0
+  2. [predict-output] (O4) In float64, `(exp(h) - exp(-h)) / (2*h)` estimates $\frac{d}{dx}e^x$ at 0
      (true value 1). Which $h$ gives the smallest error: $10^{-1}$, $10^{-5}$ or $10^{-12}$? →
      $10^{-5}$ (error ~$10^{-11}$). Distractors: $10^{-12}$ — "smaller is always better" ignores
      round-off; its error is ~$3\times10^{-5}$. $10^{-1}$ — truncation dominates; error ~$1.7\times10^{-3}$.
-  3. [numeric] $f(x) = x^2e^{-x}$. Compute $f'(1)$. → $(2x - x^2)e^{-x}$ at 1 $= e^{-1} = 0.368$
+  3. [numeric] (O1) $f(x) = x^2e^{-x}$. Compute $f'(1)$. → $(2x - x^2)e^{-x}$ at 1 $= e^{-1} = 0.368$
      (tolerance 0.001).
-  4. [numeric] Loss 2.30, $dL/dw = -4$, one gradient step $w \leftarrow w - 0.05\,dL/dw$. Predicted
+  4. [numeric] (O2) Loss 2.30, $dL/dw = -4$, one gradient step $w \leftarrow w - 0.05\,dL/dw$. Predicted
      new loss to first order? → $2.30 - 0.05\cdot16 = 1.50$.
-  5. [choice] What does PyTorch return for the gradient of `relu(x)` at exactly $x = 0$? → 0.
+  5. [choice] (O1) What does PyTorch return for the gradient of `relu(x)` at exactly $x = 0$? → 0.
      Distractors: 0.5 — averages the two one-sided slopes; frameworks do not. NaN — the kink is
      handled by convention, not left undefined. 1 — that is the slope for $x > 0$.
-  6. [free recall] Write the linear approximation and the order of its error.
+  6. [free recall] (O2) Write the linear approximation and the order of its error.
 - Review cards:
   - Linear approximation of $f$ near $x$? → $f(x+h) \approx f(x) + f'(x)h$, error $O(h^2)$.
   - $\sigma'(x)$? → $\sigma(x)(1-\sigma(x))$; maximum 0.25 at 0.
@@ -446,7 +454,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can differentiate any composite expression by drawing its computational graph and
   walking it backwards, including variables used more than once.
 - Minutes: read 18 · practice 15
-- Prerequisites: `math.derivatives`
+- Prerequisites: `math.derivatives`, `code.numpy`
 - Objectives:
   - O1: Differentiate a composite function of three or more nested pieces.
   - O2: Draw the computational graph of an expression and compute every gradient by a backward pass.
@@ -483,15 +491,15 @@ piece introduced by the place it is used later, and nothing that is not used lat
     forward mode costs one pass per input. Training has one loss and many parameters.
   - Long chains multiply many factors: below 1 they vanish, above 1 they explode (`math.eigen`,
     `dl.init`).
-- Lab: `backprop-stepper`. Prediction first: "Before stepping: which node's gradient do you need
+- Lab: `backprop-stepper`. Predict first: "Before stepping: which node's gradient do you need
   before you can compute $\partial L/\partial w$?" Then the learner steps through the forward and
   backward pass of the hook expression; each edge shows its local derivative and the accumulated
   gradient.
 - Practice (hardest first):
-  1. [derivation-to-number] $L = (\sigma(wx + b) - y)^2$ with $w = 0.5$, $x = 2$, $b = 0$, $y = 0$.
+  1. [derivation-to-number] (O1) $L = (\sigma(wx + b) - y)^2$ with $w = 0.5$, $x = 2$, $b = 0$, $y = 0$.
      Compute $\partial L/\partial w$. → $2a \cdot a(1-a) \cdot x$ with $a = \sigma(1) = 0.731$:
      0.575 (tolerance 0.002).
-  2. [find-the-bug] Manual backward for `a = x*x; f = a + x`:
+  2. [find-the-bug] (O3) Manual backward for `a = x*x; f = a + x`:
      ```python
      f_grad = 1.0
      a_grad = f_grad            # line 1
@@ -501,16 +509,16 @@ piece introduced by the place it is used later, and nothing that is not used lat
      → Line 3: it overwrites the contribution from line 2; it must be `x_grad += a_grad * 2 * x`.
      At $x = 3$ the buggy code returns 6 instead of 7. Distractors: line 1 — the gradient of a sum
      passes through unchanged. Line 2 — same rule; correct.
-  3. [numeric] $\frac{d}{dx}\ln(1 + e^{3x})$ at $x = 0$. → $3\sigma(3x) = 1.5$.
-  4. [ordering] Order the backward computations for $L = (\sigma(wx+b)-y)^2$: $\partial L/\partial z$;
+  3. [numeric] (O1) $\frac{d}{dx}\ln(1 + e^{3x})$ at $x = 0$. → $3\sigma(3x) = 1.5$.
+  4. [ordering] (O2) Order the backward computations for $L = (\sigma(wx+b)-y)^2$: $\partial L/\partial z$;
      $\partial L/\partial w$ and $\partial L/\partial b$; $\partial L/\partial L = 1$; $\partial
      L/\partial a$. → $\partial L/\partial L$, $\partial L/\partial a$, $\partial L/\partial z$, then
      $\partial L/\partial w$ and $\partial L/\partial b$.
-  5. [choice] Why does training use reverse mode? → It yields all parameter gradients of one scalar
+  5. [choice] (O4) Why does training use reverse mode? → It yields all parameter gradients of one scalar
      loss for a small multiple of one forward pass. Distractors: more accurate — both modes are exact.
      Less memory — reverse mode stores intermediates, so it uses more. Works on non-differentiable
      functions — neither does.
-  6. [free recall] What happens to the gradient of a variable that feeds two nodes, and why?
+  6. [free recall] (O3) What happens to the gradient of a variable that feeds two nodes, and why?
 - Review cards:
   - Chain rule in one line? → $(f\circ g)' = f'(g)\,g'$; along a graph, multiply local derivatives.
   - A variable used twice gets what gradient? → The sum of the gradients from each use.
@@ -533,7 +541,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute gradients and directional derivatives of functions of several variables
   and run gradient descent by hand on a 2D surface.
 - Minutes: read 20 · practice 15
-- Prerequisites: `math.chain-rule`, `math.vectors`
+- Prerequisites: `math.chain-rule`, `math.vectors`, `code.numpy`
 - Objectives:
   - O1: Compute the partial derivatives and gradient of a function of several variables.
   - O2: Compute a directional derivative and show the gradient is the direction of steepest ascent.
@@ -574,24 +582,24 @@ piece introduced by the place it is used later, and nothing that is not used lat
     and logistic regression losses are convex (`ml.logistic-regression`); neural-network losses are
     not.
   - For a vector-valued function the derivative is a Jacobian matrix (`math.matrix-calculus`).
-- Lab: `gradient-descent-3d`. Prediction first: "On $x^2 + 10y^2$, with $\eta = 0.09$, then
+- Lab: `gradient-descent-3d`. Predict first: "On $x^2 + 10y^2$, with $\eta = 0.09$, then
   $\eta = 0.11$: which run converges?" Then the learner sets $\eta$ and watches the path; above
   $\eta = 0.1$ the $y$ coordinate diverges while $x$ still crawls.
 - Practice (hardest first):
-  1. [derivation-to-number] $f(x,y) = x^2 + 10y^2$, start $(1,1)$, $\eta = 0.09$. What is $f$ after
+  1. [derivation-to-number] (O3) $f(x,y) = x^2 + 10y^2$, start $(1,1)$, $\eta = 0.09$. What is $f$ after
      two steps? → $x = 0.82^2 = 0.6724$, $y = (-0.8)^2 = 0.64$; $f = 0.452 + 4.096 = 4.548$
      (tolerance 0.005).
-  2. [numeric] Largest learning rate for which gradient descent on $f$ converges from any start. →
+  2. [numeric] (O4) Largest learning rate for which gradient descent on $f$ converges from any start. →
      0.1 (strictly less than).
-  3. [numeric] Directional derivative of $f(x,y) = x^2y$ at $(1, 2)$ along $u = (3, 4)/5$. →
+  3. [numeric] (O2) Directional derivative of $f(x,y) = x^2y$ at $(1, 2)$ along $u = (3, 4)/5$. →
      $\nabla f = (4, 1)$, $D_u f = 16/5 = 3.2$.
-  4. [cloze] $f(W) = \mathbf{1}^\top W \mathbf{1}$ for $W$ of shape 3×4. $\nabla_W f$ has shape __
+  4. [cloze] (O1) $f(W) = \mathbf{1}^\top W \mathbf{1}$ for $W$ of shape 3×4. $\nabla_W f$ has shape __
      and every entry equals __. → 3×4; 1.
-  5. [choice] On a contour plot, the gradient at a point is: → perpendicular to the contour,
+  5. [choice] (O2) On a contour plot, the gradient at a point is: → perpendicular to the contour,
      pointing toward higher values. Distractors: tangent to the contour — the function does not
      change along the contour. Pointing at the minimum — it points uphill, and even $-\nabla f$ need
      not point at the minimum. Perpendicular toward lower values — that is $-\nabla f$.
-  6. [free recall] Why is the steepest direction not always the fastest route to the minimum?
+  6. [free recall] (O2) Why is the steepest direction not always the fastest route to the minimum?
 - Review cards:
   - Shape of $\nabla_W L$? → Same as $W$.
   - Steepest-ascent direction and rate? → $\nabla f/\|\nabla f\|$, rate $\|\nabla f\|$.
@@ -611,7 +619,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can derive the gradients of linear layers, softmax-cross-entropy and least squares,
   and recover a forgotten formula from shapes alone.
 - Minutes: read 22 · practice 18
-- Prerequisites: `math.gradients`, `math.matrices`
+- Prerequisites: `math.gradients`, `math.matrices`, `code.numpy`
 - Objectives:
   - O1: Compute $\partial L/\partial W$, $\partial L/\partial x$ and $\partial L/\partial b$ for
     $y = Wx + b$ given $\partial L/\partial y$, for one example and for a batch.
@@ -650,13 +658,13 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Softmax Jacobian $\operatorname{diag}(p) - pp^\top$; through cross-entropy it collapses to
     $p - \text{onehot}(y)$, which is why frameworks fuse the two.
   - $\nabla_w\|Xw - y\|^2 = 2X^\top(Xw - y)$; zero gives the normal equations (`ml.linear-regression`).
-- Lab: Worked prediction. Prediction first: with $W$ 3×2, $x = (1, 2)$, $g = (1, 0, -1)$, write the
+- Lab: Worked prediction. Predict first: with $W$ 3×2, $x = (1, 2)$, $g = (1, 0, -1)$, write the
   shape and the entries of $\partial L/\partial W$. Reveal: $\begin{pmatrix}1&2\\0&0\\-1&-2\end{pmatrix}$.
 - Practice (hardest first):
-  1. [derivation-to-number] Logits $z = (2, 1, 0)$, true class 0, cross-entropy loss. Compute the
+  1. [derivation-to-number] (O2) Logits $z = (2, 1, 0)$, true class 0, cross-entropy loss. Compute the
      loss and $\partial L/\partial z_0$. → $p = (0.665, 0.245, 0.090)$; loss $= 0.408$;
      $\partial L/\partial z_0 = -0.335$ (tolerance 0.001).
-  2. [find-the-bug] `X`: (B, n), `W`: (m, n), `Y = X @ W.T + b`, `G = dL/dY`: (B, m).
+  2. [find-the-bug] (O1, O4) `X`: (B, n), `W`: (m, n), `Y = X @ W.T + b`, `G = dL/dY`: (B, m).
      ```python
      dX = G @ W          # line 1
      dW = X.T @ G        # line 2
@@ -665,15 +673,15 @@ piece introduced by the place it is used later, and nothing that is not used lat
      → Line 2: its shape is (n, m) but `W` is (m, n); it should be `G.T @ X`. Distractors: line 1 —
      (B, m)(m, n) gives (B, n), correct. Line 3 — the bias is shared by all examples, so its gradient
      sums over the batch; correct.
-  3. [numeric] $X = \begin{pmatrix}1&0\\1&1\\1&2\end{pmatrix}$, $y = (1, 2, 2)$, $w = (0, 0)$. Compute
+  3. [numeric] (O3) $X = \begin{pmatrix}1&0\\1&1\\1&2\end{pmatrix}$, $y = (1, 2, 2)$, $w = (0, 0)$. Compute
      $\nabla_w\|Xw - y\|^2$. → $-2X^\top y = (-10, -12)$.
-  4. [multi-select] For $J = \operatorname{diag}(p) - pp^\top$ (softmax Jacobian): symmetric; each
+  4. [multi-select] (O2) For $J = \operatorname{diag}(p) - pp^\top$ (softmax Jacobian): symmetric; each
      row sums to 0; invertible; diagonal entries are $p_i(1-p_i)$. → Symmetric, rows sum to 0,
      diagonal $p_i(1-p_i)$. Distractor invertible — rows summing to 0 means $J\mathbf{1} = 0$, so it
      is singular (adding a constant to all logits changes nothing).
-  5. [cloze] For $Y = XW^\top + b$: $\partial L/\partial X =$ __, $\partial L/\partial W =$ __. →
+  5. [cloze] (O1) For $Y = XW^\top + b$: $\partial L/\partial X =$ __, $\partial L/\partial W =$ __. →
      $GW$; $G^\top X$.
-  6. [free recall] Why do frameworks fuse softmax and cross-entropy into one operation?
+  6. [free recall] (O2) Why do frameworks fuse softmax and cross-entropy into one operation?
 - Review cards:
   - Gradient of $Wx$ with respect to $W$, given upstream $g$? → $g\,x^\top$.
   - Batch version for $Y = XW^\top$? → $G^\top X$; the batch dimension is summed.
@@ -694,7 +702,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute a Hessian, classify a critical point, derive the $\eta < 2/\lambda_{\max}$
   stability bound, and say why second-order methods are rare for large networks.
 - Minutes: read 20 · practice 15
-- Prerequisites: `math.matrix-calculus`, `math.eigen`
+- Prerequisites: `math.matrix-calculus`, `math.eigen`, `code.numpy`
 - Objectives:
   - O1: Compute the Hessian of a two-variable function and classify a critical point from its
     eigenvalues.
@@ -736,21 +744,21 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Edge of stability: sharpness rises to about $2/\eta$ and stays (Cohen et al. 2021).
   - A Hessian-vector product costs about two gradient evaluations (Pearlmutter 1994); that is how
     sharpness is measured.
-- Lab: `gradient-descent-3d` in quadratic mode. Prediction first: "Eigenvalues 50 and 0.5. Will
+- Lab: `gradient-descent-3d` in quadratic mode. Predict first: "Eigenvalues 50 and 0.5. Will
   $\eta = 0.039$ converge? $\eta = 0.041$?" Then the learner sets the eigenvalues and $\eta$; the run
   diverges exactly when $\eta$ crosses $2/\lambda_{\max}$.
 - Practice (hardest first):
-  1. [numeric] Hessian eigenvalues $\{50, 0.5\}$, $\eta = 0.03$. After 100 steps, by what factor has
+  1. [numeric] (O3) Hessian eigenvalues $\{50, 0.5\}$, $\eta = 0.03$. After 100 steps, by what factor has
      the error along the $\lambda = 0.5$ direction shrunk? → $0.985^{100} = 0.221$ (tolerance 0.003).
-  2. [derivation-to-number] $f(x,y) = x^2 + 3xy + y^2$. Give the Hessian eigenvalues and classify the
+  2. [derivation-to-number] (O1) $f(x,y) = x^2 + 3xy + y^2$. Give the Hessian eigenvalues and classify the
      origin. → 5 and −1; saddle.
-  3. [numeric] One Newton step for $f(x) = x^4$ from $x = 1$. → $1 - 4/12 = 0.667$.
-  4. [choice] The main obstacle to Newton's method for a 7B-parameter model: → The Hessian has
+  3. [numeric] (O2) One Newton step for $f(x) = x^4$ from $x = 1$. → $1 - 4/12 = 0.667$.
+  4. [choice] (O4) The main obstacle to Newton's method for a 7B-parameter model: → The Hessian has
      $4.9\times10^{19}$ entries; it cannot be stored or inverted. Distractors: Newton only works on
      convex functions — it runs anywhere, though it can head for saddles. The Hessian is undefined
      for ReLU networks — it exists almost everywhere. Newton converges more slowly than gradient
      descent — near a minimum it converges quadratically.
-  5. [free recall] What sign pattern do the Hessian eigenvalues have at a saddle, and why do saddles
+  5. [free recall] (O1, O4) What sign pattern do the Hessian eigenvalues have at a saddle, and why do saddles
      outnumber minima in high dimension?
 - Review cards:
   - Second-order Taylor expansion? → $f + g^\top\delta + \tfrac12\delta^\top H\delta$.
@@ -774,7 +782,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute joint, marginal and conditional probabilities, use the chain rule of
   probability, and work in log space without underflow.
 - Minutes: read 20 · practice 12
-- Prerequisites: `start.map`
+- Prerequisites: `start.map`, `code.numpy`
 - Objectives:
   - O1: Compute joint, marginal and conditional probabilities from a table, and test independence.
   - O2: Write the chain rule of probability and use it to score a sequence.
@@ -808,19 +816,19 @@ piece introduced by the place it is used later, and nothing that is not used lat
     every autoregressive language model uses (`tf.attention`, `llm.pretraining`).
   - Independence $p(x,y) = p(x)p(y)$; conditional independence is the naive Bayes assumption.
   - Work in log probabilities: sums instead of products, no underflow.
-- Lab: Worked prediction. Prediction first: step 1, committed before a 10×10 grid of emails colours
+- Lab: Worked prediction. Predict first: step 1, committed before a 10×10 grid of emails colours
   the "free" and "spam" cells.
 - Practice (hardest first):
-  1. [derivation-to-number] Joint table: P(spam, free) = 0.12, P(spam, no free) = 0.18,
+  1. [derivation-to-number] (O1) Joint table: P(spam, free) = 0.12, P(spam, no free) = 0.18,
      P(ham, free) = 0.04, P(ham, no free) = 0.66. Compute $P(\text{free}\mid\text{spam})$. →
      $0.12/0.30 = 0.4$.
-  2. [numeric] Conditional probabilities 0.5, 0.25, 0.8 for three tokens. Natural log-probability of
+  2. [numeric] (O2, O4) Conditional probabilities 0.5, 0.25, 0.8 for three tokens. Natural log-probability of
      the sequence? → $\ln 0.1 = -2.303$ (tolerance 0.005).
-  3. [numeric] Density height of a uniform distribution on $[0, 0.25]$. → 4.
-  4. [choice] `np.prod(np.full(400, 0.1))` in float64 returns: → 0.0. Distractors: 1e-400 — float64
+  3. [numeric] (O3) Density height of a uniform distribution on $[0, 0.25]$. → 4.
+  4. [choice] (O4) `np.prod(np.full(400, 0.1))` in float64 returns: → 0.0. Distractors: 1e-400 — float64
      cannot represent it. NaN — underflow rounds to zero, it does not produce NaN. 5e-324 — that is
      the smallest subnormal; the product rounds past it to 0.
-  5. [free recall] Write the chain rule of probability for three variables and say which model
+  5. [free recall] (O2) Write the chain rule of probability for three variables and say which model
      family uses it directly.
 - Review cards:
   - $p(x\mid y)$ from the joint? → $p(x, y)/p(y)$.
@@ -841,7 +849,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute posteriors from priors and likelihoods, update with odds, and predict how
   base rates set a classifier's precision.
 - Minutes: read 18 · practice 12
-- Prerequisites: `math.probability`
+- Prerequisites: `math.probability`, `code.numpy`
 - Objectives:
   - O1: Apply Bayes' rule to compute a posterior from a prior and likelihoods.
   - O2: Update posterior odds with likelihood ratios for repeated evidence.
@@ -877,20 +885,21 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - MAP estimation adds a prior to maximum likelihood; it becomes regularisation in
     `ml.regularization`.
   - Naive Bayes is Bayes' rule with conditional independence: a baseline, rarely more.
-- Lab: `bayes-update`. Prediction first: "Prevalence 1 in 1,000, test 99/99. Of positives, what
-  percentage are sick?" Then the learner moves sliders for prior, sensitivity and specificity over a
-  grid of 1,000 people; at low prevalence, false positives swamp true ones.
+- Lab: `base-rate` (`test-positive`), people mode. Predict first: "Prevalence 1 in 1,000, test
+  99/99. Of positives, what percentage are sick?" → About 9%. The learner then moves the
+  prevalence, sensitivity and false-positive-rate sliders over an icon array of 10,000 people; at
+  low prevalence, false positives swamp true ones.
 - Practice (hardest first):
-  1. [derivation-to-number] Fraud prevalence 0.5%, recall 0.9, false positive rate 0.02. Precision?
+  1. [derivation-to-number] (O1, O3) Fraud prevalence 0.5%, recall 0.9, false positive rate 0.02. Precision?
      → 0.184 (tolerance 0.002).
-  2. [numeric] Two independent positive results from the 99%/99% test at prevalence 0.001. Posterior
+  2. [numeric] (O2) Two independent positive results from the 99%/99% test at prevalence 0.001. Posterior
      probability of the condition? → Odds $99^2/999 = 9.81$, probability 0.9075 (tolerance 0.002).
-  3. [numeric] Prior Beta(1, 1); 7 heads in 10 flips. Posterior mean? → 8/12 = 0.667.
-  4. [choice] Prevalence doubles from 0.1% to 0.2%, same 99%/99% test. Precision goes from 9% to
+  3. [numeric] (O4) Prior Beta(1, 1); 7 heads in 10 flips. Posterior mean? → 8/12 = 0.667.
+  4. [choice] (O3) Prevalence doubles from 0.1% to 0.2%, same 99%/99% test. Precision goes from 9% to
      about: → 17% (roughly doubles). Distractors: unchanged — treats precision as a property of the
      test alone. 99% — confuses precision with sensitivity. 4.5% — inverts the direction of the
      base-rate effect.
-  5. [free recall] Write Bayes' rule in odds form and explain how it handles several independent
+  5. [free recall] (O2) Write Bayes' rule in odds form and explain how it handles several independent
      pieces of evidence.
 - Review cards:
   - Bayes' rule? → $p(h\mid d) = p(d\mid h)p(h)/p(d)$.
@@ -914,7 +923,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
   predict how Monte Carlo error shrinks with samples, and reweight samples drawn from the wrong
   distribution.
 - Minutes: read 22 · practice 19
-- Prerequisites: `math.probability`
+- Prerequisites: `math.probability`, `code.numpy`
 - Objectives:
   - O1: Compute $E[X]$ and $\operatorname{Var}[X]$ for a discrete distribution.
   - O2: Apply linearity of expectation and the variance rules for scaled and summed independent
@@ -962,32 +971,34 @@ piece introduced by the place it is used later, and nothing that is not used lat
     The ratio $p/q$ reweights samples drawn from the wrong distribution. When $q$ puts little mass
     where $p$ is large, a few huge weights dominate and the variance explodes. PPO's probability
     ratio and off-policy corrections are this identity (`rl.policy-gradient`, `rl.ppo`).
-- Lab: `sampling-distribution` (new). Prediction first: "Estimate π by throwing random points. How
-  much smaller is the error at 10,000 points than at 100?" Then the learner runs repeated estimates at
-  several $n$; the spread shrinks tenfold, not hundredfold.
+- Lab: Worked prediction with a code cell. Predict first: "Estimate π by throwing random points into
+  the unit square. How much smaller is the error at 10,000 points than at 100?" → Tenfold, not
+  hundredfold: over 1,000 repeated estimates (seed 0) the standard deviation is 0.160 at $n = 100$
+  and 0.0165 at $n = 10{,}000$, matching $4\sqrt{p(1-p)/n}$ with $p = \pi/4$ (0.164 and 0.0164).
+  The learner then changes $n$ in the cell and reruns.
 - Practice (hardest first):
-  1. [derivation-to-number] $y = \sum_{i=1}^{512} w_ix_i$, $x_i$ i.i.d. with mean 0 and variance 1,
+  1. [derivation-to-number] (O3) $y = \sum_{i=1}^{512} w_ix_i$, $x_i$ i.i.d. with mean 0 and variance 1,
      $w_i$ i.i.d. with mean 0 and standard deviation $s$, independent of $x$. Find $s$ for
      $\operatorname{Var}(y) = 1$. → $1/\sqrt{512} = 0.0442$ (tolerance 0.0005).
-  2. [numeric] Variance of one fair die. → $35/12 = 2.917$ (tolerance 0.01).
-  3. [numeric] Per-example gradients for one coordinate have standard deviation 2.0. Standard
+  2. [numeric] (O1) Variance of one fair die. → $35/12 = 2.917$ (tolerance 0.01).
+  3. [numeric] (O2) Per-example gradients for one coordinate have standard deviation 2.0. Standard
      deviation of the mean over a batch of 256? → 0.125.
-  4. [derivation-to-number] $x$ takes values $a$ or $b$. Under $p$ each has probability 0.5; under $q$,
+  4. [derivation-to-number] (O6) $x$ takes values $a$ or $b$. Under $p$ each has probability 0.5; under $q$,
      $a$ has 0.9 and $b$ has 0.1. $f(a) = 0$, $f(b) = 10$. You sample from $q$ and average
      $f(x)\,p(x)/q(x)$. What does one draw of $b$ contribute, and what is the standard deviation of
      one weighted term? Compare with sampling $f$ under $p$ directly. → $10\times0.5/0.1 = 50$; the
      estimator still averages $0.1\times50 = 5 = E_p[f]$, but its standard deviation is
      $\sqrt{0.1\cdot50^2 - 5^2} = 15$, against 5 when sampling from $p$ (tolerance 0.1 on each).
-  5. [numeric] Points $(0,1), (2,3), (4,2), (2,2)$. Compute the covariance matrix (divide by $n$) and
+  5. [numeric] (O5) Points $(0,1), (2,3), (4,2), (2,2)$. Compute the covariance matrix (divide by $n$) and
      $v^\top\Sigma v$ for $v = (1, -2)$. → $\Sigma = \begin{pmatrix}2 & 0.5\\ 0.5 & 0.5\end{pmatrix}$;
      $v^\top\Sigma v = 2$, the mean of $(v\cdot(x-\mu))^2$ over the four points, so it cannot be
      negative.
-  6. [numeric] Monte Carlo error 0.02 at 1,000 samples. Samples for error 0.005? → 16,000.
-  7. [choice] $E[XY] = E[X]E[Y]$ holds when: → $X$ and $Y$ are uncorrelated (independence is
+  6. [numeric] (O4) Monte Carlo error 0.02 at 1,000 samples. Samples for error 0.005? → 16,000.
+  7. [choice] (O2) $E[XY] = E[X]E[Y]$ holds when: → $X$ and $Y$ are uncorrelated (independence is
      sufficient). Distractors: always — confuses it with linearity, which concerns sums. Only when
      both have mean 0 — then both sides are 0 only if they are uncorrelated. Only for identically
      distributed variables — irrelevant to the product rule.
-  8. [free recall] Why does linearity of expectation not need independence, while the variance of a
+  8. [free recall] (O2) Why does linearity of expectation not need independence, while the variance of a
      sum does?
 - Review cards:
   - $\operatorname{Var}(aX + b)$? → $a^2\operatorname{Var}(X)$.
@@ -1011,7 +1022,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute Gaussian probabilities, sample with the reparameterisation trick, push a
   multivariate Gaussian through a linear map, and say when the central limit theorem fails.
 - Minutes: read 20 · practice 12
-- Prerequisites: `math.expectation`, `math.eigen`
+- Prerequisites: `math.expectation`, `math.eigen`, `code.numpy`
 - Objectives:
   - O1: Compute probabilities for $\mathcal{N}(\mu, \sigma^2)$ with z-scores and the 68–95–99.7 rule.
   - O2: Sample $x = \mu + \sigma\varepsilon$ and explain why this makes sampling differentiable.
@@ -1051,21 +1062,24 @@ piece introduced by the place it is used later, and nothing that is not used lat
     et al. 2022), which matters for quantisation (`llm.quantization`).
   - The log-density is a quadratic, $-(x-\mu)^2/2\sigma^2 + \text{const}$, which is why Gaussian noise
     gives squared-error loss (`math.mle`).
-- Lab: `sampling-distribution` (new). Prediction first: "Sum $n$ draws from an exponential, then from
-  a Cauchy. For which does the histogram of the sum look normal by $n = 30$?" Then the learner picks
-  the base distribution and $n$ and watches the histogram.
+- Lab: Worked prediction with a code cell. Predict first: "Average $n = 30$ draws from an
+  exponential, then from a Cauchy, 10,000 times each. For which does the histogram of the means look
+  normal?" → The exponential: skewness falls from 2.0 at $n = 1$ to 0.39 (theory $2/\sqrt{30} =
+  0.37$). The Cauchy never: the interquartile range of its means is 2.0 at $n = 1$ and still 2.0 at
+  $n = 30$, and about 6% of the means land beyond ±10. The learner then changes $n$ and the
+  distribution in the cell and replots.
 - Practice (hardest first):
-  1. [derivation-to-number] $x \sim \mathcal{N}(0, I_2)$, $A = \begin{pmatrix}2 & 0\\ 1 & 1\end{pmatrix}$.
+  1. [derivation-to-number] (O3) $x \sim \mathcal{N}(0, I_2)$, $A = \begin{pmatrix}2 & 0\\ 1 & 1\end{pmatrix}$.
      Give the covariance of $Ax$. → $AA^\top = \begin{pmatrix}4 & 2\\ 2 & 2\end{pmatrix}$.
-  2. [numeric] Weights drawn from $\mathcal{N}(0, 0.02^2)$. Fraction with $|w| > 0.04$? → 0.0455
+  2. [numeric] (O1) Weights drawn from $\mathcal{N}(0, 0.02^2)$. Fraction with $|w| > 0.04$? → 0.0455
      (tolerance 0.002).
-  3. [numeric] $X \sim \mathcal{N}(1, 4)$ and $Y \sim \mathcal{N}(-3, 9)$, independent. Standard
+  3. [numeric] (O3) $X \sim \mathcal{N}(1, 4)$ and $Y \sim \mathcal{N}(-3, 9)$, independent. Standard
      deviation of $X + Y$? → $\sqrt{13} = 3.606$ (tolerance 0.005).
-  4. [choice] The average of 1,000 Cauchy samples is distributed as: → the same Cauchy; it does not
+  4. [choice] (O4) The average of 1,000 Cauchy samples is distributed as: → the same Cauchy; it does not
      concentrate. Distractors: approximately normal with spread $1/\sqrt{1000}$ — applies the CLT
      without its finite-variance condition. Exactly 0 — confuses the median with a guaranteed
      average. Uniform — no basis.
-  5. [free recall] Write the reparameterisation trick and say what it makes possible.
+  5. [free recall] (O2) Write the reparameterisation trick and say what it makes possible.
 - Review cards:
   - $Ax + b$ for $x \sim \mathcal{N}(\mu, \Sigma)$? → $\mathcal{N}(A\mu + b, A\Sigma A^\top)$.
   - Reparameterisation trick? → $x = \mu + \sigma\varepsilon$, $\varepsilon \sim \mathcal{N}(0, 1)$.
@@ -1088,7 +1102,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can put a confidence interval on any measured score, size a test set, and decide
   whether one model beats another or the gap is noise.
 - Minutes: read 18 · practice 17
-- Prerequisites: `math.gaussian`
+- Prerequisites: `math.gaussian`, `code.numpy`
 - Objectives:
   - O1: Compute the standard error and a 95% confidence interval for an accuracy on $n$ examples.
   - O2: Compute the test-set size needed for a target interval width.
@@ -1131,21 +1145,21 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Multiple comparisons: test 20 variants and expect one false "win" at $p < 0.05$; correct
     (Bonferroni) or confirm on fresh data.
   - A 95% interval is a procedure that covers the true value in 95% of repeated samples.
-- Lab: `eval-significance`. Prediction first: "Two models, 82% vs 79% on 200 items: is the gap
+- Lab: `eval-significance`. Predict first: "Two models, 82% vs 79% on 200 items: is the gap
   significant unpaired? Paired, if they agree on 180 items?" Then the learner varies $n$, the gap and
   the agreement rate and watches the interval on the difference.
 - Practice (hardest first):
-  1. [derivation-to-number] Accuracy near 0.8. How many test items for a 95% interval half-width of
+  1. [derivation-to-number] (O2) Accuracy near 0.8. How many test items for a 95% interval half-width of
      1 point? → $1.96^2\cdot0.16/0.01^2 = 6{,}147$ (tolerance ±10).
-  2. [numeric] Unpaired z-score for 82% vs 79%, both on $n = 200$. → $0.03/\sqrt{0.02717^2 +
+  2. [numeric] (O1) Unpaired z-score for 82% vs 79%, both on $n = 200$. → $0.03/\sqrt{0.02717^2 +
      0.02880^2} = 0.76$ (tolerance 0.03).
-  3. [numeric] 95% interval half-width for 82% on 200 items, in percentage points. → 5.3
+  3. [numeric] (O1) 95% interval half-width for 82% on 200 items, in percentage points. → 5.3
      (tolerance 0.1).
-  4. [short design answer] You tested 15 prompt variants; the best beats the baseline at $p = 0.03$.
+  4. [short design answer] (O4) You tested 15 prompt variants; the best beats the baseline at $p = 0.03$.
      What do you conclude and do? → Rubric: with 15 comparisons the Bonferroni threshold is
      $0.05/15 = 0.0033$, so not significant; re-test the best variant on fresh held-out items, with a
      paired test.
-  5. [find-the-bug] This bootstrap returns an interval of width zero. Which line?
+  5. [find-the-bug] (O3) This bootstrap returns an interval of width zero. Which line?
      ```python
      1  def bootstrap_acc_ci(y_true, y_pred, n_boot=2000, seed=0):
      2      rng = np.random.default_rng(seed)
@@ -1161,12 +1175,12 @@ piece introduced by the place it is used later, and nothing that is not used lat
      same `idx` is right, it keeps each prediction with its label. Line 8 — the 2.5th and 97.5th
      percentiles are the right ends of a 95% interval. Line 2 — a fixed seed makes the run
      reproducible; it does not shrink the interval.
-  6. [choice] Both models answered the same 200 items. Correct test: → a paired test on per-item
+  6. [choice] (O4) Both models answered the same 200 items. Correct test: → a paired test on per-item
      differences. Distractors: unpaired, because it is more conservative — throws away the pairing
      and loses power. Check whether the two 95% intervals overlap — overlapping intervals can still
      hide a significant difference. Bootstrap each model separately — ignores the pairing in the same
      way.
-  7. [free recall] Standard error of an accuracy, and what quadrupling $n$ does to it.
+  7. [free recall] (O1, O2) Standard error of an accuracy, and what quadrupling $n$ does to it.
 - Review cards:
   - SE of an accuracy $p$ on $n$ items? → $\sqrt{p(1-p)/n}$.
   - When is a paired test right? → Both systems scored on the same items.
@@ -1187,7 +1201,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can write the likelihood of a dataset under a model, derive MSE and cross-entropy from
   it, and predict a classifier's loss at initialisation.
 - Minutes: read 22 · practice 15
-- Prerequisites: `math.gaussian`, `math.derivatives`
+- Prerequisites: `math.gaussian`, `math.derivatives`, `code.numpy`
 - Objectives:
   - O1: Write the likelihood and negative log-likelihood (NLL) of i.i.d. data under a model.
   - O2: Derive the maximum-likelihood estimate of a Bernoulli parameter.
@@ -1229,11 +1243,13 @@ piece introduced by the place it is used later, and nothing that is not used lat
     `dl.training-diagnostics`.
   - MLE overfits small data ($\hat p = 1$ after three heads in three flips); a prior fixes it (MAP,
     `ml.regularization`).
-- Lab: `regression-fit` in likelihood mode. Prediction first: "If you move the line to halve the
-  sum of squared residuals, does the Gaussian likelihood double, rise by some other factor, or
-  fall?" Then the learner drags a line and sees each point's Gaussian bump; MSE and NLL move together.
+- Lab: Worked prediction. Predict first: "20 points, Gaussian noise with $\sigma = 1$. You move the
+  line so the sum of squared residuals halves, from 40 to 20. Does the likelihood double, rise by
+  some other factor, or fall?" → NLL $= \text{SSE}/2\sigma^2 + \tfrac n2\ln 2\pi\sigma^2$ falls from
+  38.38 to 28.38, exactly 10 nats, so the likelihood rises by $e^{10} \approx 22{,}000$. A figure
+  shows each point's Gaussian bump around both lines.
 - Practice (hardest first):
-  1. [find-the-bug] Cross-entropy in NumPy; `probs` is (B, K), `y` is (B,) integer labels.
+  1. [find-the-bug] (O4) Cross-entropy in NumPy; `probs` is (B, K), `y` is (B,) integer labels.
      ```python
      logits = X @ W                                               # line 1
      e = np.exp(logits - logits.max(1, keepdims=True))            # line 2
@@ -1242,17 +1258,17 @@ piece introduced by the place it is used later, and nothing that is not used lat
      ```
      → Line 4: `probs[y]` selects whole rows; it must be `probs[np.arange(B), y]`. Distractors:
      line 2 — subtracting the row max is the stable form, correct. Line 3 — normalises rows, correct.
-  2. [derivation-to-number] 3 positives in 12. MLE of $p$ and the NLL per example at the MLE. →
+  2. [derivation-to-number] (O1, O2) 3 positives in 12. MLE of $p$ and the NLL per example at the MLE. →
      $\hat p = 0.25$; NLL $= 0.562$ (tolerance 0.002).
-  3. [numeric] Expected initial loss of a language model with a vocabulary of 50,257 tokens and
+  3. [numeric] (O4) Expected initial loss of a language model with a vocabulary of 50,257 tokens and
      uniform predictions. → $\ln 50257 = 10.82$ (tolerance 0.01).
-  4. [numeric] Mean cross-entropy when the true class gets probability 0.9, 0.5 and 0.1 on three
+  4. [numeric] (O4) Mean cross-entropy when the true class gets probability 0.9, 0.5 and 0.1 on three
      examples. → 1.034 (tolerance 0.002).
-  5. [choice] Minimising MSE is maximum likelihood under which assumption? → Gaussian noise with
+  5. [choice] (O3) Minimising MSE is maximum likelihood under which assumption? → Gaussian noise with
      constant variance. Distractors: Laplace noise — that gives absolute error. Bernoulli labels —
      that gives binary cross-entropy. No assumption — treats MSE as "just a distance"; it carries a
      noise model.
-  6. [free recall] Why take the log of the likelihood? Give two reasons.
+  6. [free recall] (O1) Why take the log of the likelihood? Give two reasons.
 - Review cards:
   - MSE is the NLL of which model? → Gaussian noise with fixed variance.
   - Cross-entropy is the NLL of which model? → A categorical distribution over classes.
@@ -1272,7 +1288,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute entropy and cross-entropy, convert a loss in nats to bits and perplexity,
   and say why cross-entropy can never beat the true entropy.
 - Minutes: read 18 · practice 14
-- Prerequisites: `math.mle`, `math.expectation`
+- Prerequisites: `math.mle`, `math.expectation`, `code.numpy`
 - Objectives:
   - O1: Compute the entropy of a discrete distribution in bits and in nats.
   - O2: Compute the cross-entropy $H(p, q)$ and show $H(p, q) \ge H(p)$ on an example.
@@ -1306,24 +1322,24 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Classification and language-model loss is the cross-entropy between the data and the model
     (`math.mle`).
   - Perplexity $= \exp(\text{loss in nats})$; a loss drop of 0.1 nat is a 9.5% lower perplexity.
-- Lab: `entropy-kl`. Prediction first: "Make one of the 8 outcomes nearly certain. Does entropy go
+- Lab: `entropy-kl`. Predict first: "Make one of the 8 outcomes nearly certain. Does entropy go
   up, down, or stay at 3 bits?" Then the learner drags bars of $p$ and $q$; entropy and cross-entropy
   update, and cross-entropy never falls below entropy.
 - Practice (hardest first):
-  1. [derivation-to-number] $p = (1/2, 1/4, 1/8, 1/8)$, $q$ uniform. Compute $H(p)$ and $H(p, q)$ in
+  1. [derivation-to-number] (O1, O2) $p = (1/2, 1/4, 1/8, 1/8)$, $q$ uniform. Compute $H(p)$ and $H(p, q)$ in
      bits. → 1.75 and 2.0.
-  2. [numeric] A validation loss of 3.2 nats per token. Perplexity? → $e^{3.2} = 24.5$ (tolerance 0.1).
-  3. [numeric] 2.0 nats in bits. → 2.885 (tolerance 0.005).
-  4. [numeric] A tokenizer has 50,257 tokens. What is the largest entropy, in bits, that a
+  2. [numeric] (O3) A validation loss of 3.2 nats per token. Perplexity? → $e^{3.2} = 24.5$ (tolerance 0.1).
+  3. [numeric] (O3) 2.0 nats in bits. → 2.885 (tolerance 0.005).
+  4. [numeric] (O4) A tokenizer has 50,257 tokens. What is the largest entropy, in bits, that a
      next-token distribution over it can have, and the smallest? Name the distribution for each. →
      $\log_2 50{,}257 = 15.62$ bits for the uniform distribution (tolerance 0.01); 0 bits for a
      one-hot distribution.
-  5. [choice] A model reports a cross-entropy of 1.2 bits per symbol on a source whose true entropy is
+  5. [choice] (O2) A model reports a cross-entropy of 1.2 bits per symbol on a source whose true entropy is
      1.5 bits. What happened? → A bug or leakage: the measured cross-entropy cannot fall below the
      true entropy in expectation. Distractors: an excellent model — no model can beat the entropy.
      Overfitting to training data — test cross-entropy is still bounded by the entropy. Normal for a
      well-regularised model — regularisation cannot lower the bound.
-  6. [free recall] Define cross-entropy in words, without symbols.
+  6. [free recall] (O2) Define cross-entropy in words, without symbols.
 - Review cards:
   - Entropy of a uniform distribution over $K$ outcomes? → $\log K$.
   - Cross-entropy versus entropy? → $H(p, q) \ge H(p)$, equal iff $q = p$.
@@ -1344,7 +1360,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can compute KL divergence, show its asymmetry, predict how forward and reverse KL fits
   differ, and name which direction each method in this school uses.
 - Minutes: read 20 · practice 17
-- Prerequisites: `math.entropy`
+- Prerequisites: `math.entropy`, `code.numpy`
 - Objectives:
   - O1: Compute $KL(p\|q)$ for discrete distributions and show $KL = H(p, q) - H(p)$.
   - O2: Show on a numeric example that $KL(p\|q) \ne KL(q\|p)$, and predict mass-covering versus
@@ -1386,26 +1402,26 @@ piece introduced by the place it is used later, and nothing that is not used lat
     $KL(\pi\|\pi_{\text{ref}})$ (`llm.rlhf`), DPO's derivation (`llm.dpo`, `math.constrained`).
   - Sample estimates: average $\log p(x) - \log q(x)$ over $x \sim p$; a single-sample estimate can be
     negative even though KL is not.
-- Lab: `entropy-kl` in fitting mode. Prediction first: "Fit one Gaussian to this two-peaked
+- Lab: `entropy-kl` in fitting mode. Predict first: "Fit one Gaussian to this two-peaked
   distribution, first with forward KL, then reverse. Sketch where each will land." Then the learner
   runs both fits; forward KL straddles both peaks, reverse KL sits on one.
 - Practice (hardest first):
-  1. [derivation-to-number] Compute $KL(\mathcal{N}(0,1)\,\|\,\mathcal{N}(1,4))$ and
+  1. [derivation-to-number] (O2, O3) Compute $KL(\mathcal{N}(0,1)\,\|\,\mathcal{N}(1,4))$ and
      $KL(\mathcal{N}(1,4)\,\|\,\mathcal{N}(0,1))$ in nats. → 0.443 and 1.307 (tolerance 0.002).
-  2. [numeric] $p = (0.5, 0.5)$, $q = (0.9, 0.1)$. $KL(p\|q)$ in nats. → 0.511 (tolerance 0.002).
-  3. [choice] Fitting a single Gaussian $q$ to a two-peaked $p$ by minimising $KL(q\|p)$ gives: →
+  2. [numeric] (O1) $p = (0.5, 0.5)$, $q = (0.9, 0.1)$. $KL(p\|q)$ in nats. → 0.511 (tolerance 0.002).
+  3. [choice] (O2) Fitting a single Gaussian $q$ to a two-peaked $p$ by minimising $KL(q\|p)$ gives: →
      $q$ on one peak. Distractors: $q$ covering both — that is forward KL. $q$ centred between the
      peaks with small variance — puts mass where $p \approx 0$, which reverse KL punishes. Undefined
      — the objective is finite for a Gaussian $q$.
-  4. [choice] Training a classifier with cross-entropy minimises: → $KL(p_{\text{data}}\|q_{\text{model}})$.
+  4. [choice] (O4) Training a classifier with cross-entropy minimises: → $KL(p_{\text{data}}\|q_{\text{model}})$.
      Distractors: $KL(q_{\text{model}}\|p_{\text{data}})$ — reverses which distribution weights the
      average. $KL(q\|\text{uniform})$ — that would push toward low entropy, not toward the data.
      No KL at all — cross-entropy and forward KL differ by a constant.
-  5. [cloze] Fill in each KL, in order. The RLHF penalty: KL(__ ‖ __). Hinton-style distillation:
+  5. [cloze] (O4) Fill in each KL, in order. The RLHF penalty: KL(__ ‖ __). Hinton-style distillation:
      KL(__ ‖ __). The VAE regulariser: KL(__ ‖ __). →
      $KL(\pi_\theta\|\pi_{\text{ref}})$, averaged over the policy's own samples;
      $KL(p_{\text{teacher}}\|p_{\text{student}})$; $KL(q_\phi(z\mid x)\|p(z))$.
-  6. [free recall] Why is $KL(p\|q)$ infinite if $q(x) = 0$ where $p(x) > 0$, and what does that
+  6. [free recall] (O1) Why is $KL(p\|q)$ infinite if $q(x) = 0$ where $p(x) > 0$, and what does that
      imply for a distillation target with hard zeros?
 - Review cards:
   - KL in terms of entropies? → $KL(p\|q) = H(p, q) - H(p)$.
@@ -1431,7 +1447,7 @@ piece introduced by the place it is used later, and nothing that is not used lat
 - Promise: You can solve an equality-constrained problem with a Lagrange multiplier and derive the
   closed-form optimum of a KL-regularised objective, the step behind DPO.
 - Minutes: read 18 · practice 14
-- Prerequisites: `math.gradients`, `math.kl`
+- Prerequisites: `math.gradients`, `math.kl`, `code.numpy`
 - Objectives:
   - O1: Solve an equality-constrained optimisation with one Lagrange multiplier.
   - O2: Interpret the multiplier as the rate at which the optimum changes with the constraint.
@@ -1466,23 +1482,23 @@ piece introduced by the place it is used later, and nothing that is not used lat
   - Maximum entropy at fixed expected score gives softmax (the Boltzmann distribution).
   - KL-regularised reward maximisation gives $\pi^* \propto \pi_{\text{ref}}e^{r/\beta}$; DPO inverts
     this to write the reward in terms of policies (`llm.dpo`).
-- Lab: Worked prediction. Prediction first: step 4 of the sequence, then the same question with
+- Lab: Worked prediction. Predict first: step 4 of the sequence, then the same question with
   $\beta = 0.1$ and $\beta = 10$; a bar chart reveals $\pi^*$ for each.
 - Practice (hardest first):
-  1. [derivation-to-number] Reference uniform over three responses, rewards $(1, 0, 0)$, $\beta = 0.5$.
+  1. [derivation-to-number] (O3) Reference uniform over three responses, rewards $(1, 0, 0)$, $\beta = 0.5$.
      $\pi^*$ of the first response? → 0.787 (tolerance 0.002).
-  2. [numeric] Maximise $xy$ subject to $x + y = 10$. Value of $\lambda$? → 5.
-  3. [choice] As $\beta \to 0$ in $\max E_\pi[r] - \beta KL(\pi\|\pi_{\text{ref}})$, $\pi^*$ tends to:
+  2. [numeric] (O1) Maximise $xy$ subject to $x + y = 10$. Value of $\lambda$? → 5.
+  3. [choice] (O3) As $\beta \to 0$ in $\max E_\pi[r] - \beta KL(\pi\|\pi_{\text{ref}})$, $\pi^*$ tends to:
      → all mass on the highest-reward response. Distractors: $\pi_{\text{ref}}$ — that is
      $\beta \to \infty$. Uniform — ignores both terms. Proportional to reward — confuses
      $e^{r/\beta}$ with $r$.
-  4. [choice] Adding $\lambda\|w\|^2$ to a training loss is the penalty form of which constraint? →
+  4. [choice] (O4) Adding $\lambda\|w\|^2$ to a training loss is the penalty form of which constraint? →
      Keep $\|w\|^2 \le c$, where a larger $\lambda$ corresponds to a smaller budget $c$. Distractors:
      a trust region on each update — that limits the step from the current weights, as PPO's clip
      does, not the size of the weights. A fixed learning rate — a step size is not a constraint on
      the solution. Weights summing to 1 — that is a simplex constraint, the one softmax outputs
      satisfy.
-  5. [free recall] What does the Lagrange multiplier measure?
+  5. [free recall] (O2) What does the Lagrange multiplier measure?
 - Review cards:
   - Condition at a constrained optimum? → $\nabla f = \lambda\nabla g$.
   - Meaning of $\lambda$? → How fast the optimal value changes as the constraint is relaxed.

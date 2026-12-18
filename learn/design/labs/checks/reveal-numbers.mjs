@@ -111,7 +111,7 @@ export function distanceRatio(d, { points = 1000, queries = 200, seed = 7 } = {}
   return ratios[ratios.length >> 1]
 }
 {
-  // The lesson's reveal: about 60, 3.7, 1.4, 1.12. d = 2 swings with the queries, so its band is wide.
+  // The lesson's reveal: about 70, 3.7, 1.4, 1.12. d = 2 swings with the queries, so its band is wide.
   const want = { 2: [40, 100], 10: [3.5, 3.9], 100: [1.36, 1.5], 1000: [1.1, 1.14] }
   for (const d of [2, 10, 100, 1000]) {
     const m = distanceRatio(d)

@@ -88,14 +88,15 @@ industry ML.
   - $R^2 = 1 - SS_{\text{res}}/SS_{\text{tot}}$; residual plots reveal structure the model missed.
   - Collinear features make $X^\top X$ singular; the pseudoinverse picks the minimum-norm solution;
     ridge (`ml.regularization`) makes it unique.
-- Lab: `regression-fit` in projection mode. Prediction first: "Where will the least-squares line pass
-  for these three points, and will the residual arrows sum to zero?" Then the learner drags the
-  points; a linked 3D view shows $y$, the plane spanned by $X$'s columns, and the perpendicular drop.
+- Lab: Worked prediction. Predict first: "Where will the least-squares line pass for $(0, 1)$,
+  $(1, 3)$, $(2, 4)$, and will the residuals sum to zero?" → $y = 1.5x + 1.167$; residuals
+  $(-0.167, 0.333, -0.167)$ sum to zero and are orthogonal to $x$, because the fit has an intercept.
+  A 3D figure shows $y$, the plane spanned by $X$'s columns, and the perpendicular drop.
 - Practice (hardest first):
-  1. [derivation-to-number] Points (0, 1), (1, 2), (2, 2), (3, 4). Least-squares slope and intercept?
+  1. [derivation-to-number] (O1, O2) Points (0, 1), (1, 2), (2, 2), (3, 4). Least-squares slope and intercept?
      → 0.9 and 0.9.
-  2. [numeric] $R^2$ of that fit. → $1 - 0.70/4.75 = 0.853$ (tolerance 0.003).
-  3. [find-the-bug] Which line makes the fit ill-posed?
+  2. [numeric] (O4) $R^2$ of that fit. → $1 - 0.70/4.75 = 0.853$ (tolerance 0.003).
+  3. [find-the-bug] (O5) Which line makes the fit ill-posed?
      ```python
      X = np.column_stack([np.ones(n), height_cm, height_in])   # line 1
      w = np.linalg.inv(X.T @ X) @ X.T @ y                      # line 2
@@ -106,12 +107,12 @@ industry ML.
      tool, but swapping in `lstsq` only picks the minimum-norm solution among infinitely many; the
      weights are still not identified until line 1 drops a column. Line 3 — computing predictions is
      fine.
-  4. [numeric] $X$ has condition number 1,000. Condition number of $X^\top X$? → $10^6$.
-  5. [multi-select] Least-squares residuals with an intercept column: sum to zero; are orthogonal to
+  4. [numeric] (O5) $X$ has condition number 1,000. Condition number of $X^\top X$? → $10^6$.
+  5. [multi-select] (O3) Least-squares residuals with an intercept column: sum to zero; are orthogonal to
      every feature column; are normally distributed; are all smaller than 1. → First two.
      Distractors: normally distributed — an assumption you may check, not a consequence. Smaller than
      1 — depends on the units of $y$.
-  6. [free recall] Why is the residual orthogonal to the columns of $X$?
+  6. [free recall] (O1, O3) Why is the residual orthogonal to the columns of $X$?
 - Review cards:
   - Normal equations? → $X^\top Xw = X^\top y$.
   - Geometric meaning of least squares? → Projection of $y$ onto the column space of $X$.
@@ -179,16 +180,17 @@ industry ML.
   - Larger batches cut noise; the linear-scaling rule for the learning rate holds up to a critical
     batch size (Goyal et al. 2017; McCandlish et al. 2018).
   - Stop on validation loss, not training loss (`ml.generalization`).
-- Lab: `gradient-descent-3d`. Prediction first: "Unscaled house-price features, best stable
-  learning rate: how many steps to cut the error 1,000-fold: 50, 50,000 or a million? And after
-  standardising?" The reveal: about a million, then about 50. Then the learner
-  toggles standardisation, sets $\eta$ and the batch size, and watches the path across the MSE
+- Lab: `gradient-descent-3d` (`house-prices`). Predict first: "Unscaled house-price features, plain
+  gradient descent from zero at $\eta = 1/\lambda_{\max}$: how many steps to cut the error
+  1,000-fold: 50, 50,000 or a million? And after standardising?" → About a million (763,814;
+  $\kappa = 1.12\times10^5$), then about 50 (47; $\kappa = 10$). Then the learner toggles
+  standardisation, sets $\eta$ and the gradient-noise level, and watches the path across the MSE
   surface.
 - Practice (hardest first):
-  1. [derivation-to-number] MSE with $\frac1nX^\top X = \operatorname{diag}(4, 0.25)$. Largest stable
+  1. [derivation-to-number] (O2) MSE with $\frac1nX^\top X = \operatorname{diag}(4, 0.25)$. Largest stable
      $\eta$, and the steps needed at $\eta = 0.2$ to cut the error along the flat direction 1,000-fold?
      → $H = \operatorname{diag}(8, 0.5)$; $\eta < 0.25$; 66 steps (tolerance ±1).
-  2. [find-the-bug] `X` is sorted by class label.
+  2. [find-the-bug] (O4) `X` is sorted by class label.
      ```python
      for epoch in range(E):
          for i in range(0, n, B):                 # line 2
@@ -198,16 +200,22 @@ industry ML.
      → Line 2: it walks the data in sorted order, so each batch holds one class and the gradient
      swings between classes. Iterate over `rng.permutation(n)` each epoch. Distractors: line 3 —
      slicing is fine once the order is shuffled. Line 4 — the update is correct.
-  3. [numeric] Per-example gradient standard deviation 1.0. Batch size for a standard deviation of
+  3. [numeric] (O1) Points $(0, 1)$, $(1, 3)$, $(2, 4)$. Fit $y = wx + c$ by batch gradient descent on
+     $L = \frac1n\sum_i (wx_i + c - y_i)^2$ from $w = c = 0$ with $\eta = 0.1$. What are $w$ and $c$
+     after one step, and what values must your loop reach? → Gradients $-7.333$ and $-5.333$, so
+     $w = 0.733$, $c = 0.533$ (tolerance 0.001). The loop must reach the `lstsq` solution
+     $w = 1.5$, $c = 1.167$ (within $10^{-3}$ after 71 steps; $\eta = 0.1$ is below
+     $2/\lambda_{\max} = 0.419$).
+  4. [numeric] (O4) Per-example gradient standard deviation 1.0. Batch size for a standard deviation of
      0.0625? → 256.
-  4. [choice] A loss curve oscillates with growing amplitude and reaches `inf`. Cause? → $\eta$ above
+  5. [choice] (O5) A loss curve oscillates with growing amplitude and reaches `inf`. Cause? → $\eta$ above
      $2/\lambda_{\max}$. Distractors: $\eta$ too small — that gives a slow, smooth decline. Normal SGD
      noise — noise does not grow without bound. A bad batch — gives one spike, then recovery.
-  5. [choice] Why standardise features before gradient descent on linear regression? → It reduces the
+  6. [choice] (O3) Why standardise features before gradient descent on linear regression? → It reduces the
      condition number, so one learning rate suits all directions. Distractors: it changes the optimal
      predictions — ordinary least squares predictions are unchanged by rescaling. It prevents
      overfitting — scaling is not regularisation. The closed form requires it — `lstsq` does not.
-  6. [free recall] Why does SGD with a constant learning rate never settle exactly at the minimum?
+  7. [free recall] (O4) Why does SGD with a constant learning rate never settle exactly at the minimum?
 - Review cards:
   - Stability bound for gradient descent on a quadratic? → $\eta < 2/\lambda_{\max}(H)$.
   - Steps needed, roughly? → On the order of $\kappa = \lambda_{\max}/\lambda_{\min}$ per factor of $e$.
@@ -268,23 +276,23 @@ industry ML.
     (`ml.evaluation`).
   - On separable data the optimum is at infinity; regularisation or early stopping keeps $w$ finite.
   - Compute in logits with a log-sigmoid / BCE-with-logits for stability (`code.floating-point`).
-- Lab: `decision-boundary`. Prediction first: "Add a correctly labelled point at $x = 100$. Which
+- Lab: `decision-boundary`. Predict first: "Add a correctly labelled point at $x = 100$. Which
   boundary moves more, least squares or logistic?" Then the learner adds the point and runs both fits
   on a 2-D dataset with a probability heat map.
 - Practice (hardest first):
-  1. [derivation-to-number] $w = (0, 0)$, $b = 0$, one example $x = (1, 2)$, $y = 1$, $\eta = 0.5$.
+  1. [derivation-to-number] (O1, O2) $w = (0, 0)$, $b = 0$, one example $x = (1, 2)$, $y = 1$, $\eta = 0.5$.
      After one gradient step, what probability does the model give this example? → $w = (0.25, 0.5)$,
      $b = 0.25$, $p = \sigma(1.5) = 0.818$ (tolerance 0.002).
-  2. [numeric] $w = (2, -1)$, $b = -0.5$, $x = (1, 1)$, $y = 0$. Binary cross-entropy? →
+  2. [numeric] (O3) $w = (2, -1)$, $b = -0.5$, $x = (1, 1)$, $y = 0$. Binary cross-entropy? →
      $-\ln(1 - \sigma(0.5)) = 0.974$ (tolerance 0.003).
-  3. [choice] Why is squared error with a sigmoid a poor classification loss? → Its gradient
+  3. [choice] (O4) Why is squared error with a sigmoid a poor classification loss? → Its gradient
      $(p - y)p(1 - p)x$ vanishes when the model is confidently wrong. Distractors: it can't be
      computed on 0/1 labels — it can. It isn't differentiable — it is. It always overfits — the loss
      choice doesn't decide that.
-  4. [predict-output] Logistic regression, no regularisation, perfectly separable data, 10,000
+  4. [predict-output] (O5) Logistic regression, no regularisation, perfectly separable data, 10,000
      gradient steps. Training loss and $\|w\|$? → Loss approaches 0 slowly; $\|w\|$ keeps growing.
-  5. [cloze] $\ln\frac{p}{1-p} =$ __. → $w^\top x + b$.
-  6. [free recall] Write the batch gradient of logistic regression.
+  5. [cloze] (O3) $\ln\frac{p}{1-p} =$ __. → $w^\top x + b$.
+  6. [free recall] (O1, O2) Write the batch gradient of logistic regression.
 - Review cards:
   - Gradient of BCE with respect to the logit? → $p - y$.
   - What is linear in logistic regression? → The log-odds.
@@ -336,22 +344,22 @@ industry ML.
   - Temperature $\operatorname{softmax}(z/T)$: $T \to 0$ gives argmax, $T \to \infty$ uniform
     (`tf.sampling`).
   - Multi-label problems need $K$ independent sigmoids, not one softmax.
-- Lab: `decision-boundary` in multiclass mode. Prediction first: "With three classes and a linear
+- Lab: `decision-boundary` in multiclass mode. Predict first: "With three classes and a linear
   model, what shape are the regions: curved, or straight-edged wedges?" Then the learner trains
   softmax regression on three 2-D clusters and sees piecewise-linear boundaries.
 - Practice (hardest first):
-  1. [derivation-to-number] Logits $(1, 2, 3)$, true class index 1 (the middle one). Loss and the
+  1. [derivation-to-number] (O1) Logits $(1, 2, 3)$, true class index 1 (the middle one). Loss and the
      gradient entry for the third logit? → Loss $= 1.408$; gradient $= 0.665$ (tolerances 0.003).
-  2. [numeric] Logits $(1, 2, 3)$ at temperature $T = 2$. Probability of the third class? → 0.506
+  2. [numeric] (O4) Logits $(1, 2, 3)$ at temperature $T = 2$. Probability of the third class? → 0.506
      (tolerance 0.003).
-  3. [numeric] Parameters of softmax regression on 32×32×3 images with 100 classes. →
+  3. [numeric] (O2) Parameters of softmax regression on 32×32×3 images with 100 classes. →
      $3072\cdot100 + 100 = 307{,}300$.
-  4. [choice] Labels can co-occur (an image is both "cat" and "outdoor"). Output layer? → $K$ sigmoids
+  4. [choice] (O4) Labels can co-occur (an image is both "cat" and "outdoor"). Output layer? → $K$ sigmoids
      with binary cross-entropy. Distractors: softmax — forces classes to compete for one unit of
      probability. Softmax then threshold at 0.5 — the probabilities sum to 1, so two labels can never both
      exceed 0.5. Softmax with MSE —
      still forces competition.
-  5. [free recall] Why can you subtract any constant from all logits?
+  5. [free recall] (O3) Why can you subtract any constant from all logits?
 - Review cards:
   - Softmax-cross-entropy gradient with respect to logits? → $p - \text{onehot}(y)$.
   - Softmax with $K = 2$? → Sigmoid of the logit difference.
@@ -406,11 +414,14 @@ industry ML.
   - Polynomial expansion grows as $\binom{d+k}{k}$. The two escapes are kernels (`ml.svm`) and
     learned features (`dl.mlp`).
   - Log-transform heavy-tailed positive features such as prices and counts.
-- Lab: `regression-fit` in basis mode. Prediction first: "Raise the polynomial degree from 1 to 12 on
-  these 15 points. Which degree gives the lowest error on the held-out points?" Then the learner adds
-  basis functions and watches training and held-out error (setting up `ml.generalization`).
+- Lab: Worked prediction with a code cell. Predict first: "15 points from $\sin 2\pi x$ plus noise
+  ($\sigma = 0.2$). Raise the polynomial degree from 1 to 12. Which degree gives the lowest error on
+  200 held-out points?" → Degrees 3–6 tie (held-out RMSE 0.22–0.24, against 0.62 at degree 1); past
+  them the error climbs to 0.49 at 7, 0.91 at 9 and 6.06 at 12, while training RMSE keeps falling to
+  0.045. Over 200 seeds the best degree is 3 in 124 and lies in 3–6 in 193. The learner then
+  changes the seed and the number of points (setting up `ml.generalization`).
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O1)
      ```python
      mu, sd = X.mean(0), X.std(0)                    # line 1
      X_std = (X - mu) / sd                            # line 2
@@ -419,15 +430,15 @@ industry ML.
      → Line 1: statistics computed on all rows before the split leak test information into
      training; split first, fit `mu`, `sd` on `X_tr`. Distractors: line 2 — the formula is right.
      Line 3 — splitting is right, but it happens too late.
-  2. [numeric] Features in a full degree-2 expansion of 20 inputs, including the bias. → 231.
-  3. [choice] Why is encoding a 50,000-value "city" column as an integer wrong for a linear model? →
+  2. [numeric] (O3) Features in a full degree-2 expansion of 20 inputs, including the bias. → 231.
+  3. [choice] (O2) Why is encoding a 50,000-value "city" column as an integer wrong for a linear model? →
      It imposes an order and a proportional effect that do not exist. Distractors: integers overflow —
      50,000 fits in any integer type. Linear models cannot take integer inputs — they can. It uses too much memory
      — it uses less than one-hot.
-  4. [predict-output] After standardising with training statistics, the mean of each test feature
+  4. [predict-output] (O1) After standardising with training statistics, the mean of each test feature
      is: → close to 0 but not exactly 0. Distractors: exactly 0 — only the data used to compute the
      mean is centred exactly. Exactly 1 — confuses mean with standard deviation.
-  5. [free recall] Why add a missing-value indicator instead of only imputing the mean?
+  5. [free recall] (O4) Why add a missing-value indicator instead of only imputing the mean?
 - Review cards:
   - Count of features in a degree-$k$ polynomial expansion of $d$ inputs (with bias)? →
     $\binom{d+k}{k}$.
@@ -491,25 +502,37 @@ industry ML.
     Nakkiran et al. 2020). Explanations are partial; validate anyway.
   - Distribution shift: the validation set must look like deployment, not like what was convenient
     to collect.
-- Lab: `regression-fit` in resample mode. Prediction first: "Resample the training set 20 times.
-  Which degree's fitted curves will spread out the most: 1, 3 or 15?" Then the learner resamples and
-  sees degree 1 miss consistently (bias) and degree 15 scatter (variance).
+- Lab: Worked prediction with a code cell. Predict first: "16 evenly spaced points from
+  $\sin 2\pi x$; draw fresh noise ($\sigma = 0.2$) 20 times and refit. Which degree's curves spread
+  out the most: 1, 3 or 15?" → Degree 15, by far: averaged over $[0, 1]$, its variance is about 88
+  and its curves reach about ±80 near the ends. Degree 1 misses consistently (squared bias 0.21,
+  variance 0.006); degree 3 is close on both (0.006 and 0.010). A figure overlays the 20 fits per
+  degree.
 - Practice (hardest first):
-  1. [derivation-to-number] Estimator $\lambda\bar y$ from $n = 10$ readings of a true value 1 with
+  1. [derivation-to-number] (O3) Estimator $\lambda\bar y$ from $n = 10$ readings of a true value 1 with
      noise variance 1. Find the $\lambda$ that minimises expected squared error against the true
      value. → 0.909 (tolerance 0.002).
-  2. [short design answer] You tuned 200 configurations on validation; test accuracy is 3 points
+  2. [short design answer] (O1) You tuned 200 configurations on validation; test accuracy is 3 points
      below the best validation score. Explain and fix. → Rubric: selection bias (the maximum of many
      noisy scores overestimates); keep the test set untouched until the end; use a second held-out
      set or nested cross-validation for model selection; report the test score as the estimate.
-  3. [multi-select] Which reduce variance? More training data; L2 regularisation; a bigger model;
+  3. [short design answer] (O5) A colleague fits minimum-norm regressions on $p$ random ReLU features
+     to $n = 100$ noisy points. Median test MSE over 10 seeds: 0.61 at $p = 20$, 36 at $p = 100$,
+     0.87 at $p = 1{,}000$. They propose always using the largest $p$ and dropping the validation
+     set. Respond. → Rubric: the peak sits at the interpolation threshold $p \approx n$, where the
+     fit is forced through the noise by a nearly singular system; past it, the minimum-norm solution
+     gets smoother and error falls again (double descent). But here the second descent still loses
+     to $p = 20$, its depth depends on noise, data size and regularisation, and tuned ridge removes
+     the peak; so choose $p$ and $\lambda$ on validation. Zero credit for "bigger is always better"
+     or for treating the peak as a bug.
+  4. [multi-select] (O4) Which reduce variance? More training data; L2 regularisation; a bigger model;
      bagging; training longer. → More data, L2, bagging. Distractors: bigger model — adds capacity and
      usually variance (outside the double-descent regime). Training longer — moves further toward
      fitting noise.
-  4. [choice] Training error 0.02 and falling, validation 0.45 and rising. Next step? → Regularise,
+  5. [choice] (O2) Training error 0.02 and falling, validation 0.45 and rising. Next step? → Regularise,
      get more data, or stop earlier. Distractors: a bigger model — makes overfitting worse. Train
      longer — validation is already rising. Raise the learning rate — does not address the gap.
-  5. [free recall] What is each of the train, validation and test sets for?
+  6. [free recall] (O1) What is each of the train, validation and test sets for?
 - Review cards:
   - Bias–variance decomposition? → Expected squared error = bias² + variance + noise.
   - What does more data fix? → Variance, not bias.
@@ -575,16 +598,18 @@ industry ML.
   - Do not penalise the intercept; standardise features first or the penalty treats units unfairly.
   - Early stopping acts like L2 for gradient descent on a quadratic: cheap and common.
   - Choose λ on validation over a log grid such as $10^{-4}$ to $10^{2}$.
-- Lab: `regression-fit` in penalty mode. Prediction first: "As λ grows, which coefficients reach
-  exactly zero: under L1, under L2, or neither?" Then the learner moves the λ slider and watches
-  coefficient paths for both penalties.
+- Lab: Worked prediction with a code cell. Predict first: "On scikit-learn's diabetes data (442
+  rows, 10 standardised features), as λ grows, which coefficients reach exactly zero: under L1, under
+  L2, or neither?" → Only L1. Lasso sets its first coefficient to zero at λ ≈ 0.063, three by λ = 1,
+  six by λ = 10, and all ten once λ passes $\|X^\top y\|_\infty/n = 45.2$. Ridge has no zero even at
+  λ = $10^5$, where its largest coefficient is 0.20. A figure plots both coefficient paths.
 - Practice (hardest first):
-  1. [derivation-to-number] $x = (1, 2, 3)$, $y = (2, 4, 7)$, no intercept, loss
+  1. [derivation-to-number] (O2) $x = (1, 2, 3)$, $y = (2, 4, 7)$, no intercept, loss
      $\sum(y - wx)^2 + w^2$ (λ = 1). Ridge $w$? → $31/15 = 2.067$ (least squares gives 2.214).
      Tolerance 0.003.
-  2. [numeric] Ridge shrink factor along a direction where $X^\top X$ has eigenvalue 0.01, with
+  2. [numeric] (O2) Ridge shrink factor along a direction where $X^\top X$ has eigenvalue 0.01, with
      λ = 1. → $0.01/1.01 = 0.0099$.
-  3. [find-the-bug]
+  3. [find-the-bug] (O1)
      ```python
      Xb = np.column_stack([np.ones(n), X])           # line 1: bias column first
      w = np.zeros(d + 1)                              # line 2
@@ -593,15 +618,15 @@ industry ML.
      → Line 3: the penalty includes the intercept `w[0]`, pulling predictions toward 0; use
      `(w[1:] ** 2).sum()`. Distractors: line 1 — a bias column is the right way to fit an intercept.
      Line 2 — zero initialisation is fine for a convex problem.
-  4. [choice] Which penalty sets weights exactly to zero? → L1. Distractors: L2 with large λ — shrinks
+  4. [choice] (O3) Which penalty sets weights exactly to zero? → L1. Distractors: L2 with large λ — shrinks
      toward zero but never reaches it. Dropout — a different mechanism, no exact zeros in weights.
      Early stopping — stops movement; does not zero weights.
-  5. [choice] You search λ over $10^{-4}, 10^{-3}, \dots, 10$ and validation error is lowest at
+  5. [choice] (O5) You search λ over $10^{-4}, 10^{-3}, \dots, 10$ and validation error is lowest at
      λ = 10, the largest value tried. Next step? → Extend the grid upward (100, 1,000) until
      validation error rises again. Distractors: ship λ = 10 — the minimum may lie beyond the edge of
      the grid. Refine with a linear grid between 1 and 10 — λ acts on a log scale and the optimum may
      be above 10. Pick λ by training error — training error always prefers the smallest λ.
-  6. [free recall] What prior does L2 correspond to, and what does λ say about it?
+  6. [free recall] (O4) What prior does L2 correspond to, and what does λ say about it?
 - Review cards:
   - Ridge closed form? → $(X^\top X + \lambda I)^{-1}X^\top y$.
   - Why does L1 give sparse solutions? → Its constraint region has corners on the axes.
@@ -669,16 +694,16 @@ industry ML.
   - Pipelines: fit every transform inside each fold (Hastie et al. 2009, §7.10.2, "the wrong and right
     way").
   - In the LLM era the same failure is benchmark contamination (`evals.why`).
-- Lab: Worked prediction. Prediction first: for the 500-patient dataset, the learner ranks four split
+- Lab: Worked prediction. Predict first: for the 500-patient dataset, the learner ranks four split
   strategies by how inflated their score will be; the reveal shows simulated scores for each.
 - Practice (hardest first):
-  1. [short design answer] Design validation for a model that forecasts next month's demand per store
+  1. [short design answer] (O2, O5) Design validation for a model that forecasts next month's demand per store
      from three years of daily sales across 200 stores, for existing stores and for stores opening
      next year. → Rubric: time-based splits (train on earlier months, validate on later ones, rolling);
      a group split by store to estimate new-store performance; no feature using information from
      after the forecast date (e.g. rolling means that include the target day); a gap between training
      and validation windows if features use lags.
-  2. [find-the-bug]
+  2. [find-the-bug] (O3, O4)
      ```python
      top = select_k_best(X, y, k=20)                          # line 1: top 20 of 10,000 by corr with y
      scores = cross_val_score(model, X[:, top], y, cv=5)      # line 2
@@ -687,13 +712,13 @@ industry ML.
      → Line 1: selection used every row's label, including the future validation folds; move it
      inside each fold (a pipeline). Distractors: line 2 — cross-validation is right once selection is
      inside it. Line 3 — reporting the mean is fine.
-  3. [numeric] 5-fold accuracies 0.81, 0.84, 0.79, 0.83, 0.83. Standard error of the mean (sample
+  3. [numeric] (O1) 5-fold accuracies 0.81, 0.84, 0.79, 0.83, 0.83. Standard error of the mean (sample
      standard deviation / $\sqrt5$)? → 0.0089 (tolerance 0.0005).
-  4. [choice] 500 patients × 20 images, random image-level split. The validation score is: →
+  4. [choice] (O2, O3) 500 patients × 20 images, random image-level split. The validation score is: →
      optimistic, because the model sees each patient's other images in training. Distractors:
      pessimistic, because each patient's data is split up — the opposite. Unbiased, because images
      are different — they share the patient. Unaffected — patient identity is a strong cue.
-  5. [free recall] Name three kinds of leakage with an example of each.
+  5. [free recall] (O3) Name three kinds of leakage with an example of each.
 - Review cards:
   - Split for repeated measurements per user? → Group k-fold by user.
   - Split for forecasting? → Train on the past, validate on the future.
@@ -762,30 +787,32 @@ industry ML.
     the threshold or recalibrate afterwards (`ml.calibration`).
   - Ranking metrics (recall@k, NDCG) preview `eng.rag`.
   - Report with a confidence interval (`math.uncertainty`) and by segment.
-- Lab: `threshold-explorer` (new). Prediction first: "Drop the fraud rate from 10% to 0.1% without
-  changing the model. Which curve moves, ROC or precision–recall?" Then the learner moves the
-  threshold and base-rate sliders; the confusion matrix, ROC and PR curves update.
+- Lab: `base-rate` (`roc-or-pr`), scores mode. Predict first: "Drop the positive rate from 10% to
+  0.5% without changing the model. Which curve moves, ROC or precision–recall?" → Only PR: ROC's
+  rates are computed within each class, so prevalence cancels. The learner then moves the threshold
+  and prevalence sliders and watches the confusion matrix and both curves; challenge `fraud` asks
+  for the best precision at recall ≥ 0.6 when positives are 0.5% (0.196).
 - Practice (hardest first):
-  1. [derivation-to-number] 10,000 transactions, 100 fraud; the model flags 300, 80 of them fraud.
+  1. [derivation-to-number] (O1) 10,000 transactions, 100 fraud; the model flags 300, 80 of them fraud.
      F1 and false positive rate? → Precision 0.267, recall 0.8, F1 = 0.40; FPR $= 220/9{,}900 =
      0.0222$.
-  2. [numeric] Positive scores (0.9, 0.6), negative scores (0.7, 0.2, 0.1). ROC-AUC? → 5 of 6 pairs
+  2. [numeric] (O3) Positive scores (0.9, 0.6), negative scores (0.7, 0.2, 0.1). ROC-AUC? → 5 of 6 pairs
      ranked correctly: 0.833.
-  3. [numeric] Missed fraud \$500, false alarm \$10. Expected cost of the model in item 1? → \$12,200.
-  4. [choice] Imbalance 1:1,000; two models have ROC-AUC 0.97 and 0.98. What should decide between
+  3. [numeric] (O2) Missed fraud \$500, false alarm \$10. Expected cost of the model in item 1? → \$12,200.
+  4. [choice] (O3) Imbalance 1:1,000; two models have ROC-AUC 0.97 and 0.98. What should decide between
      them? → Precision (or PR-AUC) at the recall you will operate at. Distractors: the ROC-AUC gap —
      tiny FPR differences hide large precision differences at this imbalance. Accuracy — dominated by
      negatives. Log loss alone — says nothing about the chosen operating point.
-  5. [choice] Delivery-time model; rare 3-hour delays matter much more than many 5-minute errors.
+  5. [choice] (O4) Delivery-time model; rare 3-hour delays matter much more than many 5-minute errors.
      Metric? → RMSE. Distractors: MAE — weights a 3-hour miss only 36× a 5-minute miss. MAPE —
      unstable for short deliveries. $R^2$ — a relative measure, not a cost.
-  6. [short design answer] The fraud model catches 80 of the 100 fraud cases in the test set. Write
+  6. [short design answer] (O5) The fraud model catches 80 of the 100 fraud cases in the test set. Write
      the line you would put in the report. → Rubric: recall 0.80 with a 95% interval of about 0.72
      to 0.88 (half-width $1.96\sqrt{0.8\cdot0.2/100} = 0.078$); says the interval is wide because it
      rests on 100 positives, not 10,000 transactions; breaks recall down by at least one segment that
      matters (merchant type, country, amount) with per-segment counts. Fails if it reports 0.8 bare
      or computes the interval over all 10,000 rows.
-  7. [free recall] Why does precision depend on the base rate while recall does not?
+  7. [free recall] (O1) Why does precision depend on the base rate while recall does not?
 - Review cards:
   - Precision and recall formulas? → $TP/(TP+FP)$ and $TP/(TP+FN)$.
   - ROC-AUC as a probability? → $P(\text{score}(+) > \text{score}(-))$.
@@ -837,21 +864,21 @@ industry ML.
   - Fixes: Platt scaling, temperature scaling (one parameter, keeps argmax), isotonic regression.
   - Calibration and accuracy are separate; calibration degrades under distribution shift.
   - LLM judges and verbalised confidences need the same check (`evals.llm-judge`).
-- Lab: Worked prediction. Prediction first: "This network's reliability diagram: above or below the
+- Lab: Worked prediction. Predict first: "This network's reliability diagram: above or below the
   diagonal at high confidence?" The reveal plots it before and after temperature scaling.
 - Practice (hardest first):
-  1. [derivation-to-number] Bins: (confidence 0.9, accuracy 0.7, $n = 200$), (0.6, 0.6, 300),
+  1. [derivation-to-number] (O1) Bins: (confidence 0.9, accuracy 0.7, $n = 200$), (0.6, 0.6, 300),
      (0.3, 0.4, 500). ECE? → $(200\cdot0.2 + 0 + 500\cdot0.1)/1000 = 0.09$.
-  2. [numeric] Brier score of predictions 0.9 ($y = 1$), 0.2 ($y = 0$), 0.7 ($y = 0$). → 0.18.
-  3. [choice] Temperature scaling changes: → confidence values and NLL, not accuracy. Distractors:
+  2. [numeric] (O3) Brier score of predictions 0.9 ($y = 1$), 0.2 ($y = 0$), 0.7 ($y = 0$). → 0.18.
+  3. [choice] (O2) Temperature scaling changes: → confidence values and NLL, not accuracy. Distractors:
      accuracy — argmax is unchanged. Nothing — confidences do change. The predicted class of
      low-confidence examples — dividing every logit by the same $T > 0$ never changes an argmax.
-  4. [numeric] A model calibrated on last year's data has mean confidence 0.85 on this month's
+  4. [numeric] (O4) A model calibrated on last year's data has mean confidence 0.85 on this month's
      traffic, and its accuracy there is 0.72. What is the smallest ECE it can have this month? →
      0.13: ECE is at least $|\text{mean confidence} - \text{accuracy}|$, because the absolute value
      of a weighted sum is at most the weighted sum of absolute values. Refit the temperature on
      labelled data from the new traffic.
-  5. [free recall] What is a proper scoring rule, and why is accuracy not one?
+  5. [free recall] (O3) What is a proper scoring rule, and why is accuracy not one?
 - Review cards:
   - ECE? → Weighted average gap between confidence and accuracy over bins.
   - Does temperature scaling change accuracy? → No.
@@ -919,24 +946,26 @@ industry ML.
   - Out-of-bag predictions give free validation.
   - Impurity importance favours high-cardinality features; use permutation importance on held-out
     data (Strobl et al. 2007).
-- Lab: `boosting-stepper` (new) in tree mode. Prediction first: "Grow this tree to depth 10 on noisy
-  2-D data. Where will the boundary have tiny islands?" Then the learner grows it split by split, and
-  in forest mode averages 1, 10 and 100 trees.
+- Lab: Worked prediction with a code cell. Predict first: "Grow a tree to depth 10 on 300 noisy
+  two-moons points (noise 0.3). Training accuracy? Test accuracy? And for forests of 1, 10 and 100
+  such trees?" → The tree scores 100% on training and 88.2% on 5,000 test points, with 29 leaves, 13
+  of them holding two points or fewer: the islands. One random-forest tree scores 84–88% depending
+  on the seed, 10 trees about 89.5%, 100 trees 90.3–90.6%. A figure shows the boundaries.
 - Practice (hardest first):
-  1. [derivation-to-number] Parent (6 positive, 4 negative). Split into (4, 0) and (2, 4). Weighted
+  1. [derivation-to-number] (O1) Parent (6 positive, 4 negative). Split into (4, 0) and (2, 4). Weighted
      Gini after the split? → 0.267 (tolerance 0.003); decrease 0.213.
-  2. [numeric] Trees with variance 1 and pairwise correlation 0.3. Variance of the average of 100
+  2. [numeric] (O3) Trees with variance 1 and pairwise correlation 0.3. Variance of the average of 100
      trees? → 0.307.
-  3. [multi-select] Properties of decision trees: need no feature scaling; cannot extrapolate beyond
+  3. [multi-select] (O2) Properties of decision trees: need no feature scaling; cannot extrapolate beyond
      the training range in regression; model interactions natively; require one-hot encoding for every
      categorical. → First three. Distractor: one-hot everywhere — implementations such as LightGBM
      split categoricals natively.
-  4. [choice] A random forest ranks `customer_id` (unique per row) as the most important feature by
+  4. [choice] (O4) A random forest ranks `customer_id` (unique per row) as the most important feature by
      impurity. Why? → Impurity importance favours features with many split points; the forest used
      the IDs to memorise. Distractors: IDs carry real signal — they are arbitrary. The forest is
      broken — it is doing what impurity rewards. Random feature sampling picked it more — sampling is
      uniform.
-  5. [free recall] Why does bagging reduce variance but not bias?
+  5. [free recall] (O3) Why does bagging reduce variance but not bias?
 - Review cards:
   - Gini impurity? → $1 - \sum_k p_k^2$.
   - Variance of an average of $B$ trees with correlation ρ? → $\rho\sigma^2 + (1-\rho)\sigma^2/B$.
@@ -999,24 +1028,26 @@ industry ML.
     handling.
   - When to use: tabular, heterogeneous features, up to millions of rows → start with boosting.
     Images, audio, text → neural networks. Combined: feed learned embeddings to a booster.
-- Lab: `boosting-stepper` (new). Prediction first: "Add trees one at a time with η = 0.3. Will
-  validation error keep falling, flatten, or turn back up by tree 200?" Then the learner steps the
-  ensemble and watches residuals and the validation U-curve.
+- Lab: Worked prediction with a code cell. Predict first: "Boost depth-3 trees on 200 noisy points of
+  $\sin 2\pi x$ ($\sigma = 0.3$) with η = 0.3. Will validation error keep falling, flatten, or turn
+  back up by tree 200?" → Turn back up: validation MSE bottoms at 0.102 at tree 10 and rises to
+  0.173 by tree 200, while training MSE falls to 0.001. At η = 0.03 the minimum is 0.101 at tree
+  109. The learner then steps the ensemble in the cell and plots the residuals.
 - Practice (hardest first):
-  1. [derivation-to-number] $x = (1, 2, 3)$, $y = (3, 5, 10)$. $F_0 = 6$. A stump splits $x \le 2$ /
+  1. [derivation-to-number] (O1) $x = (1, 2, 3)$, $y = (3, 5, 10)$. $F_0 = 6$. A stump splits $x \le 2$ /
      $x > 2$ and fits residual means; $\eta = 0.5$. MSE after one round? → Predictions (5, 5, 8); MSE
      $= 2.667$ (from 8.667). Tolerance 0.005.
-  2. [numeric] Log-loss boosting: $y = 1$, current $p = 0.2$. Target for the next tree at this
+  2. [numeric] (O2) Log-loss boosting: $y = 1$, current $p = 0.2$. Target for the next tree at this
      example? → 0.8.
-  3. [choice] Validation loss bottoms at 300 trees with η = 0.1. With η = 0.01, expect the best at:
+  3. [choice] (O3) Validation loss bottoms at 300 trees with η = 0.1. With η = 0.01, expect the best at:
      → around 3,000 trees, usually with slightly lower loss. Distractors: 300 — ignores that each tree
      now moves predictions a tenth as far. 30 — inverts the relationship. Never — smaller steps still
      converge.
-  4. [short design answer] Choose a first model and say why: (a) 50,000 loan applications, 80 mixed
+  4. [short design answer] (O4) Choose a first model and say why: (a) 50,000 loan applications, 80 mixed
      columns, predict default; (b) 2 million product photos, predict category. → Rubric: (a) gradient
      boosting, with a logistic-regression baseline; trees handle mixed types and interactions without
      scaling. (b) a pretrained CNN or ViT, fine-tuned (`dl.transfer`); trees cannot use raw pixels.
-  5. [free recall] What does each new tree fit, in one sentence?
+  5. [free recall] (O2) What does each new tree fit, in one sentence?
 - Review cards:
   - What does a boosting tree fit under squared loss? → The residuals, the negative gradient.
   - Effect of a smaller learning rate? → Needs more trees; usually generalises better.
@@ -1036,6 +1067,7 @@ industry ML.
     2017*.
   - Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018). CatBoost: unbiased
     boosting with categorical features. *NeurIPS 2018*.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Library features (XGBoost, LightGBM, CatBoost) and the 2026 tabular default change; fitting residuals with shrinkage does not.
 
 ### `ml.pca` — PCA: the directions where your data actually varies
 - Path: spine
@@ -1083,11 +1115,13 @@ industry ML.
     arbitrary.
   - t-SNE and UMAP plots distort distances and cluster sizes; read neighbourhoods, not geometry
     (Wattenberg et al. 2016).
-- Lab: `pca-3d` (new). Prediction first: "This 3-D cloud: how much variance will the first two
-  components explain, more or less than 90%?" Then the learner rotates the cloud, sees the principal
-  axes, and adds noise along the third axis to watch the ratio fall.
+- Lab: `linear-transform` (`pca-axis`), with the point cloud on. Predict first: "Rotate the
+  projection axis through the cloud. Where is the variance along the axis largest, and what happens
+  to the residual at that angle?" → Along the cloud's long direction, and the residual is smallest
+  there: the two bars always sum to the same total, so maximising one minimises the other. The
+  learner then attempts challenge `principal-axis`.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O1, O4)
      ```python
      U, S, Vt = np.linalg.svd(X, full_matrices=False)   # line 1
      Z = X @ Vt[:k].T                                   # line 2
@@ -1096,15 +1130,15 @@ industry ML.
      → Line 1: `X` was never centred; subtract `X.mean(0)` first, or the first component points at the
      mean. Distractors: line 2 — projecting onto the first $k$ right singular vectors is right.
      Line 3 — the ratio formula is right for centred data.
-  2. [derivation-to-number] Centred data $\{(2, 0), (0, 1), (-2, 0), (0, -1)\}$. Explained-variance
+  2. [derivation-to-number] (O1, O2) Centred data $\{(2, 0), (0, 1), (-2, 0), (0, -1)\}$. Explained-variance
      ratio of the first component? → Covariance $\operatorname{diag}(8/3, 2/3)$; ratio 0.8.
-  3. [numeric] Singular values of the centred data (20, 10, 5, 5). Fraction of variance kept by two
+  3. [numeric] (O2, O3) Singular values of the centred data (20, 10, 5, 5). Fraction of variance kept by two
      components, and the squared reconstruction error $\|X - \hat X_2\|_F^2$ of the rank-2
      reconstruction? → $500/550 = 0.909$; $5^2 + 5^2 = 50$.
-  4. [choice] Unscaled PCA on income (std 30,000) and age (std 12). First component? → Almost the
+  4. [choice] (O4) Unscaled PCA on income (std 30,000) and age (std 12). First component? → Almost the
      income axis. Distractors: the age axis — reverses which variance dominates. A 45° mix — assumes
      equal scales. Undefined — PCA runs on any data.
-  5. [free recall] How do the SVD of $X$ and the eigendecomposition of its covariance relate?
+  5. [free recall] (O1) How do the SVD of $X$ and the eigendecomposition of its covariance relate?
 - Review cards:
   - Principal axes from the SVD? → Right singular vectors of the centred data.
   - Explained-variance ratio of component $i$? → $\sigma_i^2/\sum_j\sigma_j^2$.
@@ -1135,7 +1169,7 @@ industry ML.
   - O4: State the cost of exact search and when approximate indexes (HNSW, IVF) are needed
     (`eng.rag`).
 - Hook: Take 1,000 random points in a unit cube and a random query. In 2 dimensions the farthest point
-  is typically dozens of times farther than the nearest (the median ratio is about 60). In 1,000
+  is typically dozens of times farther than the nearest (the median ratio is about 70). In 1,000
   dimensions it is about 1.12 times farther: every point is roughly equally far away.
 - Socratic sequence:
   1. Q: Squared distance between two random points in the unit cube is a sum of $d$ independent terms,
@@ -1159,18 +1193,18 @@ industry ML.
   - Exact search costs $O(nd)$ per query; at millions of vectors use approximate indexes (HNSW, IVF,
     product quantisation).
   - k-NN as a diagnostic: nearest training neighbours of a test point reveal duplicates and leakage.
-- Lab: Worked prediction. Prediction first: the learner guesses the farthest/nearest ratio for
-  $d = 2, 10, 100, 1000$; the reveal shows simulated median values (about 60, 3.7, 1.4, 1.12; the $d = 2$ ratio swings
+- Lab: Worked prediction. Predict first: the learner guesses the farthest/nearest ratio for
+  $d = 2, 10, 100, 1000$; the reveal shows simulated median values (about 70, 3.7, 1.4, 1.12; the $d = 2$ ratio swings
   widely from query to query).
 - Practice (hardest first):
-  1. [derivation-to-number] Coordinates uniform on [0, 1]. Each squared coordinate difference has mean
+  1. [derivation-to-number] (O2) Coordinates uniform on [0, 1]. Each squared coordinate difference has mean
      1/6 and variance 7/180. For $d = 1{,}000$, the coefficient of variation (std/mean) of the squared
      distance? → $\sqrt{1000\cdot7/180}/(1000/6) = 6.24/166.7 = 0.037$ (tolerance 0.002).
-  2. [choice] Increasing $k$ in k-NN mostly: → raises bias and lowers variance. Distractors: lowers
+  2. [choice] (O1) Increasing $k$ in k-NN mostly: → raises bias and lowers variance. Distractors: lowers
      both — no free lunch. Raises variance — small $k$ does. No effect — it is the main knob.
-  3. [numeric] Exact search over 10 million 768-dimensional float32 vectors: multiply-adds per query?
+  3. [numeric] (O4) Exact search over 10 million 768-dimensional float32 vectors: multiply-adds per query?
      → $7.68\times10^9$.
-  4. [free recall] Why does nearest-neighbour retrieval work on embeddings despite distance
+  4. [free recall] (O3) Why does nearest-neighbour retrieval work on embeddings despite distance
      concentration?
 - Review cards:
   - Distance concentration? → In high dimension with i.i.d. coordinates, all pairwise distances become
@@ -1224,22 +1258,22 @@ industry ML.
   - EM for Gaussian mixtures: soft responsibilities, then weighted means and covariances (Dempster et
     al. 1977); latent-variable thinking returns in `gen.vae`.
   - Uses in 2026: deduplicating and stratifying data, inspecting embedding clusters.
-- Lab: Worked prediction. Prediction first: steps 1–2 of the sequence; then an animation shows the
+- Lab: Worked prediction. Predict first: steps 1–2 of the sequence; then an animation shows the
   same run and the two-thin-clusters failure.
 - Practice (hardest first):
-  1. [derivation-to-number] The run from steps 1–2. Centres and objective after iteration 2? → 1.5
+  1. [derivation-to-number] (O1) The run from steps 1–2. Centres and objective after iteration 2? → 1.5
      and 10; objective 2.5.
-  2. [choice] k-means on two long parallel clusters returns: → a cut across both clusters.
+  2. [choice] (O2) k-means on two long parallel clusters returns: → a cut across both clusters.
      Distractors: the two true clusters — requires round shapes. One cluster — $k = 2$ forces two.
      It fails to converge — it always converges.
-  3. [numeric] k-means++ has placed its first centre at 0. The remaining points are 1, 3 and 10. With
+  3. [numeric] (O3) k-means++ has placed its first centre at 0. The remaining points are 1, 3 and 10. With
      what probability is 10 chosen as the second centre? → Weights are squared distances 1, 9, 100,
      so $100/110 = 0.909$ (tolerance 0.002).
-  4. [numeric] A 1-D Gaussian mixture has two components with means 0 and 4, variance 1 each and
+  4. [numeric] (O4) A 1-D Gaussian mixture has two components with means 0 and 4, variance 1 each and
      equal weights. Responsibility of the second component for $x = 3$? → The log-ratio is
      $-\tfrac12(3-4)^2 + \tfrac12\cdot3^2 = 4$, so $1/(1 + e^{-4}) = 0.982$ (tolerance 0.002). At
      $x = 2$ it would be 0.5.
-  5. [free recall] Why can't a k-means iteration increase the objective?
+  5. [free recall] (O2) Why can't a k-means iteration increase the objective?
 - Review cards:
   - k-means objective? → Sum of squared distances from points to their assigned centres.
   - What does EM add? → Soft assignments and per-cluster covariances.
@@ -1291,18 +1325,18 @@ industry ML.
   - Where the idea survives: attention as a learned similarity, the neural tangent kernel (Jacot et
     al. 2018).
   - Interview note: know the margin, hinge loss, kernel trick and why the dual matters.
-- Lab: Worked prediction. Prediction first: "Which training points will remain support vectors if you
+- Lab: Worked prediction. Predict first: "Which training points will remain support vectors if you
   drag this far-away point even farther?" The reveal shows the fitted margin unchanged.
 - Practice (hardest first):
-  1. [numeric] $w = (3, 4)$. Margin width? → $2/5 = 0.4$.
-  2. [numeric] Hinge loss for $y = +1$ with score 0.3, and for $y = -1$ with score 0.3. → 0.7 and 1.3.
-  3. [numeric] RBF kernel $\exp(-\gamma\|x - z\|^2)$ with $x = (0, 0)$, $z = (1, 1)$, $\gamma = 0.5$.
+  1. [numeric] (O2) $w = (3, 4)$. Margin width? → $2/5 = 0.4$.
+  2. [numeric] (O1, O2) Hinge loss for $y = +1$ with score 0.3, and for $y = -1$ with score 0.3. → 0.7 and 1.3.
+  3. [numeric] (O3) RBF kernel $\exp(-\gamma\|x - z\|^2)$ with $x = (0, 0)$, $z = (1, 1)$, $\gamma = 0.5$.
      → $e^{-1} = 0.368$.
-  4. [choice] Why did kernel SVMs fall out of use on large datasets? → The $n\times n$ kernel matrix:
+  4. [choice] (O4) Why did kernel SVMs fall out of use on large datasets? → The $n\times n$ kernel matrix:
      memory and time grow at least quadratically. Distractors: they cannot model nonlinearity —
      kernels exist for that. They overfit more than nets — not the main reason. They need GPUs —
      they mostly ran on CPUs.
-  5. [free recall] What is the kernel trick?
+  5. [free recall] (O3) What is the kernel trick?
 - Review cards:
   - Hinge loss? → $\max(0, 1 - yz)$.
   - Margin of a linear SVM? → $2/\|w\|$.

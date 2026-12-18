@@ -83,22 +83,22 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Depth can be exponentially more efficient than width for some functions (Telgarsky 2016).
   - Parameters $\sum(n_{\text{in}}n_{\text{out}} + n_{\text{out}})$; activation memory grows with batch
     × width × depth (`dl.backprop`).
-- Lab: `decision-boundary` in MLP mode. Prediction first: "How many hidden ReLU units does this
+- Lab: `decision-boundary` in MLP mode. Predict first: "How many hidden ReLU units does this
   spiral need before the training boundary follows both arms: 2, 8 or 64?" Then the learner adds units
   and trains; each hidden unit's half-plane is drawn under the boundary.
 - Practice (hardest first):
-  1. [derivation-to-number] $W_1 = \begin{pmatrix}1 & -1\\ 2 & 1\end{pmatrix}$, $b_1 = (0, -1)$,
+  1. [derivation-to-number] (O2) $W_1 = \begin{pmatrix}1 & -1\\ 2 & 1\end{pmatrix}$, $b_1 = (0, -1)$,
      ReLU, $W_2 = (2, 1)$, $b_2 = 0.5$, input $x = (1, 2)$. Output? → $W_1x + b_1 = (-1, 3)$, ReLU
      $(0, 3)$, output $3.5$.
-  2. [numeric] Parameters of an MLP 784 → 512 → 512 → 10 with biases. → 669,706.
-  3. [choice] Ten linear layers, no activations, trained on XOR. Best training accuracy? → 75%.
+  2. [numeric] (O3) Parameters of an MLP 784 → 512 → 512 → 10 with biases. → 669,706.
+  3. [choice] (O1) Ten linear layers, no activations, trained on XOR. Best training accuracy? → 75%.
      Distractors: 100% — depth without nonlinearity is still linear. 50% — a line can get 3 of 4.
      Depends on width — width does not change linearity.
-  4. [derivation-to-number] Hidden units $h_1 = \text{ReLU}(x_1 - x_2)$ and
+  4. [derivation-to-number] (O4) Hidden units $h_1 = \text{ReLU}(x_1 - x_2)$ and
      $h_2 = \text{ReLU}(x_2 - x_1)$. Find $a$ and $b$ so that $y = ah_1 + bh_2$ computes XOR on the
      four points. → $a = b = 1$: (0, 0) and (1, 1) give $h = (0, 0)$ and $y = 0$; (1, 0) gives
      $h = (1, 0)$ and (0, 1) gives $h = (0, 1)$, so $y = 1$ for both.
-  5. [free recall] What does the universal approximation theorem not promise?
+  5. [free recall] (O5) What does the universal approximation theorem not promise?
 - Review cards:
   - Why do MLPs need nonlinearities? → Without them the stack collapses to one linear map.
   - Parameters of a linear layer? → $n_{\text{in}}n_{\text{out}} + n_{\text{out}}$.
@@ -157,13 +157,13 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Memory: every intermediate the backward pass needs is kept until it runs, so activation memory
     grows with depth and batch; activation checkpointing trades compute for it (`sys.distributed`).
   - From scalars to tensors: the same algorithm on arrays (`dl.tensor-backprop`).
-- Lab: `backprop-stepper`. Prediction first: "Which node's gradient is filled in second, and with what
+- Lab: `backprop-stepper`. Predict first: "Which node's gradient is filled in second, and with what
   value?" Then the learner steps through the topological order on the step-1 expression; a toggle
   injects `=` instead of `+=` and the learner watches a reused node's gradient go wrong.
 - Practice (hardest first):
-  1. [derivation-to-number] The step-1 graph. $\partial L/\partial a$ and $\partial L/\partial b$? →
+  1. [derivation-to-number] (O1, O2) The step-1 graph. $\partial L/\partial a$ and $\partial L/\partial b$? →
      6 and −4.
-  2. [find-the-bug]
+  2. [find-the-bug] (O1)
      ```python
      def __mul__(self, other):
          out = Value(self.data * other.data, (self, other))
@@ -174,13 +174,26 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
          return out
      ```
      → Line 2: `=` must be `+=`. Distractor: line 1 — correct accumulation.
-  3. [predict-output] With that bug, the gradient of `y = a * a` at `a = 3`. → 3.0 (line 1 adds 3,
+  3. [predict-output] (O1) With that bug, the gradient of `y = a * a` at `a = 3`. → 3.0 (line 1 adds 3,
      line 2 overwrites with 3), instead of 6.0.
-  4. [ordering] Order the steps of `backward()`: call each node's `_backward` in reverse order; build
+  4. [ordering] (O2) Order the steps of `backward()`: call each node's `_backward` in reverse order; build
      the topological order; set `self.grad = 1.0`. → Build the order; set the seed; call in reverse.
-  5. [numeric] A 4-layer MLP of width 4,096, batch 64, keeps pre- and post-activation tensors in fp32
+  5. [numeric] (O4) A 4-layer MLP of width 4,096, batch 64, keeps pre- and post-activation tensors in fp32
      for backward. Memory in MiB? → $2\cdot4\cdot64\cdot4096\cdot4$ bytes $= 8$ MiB.
-  6. [free recall] Why must the backward pass visit nodes in reverse topological order?
+  6. [find-the-bug] (O3) Your engine's gradients match PyTorch's on the first step, but your MLP's loss
+     starts to blow up after a few steps while the PyTorch version trains.
+     ```python
+     for step in range(100):
+         loss = mse(model(xs), ys)          # line 1
+         loss.backward()                    # line 2
+         for p in model.parameters():
+             p.data -= 0.05 * p.grad        # line 3
+     ```
+     → Line 2: nothing resets `p.grad`, so each step's gradient is added to every earlier one. Set
+     `p.grad = 0.0` for every parameter before `backward()`; the first step matched because the
+     gradients started at zero. Distractors: line 1 — the forward pass is fine. Line 3 — updating
+     `.data` is correct; updating the `Value` itself would add the update to the graph.
+  7. [free recall] (O2) Why must the backward pass visit nodes in reverse topological order?
 - Review cards:
   - What does a node store for autograd? → Value, gradient, parents, local backward rule.
   - Why `+=` in backward rules? → A node used by several others receives the sum of their gradients.
@@ -237,14 +250,14 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - ReLU: multiply by the mask of positive pre-activations.
   - Gradient-check protocol: float64, a few random entries per tensor, relative error.
   - LayerNorm's backward is the next level of difficulty; it is the build's stretch goal.
-- Lab: `backprop-stepper` in tensor mode. Prediction first: "What shape is the gradient arriving at
+- Lab: `backprop-stepper` in tensor mode. Predict first: "What shape is the gradient arriving at
   the first linear layer's weights, and which axis was summed to get it?" Then the learner steps a
   batch of 4 through the network with shapes shown on every edge.
 - Practice (hardest first):
-  1. [derivation-to-number] $B = 2$, logits $\begin{pmatrix}2 & 0\\ 0 & 0\end{pmatrix}$, labels
+  1. [derivation-to-number] (O1) $B = 2$, logits $\begin{pmatrix}2 & 0\\ 0 & 0\end{pmatrix}$, labels
      $(0, 1)$, mean cross-entropy. $\partial L/\partial\text{logits}[0, 0]$? → $(0.881 - 1)/2 = -0.0596$
      (tolerance 0.0005).
-  2. [find-the-bug] Forward: `logits = h @ W2`, loss = mean cross-entropy; `P`, `Y` are (B, K).
+  2. [find-the-bug] (O3, O4) Forward: `logits = h @ W2`, loss = mean cross-entropy; `P`, `Y` are (B, K).
      ```python
      dlogits = (P - Y)              # line 1
      dW2 = h.T @ dlogits            # line 2   h: (B, H)
@@ -253,11 +266,18 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      ```
      → Line 1: missing `/ B`. Distractors: line 2 — (H, B)(B, K) = (H, K), correct. Line 3 — correct.
      Line 4 — masking on the post-ReLU `h` is equivalent to masking on the pre-activation, correct.
-  3. [cloze] For `logits = h @ W2 + b2`: `db2 = dlogits.____(axis=__)`. → `sum`, `0`.
-  4. [choice] ReLU's backward mask comes from: → the sign of its input (pre-activation). Distractors:
+  3. [numeric] (O2) Gradient check on one weight in float64 with central differences, $h = 10^{-5}$:
+     analytic 0.25000, numerical 0.25050. Relative error $|a - n|/\max(|a|, |n|)$? Does it pass the
+     build's $10^{-6}$ threshold, and what does an error this size usually mean? → $2.0\times10^{-3}$
+     (tolerance $10^{-4}$). It fails: central differences in float64 agree to about $10^{-9}$ or
+     better on smooth code, so this is a real bug, or a ReLU input within $h$ of its kink. Check
+     that float32 is not in use either: at this $h$ its rounding alone gives errors of $10^{-2}$ to
+     $10^{-1}$ on a softmax cross-entropy loss.
+  4. [cloze] (O1) For `logits = h @ W2 + b2`: `db2 = dlogits.____(axis=__)`. → `sum`, `0`.
+  5. [choice] (O1) ReLU's backward mask comes from: → the sign of its input (pre-activation). Distractors:
      the sign of the upstream gradient — confuses local derivative with incoming signal. The sign of
      the weights — weights belong to the next layer. A random mask — that is dropout.
-  5. [free recall] Why do parameter gradients sum over the batch while activation gradients do not?
+  6. [free recall] (O1, O4) Why do parameter gradients sum over the batch while activation gradients do not?
 - Review cards:
   - Upstream gradient of mean softmax-CE? → $(P - Y)/B$.
   - Bias gradient? → Upstream gradient summed over the batch axis.
@@ -317,22 +337,24 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Normalisation and residuals reduce sensitivity to init (`dl.normalization`, `dl.residuals`);
     GPT-2 scales residual-branch output weights by $1/\sqrt{N}$ for $N$ residual layers (Radford et
     al. 2019).
-- Lab: `signal-propagation` (new). Prediction first: "Depth 50, ReLU, weight std 0.03 at width 1,024.
-  Will layer-50 activations be larger than, about equal to, or smaller than layer 1's?" Then the
-  learner sets depth, width, activation and init scale and watches per-layer histograms of activations
-  and gradients.
+- Lab: `training-doctor` (`depth-init`), clinic mode. Predict first: a 20-layer ReLU network of
+  width 64 starts with weights from $\mathcal N(0, 0.01^2)$. Will layer-20 activations be larger than,
+  about equal to, or smaller than layer 1's? → Smaller by far more than a million: each layer scales
+  the signal by $0.01\sqrt{64/2} \approx 0.057$, so about $10^{-24}$ by layer 20. The learner then
+  switches the initialisation until every layer's standard deviation sits between 0.5 and 2 (He
+  passes) and tries tanh and the σ field.
 - Practice (hardest first):
-  1. [numeric] Width 1,024, ReLU, weight std 0.03 instead of He. Ratio of activation standard deviation
+  1. [numeric] (O2) Width 1,024, ReLU, weight std 0.03 instead of He. Ratio of activation standard deviation
      after 20 layers to the input's? → $(1024\cdot0.0009/2)^{10} = 4.3\times10^{-4}$ (tolerance 5%).
-  2. [derivation-to-number] He standard deviation for a ReLU layer with 1,024 inputs. → 0.0442
+  2. [derivation-to-number] (O1) He standard deviation for a ReLU layer with 1,024 inputs. → 0.0442
      (tolerance 0.0005).
-  3. [numeric] Binary classifier, positive rate 1%. Initial output bias? → −4.595 (tolerance 0.01).
-  4. [numeric] Expected initial loss for 10 classes and near-uniform outputs. → 2.303.
-  5. [choice] tanh network, width 500, weights $\mathcal{N}(0, 1)$. At initialisation: → most hidden
+  3. [numeric] (O4) Binary classifier, positive rate 1%. Initial output bias? → −4.595 (tolerance 0.01).
+  4. [numeric] (O3) Expected initial loss for 10 classes and near-uniform outputs. → 2.303.
+  5. [choice] (O2) tanh network, width 500, weights $\mathcal{N}(0, 1)$. At initialisation: → most hidden
      units saturate near ±1 and gradients vanish. Distractors: activations explode to infinity — tanh
      is bounded. Activations collapse to 0 — weights are too large, not too small. Training is fine
      because tanh is zero-centred — centring does not prevent saturation.
-  6. [free recall] Why does He initialisation use $2/n$ instead of $1/n$?
+  6. [free recall] (O1) Why does He initialisation use $2/n$ instead of $1/n$?
 - Review cards:
   - He variance? → $2/n_{\text{in}}$.
   - Glorot variance? → $2/(n_{\text{in}} + n_{\text{out}})$.
@@ -402,11 +424,11 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Memory: Adam keeps 2 states per parameter (8 bytes in fp32); SGD with momentum keeps 1.
   - Newer optimizers: Lion, Shampoo and Muon have shown gains in some settings; as of late 2026 AdamW
     is still the most common default and the evidence on the others is still being sorted out.
-- Lab: `gradient-descent-3d` in optimizer-race mode. Prediction first: "On this narrow valley, which
+- Lab: `gradient-descent-3d` in optimizer-race mode. Predict first: "On this narrow valley, which
   reaches the minimum first in 200 steps: SGD, SGD with momentum, or Adam?" Then the learner races the
   three on an ill-conditioned quadratic and on Rosenbrock.
 - Practice (hardest first):
-  1. [find-the-bug]
+  1. [find-the-bug] (O2)
      ```python
      m = b1 * m + (1 - b1) * g                    # line 1
      v = b2 * v + (1 - b2) * g * g                # line 2
@@ -417,17 +439,25 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      → Line 4: it must divide by `1 - b2 ** t`. At $t = 1$ the two agree, so the bug hides; at
      $t = 100$, `v_hat` is about 95× too large and steps about 9.8× too small. Distractors: line 3 —
      correct bias correction. Line 5 — correct update.
-  2. [derivation-to-number] Adam, one coordinate, $g_1 = 0.002$, $\beta_1 = 0.9$, $\beta_2 = 0.999$,
+  2. [derivation-to-number] (O2) Adam, one coordinate, $g_1 = 0.002$, $\beta_1 = 0.9$, $\beta_2 = 0.999$,
      $\eta = 10^{-3}$, $\epsilon = 10^{-8}$. Size of the first step? → $\approx 1.0\times10^{-3}$
      (tolerance $10^{-6}$).
-  3. [numeric] Memory for AdamW's two state tensors on a 1.3B-parameter model in fp32, in GB. → 10.4.
-  4. [numeric] Momentum $\beta = 0.9$, constant gradient: steady-state step is how many times $\eta g$?
+  3. [numeric] (O4) Memory for AdamW's two state tensors on a 1.3B-parameter model in fp32, in GB. → 10.4.
+  4. [numeric] (O1) Momentum $\beta = 0.9$, constant gradient: steady-state step is how many times $\eta g$?
      → 10.
-  5. [choice] Adam with L2 in the loss vs AdamW: → with L2, decay is divided by $\sqrt{\hat v}$, so
+  5. [short design answer] (O5) Give an optimizer and starting hyperparameters, with one reason each,
+     for (a) a ResNet-50 on ImageNet at batch 256, (b) a 125M-parameter transformer pretrained from
+     scratch, (c) a small MLP on tabular data. → Rubric: (a) SGD with momentum 0.9, learning rate
+     0.1 (scaled linearly with batch size), weight decay $10^{-4}$, a decaying schedule (Goyal et al.
+     2017); AdamW is also accepted. (b) AdamW, $\beta_1 = 0.9$, $\beta_2 = 0.95$, learning rate about
+     $6\times10^{-4}$, weight decay 0.1, warmup then decay, gradient clipping at 1.0 (the GPT-3 Small
+     settings). (c) Adam or AdamW at $10^{-3}$ with default betas. Zero credit for one learning rate
+     for all three or for plain SGD without momentum on the transformer.
+  6. [choice] (O3) Adam with L2 in the loss vs AdamW: → with L2, decay is divided by $\sqrt{\hat v}$, so
      parameters with large gradients are decayed less; AdamW decays all at the same rate.
      Distractors: they are identical — true only for plain SGD. AdamW removes regularisation — it
      keeps it, decoupled. AdamW applies decay twice — it applies it once, outside the adaptive scaling.
-  6. [free recall] What does AdamW change relative to Adam, and why does it matter?
+  7. [free recall] (O3) What does AdamW change relative to Adam, and why does it matter?
 - Review cards:
   - Adam's state per parameter? → First and second moment estimates (2 numbers).
   - Size of Adam's early steps? → About $\eta$ per coordinate, independent of gradient scale.
@@ -450,6 +480,11 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     *ICML 2018*. arXiv:1802.09568.
   - Chen, X., et al. (2023). Symbolic discovery of optimization algorithms. *NeurIPS 2023*.
     arXiv:2302.06675.
+  - Goyal, P., et al. (2017). Accurate, large minibatch SGD: Training ImageNet in 1 hour.
+    arXiv:1706.02677.
+  - Brown, T., et al. (2020). Language models are few-shot learners. *NeurIPS 2020*.
+    arXiv:2005.14165.
+- Volatile: `verified: 2026-12`, `volatile: true` (C14). Which optimizer is the common default (AdamW as of late 2026) and the evidence on Lion, Shampoo and Muon change; momentum, Adam's bias correction and decoupled weight decay do not.
 
 ### `dl.schedules` — Learning-rate schedules: warm up, then decay
 - Path: spine
@@ -492,17 +527,17 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     where the loss turns up.
   - Batch-size scaling: linear for SGD up to a point; square-root is a heuristic for Adam; the
     critical batch size bounds both (McCandlish et al. 2018).
-- Lab: Worked prediction. Prediction first: "Same model, peak $10^{-3}$, with and without 1,000 warmup
+- Lab: Worked prediction. Predict first: "Same model, peak $10^{-3}$, with and without 1,000 warmup
   steps: which run spikes?" The reveal plays two recorded loss curves from `training-doctor`.
 - Practice (hardest first):
-  1. [derivation-to-number] Linear warmup over 1,000 steps from 0 to $3\times10^{-4}$, then cosine to
+  1. [derivation-to-number] (O1) Linear warmup over 1,000 steps from 0 to $3\times10^{-4}$, then cosine to
      $3\times10^{-5}$ over 100,000 steps. Learning rate at step 500 and at step 51,000? →
      $1.5\times10^{-4}$ and $1.65\times10^{-4}$.
-  2. [numeric] Linear scaling: learning rate 0.1 at batch 256. At batch 2,048? → 0.8.
-  3. [choice] Range test: loss falls from $10^{-5}$ to $3\times10^{-3}$, is flat to $10^{-2}$, explodes
+  2. [numeric] (O4) Linear scaling: learning rate 0.1 at batch 256. At batch 2,048? → 0.8.
+  3. [choice] (O3) Range test: loss falls from $10^{-5}$ to $3\times10^{-3}$, is flat to $10^{-2}$, explodes
      at $3\times10^{-2}$. Peak learning rate? → About $3\times10^{-3}$. Distractors: $3\times10^{-2}$ —
      the explosion point. $10^{-5}$ — far too timid. $10^{-2}$ — at the edge; little margin for noise.
-  4. [free recall] Why does Adam benefit from warmup?
+  4. [free recall] (O2) Why does Adam benefit from warmup?
 - Review cards:
   - Warmup prevents what? → Large, poorly scaled early updates that can destabilise training.
   - Cosine schedule formula? → $\eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})(1 + \cos(\pi t/T))$.
@@ -568,27 +603,29 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     smoothness rather than "internal covariate shift"); the full explanation is still debated.
   - Pre-norm trains deep transformers more stably than post-norm (Xiong et al. 2020).
   - GroupNorm for vision with small batches (Wu & He 2018).
-- Lab: `signal-propagation` in normalisation mode. Prediction first: "Depth 50, bad init (std 0.03):
-  with LayerNorm after every layer, will layer-50 activations still collapse?" Then the learner toggles
-  BatchNorm, LayerNorm and RMSNorm and watches the per-layer histograms.
+- Lab: `training-doctor`, clinic mode. Predict first: "The 20-layer network from `dl.init` with its
+  bad init, $\mathcal N(0, 0.01^2)$: with pre-norm LayerNorm on, will layer-20 activations still
+  collapse?" → No: the activation strip stays level, because each layer's input is rescaled to unit
+  variance, so the 0.057 factor no longer compounds. The learner then trains both versions for 200
+  steps and compares the loss curves.
 - Practice (hardest first):
-  1. [derivation-to-number] $x = (1, 2, 3, 6)$, γ = 1, β = 0, ε = 0. First entry of LayerNorm$(x)$ and
+  1. [derivation-to-number] (O1) $x = (1, 2, 3, 6)$, γ = 1, β = 0, ε = 0. First entry of LayerNorm$(x)$ and
      last entry of RMSNorm$(x)$? → −1.069 and 1.697 (tolerances 0.002).
-  2. [choice] Trained with batch 256, a BatchNorm model gives garbage on single examples. Likely cause?
+  2. [choice] (O2) Trained with batch 256, a BatchNorm model gives garbage on single examples. Likely cause?
      → It ran in train mode, so it normalised with the statistics of a batch of one; call
      `model.eval()`. Distractors: BatchNorm cannot run at batch size 1 — it can, with running
      statistics. The learning rate was too high — training was fine. LayerNorm would have the same
      problem — it does not use batch statistics.
-  3. [numeric] BatchNorm in train mode, one feature, a batch of two examples with values 3 and 5
+  3. [numeric] (O2) BatchNorm in train mode, one feature, a batch of two examples with values 3 and 5
      (γ = 1, β = 0, ε = 0). What are the two outputs? Now the second value becomes 100: what is the
      first output? → −1 and 1; still −1. With two examples every output is ±1 whatever the inputs,
      so the layer erases the information it was meant to rescale: the small-batch failure.
-  4. [multi-select] Which normalise each example independently of the others? LayerNorm, RMSNorm,
+  4. [multi-select] (O3) Which normalise each example independently of the others? LayerNorm, RMSNorm,
      BatchNorm, GroupNorm. → LayerNorm, RMSNorm, GroupNorm. Distractor BatchNorm — its statistics mix
      examples.
-  5. [cloze] For activations (B, T, D) in a transformer, LayerNorm computes statistics over axis __;
+  5. [cloze] (O1) For activations (B, T, D) in a transformer, LayerNorm computes statistics over axis __;
      for (B, C, H, W) in a CNN, BatchNorm computes them over axes __. → D; B, H, W (per channel C).
-  6. [free recall] Why do pre-norm transformers train more stably at depth than post-norm ones?
+  6. [free recall] (O4) Why do pre-norm transformers train more stably at depth than post-norm ones?
 - Review cards:
   - BatchNorm vs LayerNorm axes? → Batch (per feature) vs features (per example).
   - RMSNorm? → $x/\text{RMS}(x)\cdot\gamma$, no mean subtraction.
@@ -650,22 +687,24 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - The residual stream is the transformer's main highway (`tf.transformer-block`) and the object that
     interpretability reads (`safety.interp`).
   - Residuals plus normalisation are why 100-layer transformers train.
-- Lab: `signal-propagation` in residual mode. Prediction first: "Depth 100: gradient norm at layer 1
-  relative to layer 100, with and without shortcuts: about equal, 10× smaller, or a million times
-  smaller?" Then the learner toggles shortcuts and reads per-layer gradient norms.
+- Lab: `training-doctor`, clinic mode with the `bad-init` setup. Predict first: "Keep the bad init
+  and turn residual connections on. Does the layer-1 gradient norm go up, down, or stay the same?" →
+  Up, and the run trains: the identity path carries the gradient past every layer. The learner then
+  trains 200 steps with and without shortcuts and reads the orders-of-magnitude gap between layers 1
+  and 20 in the heat strip.
 - Practice (hardest first):
-  1. [derivation-to-number] Fifty layers with local derivative 0.8 each, vs fifty residual blocks whose
+  1. [derivation-to-number] (O3) Fifty layers with local derivative 0.8 each, vs fifty residual blocks whose
      branch derivative is 0.01. Gradient scale at the first layer, each case? → $1.43\times10^{-5}$ and
      1.64 (tolerance 1%).
-  2. [choice] He et al.'s plain 56-layer network had higher training error than the 20-layer one.
+  2. [choice] (O1) He et al.'s plain 56-layer network had higher training error than the 20-layer one.
      Cause? → Optimisation difficulty (degradation). Distractors: overfitting — training error would
      be lower, not higher. Vanishing gradients alone — they used BatchNorm and still saw it, so the
      paper argues against this as the whole story. Too little data — the comparison is on training
      error.
-  3. [numeric] Parameters of a residual MLP block $x + W_2\,\text{ReLU}(W_1x + b_1) + b_2$ with
+  3. [numeric] (O4) Parameters of a residual MLP block $x + W_2\,\text{ReLU}(W_1x + b_1) + b_2$ with
      $d = 512$ and hidden size 2,048. → 2,099,712.
-  4. [cloze] For $y = x + F(x)$: $\partial y/\partial x =$ __. → $I + \partial F/\partial x$.
-  5. [free recall] Why zero-initialise the last layer of each residual branch?
+  4. [cloze] (O2) For $y = x + F(x)$: $\partial y/\partial x =$ __. → $I + \partial F/\partial x$.
+  5. [free recall] (O4) Why zero-initialise the last layer of each residual branch?
 - Review cards:
   - Degradation problem? → Deeper plain nets train to higher training error: an optimisation failure.
   - Residual Jacobian? → $I + \partial F/\partial x$.
@@ -737,17 +776,17 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     before killing a run.
   - Log loss (train and validation), learning rate, gradient norm, per-layer statistics and throughput,
     every N steps.
-- Lab: `training-doctor` (new). Prediction first: for each of four hidden sabotages (high learning rate,
+- Lab: `training-doctor`. Predict first: for each of four hidden sabotages (high learning rate,
   bad init, unshuffled data, label noise), the learner predicts the loss-curve shape before pressing
   run; afterwards they diagnose a mystery run from its curves and statistics and the lab reveals the
   knob.
 - Practice (hardest first):
-  1. [short design answer] CIFAR-10: training and validation loss stuck at 2.30 for 3 epochs; gradient
+  1. [short design answer] (O2, O4) CIFAR-10: training and validation loss stuck at 2.30 for 3 epochs; gradient
      norms near $10^{-9}$ in layers 1–8 and normal in the last layer. Diagnosis and next two
      experiments. → Rubric: vanishing gradients (bad init or saturating activations or dead units);
      check per-layer activation statistics; re-initialise with He; add normalisation or residuals;
      confirm with the overfit-one-batch test.
-  2. [find-the-bug] An overfit-one-batch test that never overfits.
+  2. [find-the-bug] (O3) An overfit-one-batch test that never overfits.
      ```python
      xb, yb = next(iter(loader))
      for step in range(500):
@@ -759,14 +798,14 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      ```
      → Line 4: it draws a new batch every step, so there is no single batch to memorise. Distractors:
      lines 1, 3, 5 — the step order is correct. Line 2 — the loss is computed on the current batch.
-  3. [numeric] Labels randomly permuted relative to images on balanced 10-class data. Validation loss
+  3. [numeric] (O1) Labels randomly permuted relative to images on balanced 10-class data. Validation loss
      plateau? → $\ln 10 = 2.303$.
-  4. [numeric] SGD with $\|w\| = 20$, $\eta = 0.01$, $\|g\| = 0.5$. Update-to-weight ratio? →
+  4. [numeric] (O2) SGD with $\|w\| = 20$, $\eta = 0.01$, $\|g\| = 0.5$. Update-to-weight ratio? →
      $2.5\times10^{-4}$.
-  5. [choice] Loss rising steadily with gradient norm, then `nan`. First fix? → Lower the learning rate
+  5. [choice] (O1) Loss rising steadily with gradient norm, then `nan`. First fix? → Lower the learning rate
      (and add warmup or clipping). Distractors: add dropout — targets overfitting. Larger model — adds
      instability. More data — does not address the update size.
-  6. [multi-select] Which point to a data-pipeline bug rather than an optimisation problem? Initial loss
+  6. [multi-select] (O1) Which point to a data-pipeline bug rather than an optimisation problem? Initial loss
      far below $\ln K$; a sawtooth aligned with epoch boundaries; `nan` after raising the learning
      rate; a slow, smooth decline. → First two. Distractors: `nan` after raising the learning rate —
      optimisation. Slow decline — learning rate or capacity.
@@ -823,23 +862,23 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Seeds: report means and standard errors over 3–5 seeds for any claimed gain (Bouthillier et al.
     2021).
   - Ablations change one thing at a time; keep a results table.
-- Lab: Worked prediction. Prediction first: "Grid vs random search, 9 trials each, on a surface where
+- Lab: Worked prediction. Predict first: "Grid vs random search, 9 trials each, on a surface where
   only the learning rate matters: which finds the lower loss?" The reveal plots both sets of trials on
   the surface.
 - Practice (hardest first):
-  1. [short design answer] 20,000 labelled images, 10 classes, 8 GPU-hours. Plan the first day. →
+  1. [short design answer] (O1, O2) 20,000 labelled images, 10 classes, 8 GPU-hours. Plan the first day. →
      Rubric: inspect samples and label distribution; majority and linear-probe baselines; a pretrained
      backbone (`dl.transfer`) as the first real model; overfit one batch; short learning-rate sweep
      on a log scale; full run with validation monitoring; keep compute for 3 seeds of the final
      configuration.
-  2. [ordering] Order: tune weight decay and augmentation; overfit one batch; inspect data; fit the full
+  2. [ordering] (O1) Order: tune weight decay and augmentation; overfit one batch; inspect data; fit the full
      training set; build a baseline. → Inspect data; baseline; overfit one batch; fit the training
      set; tune regularisation.
-  3. [choice] Seed std 0.4%; new trick +0.3% on one seed. Conclusion? → Not yet evidence; run 3–5
+  3. [choice] (O3, O4) Seed std 0.4%; new trick +0.3% on one seed. Conclusion? → Not yet evidence; run 3–5
      seeds each and compare means with standard errors. Distractors: ship it — the gain is inside the
      noise. Reject it — absence of evidence is not evidence of absence. Run one more seed — two
      samples still cannot estimate the spread.
-  4. [numeric] Distinct learning-rate values tried by a 3×3 grid and by 9 random trials. → 3 and 9.
+  4. [numeric] (O2) Distinct learning-rate values tried by a 3×3 grid and by 9 random trials. → 3 and 9.
 - Review cards:
   - First hyperparameter to tune? → The learning rate, on a log scale.
   - Why random search over grids? → More distinct values of each important hyperparameter per trial.
@@ -899,26 +938,26 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     classifier.
   - Convolution as a matrix multiply over unfolded patches (im2col); `einsum` expresses it.
   - Modern CNNs: stacked 3×3 convs, BatchNorm, residual blocks (`dl.residuals`).
-- Lab: `conv-kernel`. Prediction first: "Before applying the filter [[−1, 0, 1], [−2, 0, 2],
+- Lab: `conv-kernel`. Predict first: "Before applying the filter [[−1, 0, 1], [−2, 0, 2],
   [−1, 0, 1]] to the photo, sketch where the output is bright and where it is dark." Then the learner
   edits kernels and checks the sketch.
 - Practice (hardest first):
-  1. [derivation-to-number] Input $X$ (4×4) and kernel $K$ (2×2), stride 1, no padding,
+  1. [derivation-to-number] (O1) Input $X$ (4×4) and kernel $K$ (2×2), stride 1, no padding,
      cross-correlation:
      ```math
      X = \begin{pmatrix}1&0&2&1\\0&1&1&0\\2&1&0&1\\1&0&1&2\end{pmatrix},\quad
      K = \begin{pmatrix}1&-1\\0&1\end{pmatrix}
      ```
      Output (3×3)? → [[2, −1, 1], [0, 0, 2], [1, 2, 1]].
-  2. [numeric] Multiply-adds of a 3×3 conv, 64 input channels, 128 output channels, output 56×56. →
+  2. [numeric] (O3) Multiply-adds of a 3×3 conv, 64 input channels, 128 output channels, output 56×56. →
      231,211,008.
-  3. [numeric] Output width: input 224, kernel 7, stride 2, padding 3. → 112.
-  4. [numeric] Receptive field of five stacked 3×3 stride-1 convs. → 11.
-  5. [choice] Why do CNNs generalise better than MLPs on images of the same size? → Weight sharing and
+  3. [numeric] (O2) Output width: input 224, kernel 7, stride 2, padding 3. → 112.
+  4. [numeric] (O4) Receptive field of five stacked 3×3 stride-1 convs. → 11.
+  5. [choice] (O5) Why do CNNs generalise better than MLPs on images of the same size? → Weight sharing and
      locality build in translation structure, so far fewer parameters are fit. Distractors: they are
      deeper — an MLP can be as deep. Convolution is nonlinear — it is linear; the ReLU is the
      nonlinearity. They see the whole image at once — each unit sees a local window.
-  6. [cloze] Conv params, 3×3 kernel, 3 → 64 channels, with bias: __. → 1,792.
+  6. [cloze] (O3) Conv params, 3×3 kernel, 3 → 64 channels, with bias: __. → 1,792.
 - Review cards:
   - Output size formula? → $\lfloor (n + 2p - k)/s \rfloor + 1$.
   - Conv parameters? → $k^2 C_\text{in} C_\text{out}$ + $C_\text{out}$ bias.
@@ -983,11 +1022,11 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Early stopping on validation; checkpoint the best model.
   - Random-label experiments show capacity is not the whole story of generalisation (Zhang et al.
     2017).
-- Lab: `decision-boundary` in MLP mode. Prediction first: "A 3-layer MLP fits 40 noisy points. With
+- Lab: `decision-boundary` in MLP mode. Predict first: "A 3-layer MLP fits 40 noisy points. With
   dropout 0.5, will the boundary get smoother or more jagged, and will training accuracy rise or
   fall?" Then the learner toggles dropout, weight decay and augmentation-by-jitter.
 - Practice (hardest first):
-  1. [find-the-bug] Inverted dropout, written by hand.
+  1. [find-the-bug] (O1) Inverted dropout, written by hand.
      ```python
      def dropout(x, p, train):
          if not train:                                  # line 1
@@ -998,19 +1037,19 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      → Line 4: survivors must be divided by $1 - p$, or eval-time activations are $1/(1-p)$ times
      larger in expectation. Distractors: line 2 — returning $x$ at eval is correct for inverted
      dropout. Line 3 — keeps each unit with probability $1 - p$, as intended.
-  2. [numeric] Inverted dropout, $p = 0.4$, a surviving activation of 1.5 during training becomes? →
+  2. [numeric] (O1) Inverted dropout, $p = 0.4$, a surviving activation of 1.5 during training becomes? →
      2.5.
-  3. [numeric] Label smoothing $\varepsilon = 0.1$, $K = 10$: target on the true class and on each
+  3. [numeric] (O2) Label smoothing $\varepsilon = 0.1$, $K = 10$: target on the true class and on each
      other class. → 0.91 and 0.01.
-  4. [short design answer] A ResNet on 10,000 X-ray images: training accuracy 99%, validation 81%,
+  4. [short design answer] (O3, O5) A ResNet on 10,000 X-ray images: training accuracy 99%, validation 81%,
      validation loss rising since epoch 12. Three changes, in order. → Rubric: early stopping or best
      checkpoint; label-preserving augmentation (small rotations and crops; no flips if laterality
      matters); weight decay or more of it; a pretrained backbone (`dl.transfer`); dropout before the
      classifier.
-  5. [multi-select] Which are switched off or changed at eval time? Dropout, BatchNorm statistics,
+  5. [multi-select] (O1) Which are switched off or changed at eval time? Dropout, BatchNorm statistics,
      weight decay, data augmentation. → Dropout, BatchNorm (uses running statistics), augmentation.
      Distractor weight decay — it only changes training updates; nothing to switch off.
-  6. [numeric] Validation loss after epochs 1–9: 1.20, 0.95, 0.83, 0.79, 0.80, 0.78, 0.81, 0.83,
+  6. [numeric] (O6) Validation loss after epochs 1–9: 1.20, 0.95, 0.83, 0.79, 0.80, 0.78, 0.81, 0.83,
      0.86. Early stopping with patience 2 stops after two epochs in a row without a new best. After
      which epoch does training stop, and which epoch's checkpoint do you keep? → Stops after epoch
      8; keeps epoch 6 (0.78). Anticipated wrong answer: "stops after 6, keeps 4" — epoch 6 set a new
@@ -1076,10 +1115,10 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - Decision rule: little data and small gap → probe; more data or bigger gap → fine-tune more
     layers.
   - Same pattern in LLMs: probes, full fine-tuning and parameter-efficient methods (`llm.lora`).
-- Lab: Worked prediction. Prediction first: "Probe vs full fine-tune on 500 bird photos, and again on
+- Lab: Worked prediction. Predict first: "Probe vs full fine-tune on 500 bird photos, and again on
   50,000: which wins each time?" The reveal shows recorded accuracy curves for both regimes.
 - Practice (hardest first):
-  1. [find-the-bug] Fine-tuning a torchvision ResNet gives 30% accuracy where a probe should give 85%.
+  1. [find-the-bug] (O4) Fine-tuning a torchvision ResNet gives 30% accuracy where a probe should give 85%.
      ```python
      model = resnet50(weights="IMAGENET1K_V2")                       # line 1
      model.fc = nn.Linear(2048, 5)                                   # line 2
@@ -1091,19 +1130,19 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      → Line 3: the weights expect ImageNet mean (0.485, 0.456, 0.406) and std (0.229, 0.224, 0.225).
      Distractors: line 2 — replacing the head is correct. Lines 4–5 — freeze everything, then unfreeze
      the head: the right order.
-  2. [numeric] Linear probe on 2,048-dimensional features for 5 classes, with bias: trainable
+  2. [numeric] (O2) Linear probe on 2,048-dimensional features for 5 classes, with bias: trainable
      parameters? → 10,245.
-  3. [choice] 300 labelled satellite images, ImageNet-pretrained backbone. Best first move? → Linear
+  3. [choice] (O3) 300 labelled satellite images, ImageNet-pretrained backbone. Best first move? → Linear
      probe, then try unfreezing the last block with a small learning rate. Distractors: train from
      scratch — far too little data. Full fine-tune at the original learning rate — overwrites the
      pretrained features. Collect 1 M images first — try the cheap method first.
-  4. [choice] 2,000 chest X-rays, ImageNet-pretrained ResNet; the budget allows unfreezing one block.
+  4. [choice] (O1, O3) 2,000 chest X-rays, ImageNet-pretrained ResNet; the budget allows unfreezing one block.
      Which? → The last block: early blocks hold generic edge and texture detectors that already suit
      X-rays, while the last block holds ImageNet-specific features the new task must replace.
      Distractors: the first block — its edge filters are the part that transfers as it is. A middle
      block — leaves the most task-specific features frozen. Any block, they are equivalent —
      Yosinski et al. found transferability falls with depth.
-  5. [free recall] Why use a smaller learning rate on pretrained layers than on the new head?
+  5. [free recall] (O4) Why use a smaller learning rate on pretrained layers than on the new head?
 - Review cards:
   - Linear probe? → Frozen backbone plus a trained linear head.
   - Which layers transfer best? → Early, generic ones.
@@ -1168,14 +1207,14 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     `tf.sampling`.
   - Next: replace the fixed window with attention over the whole prefix (`tf.attention`) and
     characters with subword tokens (`tf.tokenization`).
-- Lab: Worked prediction. Prediction first: "Before sampling 10 names from the bigram model, predict:
+- Lab: Worked prediction. Predict first: "Before sampling 10 names from the bigram model, predict:
   how many will look like real names, and what will go wrong with the rest?" The reveal shows the
   samples from the bigram and the MLP model side by side with their validation NLLs.
 - Practice (hardest first):
-  1. [derivation-to-number] MLP LM: vocabulary 27, embedding size 10, context 3, hidden layer 200
+  1. [derivation-to-number] (O3) MLP LM: vocabulary 27, embedding size 10, context 3, hidden layer 200
      (tanh), output 27, biases on both layers. Total parameters? → 11,897 (embedding 270; hidden
      6,200; output 5,427).
-  2. [find-the-bug] The loss starts near 3.3 and falls far more slowly than the reference model's.
+  2. [find-the-bug] (O3) The loss starts near 3.3 and falls far more slowly than the reference model's.
      ```python
      emb = C[xb]                                     # line 1: (B, 3, 10)
      h = torch.tanh(emb.view(-1, 30) @ W1 + b1)      # line 2
@@ -1187,11 +1226,23 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
      Distractors: line 1 — indexing the embedding table by token id is correct. Line 2 — `view(-1, 30)`
      concatenates the three 10-d vectors, as intended. Line 4 — harmless on its own; the bug is
      feeding its output to the loss.
-  3. [numeric] Counts after "a": "b" 6, "n" 3, end 3. NLL in nats of predicting "b" after "a". →
+  3. [short design answer] (O5) Your MLP model's validation NLL fell from 2.45 to 2.17 nats. Before you
+     report it, you sample 20 names. Name two failures the samples can show that the average loss
+     cannot, and the check for each. → Rubric, any two: copies of training names (memorisation;
+     check samples against the training set); names that never end or stop after one letter (the
+     end token is mishandled; check the length distribution); the same name every time (the sampler
+     uses argmax instead of drawing; check how many samples are distinct); garbage from a sampling
+     loop that feeds the wrong context (the loss never runs that loop; read a few samples).
+  4. [numeric] (O2) In training, "z" is followed by other characters 973 times in total and never by
+     "q". With add-one smoothing over 27 symbols, what is $P(\text{q} \mid \text{z})$ and the loss
+     on that pair in nats? And without smoothing? → $1/(973 + 27) = 0.001$, loss $\ln 1000 = 6.91$
+     nats (tolerance 0.01). Without smoothing the probability is 0 and the loss is infinite, so one
+     unseen pair makes the whole test loss infinite.
+  5. [numeric] (O1) Counts after "a": "b" 6, "n" 3, end 3. NLL in nats of predicting "b" after "a". →
      0.693.
-  4. [numeric] Validation NLL 2.1 nats per character. Perplexity? → 8.17 (tolerance 0.01).
-  5. [numeric] Expected loss at initialisation for 27 symbols if the outputs are uniform. → 3.296.
-  6. [choice] Initial loss is 19.4 on 27 symbols. Most likely cause? → Output logits too large at
+  6. [numeric] (O4) Validation NLL 2.1 nats per character. Perplexity? → 8.17 (tolerance 0.01).
+  7. [numeric] (O4) Expected loss at initialisation for 27 symbols if the outputs are uniform. → 3.296.
+  8. [choice] (O4) Initial loss is 19.4 on 27 symbols. Most likely cause? → Output logits too large at
      init, so the model is confidently wrong; scale down the last layer. Distractors: a data bug —
      possible, but check the init first; the expected value is 3.3. Learning rate too high — no
      update has happened yet. Too few parameters — capacity does not affect the step-0 loss this way.
@@ -1258,20 +1309,20 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     training does not parallelise over time; attention removes both limits (`tf.attention`).
   - Linear recurrences and state-space models (e.g. Mamba, Gu & Dao 2023) return with parallel scans
     and input-dependent gates.
-- Lab: `backprop-stepper` in sequence mode. Prediction first: "Unroll 20 steps with recurrent weight
+- Lab: `backprop-stepper` in sequence mode. Predict first: "Unroll 20 steps with recurrent weight
   0.9. Will the gradient at step 1 be larger or smaller than at step 20, and by roughly how much?"
   Then the learner changes the weight and watches the per-step gradients.
 - Practice (hardest first):
-  1. [derivation-to-number] $h_t = \tanh(0.5\,h_{t-1} + x_t)$, $h_0 = 0$, $x = (1, -1, 0.5)$. $h_3$?
+  1. [derivation-to-number] (O1) $h_t = \tanh(0.5\,h_{t-1} + x_t)$, $h_0 = 0$, $x = (1, -1, 0.5)$. $h_3$?
      → 0.221 (tolerance 0.002; $h_1 = 0.762$, $h_2 = -0.551$).
-  2. [numeric] Linear recurrence, 100 steps. $\partial h_{100}/\partial h_0$ for $w = 0.9$? → $2.66
+  2. [numeric] (O2) Linear recurrence, 100 steps. $\partial h_{100}/\partial h_0$ for $w = 0.9$? → $2.66
      \times 10^{-5}$ (tolerance 1%).
-  3. [choice] An RNN's loss turns to `nan` after long sequences are added. First fix? → Clip the
+  3. [choice] (O2) An RNN's loss turns to `nan` after long sequences are added. First fix? → Clip the
      gradient norm. Distractors: add dropout — targets overfitting. Remove the tanh — makes explosion
      worse. Lengthen the sequences — adds more factors to the product.
-  4. [cloze] LSTM cell update: $c_t =$ __ $\odot\, c_{t-1} +$ __ $\odot\, \tilde c_t$. → Forget gate
+  4. [cloze] (O3) LSTM cell update: $c_t =$ __ $\odot\, c_{t-1} +$ __ $\odot\, \tilde c_t$. → Forget gate
      $f_t$; input gate $i_t$.
-  5. [free recall] Give two reasons transformers displaced RNNs for large-scale training.
+  5. [free recall] (O4) Give two reasons transformers displaced RNNs for large-scale training.
 - Review cards:
   - BPTT gradient over $k$ steps? → A product of $k$ Jacobians.
   - Vanishing condition, linear case? → Spectral radius of $W$ below 1.
@@ -1327,17 +1378,17 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
   - EfficientNet (2019): scale depth, width and resolution together.
   - ConvNeXt (2022): a ResNet modernised with transformer-era choices matches ViTs of similar size
     (`mm.vit`).
-- Lab: Worked prediction. Prediction first: "Depthwise-separable vs standard 3×3 conv, 256 → 256
+- Lab: Worked prediction. Predict first: "Depthwise-separable vs standard 3×3 conv, 256 → 256
   channels on 56×56: guess the ratio of multiply-adds before computing it." Reveal: 0.115, about 8.7×
   cheaper.
 - Practice (hardest first):
-  1. [derivation-to-number] Cost ratio, depthwise-separable to standard 3×3 conv, $C_\text{out} =
+  1. [derivation-to-number] (O2) Cost ratio, depthwise-separable to standard 3×3 conv, $C_\text{out} =
      256$. → 0.115 (tolerance 0.002).
-  2. [numeric] Weights in a bottleneck 1×1 (256→64), 3×3 (64→64), 1×1 (64→256), no biases. →
+  2. [numeric] (O3) Weights in a bottleneck 1×1 (256→64), 3×3 (64→64), 1×1 (64→256), no biases. →
      69,632.
-  3. [ordering] By year: ResNet, AlexNet, ConvNeXt, LeNet-5, MobileNet, VGG. → LeNet-5, AlexNet, VGG,
+  3. [ordering] (O1) By year: ResNet, AlexNet, ConvNeXt, LeNet-5, MobileNet, VGG. → LeNet-5, AlexNet, VGG,
      ResNet, MobileNet, ConvNeXt.
-  4. [choice] What does a 1×1 convolution do? → Mixes channels at each pixel with the same linear map.
+  4. [choice] (O4) What does a 1×1 convolution do? → Mixes channels at each pixel with the same linear map.
      Distractors: nothing — it has $C_\text{in} C_\text{out}$ weights. Spatial blurring — it sees one
      pixel. Downsampling — only with stride > 1.
 - Review cards:
