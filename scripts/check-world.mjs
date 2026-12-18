@@ -540,6 +540,14 @@ const blockRealmEngine = (routeHandle, request) => {
   }
   return false;
 };
+/** Wait until the handoff image is decoded and on screen. WebKit decodes its data URL off the
+ *  main thread despite decoding="sync", so its first frame after load showed the bare void. */
+const handoffPainted = (page) =>
+  page.evaluate(async () => {
+    await document.querySelector('[data-world-handoff]')?.decode().catch(() => {});
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+
 /** Init script: refuse WebGL2 on the realm pages, so their engine can never paint. */
 const denyRealmWebGL = () => {
   if (location.pathname === '/') return;
@@ -1237,6 +1245,7 @@ const ATS = [
         const rect = handoff.rect;
         const close = image && [image.x - rect[0], image.y - rect[1], image.width - rect[2], image.height - rect[3]].every((delta) => Math.abs(delta) <= 1);
         t.check(visible(image) && close, `${theme} 2: handoff image visible at the reference rect ± 1`, `image ${JSON.stringify(image)} vs ${JSON.stringify(rect)}`);
+        await handoffPainted(page);
         const arrival = await shot(page, { x: rect[0], y: rect[1], width: rect[2], height: rect[3] });
         const blocked = await page.evaluate(() => document.querySelector('[data-world]')?.dataset.portalState);
         t.check(blocked !== 'live', `${theme} 2: the realm engine is blocked (state not live)`, `state ${blocked}`);
@@ -1495,7 +1504,9 @@ const ATS = [
       const handoff = held.snapshot.handoff;
       t.check(handoff?.mode === 'band', 'handoff.mode band', JSON.stringify(handoff));
       if (!handoff?.rect) return;
-      const { page } = await depart(t, '/?gl=force,t0#realms', { route: blockRealmEngine, expect: ENGINE_BLOCK_ERRORS });
+      // As in AT-15: WebKit's memory cache serves the engine with no request to block.
+      const init = engine === 'webkit' ? [[denyRealmWebGL]] : [];
+      const { page } = await depart(t, '/?gl=force,t0#realms', { route: blockRealmEngine, expect: ENGINE_BLOCK_ERRORS, init });
       await page.waitForURL((url) => url.pathname === '/writing/', { timeout: 10_000 });
       await page.waitForLoadState('load');
       const band = await page.evaluate(() => {
@@ -1506,7 +1517,10 @@ const ATS = [
       const expected = band ? Math.min(0.52 * band.inner, 480) : 0;
       t.check(Boolean(band) && band.position !== 'fixed' && Math.abs(band.top - handoff.rect[1]) <= 1 && Math.abs(band.height - expected) <= 1, 'band in flow, top = rect[1] ± 1, height min(0.52·H, 480) ± 1', `${JSON.stringify(band)} vs rect ${JSON.stringify(handoff.rect)}`);
       const rect = handoff.rect;
+      await handoffPainted(page);
       const arrival = await shot(page, { x: rect[0], y: rect[1], width: rect[2], height: rect[3] });
+      const state = await page.evaluate(() => document.querySelector('[data-world]')?.dataset.portalState);
+      t.check(state !== 'live', 'the realm engine is blocked (state not live)', `state ${state}`);
       const diff = compare(held.reference, arrival);
       t.check(diff.mean <= 4 && diff.p95 <= 16, 'band vs reference mean <= 4, p95 <= 16', `mean ${diff.mean.toFixed(2)}, p95 ${diff.p95}`);
     },
@@ -1698,9 +1712,10 @@ const ATS = [
                 .getAnimations()
                 .filter((animation) => animation.effect?.pseudoElement === '::view-transition-group(portal-ring)')
                 .map((animation) => animation.effect.getKeyframes().map((frame) => frame.width ?? ''));
-              sessionStorage.setItem('h:ring', JSON.stringify({ path: location.pathname, ring }));
+              const names = [...new Set(document.getAnimations().map((animation) => animation.effect?.pseudoElement).filter(Boolean))];
+              sessionStorage.setItem('h:ring', JSON.stringify({ path: location.pathname, ring, types: [...event.viewTransition.types], names }));
             },
-            () => {}
+            (error) => sessionStorage.setItem('h:ring', JSON.stringify({ path: location.pathname, ring: [], skipped: String(error?.name ?? error) }))
           );
         });
       };
@@ -1723,7 +1738,7 @@ const ATS = [
       await sleep(500);
       const out = await page.evaluate(() => JSON.parse(sessionStorage.getItem('h:ring') || 'null'));
       const widths = (out?.ring?.[0] ?? []).map((value) => Number.parseFloat(value));
-      t.check(ringSize !== null && widths.length >= 2 && Math.abs(widths[0] - ringSize) <= 2 && widths[widths.length - 1] < 20, 'gateway → /writ/: portal-ring group from 2×--rr to < 20 px', `anchor ${ringSize}, keyframe widths ${JSON.stringify(widths)}`);
+      t.check(ringSize !== null && widths.length >= 2 && Math.abs(widths[0] - ringSize) <= 2 && widths[widths.length - 1] < 20, 'gateway → /writ/: portal-ring group from 2×--rr to < 20 px', `anchor ${ringSize}, keyframe widths ${JSON.stringify(widths)}${widths.length ? '' : `; ${JSON.stringify({ types: out?.types, skipped: out?.skipped, names: out?.names })}`}`);
       await page.evaluate(() => sessionStorage.removeItem('h:ring'));
       await page.evaluate(() => document.querySelector('.site-brand').click());
       await page.waitForURL((url) => url.pathname === '/');

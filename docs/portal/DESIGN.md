@@ -1015,6 +1015,7 @@ Performance marks: `portal:import`, `portal:first-frame`, `portal:converged` (fi
   - prototype T0 at 640×360, scale 0.5: 10.8 ms
   - prototype T2 at 1280×720, scale 0.5: 81.8 ms
   - the regression tripwire for the real scene: T0 at 640×360 and scale 0.5 must stay ≤ 25 ms.
+  - **Calibrated (2026-12-18).** A fixed SDF-loop shader at 320×180 takes 6.7 ms here (6.3 on 2 cores, 7.9 on 1), and the real scene about the same (frame/calibration 0.96–1.24). CI runners measured 25.6–43.7 ms for the scene, so the tripwire times the calibration shader in the same run and scales 25 ms by calibration / 6.7 when that is above 1: on any machine the scene may take at most 3.7× the calibration shader.
 - **The script.** GATES writes `scripts/check-portal.mjs`. It resolves Playwright with `createRequire(import.meta.url)` and `paths: [execSync('npm root -g').toString().trim()]`. If Playwright is missing, it prints `SKIP check-portal: playwright not found` and exits 0. It serves `dist/` with a tiny `node:http` static server. The checks are in section 9.3.
 
 ## 6. Realm pages
@@ -1543,7 +1544,7 @@ It runs against `dist/` over a local static server, with `chromium.launch()` and
 5. **`?gl=force` plus a theme toggle click:** the lip hue follows the light tokens; it re-converges.
 6. **Keyboard:** Tab from the skip link reaches `Enter`, then `Latest: The Alignment Tax`. Enter on `Enter` keeps `history.length` unchanged, sets the hash to `#realms` and focuses `#realms-heading`.
 7. **Post page (Percy) and `/writing/`:** zero WebGL contexts; the number of `<script>` elements is ≤ today's.
-8. **`?gl=force` timing tripwire:** the T0 frame at 640×360 and scale 0.5 takes ≤ 25 ms (SwiftShader, relative only).
+8. **`?gl=force` timing tripwire:** the T0 frame at 640×360 and scale 0.5 takes ≤ 25 ms on the reference machine (SwiftShader, relative only; scaled by the same-run calibration in 5.12 on slower machines).
 9. **axe-core**, if `axe-core` is resolvable globally (else SKIP): 0 serious or critical issues on `/` (poster and live), `/writing/`, `/projects/` and `/about/`, in both themes.
 
 Lighthouse (the existing `pnpm lighthouse:local`, run manually) on mobile `/`:
