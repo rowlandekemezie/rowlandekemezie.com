@@ -540,6 +540,14 @@ const blockRealmEngine = (routeHandle, request) => {
   }
   return false;
 };
+/** Init script: refuse WebGL2 on the realm pages, so their engine can never paint. */
+const denyRealmWebGL = () => {
+  if (location.pathname === '/') return;
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    return type === 'webgl2' ? null : getContext.call(this, type, ...rest);
+  };
+};
 const ENGINE_BLOCK_ERRORS = [/Failed to load resource/i, /dynamically imported module/i, /error loading dynamically/i, /importing a module script failed/i, /ERR_FAILED/];
 
 async function depart(test, path, contextOptions = {}) {
@@ -550,7 +558,9 @@ async function depart(test, path, contextOptions = {}) {
 
 /** The hold run of AT-15/AT-22: depart, wait for data-portal-held, return the probe and a reference shot. */
 async function holdRun(test, contextOptions) {
-  const { page } = await openLive(test, '/?gl=force,t0,hold#realms', contextOptions);
+  // read: WebKit screenshots a canvas whose drawing buffer is not preserved as black once the
+  // engine stops drawing, and a held flight stops; the reference was black there (mean 205).
+  const { page } = await openLive(test, '/?gl=force,t0,hold,read#realms', contextOptions);
   await page.evaluate(() => document.querySelector('a[data-realm-link="writing"]').click());
   await until(page, () => document.querySelector('[data-world]')?.hasAttribute('data-portal-held'), null, 15_000, 'data-portal-held');
   const snapshot = await requireProbe(page, test);
@@ -1216,7 +1226,11 @@ const ATS = [
         const handoff = held.snapshot.handoff;
         t.check(handoff?.stored === true && handoff?.mode === 'column', `${theme} 1: handoff stored, column`, JSON.stringify(handoff));
         if (!handoff?.rect) continue;
-        const { page } = await depart(t, '/?gl=force,t0#realms', { theme, route: blockRealmEngine, expect: ENGINE_BLOCK_ERRORS });
+        // WebKit serves the engine chunk to /writing/ from its memory cache, with no request for the
+        // route to block, so there the engine also loses WebGL2 on /writing/: either way it never
+        // paints a first frame, which is the case this test is about.
+        const init = engine === 'webkit' ? [[denyRealmWebGL]] : [];
+        const { page } = await depart(t, '/?gl=force,t0#realms', { theme, route: blockRealmEngine, expect: ENGINE_BLOCK_ERRORS, init });
         await page.waitForURL((url) => url.pathname === '/writing/', { timeout: 10_000 });
         await page.waitForLoadState('load');
         const image = await boxOf(page, '[data-world-handoff]');
@@ -1224,6 +1238,8 @@ const ATS = [
         const close = image && [image.x - rect[0], image.y - rect[1], image.width - rect[2], image.height - rect[3]].every((delta) => Math.abs(delta) <= 1);
         t.check(visible(image) && close, `${theme} 2: handoff image visible at the reference rect ± 1`, `image ${JSON.stringify(image)} vs ${JSON.stringify(rect)}`);
         const arrival = await shot(page, { x: rect[0], y: rect[1], width: rect[2], height: rect[3] });
+        const blocked = await page.evaluate(() => document.querySelector('[data-world]')?.dataset.portalState);
+        t.check(blocked !== 'live', `${theme} 2: the realm engine is blocked (state not live)`, `state ${blocked}`);
         const diff = compare(held.reference, arrival);
         t.check(diff.mean <= 4 && diff.p95 <= 16, `${theme} 2: arrival vs reference mean <= 4, p95 <= 16`, `mean ${diff.mean.toFixed(2)}, p95 ${diff.p95}`);
         await page.reload({ waitUntil: 'load' });
@@ -1244,7 +1260,8 @@ const ATS = [
       const held = await holdRun(t, { theme: 'light' });
       const rect = held.snapshot.handoff?.rect;
       if (!rect) return t.check(false, 'hold run gives a handoff rect', JSON.stringify(held.snapshot.handoff));
-      const { page } = await depart(t, '/?gl=force,t0#realms', { theme: 'light' });
+      // read, as in holdRun: the settled realm view is screenshotted from the canvas.
+      const { page } = await depart(t, '/?gl=force,t0,read#realms', { theme: 'light' });
       await page.waitForURL((url) => url.pathname === '/writing/', { timeout: 10_000 });
       await waitEvent(page, 'portal:firstframe', 0);
       await sleep(100);
@@ -1312,7 +1329,7 @@ const ATS = [
         const types = seen?.types ?? [];
         if (id === 'writing') {
           t.check(types.includes('flight') && !types.includes('portal'), '/writing/: types ⊇ {flight}, not portal', JSON.stringify(types));
-          t.check(Boolean(seen?.animations.some((item) => item.pseudo === '::view-transition-group(realm-writing)')), '/writing/: realm-writing group animates');
+          t.check(Boolean(seen?.animations.some((item) => item.pseudo === '::view-transition-group(realm-writing)')), '/writing/: realm-writing group animates', JSON.stringify(seen?.animations.map((item) => item.pseudo).filter((pseudo) => /realm|root/.test(pseudo)) ?? null));
         } else {
           const flight = await page.evaluate(() => sessionStorage.getItem('h:flight'));
           const spot = flight?.match(/@(-?[\d.]+),(-?[\d.]+)/);
@@ -3099,19 +3116,31 @@ const ATS = [
         await css(page, `${HIDE_PLAQUES}.site-header{visibility:hidden!important}`);
         const image = await shot(page);
         const dpr = image.width / page.viewportSize().width;
+        // A reversal counts once the profile has moved 8 levels back from its last extreme. Plate
+        // stripes swing 100-130 levels every ~5 rows (24 reversals on the 1440x900 hub, all three
+        // engines); the solid stack's shading drifts 2-10 levels, and WebKit adds 2-4 levels of
+        // row-to-row jitter that a per-row sign test counted as stripes (9; 1-3 here).
         let changes = 0;
         if (points.every(Boolean)) {
           const top = Math.min(points[0].y, points[2].y) * dpr;
           const bottom = Math.max(points[0].y, points[2].y) * dpr;
-          let previous = 0;
-          for (let y = Math.floor(top); y < bottom; y += 1) {
-            const d = luminance(pixel(image, points[1].x * dpr, y + 1)) * 255 - luminance(pixel(image, points[1].x * dpr, y)) * 255;
-            const sign = Math.abs(d) < 2 ? 0 : Math.sign(d);
-            if (sign !== 0 && previous !== 0 && sign !== previous) changes += 1;
-            if (sign !== 0) previous = sign;
+          const level = (y) => luminance(pixel(image, points[1].x * dpr, y)) * 255;
+          let direction = 0;
+          let start = level(Math.floor(top));
+          let extreme = start;
+          for (let y = Math.floor(top) + 1; y <= bottom; y += 1) {
+            const value = level(y);
+            if (direction === 0) {
+              if (Math.abs(value - start) >= 8) [direction, extreme] = [Math.sign(value - start), value];
+            } else if ((value - extreme) * direction > 0) {
+              extreme = value;
+            } else if (Math.abs(value - extreme) >= 8) {
+              changes += 1;
+              [direction, extreme] = [-direction, value];
+            }
           }
         }
-        t.check(snapshot.plateMode === 'solid' && points.every(Boolean) && changes <= 6, `${theme} hub: solid, <= 6 derivative sign changes over the stack`, `mode ${snapshot.plateMode}, ${changes} changes`);
+        t.check(snapshot.plateMode === 'solid' && points.every(Boolean) && changes <= 6, `${theme} hub: solid, <= 6 reversals of >= 8 levels over the stack`, `mode ${snapshot.plateMode}, ${changes} reversals`);
         const band = await openLive(t, '/writing/?gl=force,t1', { theme });
         t.check((await requireProbe(band.page, t)).plateMode === 'plates', `${theme} /writing/ band: plates`);
       }
