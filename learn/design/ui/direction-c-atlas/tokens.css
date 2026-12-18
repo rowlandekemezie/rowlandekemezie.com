@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Charted — design tokens (direction C, "The Atlas")
+   One rule governs colour: the terrain is printed in ink and sepia; the only
+   colour on the map is what you know (viridian), what needs you (ochre) and
+   the spine (vermilion). Everything else is paper and ink.
+   Light = "Paper". Dark = "Night chart". Switch with prefers-color-scheme,
+   override with [data-theme="light" | "dark"] on <html>.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url(fonts/source-serif-4-var.woff2) format("woff2-variations");
+  font-weight: 200 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url(fonts/source-serif-4-var-italic.woff2) format("woff2-variations");
+  font-weight: 200 900; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url(fonts/archivo-var.woff2) format("woff2-variations");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url(fonts/jetbrains-mono-var.woff2) format("woff2-variations");
+  font-weight: 100 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* ---------- type ---------- */
+  --font-text: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Scale: 1.200 (minor third) on a 16px root for UI; reading text steps off 19px. */
+  --fs-micro: 0.6875rem;  /* 11  map labels, table heads in caps */
+  --fs-xs: 0.75rem;       /* 12  meta, captions in UI */
+  --fs-sm: 0.875rem;      /* 14  secondary UI */
+  --fs-ui: 0.9375rem;     /* 15  default UI */
+  --fs-md: 1.0625rem;     /* 17  reading on phones, card text */
+  --fs-body: 1.1875rem;   /* 19  reading */
+  --fs-lead: 1.375rem;    /* 22  lede, h3 */
+  --fs-h2: 1.75rem;       /* 28 */
+  --fs-h1: 2.75rem;       /* 44 */
+  --fs-display: clamp(2.75rem, 1.6rem + 3.4vw, 4.5rem); /* 44 → 72 */
+
+  --lh-tight: 1.08;
+  --lh-head: 1.18;
+  --lh-ui: 1.4;
+  --lh-body: 1.6;
+  --lh-code: 1.55;
+
+  --measure: 34rem;       /* ≈ 66 characters of Source Serif at 19px */
+  --tracking-caps: 0.12em;
+  --tracking-region: 0.16em;
+
+  --wdth-label: 84%;      /* Archivo width for dense map labels */
+  --wdth-ui: 100%;
+  --wdth-display-caps: 112%;
+
+  /* ---------- space (4px base) ---------- */
+  --s-1: 2px; --s0: 4px; --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px;
+  --s5: 32px; --s6: 48px; --s7: 64px; --s8: 96px; --s9: 128px;
+
+  --gutter: 24px;
+  --page-max: 1280px;
+  --rail: 232px;          /* lesson left rail: route + locator */
+  --margin-col: 264px;    /* lesson right margin: notes, tutor */
+
+  /* ---------- shape ---------- */
+  --r-0: 0; --r-1: 2px; --r-2: 4px; --r-3: 8px; --r-pill: 999px;
+  --hair: 1px;
+  --stroke-icon: 1.5px;
+
+  /* ---------- motion ---------- */
+  --d-press: 80ms;
+  --d-quick: 140ms;
+  --d-base: 220ms;
+  --d-reveal: 320ms;
+  --d-wash: 640ms;        /* a place regaining colour after review */
+  --d-camera: 480ms;      /* map fly-to baseline; scales with distance, capped at 1100ms */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.45, 0, 0.2, 1);
+
+  /* ---------- elevation (paper only stacks; no glass, no glow) ---------- */
+  --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(40 30 10 / 0.25);
+  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.05), 0 16px 40px -16px rgb(40 30 10 / 0.35);
+}
+
+/* ---------- colour: light, "Paper" ---------- */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --paper: #F4F0E6;        /* page */
+  --paper-2: #EBE5D6;      /* wells, code, inactive tracks */
+  --paper-3: #E1D9C6;      /* hover on paper-2, pressed */
+  --card: #FAF8F2;         /* sheets laid on the paper */
+  --ink: #1C1A16;          /* text, primary buttons */
+  --ink-2: #48433A;        /* secondary text */
+  --ink-3: #686152;        /* meta, captions, placeholders */
+  --rule: #D8CFBC;         /* hairlines (decorative) */
+  --rule-strong: #8C826E;  /* input borders, control outlines (3:1) */
+
+  --sepia: #7A6244;        /* terrain ink used for text: contour labels, rulers */
+  --spine: #B43A26;        /* the spine: road, badges, "on the spine" text */
+  --know: #1E6B50;         /* what you know: mastered, correct, charted (text-safe) */
+  --due: #8F4E0A;          /* needs you: due, fading, wrong-and-revisit (text-safe) */
+  --focus: #1F4FC2;        /* keyboard focus only */
+
+  --know-tint: #DCE9DF;    /* backgrounds for know (feedback rows) */
+  --due-tint: #F3E2C6;
+  --spine-tint: #F2DCD3;
+
+  /* map palette */
+  --map-paper: var(--paper);
+  --map-contour: #D3C3A6;
+  --map-contour-index: #B59D78;
+  --map-region: #8C7B62;
+  --map-road: #6E675A;
+  --map-road-elective: #A39A86;
+  --map-spine: #C8432B;
+  --map-spine-casing: #4A2418;
+  --map-wash: #2F8A66;          /* applied at the opacities below */
+  --chart-know: #1A7D59;  /* chart series: with reviews (validated pair, CVD dE 8.7) */
+  --chart-due: #A0560C;   /* chart series: without reviews, always dashed */
+  --map-wash-full: 0.44;        /* R >= 0.90 */
+  --map-wash-mid: 0.30;         /* 0.84 <= R < 0.90 */
+  --map-wash-low: 0.18;         /* 0.70 <= R < 0.84 */
+  --map-wash-faint: 0.08;       /* R < 0.70 */
+  --map-node-open: #1C1A16;
+  --map-node-locked: #898069;
+  --map-node-know: #1E6B50;
+  --map-due-ring: #B5721A;
+  --map-label: #1C1A16;
+  --map-label-muted: #686152;
+  --map-halo: #F4F0E6;
+  --map-route: #1F4FC2;
+  --map-unch: #CDBFA3;
+
+  /* code */
+  --code-bg: #EBE5D6;
+  --code-ink: #1C1A16;
+  --code-kw: #1C1A16;      /* keywords: weight, not colour */
+  --code-str: #8F4E0A;
+  --code-num: #1E6B50;
+  --code-com: #686152;
+  --code-fn: #44306E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #161512;
+    --paper-2: #1F1D19;
+    --paper-3: #2A2722;
+    --card: #1C1A17;
+    --ink: #ECE6D8;
+    --ink-2: #C2BAA8;
+    --ink-3: #9C9483;
+    --rule: #34302A;
+    --rule-strong: #716A5C;
+    --sepia: #B49B76;
+    --spine: #EE7458;
+    --know: #5FC49C;
+    --due: #E3A651;
+    --focus: #8DB0FF;
+    --know-tint: #1C2E26;
+    --due-tint: #33271A;
+    --spine-tint: #3A211B;
+    --map-paper: var(--paper);
+    --map-contour: #36312A;
+    --map-contour-index: #514838;
+    --map-region: #7C705E;
+    --map-road: #9C9483;
+    --map-road-elective: #6A6356;
+    --map-spine: #E4654B;
+    --map-spine-casing: #0C0B09;
+    --map-wash: #3FA57F;
+    --chart-know: #3FA57F;
+    --chart-due: #C4842F;
+    --map-wash-full: 0.40;
+    --map-wash-mid: 0.27;
+    --map-wash-low: 0.16;
+    --map-wash-faint: 0.07;
+    --map-node-open: #ECE6D8;
+    --map-node-locked: #6F685B;
+    --map-node-know: #5FC49C;
+    --map-due-ring: #E3A651;
+    --map-label: #ECE6D8;
+    --map-label-muted: #9C9483;
+    --map-halo: #161512;
+    --map-route: #8DB0FF;
+    --map-unch: #3A352D;
+    --code-bg: #1F1D19;
+    --code-ink: #ECE6D8;
+    --code-kw: #ECE6D8;
+    --code-str: #E3A651;
+    --code-num: #5FC49C;
+    --code-com: #9C9483;
+    --code-fn: #C3B2F0;
+    --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+    --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #161512;
+  --paper-2: #1F1D19;
+  --paper-3: #2A2722;
+  --card: #1C1A17;
+  --ink: #ECE6D8;
+  --ink-2: #C2BAA8;
+  --ink-3: #9C9483;
+  --rule: #34302A;
+  --rule-strong: #716A5C;
+  --sepia: #B49B76;
+  --spine: #EE7458;
+  --know: #5FC49C;
+  --due: #E3A651;
+  --focus: #8DB0FF;
+  --know-tint: #1C2E26;
+  --due-tint: #33271A;
+  --spine-tint: #3A211B;
+  --map-paper: var(--paper);
+  --map-contour: #36312A;
+  --map-contour-index: #514838;
+  --map-region: #7C705E;
+  --map-road: #9C9483;
+  --map-road-elective: #6A6356;
+  --map-spine: #E4654B;
+  --map-spine-casing: #0C0B09;
+  --map-wash: #3FA57F;
+  --chart-know: #3FA57F;
+  --chart-due: #C4842F;
+  --map-wash-full: 0.40;
+  --map-wash-mid: 0.27;
+  --map-wash-low: 0.16;
+  --map-wash-faint: 0.07;
+  --map-node-open: #ECE6D8;
+  --map-node-locked: #6F685B;
+  --map-node-know: #5FC49C;
+  --map-due-ring: #E3A651;
+  --map-label: #ECE6D8;
+  --map-label-muted: #9C9483;
+  --map-halo: #161512;
+  --map-route: #8DB0FF;
+  --map-unch: #3A352D;
+  --code-bg: #1F1D19;
+  --code-ink: #ECE6D8;
+  --code-kw: #ECE6D8;
+  --code-str: #E3A651;
+  --code-num: #5FC49C;
+  --code-com: #9C9483;
+  --code-fn: #C3B2F0;
+  --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-quick: 0ms; --d-base: 0ms; --d-reveal: 0ms; --d-wash: 0ms; --d-camera: 0ms;
+  }
+}

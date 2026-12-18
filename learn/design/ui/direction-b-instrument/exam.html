@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Boss exam · ml · Derive</title>
+<link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.chart { width: 100%; height: auto; overflow: visible; }
+.chart .gr { stroke: var(--plot-grid); }
+.chart .tgt { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.chart .pl { fill: none; stroke: var(--sig-prob); stroke-width: 1.75; stroke-linejoin: round; }
+.chart .pl2 { fill: none; stroke: var(--sig-prob); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .pd { fill: var(--sig-prob); }
+.chart .bar { fill: var(--ink-3); } .chart .bar0 { fill: var(--ink-1); }
+.chart .strong-t { fill: var(--ink-1); }
+.chart .band { fill: color-mix(in oklab, var(--sig-prob) 12%, transparent); }
+.card-p { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); }
+.card-p .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+.card-p .hd .label { white-space: nowrap; }
+.card-p .hd .id { text-align: right; }
+.card-p .bd { padding: 10px 16px 16px; }
+
+.ex-state { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.ex-state .rule { flex: 1; height: 1px; background: var(--line); }
+.ex { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
+.ex-top { display: flex; align-items: center; gap: 24px; padding: 14px 18px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); margin-bottom: 18px; }
+.timer { display: flex; align-items: baseline; gap: 8px; }
+.timer .ro-v { font-size: 30px; line-height: 32px; }
+.tbar { flex: 1; height: 4px; background: var(--surface-3); position: relative; } .tbar i { position: absolute; inset: 0 auto 0 0; background: var(--ink-1); }
+.exq { border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); padding: 22px 26px 24px; }
+.exq .q { font: 500 21px/32px var(--font-text); color: var(--ink-1); margin: 10px 0 16px; max-width: 38em; }
+.exq .ctl { display: flex; gap: 8px; margin-top: 22px; }
+.nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.nav-grid i { height: 34px; display: grid; place-items: center; border: 1px solid var(--line-control); border-radius: 2px; font: 500 11px/1 var(--font-mono); font-style: normal; color: var(--ink-2); position: relative; }
+.nav-grid i.a { background: var(--ink-3); border-color: var(--ink-3); color: var(--ink-inverse); }
+.nav-grid i.cur { border: 2px solid var(--ink-1); color: var(--ink-1); }
+.nav-grid i.f::after { content: ""; position: absolute; top: 2px; right: 2px; border: 4px solid var(--ink-1); border-left-color: transparent; border-bottom-color: transparent; }
+.res-h { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; padding: 22px 24px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); }
+.score { font: 500 64px/64px var(--font-mono); font-stretch: 87.5%; letter-spacing: -0.03em; color: var(--ink-1); }
+.score small { font-size: 22px; color: var(--ink-3); }
+.pm { position: relative; height: 10px; background: var(--surface-3); margin: 12px 0 6px; }
+.pm i { position: absolute; inset: 0 auto 0 0; background: var(--ink-1); }
+.pm b { position: absolute; left: 75%; top: -6px; bottom: -6px; width: 1.5px; background: var(--sig-correct); }
+.obj { width: 100%; border-collapse: collapse; margin-top: 18px; }
+.obj th { text-align: left; font: 500 10.5px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line-2); }
+.obj td { padding: 11px 10px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+.obj td.o { color: var(--ink-1); }
+.obj td .id { display: block; margin-top: 2px; }
+.cells { display: flex; gap: 3px; }
+.cells i { width: 14px; height: 14px; border-radius: 2px; display: grid; place-items: center; }
+.cells i.y { background: var(--sig-correct); } .cells i.n { background: var(--sig-wrong); }
+.obj td.r { text-align: right; font: 500 13px/1 var(--font-mono); color: var(--ink-1); }
+.obj tr.weak td.o::before { content: "weak · "; color: var(--sig-wrong); font: 500 10.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; }
+.after li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); line-height: 20px; }
+.after li .n { font: 400 11px/20px var(--font-mono); color: var(--ink-3); }
+@media (max-width: 1023px) { .ex { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .ex-top { flex-wrap: wrap; gap: 12px; } .tbar { order: 3; flex-basis: 100%; }
+  .exq { padding: 16px; } .exq .ctl { flex-wrap: wrap; }
+  .res-h { grid-template-columns: 1fr; gap: 12px; } .score { font-size: 48px; line-height: 48px; }
+}
+</style>
+</head>
+<body class="">
+<header class="appbar">
+  <a class="brand" href="landing.html" aria-label="Derive, home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5C5 15.5 15 15.5 17.5 3.5" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/><path d="M2.6 4.6L9.2 17.2" stroke="currentColor" stroke-width="1.6"/><rect x="4.4" y="8.3" width="3" height="3" fill="currentColor" transform="rotate(-27 5.9 9.8)"/></svg><span>Derive</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html" aria-current="page">Map</a>
+    <a href="review.html">Review<span class="count" aria-label="18 due">18</span></a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <div class="tools">
+    <button class="search" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search lessons and ids</span><span class="keys"><kbd class="kbd">/</kbd></span></button>
+    <button class="icon-btn hide-sm" type="button" aria-label="Switch theme (T)"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="Settings"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><rect x="4" y="2.5" width="2" height="3" fill="currentColor"/><rect x="9.5" y="6.5" width="2" height="3" fill="currentColor"/><rect x="6" y="10.5" width="2" height="3" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main class="page" style="padding-top:28px">
+  <div class="ex-state"><span class="label" style="color:var(--ink-1)">State 1 of 2 · during the exam</span><span class="rule"></span></div>
+  <div class="ex">
+    <div>
+      <div class="ex-top">
+        <div><span class="label">Boss exam · ml</span><div class="h3">Learning from data</div></div>
+        <div class="tbar" aria-hidden="true"><i style="width:30.6%"></i></div>
+        <div class="timer"><span class="label">Left</span><span class="ro-v">31:12</span><span class="ro-u">of 45:00</span></div>
+      </div>
+      <article class="exq">
+        <div style="display:flex;gap:10px;align-items:center"><span class="label" style="color:var(--ink-1)">Question 9 of 24 · numeric</span><span class="chip">from math.entropy</span></div>
+        <p class="q">A logistic regression model gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">p = 0.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.8</span></span></span></span> to an example whose label is 1. What is its cross-entropy loss, in nats? Give three decimals.</p>
+        <div class="probe-ans"><div class="field is-focus"><span class="pre">loss =</span><span class="in">0.22<span class="caret"></span></span><span class="unit">nats</span></div><span class="id">tolerance ±0.001 · no feedback until you submit</span></div>
+        <div class="ctl"><button class="btn btn-secondary btn-sm"><span class="keys"><kbd class="kbd">←</kbd></span> Previous</button><button class="btn btn-primary btn-sm">Next <span class="keys"><kbd class="kbd">→</kbd></span></button><button class="btn btn-ghost btn-sm"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5h8l-2 3 2 3h-8"/></svg> Flag <span class="keys"><kbd class="kbd">F</kbd></span></button><span style="margin-left:auto"></span><button class="btn btn-ghost btn-sm">Submit exam…</button></div>
+      </article>
+      <p class="xs muted" style="margin-top:10px">Tutor and Show me are off during exams. Closing the tab pauses the timer; your answers are saved locally after every keystroke.</p>
+    </div>
+    <aside>
+      <section class="card-p"><div class="hd"><span class="label">Questions</span><span class="id">8 answered · 2 flagged</span></div><div class="bd"><div class="nav-grid"><i class="a">1</i><i class="a">2</i><i class="a">3</i><i class="a f">4</i><i class="a">5</i><i class="a">6</i><i class="a f">7</i><i class="a">8</i><i class=" cur">9</i><i class="">10</i><i class="">11</i><i class="">12</i><i class="">13</i><i class="">14</i><i class="">15</i><i class="">16</i><i class="">17</i><i class="">18</i><i class="">19</i><i class="">20</i><i class="">21</i><i class="">22</i><i class="">23</i><i class="">24</i></div>
+      <div class="xs muted" style="margin-top:10px"><span class="keys"><kbd class="kbd">G</kbd></span> then a number jumps to a question.</div></div></section>
+    </aside>
+  </div>
+
+  <div class="ex-state" style="margin-top:56px"><span class="label" style="color:var(--ink-1)">State 2 of 2 · result</span><span class="rule"></span></div>
+  <div class="ex">
+    <div>
+      <div class="res-h">
+        <div><span class="label">Score</span><div class="score">20<small> / 24</small></div></div>
+        <div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h3">Passed. <span class="muted" style="font-weight:400">The track is complete.</span></span><span class="mono xs muted">83% · pass mark 75% · 38:20 used</span></div>
+          <div class="pm"><i style="width:83.3%"></i><b></b></div>
+          <div class="xs muted">Breakdown by objective below. Items from earlier tracks are marked by their lesson id.</div></div>
+      </div>
+      <table class="obj">
+        <thead><tr><th>Objective</th><th>Items</th><th style="text-align:right">Score</th></tr></thead>
+        <tbody>
+          <tr class=""><td class="o">Fit linear regression from scratch with gradient descent<span class="id">ml.linear-regression · ml.gradient-descent</span></td><td><span class="cells"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></td><td class="r">4/4</td></tr>
+          <tr class=""><td class="o">Compute the largest stable learning rate from curvature<span class="id">ml.gradient-descent</span></td><td><span class="cells"><i class="y"></i><i class="y"></i><i class="y"></i></span></td><td class="r">3/3</td></tr>
+          <tr class=""><td class="o">Fit logistic regression and derive its gradient<span class="id">ml.logistic-regression</span></td><td><span class="cells"><i class="y"></i><i class="y"></i><i class="y"></i></span></td><td class="r">3/3</td></tr>
+          <tr class="weak"><td class="o">Spot leakage and overfitting from a validation curve<span class="id">ml.generalization</span></td><td><span class="cells"><i class="y"></i><i class="n"></i><i class="n"></i></span></td><td class="r">1/3</td></tr>
+          <tr class=""><td class="o">Pick a metric for a problem and defend it<span class="id">ml.evaluation</span></td><td><span class="cells"><i class="y"></i><i class="y"></i><i class="n"></i></span></td><td class="r">2/3</td></tr>
+          <tr class=""><td class="o">Choose regularisation strength from a sweep<span class="id">ml.regularization</span></td><td><span class="cells"><i class="y"></i><i class="y"></i></span></td><td class="r">2/2</td></tr>
+          <tr class=""><td class="o">Cross-entropy from maximum likelihood<span class="id">math.mle · math.entropy</span></td><td><span class="cells"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></td><td class="r">4/4</td></tr>
+          <tr class=""><td class="o">Vectorise without loops<span class="id">code.numpy · code.broadcasting</span></td><td><span class="cells"><i class="y"></i><i class="n"></i></span></td><td class="r">1/2</td></tr>
+        </tbody></table>
+    </div>
+    <aside>
+      <section class="card-p"><div class="hd"><span class="label">What happens now</span></div><div class="bd" style="padding-top:4px"><ol class="after">
+        <li><span class="n">1</span><span><span class="id" style="color:var(--ink-1)">ml</span> is marked complete on the map.</span></li>
+        <li><span class="n">2</span><span>9 cards added for the 4 items you missed, first due tomorrow.</span></li>
+        <li><span class="n">3</span><span>Re-read <span class="id">ml.generalization</span> Q3–Q4. The chain is replayed with your old answers hidden.</span></li>
+        <li><span class="n">4</span><span>Capstone 2 is open: a classifier you can defend.</span></li>
+      </ol></div></section>
+      <div style="display:grid;gap:8px;margin-top:14px"><a class="btn btn-primary" href="track.html">Back to track <span class="keys"><kbd class="kbd">↵</kbd></span></a><a class="btn btn-secondary" href="lesson.html">Replay ml.generalization Q3</a></div>
+    </aside>
+  </div>
+</main>
+<footer class="statusbar" aria-label="Status"><span><span class="dot" style="background:var(--ink-2)"></span>&nbsp; <b>Local</b> · saved 14:02</span><span class="sep"></span><span class="hide-sm">sync <b>off</b></span><span class="sep"></span><span class="hide-sm">target retention <b>0.90</b></span><span class="sep"></span><span>exam <b>ml</b> · saved locally</span><span class="right"><span class="hide-sm"><span class="keys"><kbd class="kbd">?</kbd></span> keys</span><span class="hide-sm">v0.1.0 · MIT · CC BY-SA 4.0</span></span></footer>
+<nav class="tabbar" aria-label="Main"><a href="today.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/><rect x="5" y="9" width="2" height="2" fill="currentColor" stroke="none"/></svg><span>Today</span></a><a href="map.html" aria-current="page"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="4" height="3"/><rect x="10.5" y="2" width="4" height="3"/><rect x="6" y="11" width="4" height="3"/><path d="M3.5 5v3.5h9V5M8 8.5V11"/></svg><span>Map</span></a><a href="review.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="9" height="9"/><path d="M5 2.5h8.5V11"/></svg><span>Review 18</span></a><a href="progress.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 11V8M7 11V4M10 11V6M13 11V9"/></svg><span>Progress</span></a></nav>
+</body>
+</html>

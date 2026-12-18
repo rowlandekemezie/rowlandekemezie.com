@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Review · Derive</title>
+<link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.chart { width: 100%; height: auto; overflow: visible; }
+.chart .gr { stroke: var(--plot-grid); }
+.chart .tgt { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.chart .pl { fill: none; stroke: var(--sig-prob); stroke-width: 1.75; stroke-linejoin: round; }
+.chart .pl2 { fill: none; stroke: var(--sig-prob); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .pd { fill: var(--sig-prob); }
+.chart .bar { fill: var(--ink-3); } .chart .bar0 { fill: var(--ink-1); }
+.chart .strong-t { fill: var(--ink-1); }
+.chart .band { fill: color-mix(in oklab, var(--sig-prob) 12%, transparent); }
+.card-p { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); }
+.card-p .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+.card-p .hd .label { white-space: nowrap; }
+.card-p .hd .id { text-align: right; }
+.card-p .bd { padding: 10px 16px 16px; }
+
+.rv { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; max-width: 1180px; margin: 0 auto; }
+.rv-top { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
+.rv-top .sum { margin-left: auto; display: flex; gap: 24px; }
+.qbar { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-bottom: 28px; }
+.qbar i { height: 6px; background: var(--surface-3); }
+.qbar i.ok { background: var(--ink-1); } .qbar i.ag { background: var(--sig-wrong); } .qbar i.cur { background: var(--ink-1); outline: 2px solid var(--ink-1); outline-offset: 2px; }
+.card { border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); }
+.card-h { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.card-h .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.card-q { padding: 24px 28px 8px; font: 500 22px/33px var(--font-text); color: var(--ink-1); max-width: 40em; }
+.card-a { padding: 8px 28px 22px; }
+.yours { display: grid; gap: 6px; margin: 10px 0 18px; }
+.yours .box { border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 10px 14px; background: var(--bg-sunken); font: 400 16px/25px var(--font-text); color: var(--ink-2); }
+.ans { border-top: 1px dashed var(--line-2); padding-top: 18px; }
+.ans p { font: 400 17px/28px var(--font-text); color: var(--ink-2); margin-top: 6px; max-width: 40em; }
+.ans p b { color: var(--ink-1); font-weight: 600; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+.grade { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border: 1px solid var(--line-control); border-radius: var(--r-2); background: var(--surface); text-align: left; }
+.grade .gt { display: flex; gap: 8px; align-items: center; font: 600 15px/1 var(--font-ui); color: var(--ink-1); }
+.grade .iv { font: 500 13px/1 var(--font-mono); font-stretch: 87.5%; color: var(--ink-2); }
+.grade .gd { font: 400 12px/16px var(--font-ui); color: var(--ink-3); }
+.grade.focus { border-color: var(--ink-1); box-shadow: inset 0 0 0 1px var(--ink-1); }
+.grade.again .gt { color: var(--sig-wrong); }
+.hist li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; align-items: start; }
+.hist li .n { font: 400 11px/18px var(--font-mono); color: var(--ink-3); }
+.hist li .ri { width: 11px; height: 11px; vertical-align: -1px; }
+.hist li .r { white-space: nowrap; font: 500 11px/18px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.hist li .k { display: block; font: 400 11px/16px var(--font-mono); font-stretch: 87.5%; color: var(--ink-3); margin-top: 1px; }
+.ifagain { display: grid; grid-template-columns: 180px 1fr; gap: 16px; margin: 0 20px; padding: 14px 0; border-top: 1px solid var(--line); font: 400 14px/21px var(--font-ui); color: var(--ink-2); }
+.ifagain .label { padding-top: 3px; }
+.nextc { border: 1px dashed var(--line-2); border-radius: var(--r-2); padding: 10px 12px; font-size: 13px; color: var(--ink-3); }
+.rv-side { display: grid; gap: 16px; align-content: start; }
+@media (max-width: 640px) { .card-h { flex-wrap: wrap; } .card-h .right { display: none; } .hist li .r { white-space: nowrap; } .ifagain { grid-template-columns: 1fr; gap: 4px; margin: 0 14px; } .rv { grid-template-columns: 1fr; } .rv-top .sum { display: none; } .card-q { padding: 18px 16px 6px; font-size: 19px; line-height: 29px; } .card-a { padding: 6px 16px 18px; } .grades { grid-template-columns: repeat(2, 1fr); padding: 12px; } .card-h { padding: 10px 14px; } .qbar { margin-bottom: 18px; } }
+</style>
+</head>
+<body class="">
+<header class="appbar">
+  <a class="brand" href="landing.html" aria-label="Derive, home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5C5 15.5 15 15.5 17.5 3.5" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/><path d="M2.6 4.6L9.2 17.2" stroke="currentColor" stroke-width="1.6"/><rect x="4.4" y="8.3" width="3" height="3" fill="currentColor" transform="rotate(-27 5.9 9.8)"/></svg><span>Derive</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html">Map</a>
+    <a href="review.html" aria-current="page">Review<span class="count" aria-label="18 due">18</span></a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <div class="tools">
+    <button class="search" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search lessons and ids</span><span class="keys"><kbd class="kbd">/</kbd></span></button>
+    <button class="icon-btn hide-sm" type="button" aria-label="Switch theme (T)"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="Settings"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><rect x="4" y="2.5" width="2" height="3" fill="currentColor"/><rect x="9.5" y="6.5" width="2" height="3" fill="currentColor"/><rect x="6" y="10.5" width="2" height="3" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main class="page" style="padding-top:28px">
+  <div class="rv">
+    <div>
+      <div class="rv-top"><span class="label" style="color:var(--ink-1)">Review</span><span class="id">card 7 of 18 · interleaved</span>
+        <div class="sum"><div class="ro"><span class="label">Recalled</span><span class="ro-v sm">5<span class="ro-u">/ 6</span></span></div><div class="ro"><span class="label">Elapsed</span><span class="ro-v sm">3:41</span></div><div class="ro"><span class="label">Left</span><span class="ro-v sm">≈ 5<span class="ro-u">min</span></span></div></div></div>
+      <div class="qbar" aria-label="Queue: 5 recalled, 1 again, card 7 current, 11 to go"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ag"></i><i class="ok"></i><i class="ok"></i><i class="cur"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      <article class="card">
+        <div class="card-h"><span class="chip">ml.gradient-descent</span><span class="label" style="color:var(--ink-1)">What would happen if</span><span class="right"><span class="id">free recall · self-graded · seen twice</span></span></div>
+        <p class="card-q">A run is stable with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">\eta\lambda_{\max} = 1.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.2</span></span></span></span>. A colleague doubles the learning rate. What happens along the steepest direction, and why?</p>
+        <div class="card-a">
+          <div class="yours"><span class="label">What you wrote before revealing</span><div class="box">it starts to oscillate and blows up because the step is too big for the curvature</div></div>
+          <div class="ans"><span class="label">Answer</span>
+            <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub></mrow><annotation encoding="application/x-tex">\eta\lambda_{\max}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> becomes 2.4, past the limit of 2. Each step multiplies the error along that direction by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>2.4</mn><mo>=</mo><mo>−</mo><mn>1.4</mn></mrow><annotation encoding="application/x-tex">1 - 2.4 = -1.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.4</span></span></span></span>: it flips sign and grows 1.4× per step, so the loss diverges within tens of steps. <b>Why:</b> stability needs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>λ</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|1-\eta\lambda_i| &lt; 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> for every eigenvalue, and the largest one fails first.</p>
+            <div class="id" style="margin-top:12px">from ml.gradient-descent · eq. (3) · <a href="lesson.html">open lesson</a></div>
+          </div>
+        </div>
+        <div class="ifagain"><span class="label">If you grade Again</span><span>The card does not simply repeat. Its follow-up comes first, in 10 minutes: “With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub><mo>=</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">\eta\lambda_{\max} = 2.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.4</span></span></span></span>, what is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub></mrow><annotation encoding="application/x-tex">1-\eta\lambda_{\max}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>? Start an error at 1 and write the next three values.”</span></div>
+        <div class="grades" role="group" aria-label="How well did you recall it?">
+          <button class="grade again"><span class="gt"><span class="keys"><kbd class="kbd">1</kbd></span> Again</span><span class="iv">&lt; 10 min</span><span class="gd">Missed the mechanism</span></button>
+          <button class="grade"><span class="gt"><span class="keys"><kbd class="kbd">2</kbd></span> Hard</span><span class="iv">2 d</span><span class="gd">Got it with effort</span></button>
+          <button class="grade focus"><span class="gt"><span class="keys"><kbd class="kbd">3</kbd></span> Good</span><span class="iv">6 d</span><span class="gd">Right, missed the 1.4</span></button>
+          <button class="grade"><span class="gt"><span class="keys"><kbd class="kbd">4</kbd></span> Easy</span><span class="iv">15 d</span><span class="gd">Instant and complete</span></button>
+        </div>
+      </article>
+      <p class="xs muted" style="margin-top:12px"><span class="keys"><kbd class="kbd">Space</kbd></span> reveal · <span class="keys"><kbd class="kbd">1</kbd></span>–<span class="keys"><kbd class="kbd">4</kbd></span> grade · <span class="keys"><kbd class="kbd">E</kbd></span> edit card · <span class="keys"><kbd class="kbd">Z</kbd></span> undo last grade. Intervals come from FSRS at target recall 0.90.</p>
+    </div>
+    <aside class="rv-side">
+      <section class="card-p"><div class="hd"><span class="label">This session</span><span class="id">6 done</span></div><div class="bd" style="padding-top:4px">
+        <ol class="hist">
+          <li><span class="n">6</span><span>Shape of (3,1) + (1,4)<span class="k">code.broadcasting · numeric</span></span><span class="r c-correct"><svg class="icon ri" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg> (3, 4)</span></li>
+          <li><span class="n">5</span><span>Why does KL use the log of a ratio?<span class="k">math.kl · why</span></span><span class="r">good</span></li>
+          <li><span class="n">4</span><span>Posterior after two positive tests<span class="k">math.bayes · numeric · answer 0.68</span></span><span class="r c-wrong"><svg class="icon ri" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 0.50</span></li>
+          <li><span class="n">3</span><span>Weights of a 7B model in bf16<span class="k">math.vectors · numeric</span></span><span class="r c-correct"><svg class="icon ri" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg> 14 GB</span></li>
+          <li><span class="n">2</span><span>What if every logit doubles?<span class="k">math.entropy · what if</span></span><span class="r">easy</span></li>
+          <li><span class="n">1</span><span>Write the update rule of gradient descent<span class="k">ml.gradient-descent · recall</span></span><span class="r">good</span></li>
+        </ol></div></section>
+      <div class="nextc"><span class="label">Next</span><div style="margin-top:4px;color:var(--ink-2)">math.mle · derive · “Show that minimising cross-entropy is maximising likelihood.”</div></div>
+      <div class="nextc">The session ends when the queue is empty. There are no extra cards after card 18.</div>
+    </aside>
+  </div>
+</main>
+<footer class="statusbar" aria-label="Status"><span><span class="dot" style="background:var(--ink-2)"></span>&nbsp; <b>Local</b> · saved 14:02</span><span class="sep"></span><span class="hide-sm">sync <b>off</b></span><span class="sep"></span><span class="hide-sm">target retention <b>0.90</b></span><span class="sep"></span><span>review <b>7 / 18</b></span><span class="right"><span class="hide-sm"><span class="keys"><kbd class="kbd">?</kbd></span> keys</span><span class="hide-sm">v0.1.0 · MIT · CC BY-SA 4.0</span></span></footer>
+<nav class="tabbar" aria-label="Main"><a href="today.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/><rect x="5" y="9" width="2" height="2" fill="currentColor" stroke="none"/></svg><span>Today</span></a><a href="map.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="4" height="3"/><rect x="10.5" y="2" width="4" height="3"/><rect x="6" y="11" width="4" height="3"/><path d="M3.5 5v3.5h9V5M8 8.5V11"/></svg><span>Map</span></a><a href="review.html" aria-current="page"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="9" height="9"/><path d="M5 2.5h8.5V11"/></svg><span>Review 18</span></a><a href="progress.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 11V8M7 11V4M10 11V6M13 11V9"/></svg><span>Progress</span></a></nav>
+</body>
+</html>

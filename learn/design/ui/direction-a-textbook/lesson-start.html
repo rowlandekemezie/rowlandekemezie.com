@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.3 Scaled dot-product attention · Margin</title>
+<link rel="preload" href="fonts/SourceSerif4-Roman.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="book.css">
+<style>
+.lesson__head { grid-row: 1; padding-top: var(--s7); }
+.lesson__aside { grid-row: 1 / span 2; padding-top: calc(var(--s7) + 0.4rem); align-self: start; font-size: var(--fs-caption); line-height: var(--lh-note); color: var(--ink-2); }
+.lesson__aside ul { list-style: none; padding: 0; margin: 0.3em 0 0; }
+.lesson__aside li { padding-left: 0.9em; text-indent: -0.9em; margin-top: 0.3em; }
+.lesson__aside li::before { content: "–"; display: inline-block; width: 0.9em; text-indent: 0; color: var(--ink-3); }
+.lesson__aside .grp + .grp { margin-top: var(--s3); }
+.lesson__aside .label { color: var(--ink-3); }
+.lesson__aside .grp > .label { display: block; }
+.lesson__aside .req { display: grid; grid-template-columns: auto 1fr; gap: 0.15em 0.5em; align-items: baseline; margin-top: 0.3em; }
+.lesson__head h1 { margin-top: var(--s2); }
+.lesson__head .meta-row { margin-top: var(--s3); }
+.book > .rail { grid-row: 1 / span 20; }
+.rail { padding-top: var(--s7); font-size: var(--fs-small); }
+.rail .label { color: var(--ink-3); display: block; margin-bottom: var(--s1); }
+.steps { list-style: none; padding: 0; margin: 0; border-left: var(--hair) solid var(--rule); }
+.steps li { position: relative; padding: 0.28em 0 0.28em 0.9rem; line-height: 1.3; color: var(--ink-2); }
+.steps li a { text-decoration: none; color: inherit; }
+.steps li[data-s="done"] { color: var(--ink-3); }
+.steps li[data-s="current"] { color: var(--ink); font-weight: 600; }
+.steps li[data-s="current"]::before { content: ""; position: absolute; left: -1.5px; top: 0.3em; bottom: 0.3em; width: 2px; background: var(--pen); }
+.steps .sec { font-variant-numeric: lining-nums; color: var(--ink-3); margin-right: 0.25em; font-weight: 400; }
+.qdots { display: inline-flex; gap: 3px; margin-left: 0.35em; vertical-align: 0.05em; }
+.qdots .st { width: 0.45rem; height: 0.45rem; }
+.rail__meta { margin-top: var(--s4); padding-top: var(--s3); border-top: var(--hair) solid var(--rule); font-size: var(--fs-caption); color: var(--ink-3); display: grid; gap: var(--s2); }
+.rail__meta .toc li { grid-template-columns: 0.9rem 1.9rem 1fr; padding-block: 0.12em; font-size: var(--fs-caption); }
+.prose { padding-top: var(--s5); }
+.fig--wide { width: calc(100% + var(--margin-gap) + var(--margin)); }
+.fig--wide .fig__cap { max-width: var(--measure); margin-top: var(--s3); }
+.practice { margin-top: var(--s7); }
+.block-head { display: flex; align-items: baseline; gap: var(--s3); padding-bottom: var(--s2); border-bottom: var(--rule-heavy) solid var(--ink); flex-wrap: wrap; }
+.block-head h2 { font-size: var(--fs-h2); }
+.block-head .meta { color: var(--ink-3); font-size: var(--fs-small); font-variant-numeric: lining-nums; }
+.block-head .right { margin-left: auto; }
+.ex-grid { display: grid; grid-template-columns: minmax(0, var(--measure)) var(--margin); column-gap: var(--margin-gap); }
+.ex-grid > .ex { grid-column: 1; }
+.ex-side .label, .end-side .label { display: block; margin-bottom: 0.2em; }
+.ex-grid > .ex-side { grid-column: 2; font-size: var(--fs-caption); color: var(--ink-2); line-height: var(--lh-note); padding-top: var(--s4); }
+.attempt { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-small); }
+.attempt + .attempt { margin-top: var(--s1); }
+.attempt .n { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-3); width: 4.5em; }
+.pending-list { list-style: none; padding: 0; margin: 0; }
+.pending-list li { display: grid; grid-template-columns: 2rem 1fr auto; gap: var(--s2); padding: var(--s2) 0; border-top: var(--hair) solid var(--rule); align-items: baseline; font-size: var(--fs-small); }
+.pending-list .n { font-weight: 650; font-variant-numeric: lining-nums; }
+.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: var(--hair) solid var(--rule); }
+.cards li { padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: var(--hair) solid var(--rule); display: grid; gap: 0.3em; align-content: start; }
+.cards li:nth-child(odd) { border-right: var(--hair) solid var(--rule); }
+.cards li:nth-child(even) { padding-left: var(--s4); }
+.cards .kind { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-3); display: flex; gap: 0.8em; }
+.cards .kind b { font-weight: 500; color: var(--ink); }
+.cards .front { font-size: var(--fs-small); line-height: 1.45; }
+.cards .act { font-size: var(--fs-caption); color: var(--ink-3); }
+.sources { counter-reset: src; list-style: none; padding: 0; margin: 0; font-size: var(--fs-small); line-height: 1.5; }
+.sources li { counter-increment: src; display: grid; grid-template-columns: 2rem 1fr; padding: 0.35em 0; }
+.sources li::before { content: "[" counter(src) "]"; color: var(--ink-3); font-variant-numeric: lining-nums; }
+.sources .why { display: block; color: var(--ink-3); font-size: var(--fs-caption); }
+.end-grid { display: grid; grid-template-columns: minmax(0, var(--measure)) var(--margin); column-gap: var(--margin-gap); row-gap: var(--s6); margin-top: var(--s7); }
+.end-grid > .full { grid-column: 1 / -1; }
+.end-side { font-size: var(--fs-caption); color: var(--ink-2); line-height: var(--lh-note); }
+@media (max-width: 1279px) { .lesson__head, .lesson__aside { padding-top: var(--s6); } }
+@media (max-width: 1023px) {
+  .lesson__head { padding-top: var(--s5); }
+  .lesson__aside { grid-row: auto; padding-top: var(--s3); border-top: var(--hair) solid var(--rule); margin-top: var(--s3); }
+  .fig--wide { width: 100%; }
+  .ex-grid, .end-grid { grid-template-columns: minmax(0, 1fr); }
+  .ex-grid > .ex-side { grid-column: 1; padding-top: 0; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards li:nth-child(odd) { border-right: 0; }
+  .cards li:nth-child(even) { padding-left: 0; }
+}
+.book.lesson > .prose { min-height: 0; }
+/* On one column the question comes straight after the title; the lesson's furniture follows the fold. */
+@media (max-width: 1023px) { .book.lesson > .lesson__aside { order: 3; padding-top: var(--s5); } .book.lesson > .prose { order: 2; } }</style>
+</head>
+<body>
+
+
+<header class="head"><div class="head__in">
+  <a class="wordmark" href="landing.html"><svg class="wordmark__glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5v17" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6h6M4.5 9h6M4.5 12h6M4.5 15h4" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="15.75" cy="8.5" r="1.6" fill="var(--pen)"/></svg><span>Margin</span></a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="map.html">Contents</a><span class="sep">/</span><a href="track.html">5 Transformers</a><span class="sep">/</span><span>5.3 Scaled dot-product attention</span></nav>
+  <nav class="head__nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html">Contents</a>
+    <a class="hide-sm" href="progress.html">Progress</a>
+    <a class="due-chip" href="review.html"><b>14</b> due</a>
+    <button class="icon-btn hide-sm" aria-label="Search lessons (/)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button class="icon-btn" aria-label="Switch to dark theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
+</div></header>
+<main class="book lesson">
+  <nav class="rail" aria-label="In this lesson"><div class="rail__stick">
+    <span class="label">In this lesson</span>
+    <ol class="steps">
+    <li data-s="current"><a href="#q1">Opening questions</a><span class="qdots"><span class="st" data-s="current"></span><span class="st" data-s="new"></span><span class="st" data-s="new"></span></span></li>
+    <li data-s=""><a href="#s1"><span class="sec">§1</span>Every output is a weighted average</a></li>
+    <li data-s=""><a href="#s2"><span class="sec">§2</span>Why the scores are divided by √d</a></li>
+    <li data-s=""><a href="#s3"><span class="sec">§3</span>Attention in a dozen lines</a></li>
+    <li data-s=""><a href="#s4"><span class="sec">§4</span>The cost grows with the square</a></li>
+    <li data-s=""><a href="#practice">Practice</a> <span class="faint num">5 items</span></li>
+    <li data-s=""><a href="#cards">Review cards</a></li>
+    <li data-s=""><a href="#sources">Sources</a></li>
+  </ol>
+    <div class="rail__meta"><span>22 minutes core</span><span class="label" style="margin:0">Chapter 5</span><ol class="toc"><li><span><span class="st" data-s="mastered" style="--r:0.97"></span></span><span class="no">5.1</span><span class="t">Tokenization and BPE</span></li><li><span><span class="st" data-s="mastered" style="--r:0.95"></span></span><span class="no">5.2</span><span class="t">Embeddings</span></li><li><span><span class="st" data-s="current"></span></span><span class="no">5.3</span><span class="t" style="color:var(--ink);font-weight:600">Scaled dot-product attention</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.4</span><span class="t">Multi-head attention and masking</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.5</span><span class="t">The transformer block</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.6</span><span class="t">Position</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.7</span><span class="t">A GPT from scratch</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.8</span><span class="t">Sampling</span></li><li><span><span class="st" data-s="new"></span></span><span class="no">5.9</span><span class="t">The KV cache</span></li></ol></div>
+  </div></nav>
+  
+  <header class="lesson__head">
+    <p class="kicker"><span class="label">Chapter 5 · Lesson 3 of 9</span><span class="id">tf.attention</span></p>
+    <h1>Scaled dot-product attention</h1>
+    <div class="meta-row"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg> 22 min core</span><span>5 questions</span><span>1 lab</span><span>5 practice items</span><span class="faint">started 09:01</span></div>
+  </header>
+  <aside class="in-margin lesson__aside">
+    <div class="grp"><span class="label">After this lesson you can</span>
+      <ul><li>Compute attention weights for three tokens by hand.</li><li>Derive why the variance of q·k grows with d.</li><li>Implement causal attention in PyTorch from memory.</li><li>Predict how scaling the scores changes the softmax.</li></ul></div>
+    <div class="grp"><span class="label">Requires</span>
+      <div class="req"><span class="st" data-s="mastered" style="--r:0.96"></span><a class="xref" href="#"><span class="num">1.2</span> Matrices are functions</a><span class="st" data-s="mastered" style="--r:0.95"></span><a class="xref" href="#"><span class="num">3.3</span> Logistic regression</a><span class="st" data-s="mastered" style="--r:0.95"></span><a class="xref" href="#"><span class="num">5.2</span> Embeddings</a></div></div>
+    <div class="grp"><span class="label">How questions work</span>Answer before you read on. The text after a question is written for the answer you give, and a wrong answer gets a second question, not a mark.</div>
+    <div class="grp tutor" style="margin-top:var(--s5)"><div class="tutor__head"><span class="label">Tutor</span><span class="id">off by default</span></div>
+      <p>The tutor discusses Q1 once you have committed an answer. Until then it can restate the question but not answer it.</p>
+      <div class="tutor__input"><span>Ask about the setup of Q1…</span><kbd>↵</kbd></div></div>
+  </aside>
+  <article class="prose">
+    <section class="qa" id="q1" data-state="open" aria-labelledby="q1-q">
+      <div class="qa__turn"><span class="qa__mark">Q1</span><p id="q1-q">Before reading on: a model reads “The trophy did not fit in the suitcase because <em>it</em> was too big.” To predict the next word it has to know what “it” refers to. A recurrent network has carried the sentence so far in one vector of 512 numbers, updated once per word. <span class="qa__ask">Which earlier word does that vector hold most precisely?</span></p>
+        <ol class="opts opts--row" role="radiogroup" aria-labelledby="q1-q"><li class="opt"><span class="opt__l">a</span><span>The</span></li><li class="opt" data-pending><span class="opt__l">b</span><span>trophy</span></li><li class="opt"><span class="opt__l">c</span><span>suitcase</span></li><li class="opt"><span class="opt__l">d</span><span>too</span></li></ol></div>
+      <div class="qa__commit qa__commit--sticky">
+        <button class="btn btn--pen">Commit (b) trophy<span class="k">↵</span></button>
+        <button class="btn btn--quiet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></svg>Show me</button>
+        <span class="hint">Show me is free and recorded. The question comes back in review.</span>
+      </div>
+    </section>
+    <div class="fold" role="region" aria-label="Rest of the lesson, opens after you answer">
+      <span class="fold__tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="1"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Opens when you commit an answer</span>
+      <div class="ghost" aria-hidden="true"><i style="width:100%"></i><i style="width:97%"></i><i style="width:99%"></i><i style="width:94%"></i><i style="width:98%"></i><i style="width:61%"></i><i class="gh-h"></i><i style="width:100%"></i><i style="width:96%"></i><i style="width:99%"></i><i style="width:98%"></i><i style="width:72%"></i><i style="height:4.2em;width:100%;margin-block:.6em;background:color-mix(in oklab,var(--rule) 45%,var(--paper))"></i><i style="width:100%"></i><i style="width:95%"></i><i style="width:98%"></i><i style="width:66%"></i></div>
+      <p class="fold__note">Under the fold: four more questions, four sections, a lab and five practice items. Each part opens when you answer the question before it.</p>
+    </div>
+  </article>
+
+</main>
+
+<footer class="foot"><div class="foot__in">
+  <span>Margin · an open-source school for AI</span>
+  <span>Code MIT · lessons CC BY-SA 4.0</span>
+  <span>No account, no cookies; progress lives in this browser</span>
+  <span><a href="#">Export progress</a> · <a href="#">Settings</a> · <a href="#">Source</a></span>
+</div></footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Progress · Derive</title>
+<link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.chart { width: 100%; height: auto; overflow: visible; }
+.chart .gr { stroke: var(--plot-grid); }
+.chart .tgt { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.chart .pl { fill: none; stroke: var(--sig-prob); stroke-width: 1.75; stroke-linejoin: round; }
+.chart .pl2 { fill: none; stroke: var(--sig-prob); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .pd { fill: var(--sig-prob); }
+.chart .bar { fill: var(--ink-3); } .chart .bar0 { fill: var(--ink-1); }
+.chart .strong-t { fill: var(--ink-1); }
+.chart .band { fill: color-mix(in oklab, var(--sig-prob) 12%, transparent); }
+.card-p { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); }
+.card-p .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+.card-p .hd .label { white-space: nowrap; }
+.card-p .hd .id { text-align: right; }
+.card-p .bd { padding: 10px 16px 16px; }
+
+.pg-h { display: flex; align-items: flex-end; gap: 36px; margin-bottom: 26px; }
+.pg-h .sum { margin-left: auto; display: flex; gap: 28px; }
+.pg { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; }
+.grid-m { display: grid; gap: 5px; }
+.gm { display: grid; grid-template-columns: 70px 1fr 48px; gap: 10px; align-items: center; }
+.gm .id { color: var(--ink-1); }
+.gm .cells { display: flex; gap: 3px; }
+.gm .cells .st { width: 16px; height: 16px; }
+.gm .f { font: 400 11px/1 var(--font-mono); color: var(--ink-3); text-align: right; }
+.gm .ph { font: 500 10px/1 var(--font-mono); color: var(--ink-3); }
+.fc { width: 100%; }
+.tbl2 { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl2 th { text-align: left; font: 500 10.5px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 6px 8px; border-bottom: 1px solid var(--line-2); }
+.tbl2 td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--ink-2); }
+.tbl2 td .id { display: block; }
+.tbl2 td.n { font: 500 12.5px/1 var(--font-mono); color: var(--ink-1); text-align: right; }
+.pb2 { width: 90px; height: 6px; background: var(--surface-3); position: relative; display: inline-block; vertical-align: middle; }
+.pb2 i { position: absolute; inset: 0 auto 0 0; background: var(--sig-prob); } .pb2 b { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 1px; background: var(--ink-2); }
+.chain-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 14px; }
+.cal { display: grid; gap: 10px; }
+.cal div { display: grid; grid-template-columns: 64px 1fr 96px; gap: 10px; align-items: center; font-size: 13px; }
+.cal .b { height: 10px; background: var(--surface-3); position: relative; } .cal .b i { position: absolute; inset: 0 auto 0 0; background: var(--sig-prob); }
+.cal .b b { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 1px; background: var(--ink-2); }
+.cal .v { font: 500 12px/1 var(--font-mono); color: var(--ink-1); text-align: right; }
+.span2 { grid-column: 1 / -1; }
+@media (max-width: 1023px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .pg-h { flex-direction: column; align-items: flex-start; gap: 16px; } .pg-h .sum { margin-left: 0; flex-wrap: wrap; gap: 14px 24px; }
+  .gm { grid-template-columns: 56px 1fr 40px; } .gm .cells { flex-wrap: wrap; } .gm .cells .st { width: 12px; height: 12px; }
+  .chain-stats { grid-template-columns: 1fr 1fr; } .cal div { grid-template-columns: 48px 1fr 84px; }
+  .tbl2 th:nth-child(3), .tbl2 td:nth-child(3) { display: none; } .pb2 { width: 48px; } .tbl2 td { padding: 10px 4px; }
+  .card-p .hd { flex-wrap: wrap; } .card-p .hd .id { text-align: left; }
+}
+.lg{display:inline-flex;align-items:center;gap:7px}.dotp{width:5px;height:5px;border-radius:50%;background:var(--sig-prob);display:inline-block}</style>
+</head>
+<body class="">
+<header class="appbar">
+  <a class="brand" href="landing.html" aria-label="Derive, home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5C5 15.5 15 15.5 17.5 3.5" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/><path d="M2.6 4.6L9.2 17.2" stroke="currentColor" stroke-width="1.6"/><rect x="4.4" y="8.3" width="3" height="3" fill="currentColor" transform="rotate(-27 5.9 9.8)"/></svg><span>Derive</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="today.html">Today</a>
+    <a href="map.html">Map</a>
+    <a href="review.html">Review<span class="count" aria-label="18 due">18</span></a>
+    <a href="progress.html" aria-current="page">Progress</a>
+  </nav>
+  <div class="tools">
+    <button class="search" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search lessons and ids</span><span class="keys"><kbd class="kbd">/</kbd></span></button>
+    <button class="icon-btn hide-sm" type="button" aria-label="Switch theme (T)"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="Settings"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><rect x="4" y="2.5" width="2" height="3" fill="currentColor"/><rect x="9.5" y="6.5" width="2" height="3" fill="currentColor"/><rect x="6" y="10.5" width="2" height="3" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main class="page" style="padding-top:36px">
+  <div class="pg-h">
+    <div><span class="label">Since 24 November</span><h1 class="h1" style="margin-top:4px">Progress</h1></div>
+    <div class="sum">
+      <div class="ro"><span class="label">Mastered</span><span class="ro-v">14</span></div>
+      <div class="ro"><span class="label">Learned</span><span class="ro-v">4</span></div>
+      <div class="ro"><span class="label">Proved</span><span class="ro-v">5</span></div>
+      <div class="ro"><span class="label">Recall · 30 d</span><span class="ro-v c-prob">0.914</span></div>
+      <div class="ro"><span class="label">Cards</span><span class="ro-v">118</span></div>
+      <div class="ro"><span class="label">Time</span><span class="ro-v">21.4<span class="ro-u">h</span></span></div>
+    </div>
+  </div>
+  <div class="pg">
+    <section class="card-p"><div class="hd"><span class="label">Mastery across the graph</span><span class="id">mastered = recalled ≥ 3 days after learning</span></div><div class="bd">
+      <div class="grid-m"><div class="gm"><span class="id">start</span><span class="cells"><i class="st st-mastered" title="start.method"></i><i class="st st-mastered" title="start.map"></i><i class="st st-mastered" title="start.setup"></i></span><span class="f">3/3</span></div><div class="gm"><span class="id">math</span><span class="cells"><i class="st st-mastered" title="math.vectors"></i><i class="st st-mastered" title="math.matrices"></i><i class="st st-mastered" title="math.eigen"></i><i class="st st-mastered st-elective" title="math.svd"></i><i class="st st-mastered" title="math.derivatives"></i><i class="st st-mastered" title="math.chain-rule"></i><i class="st st-mastered" title="math.gradients"></i><i class="st st-mastered" title="math.probability"></i><i class="st st-learned st-due" title="math.bayes"></i><i class="st st-mastered" title="math.expectation"></i><i class="st st-mastered" title="math.gaussian"></i><i class="st st-mastered" title="math.mle"></i><i class="st st-learned" title="math.entropy"></i><i class="st st-learned st-due" title="math.kl"></i></span><span class="f">14/14</span></div><div class="gm"><span class="id">code</span><span class="cells"><i class="st st-proved" title="code.numpy"></i><i class="st st-proved st-due" title="code.broadcasting"></i><i class="st st-proved" title="code.pytorch"></i><i class="st st-proved" title="code.debugging"></i><i class="st st-proved st-elective" title="code.data"></i></span><span class="f">5/5</span></div><div class="gm"><span class="id">ml</span><span class="cells"><i class="st st-learned" title="ml.linear-regression"></i><i class="st st-prog" title="ml.gradient-descent"></i><i class="st " title="ml.sgd"></i><i class="st " title="ml.logistic-regression"></i><i class="st " title="ml.regularization"></i><i class="st " title="ml.generalization"></i><i class="st " title="ml.evaluation"></i><i class="st " title="ml.trees"></i><i class="st " title="ml.pca"></i><i class="st  st-elective" title="ml.clustering"></i></span><span class="f">1/10</span></div><div class="gm"><span class="id">dl</span><span class="cells"><i class="st " title="dl.mlp"></i><i class="st " title="dl.backprop"></i><i class="st " title="dl.autodiff"></i><i class="st " title="dl.init"></i><i class="st " title="dl.optimizers"></i><i class="st " title="dl.normalization"></i><i class="st " title="dl.residuals"></i><i class="st " title="dl.cnn"></i><i class="st  st-elective" title="dl.dropout"></i><i class="st " title="dl.training-diagnostics"></i></span><span class="f">0/10</span></div><div class="gm"><span class="id">tf</span><span class="cells"><i class="st " title="tf.tokenization"></i><i class="st " title="tf.embeddings"></i><i class="st " title="tf.attention"></i><i class="st " title="tf.multi-head"></i><i class="st " title="tf.transformer-block"></i><i class="st " title="tf.positional"></i><i class="st " title="tf.gpt"></i><i class="st " title="tf.sampling"></i><i class="st " title="tf.kv-cache"></i></span><span class="f">0/9</span></div><div class="gm"><span class="id">llm</span><span class="cells"><i class="st " title="llm.pretraining"></i><i class="st  st-elective" title="llm.data"></i><i class="st " title="llm.scaling-laws"></i><i class="st " title="llm.sft"></i><i class="st " title="llm.lora"></i><i class="st " title="llm.rlhf"></i><i class="st " title="llm.dpo"></i><i class="st " title="llm.reasoning-rl"></i><i class="st " title="llm.quantization"></i><i class="st " title="llm.moe"></i><i class="st " title="llm.inference"></i><i class="st  st-elective" title="llm.distillation"></i></span><span class="f">0/12</span></div><div class="gm"><span class="id">eng</span><span class="cells"><i class="st " title="eng.prompting"></i><i class="st " title="eng.structured-output"></i><i class="st " title="eng.tool-use"></i><i class="st " title="eng.rag"></i><i class="st " title="eng.retrieval-eval"></i><i class="st " title="eng.agents"></i><i class="st " title="eng.security"></i><i class="st " title="eng.cost"></i></span><span class="f">0/8</span></div><div class="gm"><span class="id">evals</span><span class="cells"><i class="st " title="evals.why"></i><i class="st " title="evals.metrics"></i><i class="st " title="evals.datasets"></i><i class="st " title="evals.llm-judge"></i><i class="st " title="evals.statistics"></i><i class="st  st-elective" title="evals.online"></i></span><span class="f">0/6</span></div><div class="gm"><span class="id">gen</span><span class="cells"><i class="st " title="gen.vae"></i><i class="st  st-elective" title="gen.gan"></i><i class="st " title="gen.diffusion"></i><i class="st  st-elective" title="gen.flow-matching"></i><i class="st " title="gen.guidance"></i></span><span class="f">0/5</span></div><div class="gm"><span class="id">mm</span><span class="cells"><i class="st " title="mm.vit"></i><i class="st " title="mm.clip"></i><i class="st " title="mm.vlm"></i><i class="st  st-elective" title="mm.speech"></i></span><span class="f">0/4</span></div><div class="gm"><span class="id">rl</span><span class="cells"><i class="st " title="rl.mdp"></i><i class="st  st-elective" title="rl.value-iteration"></i><i class="st " title="rl.q-learning"></i><i class="st " title="rl.policy-gradient"></i><i class="st " title="rl.ppo"></i></span><span class="f">0/5</span></div><div class="gm"><span class="id">sys</span><span class="cells"><i class="st " title="sys.gpu"></i><i class="st " title="sys.roofline"></i><i class="st  st-elective" title="sys.kernels"></i><i class="st " title="sys.mixed-precision"></i><i class="st " title="sys.distributed"></i><i class="st " title="sys.serving"></i><i class="st " title="sys.mlops"></i></span><span class="f">0/7</span></div><div class="gm"><span class="id">safety</span><span class="cells"><i class="st " title="safety.alignment"></i><i class="st " title="safety.interp"></i><i class="st " title="safety.superposition"></i><i class="st  st-elective" title="safety.sae"></i><i class="st " title="safety.red-teaming"></i></span><span class="f">0/5</span></div><div class="gm"><span class="id">research</span><span class="cells"><i class="st " title="research.reading"></i><i class="st " title="research.reproducing"></i><i class="st " title="research.experiments"></i><i class="st  st-elective" title="research.writing"></i></span><span class="f">0/4</span></div><div class="gm"><span class="id">career</span><span class="cells"><i class="st " title="career.roles"></i><i class="st " title="career.portfolio"></i><i class="st " title="career.interviews"></i><i class="st " title="career.system-design"></i></span><span class="f">0/4</span></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12px;color:var(--ink-3)"><span class="lg"><i class="st st-mastered"></i> mastered</span><span class="lg"><i class="st st-learned"></i> learned</span><span class="lg"><i class="st st-proved"></i> proved</span><span class="lg"><i class="st st-prog"></i> in progress</span><span class="lg"><i class="st st-elective"></i> elective</span><span class="lg"><i class="dotp"></i> recall below 0.90</span></div>
+    </div></section>
+    <div style="display:grid;gap:20px;align-content:start">
+      <section class="card-p"><div class="hd"><span class="label">Retention forecast</span><span class="id">P(recall) averaged over your 118 cards</span></div><div class="bd"><svg class="chart fc" viewBox="0 0 640 250" role="img" aria-label="Predicted recall over 30 days: about 0.91 if you keep reviewing, falling to about 0.65 if you stop today"><line class="gr" x1="36" x2="628" y1="164" y2="164"/><text class="ax-tick" x="30" y="167.5" text-anchor="end">0.5</text><line class="gr" x1="36" x2="628" y1="133.60000000000002" y2="133.60000000000002"/><text class="ax-tick" x="30" y="137.10000000000002" text-anchor="end">0.6</text><line class="gr" x1="36" x2="628" y1="103.20000000000002" y2="103.20000000000002"/><text class="ax-tick" x="30" y="106.70000000000002" text-anchor="end">0.7</text><line class="gr" x1="36" x2="628" y1="72.79999999999998" y2="72.79999999999998"/><text class="ax-tick" x="30" y="76.29999999999998" text-anchor="end">0.8</text><line class="gr" x1="36" x2="628" y1="42.39999999999999" y2="42.39999999999999"/><text class="ax-tick" x="30" y="45.89999999999999" text-anchor="end">0.9</text><line class="gr" x1="36" x2="628" y1="12" y2="12"/><text class="ax-tick" x="30" y="15.5" text-anchor="end">1.0</text><line class="tgt" x1="36" x2="628" y1="42.39999999999999" y2="42.39999999999999"/><text class="ax-tick" x="292.53333333333336" y="55.39999999999999">target 0.90</text><polyline class="pl" points="36.0,37.8 55.7,36.3 75.5,35.1 95.2,34.3 114.9,34.2 134.7,34.8 154.4,36.0 174.1,37.5 193.9,39.0 213.6,40.4 233.3,41.2 253.1,41.5 272.8,41.0 292.5,40.0 312.3,38.6 332.0,37.0 351.7,35.6 371.5,34.6 391.2,34.2 410.9,34.5 430.7,35.4 450.4,36.8 470.1,38.4 489.9,39.8 509.6,40.9 529.3,41.5 549.1,41.3 568.8,40.5 588.5,39.2 608.3,37.7 628.0,36.2"/><polyline class="pl2" points="36.0,37.8 55.7,42.4 75.5,46.7 95.2,50.8 114.9,54.8 134.7,58.6 154.4,62.2 174.1,65.7 193.9,69.0 213.6,72.2 233.3,75.3 253.1,78.2 272.8,81.1 292.5,83.8 312.3,86.5 332.0,89.1 351.7,91.6 371.5,94.0 391.2,96.3 410.9,98.6 430.7,100.8 450.4,102.9 470.1,105.0 489.9,107.0 509.6,108.9 529.3,110.8 549.1,112.7 568.8,114.5 588.5,116.2 608.3,117.9 628.0,119.6"/><text class="lbl-t" x="624" y="28.16479555531734" text-anchor="end">keep reviewing · 0.92</text><text class="lbl-t" x="624" y="135.57083306925065" text-anchor="end">stop today · 0.65</text><rect class="bar0" x="30.0" y="192.0" width="12" height="36.0"/><rect class="bar" x="49.7" y="206.0" width="12" height="22.0"/><rect class="bar" x="69.5" y="200.0" width="12" height="28.0"/><rect class="bar" x="89.2" y="210.0" width="12" height="18.0"/><rect class="bar" x="108.9" y="196.0" width="12" height="32.0"/><rect class="bar" x="128.7" y="204.0" width="12" height="24.0"/><rect class="bar" x="148.4" y="212.0" width="12" height="16.0"/><rect class="bar" x="168.1" y="202.0" width="12" height="26.0"/><rect class="bar" x="187.9" y="208.0" width="12" height="20.0"/><rect class="bar" x="207.6" y="198.0" width="12" height="30.0"/><rect class="bar" x="227.3" y="210.0" width="12" height="18.0"/><rect class="bar" x="247.1" y="206.0" width="12" height="22.0"/><rect class="bar" x="266.8" y="214.0" width="12" height="14.0"/><rect class="bar" x="286.5" y="204.0" width="12" height="24.0"/><rect class="bar" x="306.3" y="208.0" width="12" height="20.0"/><rect class="bar" x="326.0" y="210.0" width="12" height="18.0"/><rect class="bar" x="345.7" y="202.0" width="12" height="26.0"/><rect class="bar" x="365.5" y="212.0" width="12" height="16.0"/><rect class="bar" x="385.2" y="206.0" width="12" height="22.0"/><rect class="bar" x="404.9" y="208.0" width="12" height="20.0"/><rect class="bar" x="424.7" y="214.0" width="12" height="14.0"/><rect class="bar" x="444.4" y="210.0" width="12" height="18.0"/><rect class="bar" x="464.1" y="204.0" width="12" height="24.0"/><rect class="bar" x="483.9" y="212.0" width="12" height="16.0"/><rect class="bar" x="503.6" y="208.0" width="12" height="20.0"/><rect class="bar" x="523.3" y="216.0" width="12" height="12.0"/><rect class="bar" x="543.1" y="210.0" width="12" height="18.0"/><rect class="bar" x="562.8" y="206.0" width="12" height="22.0"/><rect class="bar" x="582.5" y="212.0" width="12" height="16.0"/><rect class="bar" x="602.3" y="214.0" width="12" height="14.0"/><rect class="bar" x="622.0" y="210.0" width="12" height="18.0"/><line class="gr" x1="36" x2="628" y1="228" y2="228"/><text class="ax-tick" x="24" y="226" text-anchor="end">due</text><text class="ax-tick" x="36" y="244" text-anchor="middle">today</text><text class="ax-tick" x="174.13333333333333" y="244" text-anchor="middle">+7 d</text><text class="ax-tick" x="312.26666666666665" y="244" text-anchor="middle">+14 d</text><text class="ax-tick" x="450.4" y="244" text-anchor="middle">+21 d</text><text class="ax-tick" x="588.5333333333333" y="244" text-anchor="middle">+28 d</text></svg></div></section>
+      <section class="card-p"><div class="hd"><span class="label">Your answers before reading</span><span class="id">41 questions in 9 lessons</span></div><div class="bd">
+        <div class="chain-stats">
+          <div class="ro"><span class="label">First try</span><span class="ro-v">29</span></div>
+          <div class="ro"><span class="label">Follow-up</span><span class="ro-v">9</span></div>
+          <div class="ro"><span class="label">Shown</span><span class="ro-v">3</span></div>
+          <div class="ro"><span class="label">Predictions</span><span class="ro-v">7<span class="ro-u">/ 12 close</span></span></div>
+        </div>
+        <div class="xs muted">Questions you needed a follow-up for come back as “why” cards. Shown questions come back sooner.</div></div></section>
+    </div>
+    <section class="card-p"><div class="hd"><span class="label">Weak spots</span><span class="id">by objective · lowest predicted recall</span></div><div class="bd">
+      <table class="tbl2"><thead><tr><th>Objective</th><th>Recall</th><th style="text-align:right">Lapses</th><th></th></tr></thead><tbody>
+        <tr><td>Explain KL divergence as extra bits<span class="id">math.kl · objective 2</span></td><td><span class="pb2"><i style="width:71%"></i><b></b></span> <span class="mono xs strong">0.71</span></td><td class="n">3</td><td><button class="btn btn-ghost btn-sm">Drill</button></td></tr>
+        <tr><td>Update a posterior from two tests<span class="id">math.bayes · objective 3</span></td><td><span class="pb2"><i style="width:78%"></i><b></b></span> <span class="mono xs strong">0.78</span></td><td class="n">2</td><td><button class="btn btn-ghost btn-sm">Drill</button></td></tr>
+        <tr><td>Predict a broadcast shape<span class="id">code.broadcasting · objective 1</span></td><td><span class="pb2"><i style="width:83%"></i><b></b></span> <span class="mono xs strong">0.83</span></td><td class="n">2</td><td><button class="btn btn-ghost btn-sm">Drill</button></td></tr>
+        <tr><td>Cross-entropy as average surprise<span class="id">math.entropy · objective 1</span></td><td><span class="pb2"><i style="width:86%"></i><b></b></span> <span class="mono xs strong">0.86</span></td><td class="n">1</td><td><button class="btn btn-ghost btn-sm">Drill</button></td></tr>
+      </tbody></table></div></section>
+    <section class="card-p"><div class="hd"><span class="label">Your grades against your recall</span><span class="id">next recall, by grade</span></div><div class="bd">
+      <div class="cal">
+        <div><span>Again</span><span class="b"><i style="width:64%"></i><b></b></span><span class="v">0.64 <span class="muted">n 31</span></span></div>
+        <div><span>Hard</span><span class="b"><i style="width:79%"></i><b></b></span><span class="v">0.79 <span class="muted">n 44</span></span></div>
+        <div><span>Good</span><span class="b"><i style="width:93%"></i><b></b></span><span class="v">0.93 <span class="muted">n 260</span></span></div>
+        <div><span>Easy</span><span class="b"><i style="width:97%"></i><b></b></span><span class="v">0.97 <span class="muted">n 61</span></span></div>
+      </div>
+      <div class="xs muted" style="margin-top:12px">Each grade predicts the next recall about as well as it should. If “Good” fell below 0.90, the scheduler would shorten your intervals.</div></div></section>
+  </div>
+</main>
+<footer class="statusbar" aria-label="Status"><span><span class="dot" style="background:var(--ink-2)"></span>&nbsp; <b>Local</b> · saved 14:02</span><span class="sep"></span><span class="hide-sm">sync <b>off</b></span><span class="sep"></span><span class="hide-sm">target retention <b>0.90</b></span><span class="right"><span class="hide-sm"><span class="keys"><kbd class="kbd">?</kbd></span> keys</span><span class="hide-sm">v0.1.0 · MIT · CC BY-SA 4.0</span></span></footer>
+<nav class="tabbar" aria-label="Main"><a href="today.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/><rect x="5" y="9" width="2" height="2" fill="currentColor" stroke="none"/></svg><span>Today</span></a><a href="map.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="4" height="3"/><rect x="10.5" y="2" width="4" height="3"/><rect x="6" y="11" width="4" height="3"/><path d="M3.5 5v3.5h9V5M8 8.5V11"/></svg><span>Map</span></a><a href="review.html"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="9" height="9"/><path d="M5 2.5h8.5V11"/></svg><span>Review 18</span></a><a href="progress.html" aria-current="page"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 11V8M7 11V4M10 11V6M13 11V9"/></svg><span>Progress</span></a></nav>
+</body>
+</html>
