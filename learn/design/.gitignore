@@ -3,3 +3,6 @@ ui/*/shots/
 
 # Lab wireframe screenshots can be rebuilt with labs/wireframe-src/build.js.
 labs/*.png
+
+# Validator output is regenerated on every run.
+curriculum/_check/results.txt

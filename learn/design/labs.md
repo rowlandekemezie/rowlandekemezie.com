@@ -31,8 +31,9 @@ the challenge certificates described in §3.5.
 
 ## 1. The list
 
-28 labs: 13 tier 1 (flagship), 12 tier 2 (standard), 3 tier 3 (later). Island names are the
-component names in `src/labs/<id>/island.ts`.
+30 labs: 13 tier 1 (flagship), 14 tier 2 (standard), 3 tier 3 (later). Island names are the
+component names in `src/labs/<id>/island.ts`. The anchor lessons below are the ones each lab was
+designed for; §8 lists the lessons that use each lab now, computed from the track files.
 
 | # | Id | Island | Title | Tier | Anchor lessons | Renders with |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -61,9 +62,11 @@ component names in `src/labs/<id>/island.ts`.
 | 23 | `agent-loop` | `AgentLab` | Where an injection goes | 2 | `eng.agents`, `eng.tool-use`, `eng.security`, `safety.red-teaming` | HTML + SVG |
 | 24 | `clip-contrastive` | `ContrastiveLab` | Pick your caption out of N | 2 | `mm.clip`, `mm.vlm` | SVG |
 | 25 | `policy-gradient` | `PolicyGradientLab` | REINFORCE on a triangle | 2 | `rl.policy-gradient`, `rl.ppo`, `llm.reasoning-rl` | SVG |
-| 26 | `rope` | `RopeLab` | Position as rotation | 3 | `tf.positional` | SVG |
-| 27 | `rl-gridworld` | `GridworldLab` | Value spreads backward | 3 | `rl.mdp` | SVG |
-| 28 | `forgetting-curve` | `ForgettingLab` | Schedule your own reviews | 3 | `start.method` | SVG |
+| 26 | `batching-sim` | `BatchingLab` | A request stream on one GPU | 2 | `sys.serving` | Canvas 2D + SVG; Worker |
+| 27 | `activation-patching` | `PatchingLab` | Which activations the answer needs | 2 | `safety.interp` | SVG |
+| 28 | `rope` | `RopeLab` | Position as rotation | 3 | `tf.positional` | SVG |
+| 29 | `rl-gridworld` | `GridworldLab` | Value spreads backward | 3 | `rl.mdp` | SVG |
+| 30 | `forgetting-curve` | `ForgettingLab` | Schedule your own reviews | 3 | `start.method` | SVG |
 
 Tier meanings:
 
@@ -110,17 +113,18 @@ Designers may have referenced seed ids. This table resolves every one.
 
 New: `training-doctor` (diagnosis from curves is a named competence and no seed lab served it),
 `rlhf-kl` (the KL-regularised objective has a closed-form optimum worth touching),
-`clip-contrastive`, `policy-gradient`, `forgetting-curve`.
+`clip-contrastive`, `policy-gradient`, `forgetting-curve`. Added in the curriculum integration
+pass (decision C11): `batching-sim` and `activation-patching`.
 
 Considered and cut:
 
 | Idea | Why not |
 | --- | --- |
 | Broadcasting visualiser | "Predict the result shape" practice items test it better than a picture; `code.*` lessons are carried by runnable exercises. |
-| VAE latent explorer | Needs trained decoders shipped as assets; `gen.vae` gets the KL term from `entropy-kl` and a worked prediction. Revisit with the school GPT assets (§10). |
+| VAE latent explorer | Needs trained decoders shipped as assets; `gen.vae` gets the KL term from `entropy-kl` and a worked prediction. Revisit after launch with the school model (decision L1). |
 | Signal propagation at init | Folded into `training-doctor` as its activation and gradient instruments. |
 | Constrained decoding | A figure of a masked logit vector does it. |
-| Logit lens | Needs the school GPT; candidate tier 3 once that asset exists. |
+| Logit lens | Needs a trained model; candidate tier 3 once the post-launch school model exists (decision L1), or from GPT-2 small activations precomputed under decision C9. |
 | LLM-judge bias | The interesting part is data, not interaction; better as a worked example with real judge outputs. |
 | MoE router | A faithful collapse demo needs expert training dynamics; a fake one would teach the wrong lesson. |
 
@@ -273,10 +277,12 @@ LabStepAnswered     { lab, question, step, answer, correct, usedShowMe, at }
 LabChallengeChecked { lab, challenge, passed, value, attempt, at }
 ```
 
-Practice credit: a challenge passed counts as practice evidence for its `objectives`; the first
-check counts more than a later one (weighting is the learning system's call). Predictions are
-recorded for calibration ("you predicted right 7 of 12 times in this track") and never cost the
-learner anything. Nothing about lab use leaves the browser unless sync is on.
+Practice credit (decision L5 in `decisions.md`): a challenge passed without hints counts as one
+auto-graded answer for the objectives it names, the same weight as a practice item, so mastery
+stays "auto-graded, unhinted, delayed" across the whole system. Every lab's predict question also
+becomes a review card ("what would happen if"). Predictions are recorded for calibration ("you
+predicted right 7 of 12 times in this track") and never cost the learner anything. Nothing about
+lab use leaves the browser unless sync is on.
 
 ### 3.7 Building a lab in Effect UI
 
@@ -379,7 +385,7 @@ never "Try again" alone.
 
 | Tier | Island | Anchor lessons | Also used in | Stage |
 | --- | --- | --- | --- | --- |
-| 1 | `GradientDescentLab` | `ml.gradient-descent`, `dl.optimizers` | `math.gradients`, `ml.linear-regression` | Canvas 2D contour (default, prerendered as SVG poster); WebGL surface, lazy |
+| 1 | `GradientDescentLab` | `ml.gradient-descent`, `dl.optimizers` | `math.gradients`, `math.hessian`, `ml.linear-regression` | Canvas 2D contour (default, prerendered as SVG poster); WebGL surface, lazy |
 
 **Insight.** A learning rate that is safe in the steepest direction is too small for the shallowest,
 so plain gradient descent zig-zags down a narrow valley, and momentum and Adam exist to fix that
@@ -395,8 +401,13 @@ in different ways.
   rotated 45°, because Adam rescales each coordinate separately.
 - Unscaled features make a regression loss a knife-edge: price against area in m² gives a
   condition number near 10⁵; standardising the feature makes it 1.
+- The `house-prices` preset (price from area and rooms plus an intercept: 200 houses, seed 7, three
+  parameters) has κ = 1.12 × 10⁵ unscaled. Plain GD from zero at η = 1/λmax takes 763,814 steps to
+  cut its distance to the fit 1,000-fold; standardised, κ = 10.0 and it takes 47. These are the
+  numbers `ml.gradient-descent` reveals.
 
-**Predict first.** Four question variants, chosen by the `question` attribute.
+**Predict first.** Seven question variants, chosen by the `question` attribute. The last three are
+lesson presets: the lab loads the lesson's exact setup, so its reveal shows the lesson's numbers.
 
 | Id | Setup on screen | Question | Options (correct in bold) | Follow-up for a wrong answer |
 | --- | --- | --- | --- | --- |
@@ -404,6 +415,9 @@ in different ways.
 | `ravine-momentum` | Same bowl, GD η = 0.0385 shown reaching loss 0.01 at step 86 | "Momentum adds 0.7 of the previous step to each new step (η = 0.045). How many steps to loss 0.01?" | **About 20** · About 86 · More than 86 · It diverges | "Run both. After 20 steps, how far along the valley floor (u) has each run moved?" |
 | `saddle-noise` | f = x² + y⁴/4 − y²/2, start (−2, 0), GD η = 0.1 | "Where is the point after 500 steps?" | At a minimum (0, ±1) · **At the saddle (0, 0)** · It diverges | "Read ∂f/∂y at the start in the readouts. What is it, and what does that do to y on every step?" |
 | `regression-scaling` | Price vs area (40–200 m²), GD on raw area and on standardised area | "Same learning-rate search for both. Which reaches the least-squares fit in fewer steps?" | **Standardised, by a factor of hundreds or more** · About the same · Raw | "Read the condition number κ for each surface in the readouts." |
+| `two-rates` (for `math.gradients`) | Quadratic f = x² + 10y² (λ = 2 and 20), start (−4, 1), plain GD | "η = 0.09, then η = 0.11: which run converges?" | Both · **Only η = 0.09** · Only η = 0.11 · Neither | "Each step multiplies y by 1 − 20η. Work it out for both rates. Which one has size above 1?" (−0.8 and −1.2.) |
+| `eigen-edge` (for `math.hessian`) | Quadratic with eigenvalues 50 and 0.5, start (−4, 1), plain GD | "Will η = 0.039 converge? η = 0.041?" | Both converge · **0.039 converges, 0.041 diverges** · Both diverge · 0.041 converges, 0.039 does not | "Which eigenvalue sets the limit, and what is 2 divided by it?" (0.04.) |
+| `house-prices` (for `ml.gradient-descent`) | House prices raw, then standardised; plain GD from zero at η = 1/λmax | "How many steps to cut the error 1,000-fold: 50, 50,000 or a million? And after standardising?" | Raw: 50 · 50,000 · **a million**. Standardised: **50** · 50,000 · a million | "Read κ in the readouts. Each step shrinks the error along the flattest direction by 1 − 1/κ. How many steps until that reaches 1/1,000?" (At most κ·ln 1,000 ≈ 6.9κ.) |
 
 Commit: radio group, **Lock in and run**. Reveal: the lab runs exactly the described run on the
 contour view; the card shows the committed option beside the result ("Loss at step 10: 83,134").
@@ -424,8 +438,9 @@ contour view; the card shows the committed option beside the result ("Loss at st
    does the arrow point, and which way is the minimum?"
 
 **Interaction.**
-- Controls: Surface (Bowl, Rosenbrock, Saddle, Himmelblau, Regression raw, Regression
-  standardised); for Bowl, κ (1–1,000, log) and Rotation (0–90°). Per run ("racer", up to 4):
+- Controls: Surface (Bowl, Quadratic, Rosenbrock, Saddle, Himmelblau, Regression raw, Regression
+  standardised, House prices raw, House prices standardised); for Bowl, κ (1–1,000, log) and
+  Rotation (0–90°); for Quadratic, eigenvalues λ₁ and λ₂ (0.01–1,000, log) and Rotation. Per run ("racer", up to 4):
   Optimizer (SGD, Momentum, Nesterov, RMSProp, Adam), Learning rate η (log slider 10⁻⁴–2 with a
   numeric field), β for momentum and Nesterov (0–0.99), α for RMSProp, β₁ and β₂ for Adam (under
   "More"). Global: Gradient noise σ (0–2), Steps per second (5–240). Buttons: **Step**,
@@ -438,7 +453,14 @@ contour view; the card shows the committed option beside the result ("Loss at st
 - States: Predicting (start point and surface, no path), Revealed, Playing, Paused, Diverged
   (the path leaves the view; an edge marker reads "Diverged at step 7: loss 3.1 × 10¹²"),
   Finished.
-- Presets: "η too large", "η right under the edge", "Momentum", "Adam on a rotated valley".
+- Presets: "η too large", "η right under the edge", "Momentum", "Adam on a rotated valley", and the
+  lesson presets `two-rates`, `eigen-edge` and `house-prices`, which load the setup their lessons
+  describe.
+- House prices has three parameters (two weights and an intercept). The view shows the loss on the
+  plane through the fit spanned by the Hessian's steepest and flattest eigenvectors, so the valley on
+  screen has the full κ; the path is projected onto that plane and drawn at its true loss, which is on
+  or above the surface. The step-count readout runs the 3 × 3 update to completion in the Worker
+  (763,814 steps take about 10 ms); the animated path stays capped at 2,000 steps.
 - Reset: back to the post-reveal setup of the current question.
 
 **Visual encoding.**
@@ -473,6 +495,9 @@ Evidence: each challenge records the optimizer and hyperparameters that passed; 
 
 ```ts
 type Vec2 = readonly [number, number]
+type Vec3 = readonly [number, number, number]
+type Mat3 = readonly [Vec3, Vec3, Vec3]
+type HouseData = { readonly X: ReadonlyArray<readonly [area: number, rooms: number]>; readonly y: ReadonlyArray<number> }
 interface Surface {
   readonly id: SurfaceId
   readonly f: (p: Vec2) => number
@@ -486,6 +511,15 @@ const rosenbrock: Surface                                         // (1−x)² +
 const saddle: Surface                                             // x² + y⁴/4 − y²/2
 const himmelblau: Surface                                         // (x²+y−11)² + (x+y²−7)²
 const regression: (data: Points, standardised: boolean) => Surface // (1/n)Σ(w·xᵢ + b − yᵢ)²
+const quadratic: (l1: number, l2: number, rotationDeg: number) => Surface // ½(λ₁u² + λ₂v²); bowl(κ, φ) = quadratic(1, κ, φ)
+const housePrices: (seed: number, n: number) => HouseData
+// area ~ N(100, 30²) m²; rooms = max(1, round(area/35 + N(0, 0.6²))); price = 3·area + 20·rooms + 50
+// + N(0, 25²), in thousands; normals from the shared generator (Box–Muller). Preset: seed 7, n = 200.
+const house: (d: HouseData, standardised: boolean) => {
+  surface: Surface                      // the eigen-plane described under Interaction
+  hessian: Mat3; fit: Vec3; kappa: number
+  stepsToFactor: (lr: number, factor: number) => number // plain GD from 0 until ‖w − w*‖ ≤ ‖w*‖/factor
+}
 
 type Optimizer =
   | { _tag: "SGD"; lr: number }
@@ -519,16 +553,28 @@ Himmelblau's four minima, for tests and the × markers: (3, 2), (−2.805118, 3.
 - `run` is deterministic: equal inputs give bit-identical arrays; with σ = 0 the seed has no effect.
 - The four Himmelblau minima have f < 10⁻¹⁰ and ‖∇f‖ < 10⁻⁸; the regression surface's minimum
   equals the normal-equations solution within 10⁻⁹, and its standardised Hessian is 2I.
+- `quadratic(1, κ, φ)` gives bit-identical values to `bowl(κ, φ)`; `quadratic(λ₁, λ₂, φ)` has
+  Hessian eigenvalues {λ₁, λ₂} within 10⁻⁹ at every point.
+- House prices: projecting any parameter vector onto the eigen-plane never raises its loss; the
+  plane's two curvatures are the Hessian's largest and smallest eigenvalues.
+- Lesson presets reproduce their lessons' reveals (values from
+  `labs/checks/reveal-numbers.mjs`; the build fails otherwise): `two-rates`,
+  η = 0.09 converges and η = 0.11 diverges (at step 76); `eigen-edge`, η = 0.039 converges and
+  η = 0.041 diverges (step 255); `house-prices`, κ unscaled between 5 × 10⁴ and 2 × 10⁵ (1.12 × 10⁵),
+  the unscaled step count nearer a million than 50,000 on a log scale (763,814), and the standardised
+  count nearer 50 than 50,000 (47, κ = 10.0).
 - Challenge certificates as in §3.5, plus the closed-form check of the `thirty-steps` proof.
 
 **Island attributes.**
 
 ```ts
 GradientDescentLab: Schema.Struct({
-  question: Schema.optionalKey(OneOf(["lr-edge", "ravine-momentum", "saddle-noise", "regression-scaling"])),
+  question: Schema.optionalKey(OneOf(["lr-edge", "ravine-momentum", "saddle-noise", "regression-scaling", "two-rates", "eigen-edge", "house-prices"])),
   challenges: Schema.optionalKey(List(OneOf(["thirty-steps", "stability-edge", "rosenbrock-500"]))),
-  surface: Schema.optionalKey(OneOf(["bowl", "rosenbrock", "saddle", "himmelblau", "regression-raw", "regression-scaled"])),
+  surface: Schema.optionalKey(OneOf(["bowl", "quadratic", "rosenbrock", "saddle", "himmelblau", "regression-raw", "regression-scaled", "house-raw", "house-scaled"])),
   kappa: Schema.optionalKey(Num(1, 1000)),
+  lambda1: Schema.optionalKey(Num(0.01, 1000)),
+  lambda2: Schema.optionalKey(Num(0.01, 1000)),
   rotation: Schema.optionalKey(Num(0, 90)),
   optimizer: Schema.optionalKey(OneOf(["sgd", "momentum", "nesterov", "rmsprop", "adam"])),
   lr: Schema.optionalKey(Num(0.0001, 2)),
@@ -1144,8 +1190,9 @@ are flat).
 **Interaction.**
 - Modes: **Toy** (2D keys and values, draggable query), **Dimension** (d slider 2–1,024, random
   q and 8 keys from the seed, scale toggle), **Matrix** (a sentence's full causal attention
-  pattern; with the school GPT loaded, real heads for any sentence up to 24 tokens; otherwise
-  frozen patterns for three preset sentences).
+  pattern: at launch, frozen patterns for three preset sentences, precomputed from GPT-2 small by
+  a script in the repository (decision C9); after launch, with the school model loaded, real heads
+  for any sentence up to 24 tokens (decision L1)).
 - Toy controls: drag the query handle (and, under "Edit", any key or value); Scale 1/√d toggle;
   Causal mask toggle (query position selectable on the token strip); **Show scores**;
   **Reset**.
@@ -1211,9 +1258,9 @@ AttentionLab: Schema.Struct({
 Most attention: cat 52%, mat 20%. Output (0.42, 0.36), inside the value hull." The matrix has a
 table view (rows and columns labelled by token). Reduced motion: no transitions on weight bars.
 
-**Performance.** Toy and Dimension ≤ 14 KB gzipped. Matrix with the live model loads the school
-GPT chunk (≈ 10 KB code + ≈ 0.9 MB int8 weights, shared with `sampling-lab`) only on **Load the
-school GPT (0.9 MB)**.
+**Performance.** Toy and Dimension ≤ 14 KB gzipped. After launch (decision L1), Matrix with the
+live model loads the school GPT chunk (≈ 10 KB code + ≈ 0.9 MB int8 weights, shared with
+`sampling-lab`) only on **Load the school GPT (0.9 MB)**.
 
 ### 4.7 `sampling-lab` — Temperature, top-k, top-p, min-p
 
@@ -1241,7 +1288,8 @@ both a confident and an uncertain next token.
 - *Flat*, prompt "Her favourite colour was": logit −0.6·ln(i + 1) for i = 0…39. p_max = 0.111;
   33 tokens are needed to cover 90%; entropy 5.03 bits.
 
-Plus live distributions from the school GPT when loaded (any prompt; the model's own tokenizer).
+After launch (decision L1), live distributions from the school GPT when loaded (any prompt; the
+model's own tokenizer).
 
 **Predict first.**
 
@@ -1282,7 +1330,7 @@ with the filter that set it. Log-probability toggle for the y-axis.
 | Id | Goal | Pass condition | Certificate |
 | --- | --- | --- | --- |
 | `one-setting` | As in step 4 | Under one filter setting (with T as set): Σ p_{T=1} over kept tokens ≥ 0.85 on Flat, and kept count ≤ 4 on Peaked | Witnesses: T = 1, top-p 0.88; min-p 0.05. Impossible: every top-k from 1 to 40 at any T (Flat needs k ≥ 29, Peaked needs k ≤ 4), swept. |
-| `not-greedy` | "With the school GPT and the prompt shown, choose T and top-p so the 24-token samples differ from the greedy continuation but stay plausible." | On 5 fixed seeds: ≥ 4 samples differ from greedy and have mean log-probability per token under the unfiltered T = 1 model ≥ τ | τ calibrated at build so that T = 1, top-p = 1 passes on at most 1 seed and T = 0.8, top-p = 0.9 passes on at least 4. Requires the model; hidden when it is not loaded. |
+| `not-greedy` | "With the school GPT and the prompt shown, choose T and top-p so the 24-token samples differ from the greedy continuation but stay plausible." | On 5 fixed seeds: ≥ 4 samples differ from greedy and have mean log-probability per token under the unfiltered T = 1 model ≥ τ | τ calibrated at build so that T = 1, top-p = 1 passes on at most 1 seed and T = 0.8, top-p = 0.9 passes on at least 4. Requires the model, so it ships after launch (decision L1); hidden when the model is not loaded. |
 | `temp-numeric` | "Logits (3, 1, 0). At T = 0.7, what is p of the first token?" | Numeric 0.934 ± 1% | Computed. |
 
 Evidence: objectives `tf.sampling.temperature`, `tf.sampling.nucleus`.
@@ -1327,8 +1375,8 @@ SamplingLab: Schema.Struct({
 keys: Left/Right select a token to read its numbers. State line: "T 0.5, top-p off: 3 tokens above
 1%, ' time' 0.995, entropy 0.05 bits." Reduced motion as above.
 
-**Performance.** ≤ 14 KB gzipped without the model. The school GPT chunk is shared with
-`attention-lab` (§10, question 1).
+**Performance.** ≤ 14 KB gzipped without the model. The school GPT chunk, after launch, is shared
+with `attention-lab` (decision L1).
 
 ### 4.8 `scaling-laws` — Spend a compute budget
 
@@ -1649,6 +1697,9 @@ const familyWiseRate: (k: number, alpha: number) => number      // 1 − (1 − 
 - Normal quantile: Φ(Φ⁻¹(p)) = p within 10⁻⁹ for p ∈ [10⁻¹⁰, 1 − 10⁻¹⁰]; Φ⁻¹(0.975) = 1.959964.
 - 10⁴ simulated reruns: mean within 4 standard errors of δ, standard deviation within 5% of `seDiff`
   (paired setup), fraction ahead within 0.02 of `probAhead`.
+- Lesson preset `math-uncertainty` (p_A 0.82, p_B 0.79, n = 200, d = 0.10: 151 right by both, 29
+  wrong by both, 13 right by A alone, 7 by B alone) reproduces the lesson's reveal: standard error of
+  the difference 3.96 points unpaired and 2.23 paired (`reveal-numbers.mjs`).
 
 **Island attributes.**
 
@@ -2520,7 +2571,8 @@ the GPU count or whose TP/PP do not divide heads/layers.
 
 **Accessibility and performance.** The GPU grid has a text equivalent ("64 GPUs: 2 data-parallel
 replicas × 4 pipeline stages × 8 tensor shards"). State line gives per-GPU memory and idle share.
-≤ 14 KB gzipped. Activation formulas are verified against the paper's table before release (§10).
+≤ 14 KB gzipped. Activation formulas are verified against the paper's table before release
+(decision L4: the constant's module cites the table, and a person checks it).
 
 ### 5.9 `rag-retrieval` — Measure retrieval before generation
 
@@ -2749,6 +2801,214 @@ per seed every 10 updates). State line: "10 seeds, batch-mean baseline, η 1: 10
 action A; median 27 updates." (Seeds 1–10 of the reference script; the shipped copy is filled from
 the lab's own run.) ≤ 12 KB gzipped.
 
+### 5.13 `batching-sim` — A request stream on one GPU
+
+| Tier | Island | Anchor lessons | Also used in | Stage |
+| --- | --- | --- | --- | --- |
+| 2 | `BatchingLab` | `sys.serving` | candidates: `sys.serving-fast`, `career.llm-system-design` | Canvas 2D (memory) + SVG (charts); Worker |
+
+Added in the curriculum integration pass (decision C11). `roofline` gives a GPU's capacity for one
+batch; this lab shows what a stream of requests does to that capacity over time: queues, admission,
+memory held but empty, and the latency each user sees.
+
+**Insight.** Reserving the maximum length for every request wastes most of the KV cache, and static
+batching makes every request wait for the longest one; continuous batching over paged memory
+removes both, so one GPU serves several times the traffic at the same time to first token, until
+memory fills and the overload turns into waiting.
+
+**Notice.** All numbers are for one H100-class GPU (80 GB, 3.35 TB/s, 989 TFLOP/s; the `roofline`
+hardware table) serving a 7B fp16 model with 32 layers and 32 KV heads of 128 dimensions, so KV
+costs 524,288 bytes (0.5 MiB) per token, and the lab's 60-second trace (seed 7: Poisson arrivals,
+prompts 50–350 tokens, outputs 10–790, 600 tokens on average).
+
+- 66 GB of cache holds 125,885 tokens. Reserving 4,096 tokens per request fits 30 requests; 16-token
+  pages fit 207 requests of 600 tokens (38 pages each), 6.9 times as many. 256-token pages fit 163.
+- At 10 requests per second, static batching with reservation keeps p99 time to first token (TTFT)
+  at 26.4 s; continuous batching with the same reservation brings it to 0.67 s; continuous batching
+  with pages, 0.02 s.
+- At 20 requests per second: static with reservation, 2,782 tokens/s and p99 TTFT 117 s;
+  continuous with reservation, 4,345 tokens/s and 51 s; continuous with pages, 7,554 tokens/s and
+  0.05 s, with 148 requests running at the peak.
+- With continuous batching and pages, overload shows first in time per output token (TPOT), not in
+  TTFT: mean TPOT goes from 6.4 ms at 10 requests per second to 19.4 ms at 24, while p99 TTFT stays
+  under 0.1 s. At 25 requests per second memory fills, the server evicts 623 running requests to
+  recompute later, and p99 TTFT jumps to 3.2 s. Throughput tops out near 8,800 tokens/s.
+- Static batching cannot hold p99 TTFT under 1 s at any rate the slider offers, down to 0.5
+  requests per second: a request that arrives during a batch waits for its longest member.
+
+**Predict first** (`paged-factor`). The setup panel shows the numbers above, without the trace.
+"66 GB of KV cache. Reserving 4,096 tokens per request fits 30 requests. Requests average 600
+tokens. Allocate 16-token pages as tokens arrive instead: by what factor does the number of requests
+that fit grow?" Options: About 1.5× · About 2× · **About 7×** · About 260×. Follow-up for 1.5× or 2×:
+"Under reservation, a 600-token request holds 4,096 tokens of cache. Who uses the 3,496 it never
+reaches?" Follow-up for 260×: "66 GB is 7,867 pages of 16 tokens. How many pages does one 600-token
+request hold?" Reveal: both policies run on the same trace, side by side.
+
+Second question, after the reveal (`which-first`; it prepares `sys.serving` practice item 4, where
+time to first token rises at peaks while time per token stays normal):
+"Continuous batching with pages. Raise the rate from 20 to 24 requests per second. Which gets worse:
+time to first token, time per output token, or both?" Options: Time to first token · **Time per
+output token** · Both · Neither. Follow-up for "time to first token": "While free pages remain, does
+a new request wait for anything before its prefill? What does every running request wait for at
+each step?"
+
+**Questions in the lesson.** Tier 2 has no Socratic path inside the lab. `sys.serving` steps 2–4
+(reservation waste, pages, static against continuous batching) are answered on paper first;
+`paged-factor` then tests step 3 on a trace, and step 5's step-time arithmetic is the lab's
+iteration time.
+
+**Interaction.** Batching: static · continuous. KV allocation: reserve a maximum length (1,024 to
+8,192 tokens, default 4,096) · pages (8, 16, 32, 64, 128 or 256 tokens). Arrival rate 0.5–40
+requests per second in steps of 0.5. Output lengths: the preset spread (10–790) · all 400 tokens.
+Maximum batch: 1 to 1,024, powers of two. **Run 60 s** (the Worker streams progress; a scrubber
+replays it); **Step** advances one iteration. Clicking a request in the timeline shows its wait,
+prefill and decode.
+
+**What is computed.** An iteration-level simulation, deterministic for a seed. Each iteration
+admits waiting requests in arrival order while memory and the maximum batch allow (static batching
+only when the batch is empty), runs their prefill, then one decode step for every running request.
+Iteration time = prefill FLOPs / (peak × 0.5) + max(bytes read / bandwidth, decode FLOPs / peak),
+where decode reads all weights once plus every running request's KV cache, the roofline model of
+§4.12. Under pages, a request takes one more page when its length crosses a page boundary; when no
+page is free, the most recently admitted request is evicted and recomputed later (the recompute
+policy of Kwon et al. 2023, arXiv 2309.06180). Readouts: tokens/s, p50 and p99 TTFT, mean TPOT,
+requests running, the share of held memory that holds real tokens, evictions.
+
+**Visual encoding.** The KV memory as a grid of 7,867 page cells (one cell per 16 tokens at any page
+size; larger pages span several cells): filled with the owning request's `lab-cat` color when it
+holds real tokens, outlined and empty when reserved but unused, blank when free. Below it, two
+charts sharing the time axis: requests waiting and requests running; TTFT and TPOT over time, each
+on its own chart. The predicted factor is drawn dashed on the running-requests chart.
+
+**Challenges.**
+
+| Id | Goal | Pass | Certificate |
+| --- | --- | --- | --- |
+| `sla` | "Serve the 20-requests-per-second trace with p99 time to first token under 1 s." | p99 TTFT ≤ 1 s over the 60-s trace | Witness: continuous batching, 16-token pages (0.05 s). Impossible, swept over every maximum batch from 1 to 1,024: static batching with either allocation (best 11.2 s) and continuous batching with a 4,096-token reservation (best 51.2 s). |
+| `knee` | "Continuous batching, 16-token pages. Find the highest arrival rate at which p99 time to first token stays under 1 s." | Within 0.5 requests per second of the computed rate | Computed by a sweep at the slider's step: 24.5 on the shipped trace. |
+| `pages-256` | "Pages of 256 tokens. How many 600-token requests fit in 66 GB?" | Numeric 163 ± 1 | ⌊⌊125,885 / 256⌋ / 3⌋ = ⌊491 / 3⌋ = 163. |
+
+**Math core.** `kvBytesPerToken(layers, kvHeads, headDim, bytes)`, `kvCapacity(hbm, weightBytes,
+kvBytes)`, `trace(rate, seconds, seed, lengths)` (from `_shared/rng.ts`), `PageAllocator` (`admit`,
+`grow`, `free`, `owner(page)`), `iterationTime(state, hw, model)`, `simulate(trace, policy, hw,
+model) → { requests, series, aggregates }`, `percentile(xs, p)`. Hardware constants come from the
+module `roofline` uses, with their sources (decision L4).
+
+**Properties.** No page is owned by two requests, and free plus owned pages equal the total after
+every iteration; a request under pages wastes less than one page; every request produces exactly its
+output length, in order; total output tokens equal the trace's sum; iteration time is at least
+weight bytes / bandwidth and never decreases when a request is added; Little's law holds exactly
+over a run that starts and ends empty (the time integral of requests in the system equals the sum
+of their latencies); with every request arriving at time 0 with equal lengths that fit in memory,
+static and continuous batching give identical timelines; with 1-token pages, page capacity equals
+token capacity; the same seed gives the same run.
+
+**Island attributes.** `question: OneOf(["paged-factor", "which-first"])`, `challenges`,
+`batching: OneOf(["static", "continuous"])`, `alloc: OneOf(["reserve", "paged"])`,
+`page: OneOf(["8", "16", "32", "64", "128", "256"])`, `rate: Num(0.5, 40)`, `seed`.
+
+**Accessibility and performance.** The memory grid has a text equivalent ("148 requests running;
+98% of held memory holds tokens; 0 evictions") and a table of requests (arrival, wait, TTFT, TPOT,
+evictions). Keys: Space runs or pauses, Left/Right scrub one second (Shift: ten),
+`S` steps one iteration. State line: "Continuous, 16-token pages, 20 requests/s: 7,554 tokens/s,
+p99 time to first token 0.05 s, 148 running at the peak." Reduced motion: the run jumps to its end
+and the scrubber replaces playback. One 60-s run takes 50–120 ms in Node on a laptop, inside the
+100 ms Worker budget for the first result when streamed. ≤ 16 KB gzipped. Numbers checked by
+`labs/checks/batching-sim.mjs` (§11).
+
+### 5.14 `activation-patching` — Which activations the answer needs
+
+| Tier | Island | Anchor lessons | Also used in | Stage |
+| --- | --- | --- | --- | --- |
+| 2 | `PatchingLab` | `safety.interp` | candidate: `safety.circuits` (path patching) | SVG |
+
+Added in the curriculum integration pass (decision C11). No model runs in the browser: every sweep
+is precomputed from GPT-2 small by a script in the repository that regenerates it (decision C9).
+
+**Insight.** A probe shows that information can be read from an activation; patching shows that the
+output depends on it. Copy one activation from a clean run into a corrupted one, and the share of
+the answer it restores says how much the model's output needs that activation at that layer and
+position.
+
+**Notice.** The task is indirect-object identification (Wang et al. 2022, arXiv 2211.00593). Clean:
+"When Mary and John went to the store, John gave a drink to" → " Mary". Corrupted: the second
+"John" (S2) replaced by a third name, so nothing in the prompt says which earlier name is the
+answer. The metric is the logit difference, logit(indirect object) − logit(subject), and
+fraction recovered = (patched − corrupted) / (clean − corrupted).
+
+- Two rows of the residual-stream map are fixed by the setup, not by the model. Before layer 0, the
+  prompts differ only at S2, so patching there recovers exactly 1 and every other position 0. After
+  the last layer, only the final token's vector becomes the logits, so the final position recovers
+  exactly 1 and every other position 0. The model decides only where between them the information
+  moves from S2 to the final token.
+- A head can matter a great deal through later heads while writing almost nothing onto the answer's
+  logit itself: its patching effect is large and its direct logit attribution near 0.
+- The values for GPT-2 small (the layer where the move happens, the top heads, the logit differences)
+  are computed by the generating script and asserted at build, not quoted here.
+
+**Data.** 100 prompts from one template with single-token names, places and objects, so every
+prompt has the same length and the positions line up; columns are labelled by role (IO, S1, S2,
+END) and token. Shipped arrays, rounded to 3 decimals (≈ 15 KB): the residual stream before each
+layer and after the last (13 × positions), attention and MLP outputs (12 × positions), each head's
+output at END (12 × 12), each head's direct logit attribution at END (12 × 12), all for both
+directions (clean into corrupted, corrupted into clean), plus the clean and corrupted logit
+differences, averaged over prompts.
+
+**Predict first** (`where-it-moves`). The empty layer × position grid is shown with the two prompts.
+"You will copy the clean run's residual stream at one layer and one position into the corrupted run.
+Where will the copy restore the answer?" Options: At S2 in every layer · At the final token in every
+layer · **At S2 in early layers, at the final token in late layers** · At "Mary" in every layer.
+Follow-up for "at S2 in every layer": "After the last layer, which position's vector becomes the
+logits?" Follow-up for "at the final token in every layer": "Before layer 0 runs, which position's
+input differs between the two prompts?" Follow-up for "Mary": "Is the token 'Mary' different in the
+two prompts?"
+
+**Questions in the lesson.** Tier 2 has no Socratic path inside the lab. `safety.interp` step 3
+(what a patch shows that a probe cannot) leads into the lab; step 4's arithmetic is the readout for
+any selected cell, which shows the clean, corrupted and patched logit differences and the fraction.
+
+**Interaction.** Component: residual stream · attention output · MLP output · heads (at END).
+Direction: clean into corrupted (does this site restore the answer?) · corrupted into clean (does
+breaking this site break the answer?). Heads view toggles between patching effect and direct logit
+attribution. Click or arrow to a cell to read its numbers; **Show one prompt** steps through the 100
+prompts against the mean.
+
+**Visual encoding.** Layer × position heatmap with `lab-div` (0 neutral, 1 and −1 at the ends, one
+fixed scale for every component so cells compare); token labels and role tags on the columns. The
+heads view is a 12 × 12 grid on the same scale. The two fixed rows carry a small "fixed by the setup"
+label. The learner's predicted region is outlined dashed on the grid after the reveal.
+
+**Challenges.**
+
+| Id | Goal | Pass | Certificate |
+| --- | --- | --- | --- |
+| `half-way` | "Residual stream, clean into corrupted. Select the earliest layer at which patching the final token recovers at least half the logit difference." | The selected cell is that layer at END | Computed from the shipped data; the build asserts the column at END is non-decreasing to within 0.05 so the answer is unambiguous. |
+| `top-heads` | "Select the three heads whose output at the final token recovers the most when patched clean into corrupted." | The selected set equals the top three | Computed; the build fails if the third and fourth differ by less than 0.02. |
+| `indirect` | "This head's patching effect is large and its direct logit attribution is near 0. How does it affect the answer?" | Choice: **through heads in later layers that read what it writes** · it writes the answer directly · it has no effect · the patch is wrong | The head is chosen at build: the largest patching effect among heads with \|DLA\| < 0.1 × the largest \|DLA\|; the build fails if none exists. |
+
+**Math core.** `logitDiff(io, s)`, `fractionRecovered(clean, corrupted, patched)` (returns "undefined"
+with a reason when \|clean − corrupted\| < 10⁻⁶), `meanOverPrompts` (ratio of means: the logit
+differences are averaged before the fraction is taken), `rankHeads(effects)`, `earliestAtLeast(column,
+threshold)`. The generating script (Python, GPT-2 small, pinned weights hash) lives next to the
+other asset scripts (decision C9); the shipped file is under 1 MB and stays in git (decision L3).
+
+**Properties.** `fractionRecovered(c, k, c) = 1` and `fractionRecovered(c, k, k) = 0`, and it is
+affine in the patched value, so values outside [0, 1] are shown, not clipped; `rankHeads` is a stable
+sort with ties broken by layer then head; the colour scale maps 0 to the neutral midpoint for every
+component. Asserted on the shipped data at build (the build fails otherwise): the row before layer 0
+is 1 at S2 and 0 elsewhere, and the row after the last layer is 1 at END and 0 elsewhere, within
+10⁻³, in the clean-into-corrupted direction; every value is finite; every name, place and object is
+one token.
+
+**Island attributes.** `question: OneOf(["where-it-moves"])`, `challenges`, `component:
+OneOf(["resid", "attn", "mlp", "heads"])`, `direction: OneOf(["denoise", "noise"])`.
+
+**Accessibility and performance.** The heatmap and the head grid each have a table view (two
+decimals). Keys: arrows move the selected cell, `D` switches direction, `C` cycles components.
+State line: "Residual stream, layer L, final token: patched x, clean c, corrupted k; f of the
+difference recovered" (filled from the selected cell). ≤ 12 KB gzipped plus ≈ 15 KB of data,
+fetched with the island.
+
 ---
 
 ## 6. Tier 3 labs
@@ -2850,86 +3110,325 @@ rounds to fp16 with its own function, tested against the 65,536 fp16 bit pattern
 
 ## 8. Lesson coverage
 
-Every anchor lesson in `00-brief.md`, the lab that serves it and the question it opens with. "Also"
-means the lab appears in that lesson with a different question or as a challenge only. Lessons with no
-lab are listed with what carries the insight instead: a lab is not added to fill a row.
+The tables in this section are generated from the track files in `curriculum/` by
+`curriculum/_check/labmap.mjs` (decision C16: the track files are the source of truth for which
+lesson uses which lab). To change a row, change the lesson's Lab field, then run
+`node learn/design/curriculum/_check/labmap.mjs --write`; edits made by hand inside the markers are
+overwritten. The anchors in §1 and in each spec say where a lab was designed to start; this section
+says where it is used now.
 
-| Track | Lesson | Lab (question) | Also |
+A lesson with no lab uses a worked prediction: the learner commits to an answer, on paper or in a
+code cell, before the lesson shows the result. A lab is not added to fill a row. "Revisits" means the
+lesson's own prediction is worked, and a lab it met earlier returns with a question or a mode.
+
+### 8.1 Each lesson and its lab
+
+<!-- labmap:lessons -->
+| Track | Lesson | Path | Lab and question or mode, or worked prediction |
 | --- | --- | --- | --- |
-| start | `start.method` | `forgetting-curve` (`fewest-reviews`), tier 3 | until it ships: a figure of two forgetting curves and a predict-first practice item |
-| start | `start.map` | no lab | The map is the app's own interface. |
-| math | `math.vectors` | `linear-transform` (`where-does-it-land`) | `embedding-space-3d` (`angle-not-distance`) |
-| math | `math.matrices` | `linear-transform` (`where-does-it-land`) | `lora-rank` |
-| math | `math.derivatives` | `backprop-stepper` (`nudge`) | |
-| math | `math.chain-rule` | `backprop-stepper` (`fan-out`) | |
-| math | `math.gradients` | `gradient-descent-3d` (`lr-edge`) | |
-| math | `math.probability` | `base-rate` (`test-positive`) | |
-| math | `math.bayes` | `base-rate` (`test-positive`) | |
-| math | `math.expectation` | no lab | Practice items that predict, then simulate in a code cell (dice, expected reward). `policy-gradient` returns to it ("add 5 to every reward"). |
-| math | `math.mle` | `entropy-kl` (`which-kl`) | |
-| math | `math.entropy` | `entropy-kl` (`loaded-die`) | |
-| math | `math.kl` | `entropy-kl` (`which-kl`) | `rlhf-kl` |
-| code | `code.numpy`, `code.broadcasting`, `code.pytorch` | no lab | Runnable exercises and "predict the shape" practice items. |
-| ml | `ml.linear-regression` | `gradient-descent-3d` (`regression-scaling`) | `decision-boundary` |
-| ml | `ml.gradient-descent` | `gradient-descent-3d` (`lr-edge`) | |
-| ml | `ml.logistic-regression` | `decision-boundary` (`xor-line`) | |
-| ml | `ml.generalization` | `decision-boundary` (`early-stop` challenge) | `training-doctor` |
-| ml | `ml.evaluation` | `base-rate` (`roc-or-pr`) | |
-| ml | `ml.pca` | `linear-transform` (`pca-axis`) | |
-| dl | `dl.mlp` | `decision-boundary` (`units-needed`) | `backprop-stepper` |
-| dl | `dl.backprop` | `backprop-stepper` (`nudge`) | |
-| dl | `dl.optimizers` | `gradient-descent-3d` (`ravine-momentum`, `saddle-noise`) | `training-doctor` |
-| dl | `dl.normalization` | `training-doctor` (`depth-init`) | |
-| dl | `dl.residuals` | `training-doctor` (`depth-init`, Socratic steps 3–4) | |
-| dl | `dl.cnn` | `conv-kernel` (`edge-sign`) | |
-| dl | `dl.training-diagnostics` | `training-doctor` (`flat-loss`) | |
-| tf | `tf.tokenization` | `bpe-tokenizer` (`first-merge`) | |
-| tf | `tf.embeddings` | `embedding-space-3d` (`analogy-inputs`) | `clip-contrastive` |
-| tf | `tf.attention` | `attention-lab` (`nearest-key`) | |
-| tf | `tf.transformer-block` | `attention-lab` (`scale`) | |
-| tf | `tf.positional` | `rope` (`same-gap`), tier 3 | until it ships: a figure and a worked rotation |
-| tf | `tf.sampling` | `sampling-lab` (`temperature`) | |
-| tf | `tf.kv-cache` | `roofline` (`batch-one`) | `attention-lab` |
-| llm | `llm.pretraining` | `scaling-laws` (`six-nd`) | `parallelism-planner` |
-| llm | `llm.scaling-laws` | `scaling-laws` (`ten-x`) | |
-| llm | `llm.sft` | no lab | A worked example of loss masking on a chat transcript; practice items on which tokens carry loss. |
-| llm | `llm.lora` | `lora-rank` (`param-count`) | `linear-transform` |
-| llm | `llm.rlhf` | `rlhf-kl` (`collapse`) | `entropy-kl` |
-| llm | `llm.dpo` | `rlhf-kl` (`closed-form`) | |
-| llm | `llm.reasoning-rl` | `policy-gradient` (`positive-reward`) | `rlhf-kl` |
-| llm | `llm.quantization` | `quantization` (`one-outlier`) | `roofline` |
-| llm | `llm.moe` | no lab | Cut (§2). A figure of routing and worked load-balancing arithmetic. |
-| llm | `llm.inference` | `roofline` (`batch-one`) | `sampling-lab`, `quantization`, `scaling-laws` |
-| eng | `eng.prompting` | no lab of its own | `eval-significance` (`rerun`), `bpe-tokenizer` (`script-cost`) |
-| eng | `eng.structured-output` | no lab of its own | `sampling-lab` (masking a distribution) |
-| eng | `eng.tool-use` | `agent-loop` (`trifecta`) | |
-| eng | `eng.rag` | `rag-retrieval` (`exact-code`) | `embedding-space-3d` |
-| eng | `eng.agents` | `agent-loop` (`trifecta`) | |
-| eng | `eng.security` | `agent-loop` (`trifecta`) | |
-| evals | `evals.why` | `eval-significance` (`rerun`) | `rag-retrieval` |
-| evals | `evals.metrics` | `base-rate` (`roc-or-pr`) | `rag-retrieval` (`mrr` challenge) |
-| evals | `evals.llm-judge` | no lab | A worked example with real judge outputs (§2). |
-| evals | `evals.statistics` | `eval-significance` (`twenty-prompts`) | |
-| gen | `gen.vae` | no lab of its own | `entropy-kl` (`which-kl`) for the KL term |
-| gen | `gen.diffusion` | `diffusion-2d` (`copies`) | |
-| mm | `mm.vit` | `conv-kernel` (`vit-tokens` challenge) | |
-| mm | `mm.clip` | `clip-contrastive` (`untrained`) | `embedding-space-3d` |
-| mm | `mm.vlm` | `clip-contrastive` (`hard-negative` challenge) | `diffusion-2d` (guidance) |
-| rl | `rl.mdp` | `rl-gridworld` (`cliff`), tier 3 | until it ships: a worked value-iteration table |
-| rl | `rl.policy-gradient` | `policy-gradient` (`positive-reward`) | |
-| rl | `rl.ppo` | `policy-gradient` (PPO clip controls) | |
-| sys | `sys.gpu` | `roofline` (`matmul`) | |
-| sys | `sys.distributed` | `parallelism-planner` (`state-bytes`) | |
-| sys | `sys.serving` | `roofline` (`batch-one`) | `quantization` |
-| sys | `sys.mlops` | no lab | Runbook exercises. |
-| safety | `safety.alignment` | `rlhf-kl` (`collapse`) | |
-| safety | `safety.interp` | `superposition` (`count-features`) | |
-| safety | `safety.superposition` | `superposition` (`count-features`, `geometry`) | |
-| safety | `safety.red-teaming` | `agent-loop` (`trifecta`) | |
-| research | `research.reading` | no lab | |
-| research | `research.reproducing` | `superposition` (reproduce the paper's phase change) | |
-| research | `research.experiments` | `eval-significance` (`rerun`) | |
-| career | `career.roles`, `career.portfolio`, `career.interviews` | no lab | |
+| start | `start.method` | spine | `forgetting-curve` (tier 3) |
+| start | `start.map` | spine | worked prediction |
+| math | `math.vectors` | spine | worked prediction |
+| math | `math.matrices` | spine | `linear-transform` |
+| math | `math.eigen` | spine | `linear-transform`: eigen mode |
+| math | `math.svd` | spine | `svd-compress` (no spec) |
+| math | `math.derivatives` | spine | worked prediction |
+| math | `math.chain-rule` | spine | `backprop-stepper` |
+| math | `math.gradients` | spine | `gradient-descent-3d` |
+| math | `math.matrix-calculus` | spine | worked prediction |
+| math | `math.hessian` | elite | `gradient-descent-3d`: quadratic mode |
+| math | `math.probability` | spine | worked prediction |
+| math | `math.bayes` | spine | `bayes-update` (no spec) |
+| math | `math.expectation` | spine | `sampling-distribution` (no spec) |
+| math | `math.gaussian` | spine | `sampling-distribution` (no spec) |
+| math | `math.uncertainty` | spine | `eval-significance` |
+| math | `math.mle` | spine | `regression-fit` (no spec): likelihood mode |
+| math | `math.entropy` | spine | `entropy-kl` |
+| math | `math.kl` | spine | `entropy-kl`: fitting mode |
+| math | `math.constrained` | elite | worked prediction |
+| code | `code.python` | spine | worked prediction |
+| code | `code.numpy` | spine | worked prediction |
+| code | `code.axes` | spine | worked prediction |
+| code | `code.broadcasting` | spine | `broadcast-visualizer` (no spec) |
+| code | `code.einsum` | spine | worked prediction |
+| code | `code.floating-point` | spine | `float-precision` (no spec) |
+| code | `code.pytorch` | spine | worked prediction |
+| code | `code.training-loop` | spine | worked prediction |
+| code | `code.testing-numerics` | elite | worked prediction |
+| code | `code.profiling` | elective | worked prediction |
+| code | `code.dataframes` | elective | worked prediction |
+| ml | `ml.linear-regression` | spine | `regression-fit` (no spec): projection mode |
+| ml | `ml.gradient-descent` | spine | `gradient-descent-3d` |
+| ml | `ml.logistic-regression` | spine | `decision-boundary` |
+| ml | `ml.multiclass` | spine | `decision-boundary`: multiclass mode |
+| ml | `ml.features` | spine | `regression-fit` (no spec): basis mode |
+| ml | `ml.generalization` | spine | `regression-fit` (no spec): resample mode |
+| ml | `ml.regularization` | spine | `regression-fit` (no spec): penalty mode |
+| ml | `ml.validation` | spine | worked prediction |
+| ml | `ml.evaluation` | spine | `threshold-explorer` (no spec) |
+| ml | `ml.calibration` | elite | worked prediction |
+| ml | `ml.trees` | spine | `boosting-stepper` (no spec): tree mode, forest mode |
+| ml | `ml.boosting` | spine | `boosting-stepper` (no spec) |
+| ml | `ml.pca` | spine | `pca-3d` (no spec) |
+| ml | `ml.nearest-neighbors` | elite | worked prediction |
+| ml | `ml.kmeans` | elective | worked prediction |
+| ml | `ml.svm` | elective | worked prediction |
+| dl | `dl.mlp` | spine | `decision-boundary`: MLP mode |
+| dl | `dl.backprop` | spine | `backprop-stepper` |
+| dl | `dl.tensor-backprop` | spine | `backprop-stepper`: tensor mode |
+| dl | `dl.init` | spine | `signal-propagation` (no spec) |
+| dl | `dl.optimizers` | spine | `gradient-descent-3d`: optimizer-race mode |
+| dl | `dl.schedules` | spine | worked prediction, and revisits `training-doctor` |
+| dl | `dl.normalization` | spine | `signal-propagation` (no spec): normalisation mode |
+| dl | `dl.residuals` | spine | `signal-propagation` (no spec): residual mode |
+| dl | `dl.training-diagnostics` | spine | `training-doctor` |
+| dl | `dl.recipe` | spine | worked prediction |
+| dl | `dl.cnn` | spine | `conv-kernel` |
+| dl | `dl.regularization` | spine | `decision-boundary`: MLP mode |
+| dl | `dl.transfer` | spine | worked prediction |
+| dl | `dl.language-model` | spine | worked prediction |
+| dl | `dl.rnn` | elite | `backprop-stepper`: sequence mode |
+| dl | `dl.cnn-architectures` | elective | worked prediction |
+| tf | `tf.tokenization` | spine | `bpe-tokenizer`: `first-merge`, `script-cost` |
+| tf | `tf.embeddings` | spine | `embedding-space-3d`: `analogy-inputs` |
+| tf | `tf.attention` | spine | `attention-lab`: `nearest-key`, `scale` |
+| tf | `tf.multi-head` | spine | worked prediction |
+| tf | `tf.positional` | spine | `rope` (tier 3): `same-gap` |
+| tf | `tf.transformer-block` | spine | worked prediction |
+| tf | `tf.gpt` | spine | worked prediction, and revisits `training-doctor`: `flat-loss` |
+| tf | `tf.sampling` | spine | `sampling-lab`: `temperature`, `topk-flat` |
+| tf | `tf.kv-cache` | spine | `roofline`: `batch-one` |
+| tf | `tf.long-context` | elite | `roofline`: context control |
+| tf | `tf.encoders` | elective | worked prediction |
+| llm | `llm.pretraining` | spine | `scaling-laws`: `six-nd` |
+| llm | `llm.data` | elite | worked prediction |
+| llm | `llm.scaling-laws` | spine | `scaling-laws`: `ten-x` |
+| llm | `llm.sft` | spine | worked prediction |
+| llm | `llm.lora` | spine | `lora-rank`: `param-count`, `which-compresses` |
+| llm | `llm.rlhf` | spine | `rlhf-kl`: `collapse` |
+| llm | `llm.dpo` | spine | `rlhf-kl`: `closed-form` |
+| llm | `llm.reasoning-rl` | spine | `policy-gradient`: `positive-reward` |
+| llm | `llm.test-time-compute` | elite | worked prediction |
+| llm | `llm.distillation` | elective | worked prediction |
+| llm | `llm.quantization` | spine | `quantization`: `one-outlier` |
+| llm | `llm.moe` | spine | worked prediction |
+| llm | `llm.inference` | spine | `roofline`: `fill-the-gpu` |
+| eng | `eng.cost-latency` | spine | worked prediction |
+| eng | `eng.prompting` | spine | `eval-significance`: `rerun` |
+| eng | `eng.structured-output` | spine | worked prediction |
+| eng | `eng.tool-use` | spine | worked prediction, and revisits `agent-loop` |
+| eng | `eng.retrieval` | spine | `rag-retrieval`: `exact-code`, `mrr` |
+| eng | `eng.rag` | spine | `rag-retrieval`: `recall-90`, `diagnose` |
+| eng | `eng.agents` | spine | worked prediction |
+| eng | `eng.context-engineering` | elite | worked prediction |
+| eng | `eng.security` | spine | `agent-loop`: `trifecta`, `exfil-channel`, `lock-down` |
+| eng | `eng.production` | spine | worked prediction |
+| eng | `eng.adapt` | elite | worked prediction |
+| eng | `eng.multi-agent` | elective | worked prediction |
+| evals | `evals.why` | spine | `eval-significance`: `rerun` |
+| evals | `evals.error-analysis` | spine | worked prediction |
+| evals | `evals.metrics` | spine | `base-rate`: `fraud` |
+| evals | `evals.datasets` | spine | worked prediction |
+| evals | `evals.llm-judge` | spine | worked prediction |
+| evals | `evals.statistics` | spine | `eval-significance`: `twenty-prompts`, `false-alarms`, `sample-size` |
+| evals | `evals.contamination` | spine | worked prediction |
+| evals | `evals.agentic` | spine | worked prediction, and revisits `agent-loop` |
+| evals | `evals.benchmarks` | elite | worked prediction |
+| evals | `evals.online` | elite | worked prediction |
+| gen | `gen.objectives` | spine | worked prediction |
+| gen | `gen.vae` | spine | worked prediction, and revisits `entropy-kl`: `which-kl` |
+| gen | `gen.gan` | elective | worked prediction |
+| gen | `gen.diffusion` | spine | `diffusion-2d` |
+| gen | `gen.guidance` | spine | `diffusion-2d`: conditional mode |
+| gen | `gen.flow-matching` | elite | `diffusion-2d`: flow mode |
+| gen | `gen.latent-diffusion` | spine | worked prediction |
+| mm | `mm.vit` | spine | `conv-kernel`: `vit-tokens`, patch mode |
+| mm | `mm.self-supervised` | elite | worked prediction |
+| mm | `mm.clip` | spine | `clip-contrastive` |
+| mm | `mm.vlm` | spine | worked prediction |
+| mm | `mm.native` | elite | worked prediction |
+| mm | `mm.dense` | elective | worked prediction |
+| mm | `mm.audio` | elective | worked prediction |
+| rl | `rl.mdp` | spine | `rl-gridworld` (tier 3) |
+| rl | `rl.td` | spine | `rl-gridworld` (tier 3): Q-learning mode |
+| rl | `rl.policy-gradient` | spine | worked prediction |
+| rl | `rl.actor-critic` | spine | `rl-gridworld` (tier 3): GAE λ slider |
+| rl | `rl.ppo` | spine | `policy-gradient`: PPO clip controls |
+| rl | `rl.llm` | elite | worked prediction |
+| rl | `rl.search` | elective | `rl-gridworld` (tier 3): MCTS mode |
+| sys | `sys.gpu` | spine | `roofline`: introduction mode |
+| sys | `sys.roofline` | spine | `roofline` |
+| sys | `sys.profiling` | spine | worked prediction |
+| sys | `sys.kernels` | elite | worked prediction |
+| sys | `sys.training-memory` | spine | `parallelism-planner`: `training-memory`, single-GPU memory mode |
+| sys | `sys.distributed` | spine | `parallelism-planner`: data-parallel mode |
+| sys | `sys.model-parallel` | spine | `parallelism-planner`: `pipeline-schedule`, pipeline timeline |
+| sys | `sys.parallelism-planning` | spine | `parallelism-planner`: full mode |
+| sys | `sys.serving` | spine | `batching-sim`, `roofline` |
+| sys | `sys.serving-fast` | elite | worked prediction |
+| sys | `sys.training-ops` | elite | worked prediction |
+| sys | `sys.mlops` | spine | `eval-significance`: rollout mode |
+| safety | `safety.alignment` | spine | `rlhf-kl`: `collapse` |
+| safety | `safety.red-teaming` | spine | `agent-loop`: attack mode |
+| safety | `safety.interp` | spine | `activation-patching` |
+| safety | `safety.superposition` | spine | `superposition` |
+| safety | `safety.sae` | spine | `superposition`: `sae-train`, SAE mode |
+| safety | `safety.circuits` | elite | worked prediction |
+| safety | `safety.oversight` | elite | worked prediction |
+| safety | `safety.control` | elite | `agent-loop`: control mode |
+| research | `research.reading` | spine | worked prediction |
+| research | `research.critique` | elite | `eval-significance`: seed mode |
+| research | `research.experiments` | spine | `eval-significance`: seed mode |
+| research | `research.reproducing` | spine | `scaling-laws`: reproduction mode |
+| research | `research.debugging` | elite | worked prediction |
+| research | `research.scaling-proxies` | elite | `scaling-laws` |
+| research | `research.writing` | elite | worked prediction |
+| research | `research.problems` | elite | worked prediction |
+| career | `career.roles` | spine | worked prediction |
+| career | `career.portfolio` | spine | worked prediction |
+| career | `career.search` | spine | worked prediction |
+| career | `career.interviews` | spine | worked prediction |
+| career | `career.ml-theory` | spine | `attention-lab`: `scale`, dimension mode |
+| career | `career.coding` | spine | `sampling-lab`: top-p mode |
+| career | `career.ml-system-design` | spine | worked prediction |
+| career | `career.llm-system-design` | spine | worked prediction |
+| career | `career.behavioural` | spine | worked prediction |
+| career | `career.offers` | elective | worked prediction |
+| career | `career.operating` | elite | worked prediction |
+<!-- /labmap:lessons -->
+
+### 8.2 Each lab and the lessons that use it
+
+<!-- labmap:labs -->
+| Lab | Tier | Lessons that use it | Count |
+| --- | --- | --- | --- |
+| `gradient-descent-3d` | 1 | `math.gradients`, `math.hessian`, `ml.gradient-descent`, `dl.optimizers` | 4 |
+| `backprop-stepper` | 1 | `math.chain-rule`, `dl.backprop`, `dl.tensor-backprop`, `dl.rnn` | 4 |
+| `training-doctor` | 1 | `dl.schedules`, `dl.training-diagnostics`, `tf.gpt` | 3 |
+| `bpe-tokenizer` | 1 | `tf.tokenization` | 1 |
+| `embedding-space-3d` | 1 | `tf.embeddings` | 1 |
+| `attention-lab` | 1 | `tf.attention`, `career.ml-theory` | 2 |
+| `sampling-lab` | 1 | `tf.sampling`, `career.coding` | 2 |
+| `scaling-laws` | 1 | `llm.pretraining`, `llm.scaling-laws`, `research.reproducing`, `research.scaling-proxies` | 4 |
+| `rlhf-kl` | 1 | `llm.rlhf`, `llm.dpo`, `safety.alignment` | 3 |
+| `eval-significance` | 1 | `math.uncertainty`, `eng.prompting`, `evals.why`, `evals.statistics`, `sys.mlops`, `research.critique`, `research.experiments` | 7 |
+| `diffusion-2d` | 1 | `gen.diffusion`, `gen.guidance`, `gen.flow-matching` | 3 |
+| `roofline` | 1 | `tf.kv-cache`, `tf.long-context`, `llm.inference`, `sys.gpu`, `sys.roofline`, `sys.serving` | 6 |
+| `superposition` | 1 | `safety.superposition`, `safety.sae` | 2 |
+| `linear-transform` | 2 | `math.matrices`, `math.eigen` | 2 |
+| `entropy-kl` | 2 | `math.entropy`, `math.kl`, `gen.vae` | 3 |
+| `base-rate` | 2 | `evals.metrics` | 1 |
+| `decision-boundary` | 2 | `ml.logistic-regression`, `ml.multiclass`, `dl.mlp`, `dl.regularization` | 4 |
+| `conv-kernel` | 2 | `dl.cnn`, `mm.vit` | 2 |
+| `lora-rank` | 2 | `llm.lora` | 1 |
+| `quantization` | 2 | `llm.quantization` | 1 |
+| `parallelism-planner` | 2 | `sys.training-memory`, `sys.distributed`, `sys.model-parallel`, `sys.parallelism-planning` | 4 |
+| `rag-retrieval` | 2 | `eng.retrieval`, `eng.rag` | 2 |
+| `agent-loop` | 2 | `eng.tool-use`, `eng.security`, `evals.agentic`, `safety.red-teaming`, `safety.control` | 5 |
+| `clip-contrastive` | 2 | `mm.clip` | 1 |
+| `policy-gradient` | 2 | `llm.reasoning-rl`, `rl.ppo` | 2 |
+| `batching-sim` | 2 | `sys.serving` | 1 |
+| `activation-patching` | 2 | `safety.interp` | 1 |
+| `rope` | 3 | `tf.positional` | 1 |
+| `rl-gridworld` | 3 | `rl.mdp`, `rl.td`, `rl.actor-critic`, `rl.search` | 4 |
+| `forgetting-curve` | 3 | `start.method` | 1 |
+| `svd-compress` | no spec | `math.svd` | 1 |
+| `bayes-update` | no spec | `math.bayes` | 1 |
+| `sampling-distribution` | no spec | `math.expectation`, `math.gaussian` | 2 |
+| `regression-fit` | no spec | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` | 5 |
+| `broadcast-visualizer` | no spec | `code.broadcasting` | 1 |
+| `float-precision` | no spec | `code.floating-point` | 1 |
+| `threshold-explorer` | no spec | `ml.evaluation` | 1 |
+| `boosting-stepper` | no spec | `ml.trees`, `ml.boosting` | 2 |
+| `pca-3d` | no spec | `ml.pca` | 1 |
+| `signal-propagation` | no spec | `dl.init`, `dl.normalization`, `dl.residuals` | 3 |
+
+169 lessons: 77 use a specified lab, 18 use only an id with no spec, 79 use a worked prediction (5 of them also revisit a lab). Labs in this document used by no lesson: none. Ids used by lessons with no spec here: `svd-compress`, `bayes-update`, `sampling-distribution`, `regression-fit`, `broadcast-visualizer`, `float-precision`, `threshold-explorer`, `boosting-stepper`, `pca-3d`, `signal-propagation`.
+<!-- /labmap:labs -->
+
+Every lab specified in this document is used by at least one lesson. Some are used by one lesson
+only (a count of 1 above). Of those, `base-rate` was designed for three (`math.probability`, `math.bayes`,
+`ml.evaluation`): two of them name ids with no spec instead (8.3), and mapping those ids back gives
+it its anchors again.
+
+### 8.3 Lab ids without a spec
+
+Ids that lessons name and this document does not specify. Each needs a decision by the lead and an
+edit to the track file, which the track critics own; until then the validator reports each use as
+`lab-unknown`.
+
+<!-- labmap:unspecified -->
+| Id in the track files | Lessons | What this document says |
+| --- | --- | --- |
+| `svd-compress` | `math.svd` | no spec |
+| `bayes-update` | `math.bayes` | retired seed id; §2 renamed it `base-rate` |
+| `sampling-distribution` | `math.expectation`, `math.gaussian` | no spec |
+| `regression-fit` | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` | retired seed id; §2 merged it into `gradient-descent-3d` and `decision-boundary` |
+| `broadcast-visualizer` | `code.broadcasting` | §2 cut it in favour of predict-the-shape practice items |
+| `float-precision` | `code.floating-point` | no spec |
+| `threshold-explorer` | `ml.evaluation` | no spec; `base-rate` (`roc-or-pr`) covers thresholds, PR and ROC |
+| `boosting-stepper` | `ml.trees`, `ml.boosting` | no spec |
+| `pca-3d` | `ml.pca` | no spec; `linear-transform` (`pca-axis`) covers PCA in 2D |
+| `signal-propagation` | `dl.init`, `dl.normalization`, `dl.residuals` | §2 folded it into `training-doctor` |
+<!-- /labmap:unspecified -->
+
+Proposals:
+
+| Id | Proposal | Why |
+| --- | --- | --- |
+| `bayes-update` | `base-rate` (`test-positive`) | The id §2 renamed; `math.bayes` is its anchor. |
+| `threshold-explorer` | `base-rate` (`roc-or-pr`) | The variant was written for `ml.evaluation`. |
+| `pca-3d` | `linear-transform` (`pca-axis`) | The variant was written for `ml.pca`; a 3D cloud adds a second 3D lab to the three.js chunk (decision L2) for one lesson. |
+| `regression-fit` | `math.mle`, `ml.linear-regression`, `ml.features`: `gradient-descent-3d` (`regression-scaling`). `ml.generalization`, `ml.regularization`: `decision-boundary` (`early-stop` challenge; its L2 control) | The split §2 made when it merged the seed id. |
+| `signal-propagation` | `training-doctor` (`depth-init`) for all three lessons | §2 folded it in; `depth-init` is the activation-std strip the lessons describe. |
+| `broadcast-visualizer` | Worked prediction ("predict the shape") | §2 cut it. |
+| `svd-compress` | `lora-rank`, photograph matrix with the rank slider, for `math.svd` | The lab already shows a truncated SVD of a photograph and its spectrum, and lists `math.matrices` as a second use. |
+| `sampling-distribution` | Worked prediction with a code cell that simulates the means | `eval-significance`'s rerun histogram is a sampling distribution, but it needs phase 5 context; a tier-2 lab is possible if the lead wants one in phase 1. |
+| `float-precision` | Worked prediction with a code cell (exp(1000), then softmax after subtracting the max) | `quantization` shows fp16 rounding later; a lab for one spine lesson is not worth a spec. |
+| `boosting-stepper` | Lead decides: a new tier-2 lab (axis-aligned splits and residual fitting on a 2D dataset, Canvas 2D) or a worked prediction | `ml.trees` and `ml.boosting` are spine lessons and no lab covers trees. |
+
+Lessons also name modes, settings and question ids inside specified labs that the specs do not have.
+Each needs its setup, controls, what is computed and a property test added to the lab's section
+before the lesson ships. The validator's `lab-question` warning lists the question ids; the modes
+were found by `labModes` in `_check/parse.mjs` and by reading the Lab fields.
+
+| Lab | Mode, setting or question the lesson names | Lessons |
+| --- | --- | --- |
+| `decision-boundary` | multiclass mode (softmax over three or more classes) | `ml.multiclass` |
+| `backprop-stepper` | tensor mode; sequence mode (an unrolled recurrence with per-step gradients, recurrent weight 0.9 over 20 steps) | `dl.tensor-backprop`; `dl.rnn` |
+| `gradient-descent-3d` | optimizer-race mode (the spec's up to four "racers" may be it: name it once) | `dl.optimizers` |
+| `roofline` | introduction mode | `sys.gpu` |
+| `parallelism-planner` | single-GPU memory mode (`training-memory`); pipeline timeline (`pipeline-schedule`) | `sys.training-memory`; `sys.model-parallel` |
+| `eval-significance` | rollout mode | `sys.mlops` |
+| `superposition` | SAE mode (`sae-train`) | `safety.sae` |
+| `scaling-laws` | reproduction mode | `research.reproducing` |
+| `agent-loop` | control mode: audit budget, monitor recall, three attacker policies over 500 episodes | `safety.control` |
+| `sampling-lab` | a distribution the learner types ([0.5, 0.3, 0.15, 0.05] for top-p); the spec offers peaked, flat and live only | `career.coding` |
+| `training-doctor` | two recorded runs, peak η 10⁻³ with and without 1,000 warmup steps | `dl.schedules` |
+| `forgetting-curve` | projected daily reviews for 300 cards over a year as target retention moves from 0.70 to 0.97 | `start.method` |
+| `rl-gridworld` (tier 3) | GAE λ slider; MCTS mode | `rl.actor-critic`; `rl.search` |
+
+### 8.4 Numbers a lesson reveals that a lab must reproduce
+
+When a lesson states the numbers its prediction reveals and a lab produces the reveal, the lab must
+load the lesson's exact setup as a preset, and a property test must check the lesson's numbers
+against it, or the two drift apart. `labs/checks/reveal-numbers.mjs` computes each
+value below and checks it against the lesson's text (§11).
+
+| Lesson | What it reveals | Preset | Test |
+| --- | --- | --- | --- |
+| `math.gradients` | On x² + 10y², η = 0.09 converges and η = 0.11 diverges | `gradient-descent-3d` `two-rates` (§4.1) | §4.1 Properties |
+| `math.hessian` | With eigenvalues 50 and 0.5, η = 0.039 converges and η = 0.041 diverges | `gradient-descent-3d` `eigen-edge` | §4.1 Properties |
+| `ml.gradient-descent` | κ about 10⁵ and about a million steps unscaled; about 50 standardised | `gradient-descent-3d` `house-prices`: κ 1.12 × 10⁵, 763,814 steps; κ 10.0, 47 steps | §4.1 Properties |
+| `math.uncertainty` | 82% against 79% on 200 items: standard error 4.0 points unpaired, 2.2 paired | `eval-significance` `math-uncertainty`: 3.96 and 2.23 | §4.10 Properties |
+| `ml.nearest-neighbors` | Median farthest/nearest distance ratio for 1,000 uniform points: about 60, 3.7, 1.4, 1.12 at d = 2, 10, 100, 1,000 | None: a worked prediction. The build runs the simulation (200 queries, seed 7): 70.8, 3.80, 1.44, 1.12 | `reveal-numbers.mjs`: d = 2 within 40–100 (it swings with the queries: 68 over 20,000), d ≥ 10 within about 5% |
+
+Reveals that follow from a formula need no data preset, only a lab that offers the setup:
+`sys.roofline` (crossing near 295, 148 with fp8 weights, ridge 590), `mm.vit` (196 tokens, 784 at
+patch 8), `llm.scaling-laws` (`ten-x`), and, once their modes exist (above), `career.coding` (top-p
+keeps three tokens; the third renormalises to 0.158) and `dl.rnn` (0.9¹⁹ ≈ 0.14). Reveals that
+come from a simulation in a mode the spec does not have yet need a preset written with the mode:
+`safety.control`, `dl.schedules`, `start.method`, `sys.training-memory`, `safety.sae`.
 
 ---
 
@@ -2966,27 +3465,41 @@ rewrites the HTML and screenshots (needs Playwright and Python with Pillow).
 
 ## 10. Open questions
 
-These need a decision from the lead; the specs above work either way, but they change what gets built
-first.
+All five are decided in `decisions.md` (L1–L5), and the specs above follow the decisions. The
+questions stay here as asked, each with its decision, so the reasons can be traced.
 
 1. **A school GPT.** Attention's real-sentence mode and the sampling lab's real-model mode want a
    small trained model and tokenizer, and the cut logit-lens and VAE labs need one. Do we train our
    own (about 10M parameters, reproducible script, weights in R2), and on what data with a licence we
    can ship? Until then both labs ship with their toy setups only.
+   **Decided (L1):** not for launch. v1 labs run on seeded weights computed in the browser, or on
+   data precomputed from GPT-2 small (C9); a ~10M-parameter school model is a post-launch item, with
+   its corpus licence checked first.
 2. **three.js or raw WebGL2.** Only two labs use 3D (the loss surface and the embedding cloud). three.js
    fits the 180 KB budget, but raw WebGL2 for a mesh and a point cloud is about 15 KB of our own code
    and one less dependency to keep current. Which?
+   **Decided (L2):** three.js, imported only by the 3D lab chunk; re-decide if that chunk measures
+   over 180 KB gzipped.
 3. **Third-party data in the repo.** Word vectors (GloVe, PDDL), handwritten digits (UCI optdigits,
    CC BY 4.0), MiniLM embeddings (Apache 2.0), UDHR translations and one photograph. Do we accept data
    under licences other than our own, with an attribution page, and host the larger files in R2
    rather than git?
+   **Decided (L3):** yes for permissive and attribution licences (PDDL, CC BY, Apache 2.0, public
+   domain), listed on an attribution page generated from a manifest; files over 1 MB live in R2. No
+   share-alike or non-commercial data inside labs.
 4. **Who signs off external constants.** The specs cite fitted constants (Hoffmann et al. 2022;
    Besiroglu et al. 2024), GPU datasheet figures, the Korthikanti et al. activation formula and the
    FSRS default weights. They are written as data with sources; someone has to check each against the
    source before release. A CI check can confirm they did not change, not that they were right.
+   **Decided (L4):** each constant lives in one module with its source, table or page, and the date
+   checked; CI fails on a missing citation; a person checks the cited value before each release that
+   changes it.
 5. **Do lab results count as mastery?** Should a passed challenge count as evidence for its
    objectives (and with what weight against practice items), and should a lab's predict question come
    back in review as a "what would happen if" card?
+   **Decided (L5):** a challenge passed without hints counts as one auto-graded answer for the
+   objectives it names, the same weight as a practice item; every lab's predict question becomes a
+   review card (§3.6).
 
 ---
 
@@ -3011,6 +3524,8 @@ property tests. Run one with `node learn/design/labs/checks/<file>`; all finish 
 | `pg.js`, `pg-witness.js` | `policy-gradient`: seeds reaching 0.9 with and without a baseline at offsets 0 and +5, across learning rates; updates to 0.9 for the witness. |
 | `lora.js` | `lora-rank`: smallest ranks at 10% error, Jacobi SVD timing. |
 | `fsrs.js` | `forgetting-curve`: fewest reviews to hold 0.85 for 60 days under FSRS-4.5 and FSRS-5 defaults. |
+| `batching-sim.mjs` | `batching-sim`: KV capacity, requests that fit under reservation and per page size, throughput and TTFT per policy and rate, the `sla` sweep over maximum batch, the `knee` rate. Written in the integration pass and kept at `labs/checks/batching-sim.mjs`. One run takes 50–120 ms. |
+| `reveal-numbers.mjs` | Numbers lessons reveal that a lab preset or the build must reproduce (§8.4): the `two-rates` and `eigen-edge` stability edges, the `house-prices` κ and step counts, the `math-uncertainty` standard errors, the `ml.nearest-neighbors` distance ratios. Exits non-zero if a value leaves the lesson's band. Kept in `labs/checks/`. |
 
 Values checked by hand in this document, with the arithmetic shown where they appear: the base-rate
 posterior (0.090) and fraud optimum (0.196), the conv output size (15) and receptive field (11), the
@@ -3020,4 +3535,6 @@ the pipeline idle shares (0.467, 0.086).
 
 Not checked here and asserted at build instead (the build fails if they stop holding): every claim
 that depends on shipped data (word-vector analogies, tokenizer costs per script, retrieval recall per
-retriever, the photo's rank) and every "the build records" witness.
+retriever, the photo's rank), every "the build records" witness, and every `activation-patching`
+value (the layer where patching at the final token passes half, the top three heads, the `indirect`
+head), which comes from the GPT-2 small sweep the asset script regenerates (C9).

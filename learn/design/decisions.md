@@ -75,6 +75,18 @@ for Rowland.
 | R5 | `evals.contamination` on the spine though only an elite lesson requires it | Keep on the spine. | A job-ready engineer must know a benchmark score can be contaminated. |
 | R6 | Lab presets must reproduce the numbers a lesson reveals | Each such lab gets a named preset and a property test that checks the lesson's numbers. | A lesson that says 0.96 and a lab that shows 0.94 teaches distrust. |
 
+## From the curriculum integration
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| I1 | 10 lab ids that lessons use but `labs.md` does not specify, and 13 modes no spec has | A lesson names only specified labs. Each unspecified id is mapped to an existing lab and mode, or replaced by a worked prediction. A missing mode is specified in `labs.md` only when a lesson's Socratic step depends on it. | Every lab a lesson names must be buildable from the spec. |
+| I2 | `ml.gradient-descent` says "best stable learning rate", but its counts hold at η = 1/λ_max | Reword the lesson to η = 1/λ_max and keep the preset. | The numbers are right for the rate they were computed at. |
+| I3 | `ml.nearest-neighbors` says the d = 2 median ratio is "about 60"; the simulation gives 68–71 | Say "about 70". | Match the lab. |
+| I4 | `phases-0-3-summary.md` orders `ml.validation` before its prerequisites | The graph wins: fix the summary's order. | The fixture must agree with the graph it tests (C2). |
+| I5 | Math lessons from `math.eigen` on use NumPy | Give them an explicit `code.numpy` prerequisite, and drop the special case for Phase 1 ordering. | An edge in the graph beats a rule outside it. |
+| I6 | Is the spine the union of all five role routes? | Yes: the spine (477 h) is the default for a learner who has not picked a role. A learner who picks a role gets that role's route, the prerequisite closure of its target lessons (310–379 h), computed, never hand-listed. | The promise is the fastest path to the job the learner wants. |
+| I7 | Where the lab number scripts live | Moved to `labs/checks/` with the other 19. | One place for lab checks. |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)
