@@ -23,10 +23,20 @@ for Rowland.
 | 14 | Export format id contains the working title | Rename when the name is chosen | |
 | 15 | Human review of capstones | Out of scope; the rubric ships in the portfolio export | |
 
+## From `labs.md` §10
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| L1 | Train a small school GPT for the attention and sampling labs | Not for launch. v1 labs run on models computed in the browser from fixed, seeded weights. A ~10M-parameter school model is a post-launch item; its corpus must carry a licence that allows redistributing derived weights, checked before training. | It costs training runs and a data licence review, and no launch lesson depends on it. |
+| L2 | three.js or raw WebGL2 | three.js, imported only by the 3D lab chunk. Re-decide if a measured 3D lab chunk exceeds 180 KB gz. | Two labs (and the map's optional 3D view) use 3D; three.js fits the budget and saves us maintaining a renderer. |
+| L3 | Third-party data under other licences | Accept permissive and attribution licences (PDDL, CC BY, Apache 2.0, public domain); list each on an attribution page generated from a manifest; files over 1 MB live in R2, not git. No share-alike or non-commercial data inside labs. | Keeps the repository clonable and the licences compatible with reuse. |
+| L4 | Who checks external constants | Each constant lives in one module with its source, table or page number, and the date checked. CI fails if a constant lacks a citation. A human checks the cited value before each release that changes it. | CI can catch drift, not a wrong first reading. |
+| L5 | Lab challenges as mastery evidence | A passed challenge, done without hints, counts as one auto-graded answer for the objectives it names, the same weight as a practice item. Every lab's predict question becomes a review card. | Mastery stays "auto-graded, unhinted, delayed" across the whole system; no second evidence scale. |
+
 ## Open for the author
 
-- **Name.** Working title "Zero to Frontier". Direction A proposes **Margin**. Other directions'
-  proposals pending.
+- **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)
+  and **Charted** (C). The UI judge will recommend one.
 - **Tutor hosting** (above).
 - **Content license.** Proposal: CC BY-SA 4.0 for lessons, MIT for code.
 - **Repository.** Recommendation: a new repository, served at `rowlandekemezie.com/learn` by a

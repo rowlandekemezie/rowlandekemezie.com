@@ -1,2 +1,5 @@
 # Full-page screenshots are large and can be rebuilt from each direction's generator.
 ui/*/shots/
+
+# Lab wireframe screenshots can be rebuilt with labs/wireframe-src/build.js.
+labs/*.png
