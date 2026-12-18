@@ -16,11 +16,11 @@ counted separately below.
 
 | Phase | Track | Lessons (spine / elite / elective) | Spine h | Elite path h | Core h |
 |---|---|---|---|---|---|
-| 4 | `tf` | 11 (9 / 1 / 1) | 24.0 | 24.7 | 25.3 |
-| 4 | `llm` | 13 (10 / 2 / 1) | 26.5 | 30.8 | 31.4 |
-| 5 | `eng` | 12 (9 / 2 / 1) | 28.2 | 31.0 | 31.5 |
+| 4 | `tf` | 11 (9 / 1 / 1) | 24.0 | 24.8 | 25.3 |
+| 4 | `llm` | 13 (10 / 2 / 1) | 27.5 | 31.8 | 32.4 |
+| 5 | `eng` | 12 (9 / 2 / 1) | 28.2 | 31.0 | 31.6 |
 | 5 | `evals` | 10 (8 / 2 / 0) | 21.0 | 23.8 | 23.8 |
-| | **Total** | **46 (36 / 7 / 3)** | **99.7** | **110.4** | **112.0** |
+| | **Total** | **46 (36 / 7 / 3)** | **100.7** | **111.5** | **113.1** |
 
 Assessments, not in the table:
 
@@ -31,7 +31,7 @@ Assessments, not in the table:
 | Capstone Phase 5, ship an LLM feature with an eval suite and a measured baseline (in `evals.md`) | about 25 h |
 
 Spine through Phases 4–5 with exams and capstones: about 150 hours. At 10 hours a week, about 15
-weeks. Builds are most of it (about 73 of the 100 spine lesson hours), because the exit competences
+weeks. Builds are most of it (about 74 of the 101 spine lesson hours), because the exit competences
 are things a learner implements, not recognises.
 
 ## Lessons per track, in prerequisite order
@@ -50,17 +50,17 @@ Minutes = read + practice + build.
 | `tf.gpt` | Build GPT: 300 lines that learn to write | spine | 350 | `tf.transformer-block`, `tf.tokenization`, `dl.optimizers`, `dl.training-diagnostics` |
 | `tf.sampling` | Decoding turns probabilities into text, and every rule has a failure | spine | 98 | `tf.gpt` |
 | `tf.kv-cache` | Generation is memory-bound: the KV cache | spine | 195 | `tf.sampling`, `tf.multi-head` |
-| `tf.long-context` | A long context window isn't long-context ability | elite | 42 | `tf.positional`, `tf.kv-cache` |
+| `tf.long-context` | A long context window isn't long-context ability | elite | 44 | `tf.positional`, `tf.kv-cache` |
 | `tf.encoders` | Encoders still win at embedding and ranking | elective | 33 | `tf.transformer-block` |
 
 ### `llm` (Phase 4)
 | Lesson | Title | Path | Min | Requires |
 |---|---|---|---|---|
-| `llm.pretraining` | Pretraining is next-token prediction at a scale you must budget | spine | 175 | `tf.gpt`, `dl.optimizers` |
+| `llm.pretraining` | Pretraining is next-token prediction at a scale you must budget | spine | 175 | `tf.gpt`, `dl.optimizers`, `dl.schedules` |
 | `llm.data` | The dataset is most of the model | elite | 162 | `llm.pretraining` |
 | `llm.scaling-laws` | Loss is predictable: spend compute where the power law says | spine | 167 | `llm.pretraining` |
 | `llm.sft` | Supervised fine-tuning teaches format, not facts | spine | 130 | `llm.pretraining` |
-| `llm.lora` | LoRA: train 0.2% of the weights, keep most of the gain | spine | 165 | `llm.sft`, `ml.pca` |
+| `llm.lora` | LoRA: train 0.2% of the weights, keep most of the gain | spine | 225 | `llm.sft`, `ml.pca` |
 | `llm.rlhf` | RLHF: learn a reward from comparisons, then optimise it on a leash | spine | 140 | `llm.sft`, `math.kl`, `math.expectation` |
 | `llm.dpo` | DPO: the reward model was inside the policy all along | spine | 137 | `llm.rlhf` |
 | `llm.reasoning-rl` | Reasoning models are trained on answers a program can check | spine | 230 | `llm.rlhf`, `tf.sampling` |
@@ -73,7 +73,7 @@ Minutes = read + practice + build.
 ### `eng` (Phase 5)
 | Lesson | Title | Path | Min | Requires |
 |---|---|---|---|---|
-| `eng.cost-latency` | Every call has a price and a clock: budget both before you build | spine | 128 | `llm.inference`, `tf.sampling` |
+| `eng.cost-latency` | Every call has a price and a clock: budget both before you build | spine | 131 | `llm.inference`, `tf.sampling` |
 | `eng.prompting` | A prompt is a specification: test it like code | spine | 132 | `eng.cost-latency`, `evals.why` |
 | `eng.structured-output` | Structured output: make invalid JSON impossible, not unlikely | spine | 160 | `eng.prompting`, `tf.sampling` |
 | `eng.tool-use` | Tool use: the model writes the call, your code runs it | spine | 162 | `eng.structured-output` |
@@ -125,8 +125,8 @@ marked ◆, slot in where shown; electives, marked ◇, can be taken any time af
 
 Entry from Phase 3 runs through `dl.language-model` (→ `tf.tokenization`), `dl.mlp` and
 `dl.backprop` (→ `tf.embeddings`, `tf.attention`), `dl.residuals` and `dl.normalization`
-(→ `tf.transformer-block`), and `dl.optimizers` and `dl.training-diagnostics` (→ `tf.gpt`,
-`llm.pretraining`). From Phases 1–2: `math.kl` and `math.expectation` (→ `llm.rlhf`), `ml.pca`
+(→ `tf.transformer-block`), `dl.optimizers` and `dl.training-diagnostics` (→ `tf.gpt`,
+`llm.pretraining`), and `dl.schedules` (→ `llm.pretraining`). From Phases 1–2: `math.kl` and `math.expectation` (→ `llm.rlhf`), `ml.pca`
 (→ `llm.lora`), `ml.evaluation`, `ml.validation`, `math.uncertainty` and `math.bayes` (→ `evals`).
 
 Exit into later phases: `rl` requires `llm.rlhf`, `llm.dpo` and `llm.reasoning-rl`; `sys` requires
@@ -154,6 +154,13 @@ interview lessons require `eng.rag`, `eng.agents`, `eng.security`, `evals.llm-ju
   generation is involved, and `evals.metrics` can build on them.
 - **`evals` builds add up to `evalkit`,** a small eval runner (datasets, graders, metrics, judges,
   statistics, agent sandbox) the learner then uses in the Phase 5 capstone.
+- **Warmup is taught once, in `dl.schedules`.** `llm.pretraining` had repeated its Adam-at-step-1
+  question. That step now teaches why a cosine run can't be extended, and the lesson's schedule
+  item and build use warmup–stable–decay.
+- **One real checkpoint before Phase 5.** `llm.lora`'s build ends by applying the learner's LoRA
+  wrapper to a pinned open-weight model of about 0.5B parameters through its own chat template, on
+  the learner's GPU or a free hosted notebook (C3). Until then every model in the curriculum is
+  one the learner built.
 
 ## Labs
 
@@ -193,11 +200,17 @@ touched, and every lesson without a lab has a worked prediction in its place.
 
 ## Conventions used in these files
 - Builds are Python, checked by pytest and Hypothesis property tests; each Build ends with
-  "Est. N h". Every `eng` and `evals` build runs offline against a mock model through a thin
-  provider-agnostic adapter; a real provider is optional.
+  "(~N min)", as in the other tracks. Every `eng` and `evals` build runs offline against a mock
+  model through a thin provider-agnostic adapter; a real provider is optional.
 - Practice item types are limited to those in the brief. Items carry the objectives they assess.
 - Sources list only works whose existence and identifiers are certain; some lessons cite fewer
   sources rather than guess. Two cited titles contain banned words ("robust" in Malkov and Yashunin
   2016, "Holistic" in Liang et al. 2022), so the voice lint should skip Sources.
 - Prices in examples are round illustrative numbers ($3 per million input tokens, $15 per million
   output), not any provider's current price list.
+- Content that will date within a year (C14). When these become lesson files they need `verified`
+  and `volatile: true`: `eng.cost-latency` (prices, cache discounts, batch APIs, thinking budgets),
+  `eng.structured-output` (provider JSON and schema modes), `eng.tool-use` (MCP, provider-hosted
+  tools), `eng.production` (model snapshots and aliases), `evals.benchmarks` (arenas and
+  leaderboards). Named models in `llm.moe`, `llm.reasoning-rl` and `tf.long-context` (Mixtral,
+  DeepSeek, Gemma 2, Jamba) are examples of mechanisms, and the mechanisms will outlast them.

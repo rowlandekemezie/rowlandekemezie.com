@@ -1,8 +1,8 @@
 # Training LLMs (`llm`)
-Phase: 4 · Lessons: 13 · Core hours: 31.4 · Spine hours: 26.5
+Phase: 4 · Lessons: 13 · Core hours: 32.4 · Spine hours: 27.5
 
 Hours count reading + practice + build for each lesson. Reading and practice: 9.9 h for all lessons,
-8.0 h on the spine. Builds: 21.5 h for all, 18.5 h on the spine.
+8.0 h on the spine. Builds: 22.5 h for all, 19.5 h on the spine.
 
 Spine: 10 lessons, the anchors. Elite adds `llm.data` and `llm.test-time-compute`. Elective:
 `llm.distillation`.
@@ -32,13 +32,16 @@ what a run will cost before launching it, and which post-training method fits a 
 - **The preference-optimisation zoo** (IPO, KTO, ORPO, SimPO, …). Each is a small change to the DPO
   derivation. Once a learner can derive DPO, any of them is an hour of reading. Ranking them is
   unsettled research.
+- **Model merging** (averaging or adding fine-tuned weights). Once a learner knows what a LoRA
+  $\Delta W$ is, merging is an afternoon's reading. When it works is still found mostly by trial.
 - **Data licensing and legal questions.** These matter, but they aren't engineering. Out of scope.
 - **Named-model release histories and leaderboard positions.** They are stale within months. The
   mechanisms outlast them.
 
 ## Entry and exit
 - Requires: `tf.gpt`, `tf.sampling`, `tf.kv-cache`, `tf.transformer-block`, `tf.multi-head`,
-  `dl.optimizers`, `dl.normalization`, `math.kl`, `math.expectation`, `math.entropy`, `ml.pca`
+  `dl.optimizers`, `dl.schedules`, `dl.normalization`, `math.kl`, `math.expectation`,
+  `math.entropy`, `ml.pca`
 - Exit competences:
   - Estimate training compute ($\approx6ND$), training memory and wall-clock time, and choose a
     compute-optimal or inference-aware model size. (§1 Language models: "Estimate training
@@ -60,12 +63,13 @@ what a run will cost before launching it, and which post-training method fits a 
 - Promise: Estimate the compute, memory and wall-clock time of a pretraining run before launching
   it.
 - Minutes: read 25 · practice 30
-- Prerequisites: `tf.gpt`, `dl.optimizers`
+- Prerequisites: `tf.gpt`, `dl.optimizers`, `dl.schedules`
 - Objectives:
   - O1: Compute training FLOPs with $C\approx6ND$, and derive the 6.
   - O2: Compute bytes per parameter for mixed-precision Adam (16), and name what activations add.
   - O3: Compute wall-clock time from FLOPs, hardware peak and model FLOPs utilisation (MFU).
-  - O4: Configure warmup, decay and gradient clipping, and say what each prevents.
+  - O4: Compute the learning rate under cosine and warmup–stable–decay schedules, and explain why
+    cosine ties a run to its planned length while warmup–stable–decay lets it be extended.
   - O5: Choose bf16 over fp16 for training, and justify the choice from the number formats.
 - Hook: A 7B model trained on 2T tokens costs $6\times7\times10^9\times2\times10^{12}=8.4\times10^{22}$
   FLOPs. On 1,000 accelerators at $10^{15}$ FLOP/s and 40% utilisation, that is 2.4 days.
@@ -82,10 +86,12 @@ what a run will cost before launching it, and which post-training method fits a 
      bf16 gradients (2), fp32 master weights (4), Adam's $m$ and $v$ (4 + 4): 16 bytes per
      parameter, so 112 GB for 7B before activations. Wrong: "Weights and gradients: 4 bytes." →
      Follow-up: what does Adam store per parameter between steps?
-  4. Q: Adam divides each step by $\sqrt{v}$, a running average of squared gradients. At step 1, $v$
-     has seen one gradient. Is full learning rate safe? → No. Estimates from a sample or two are
-     noisy and steps can be huge, which is why warmup exists. Wrong: "Safe, Adam normalises the
-     step." → Follow-up: how well does one sample estimate a gradient's typical size?
+  4. Q: A run uses cosine decay to zero planned for 100k steps (ignore warmup). At step 60k the budget
+     doubles to 200k steps. What fraction of peak is the learning rate at 60k, and what happens if
+     you only change `total` to 200k? → $0.5(1+\cos0.6\pi)=0.35$ of peak. With the new total, step
+     60k asks for $0.5(1+\cos0.3\pi)=0.79$: the LR more than doubles mid-run. A schedule that holds
+     the peak and decays only at the end avoids this. Wrong: "Change `total` and carry on, nothing
+     happens." → Follow-up: compute the LR at step 60k under both totals.
   5. Q: fp16's smallest normal number is about $6\times10^{-5}$. bf16 keeps fp32's exponent range
      (about $10^{-38}$) with fewer mantissa bits. Gradients of $10^{-8}$ appear. Which format loses
      them? → fp16. It underflows unless the loss is scaled. Wrong: "bf16, it's less precise." →
@@ -98,10 +104,12 @@ what a run will cost before launching it, and which post-training method fits a 
     grow with batch × sequence × width × depth. Checkpointing recomputes activations to save
     memory. Sharding is in `sys.distributed`.
   - MFU is achieved model FLOPs divided by peak. PaLM reported 46.2% (Chowdhery et al. 2022).
-  - Learning-rate schedules:
-    - warmup protects Adam's early estimates;
-    - cosine or linear decay to a floor;
-    - warmup–stable–decay schedules let a run be extended.
+  - Learning-rate schedules (warmup and cosine are in `dl.schedules`):
+    - cosine decay is set by the planned total, so a cosine run can't be extended without raising
+      the LR again;
+    - warmup–stable–decay (WSD) holds the peak and decays in a short final phase, often the last
+      10–20% of steps. A run can continue from any stable-phase checkpoint, and one stable run can
+      branch into several decays (Hu et al. 2024; Hägele et al. 2024).
 
     Clip gradients at a fixed norm.
   - bf16 has the exponent range of fp32, so no loss scaling is needed (Micikevicius et al. 2017
@@ -118,10 +126,11 @@ what a run will cost before launching it, and which post-training method fits a 
      = **7.3 h** (±3%).
   2. [numeric] (O2) Weights, gradients and Adam state in mixed precision for 13B parameters? →
      $13\times10^9\times16=208$ GB (±1%).
-  3. [find-the-bug] (O4) `def lr(step): return max_lr * step / warmup if step < warmup else max_lr * 0.5 * (1 + cos(pi * step / total))`.
-     The LR drops abruptly at the end of warmup, and the schedule ends early. Which part? → The
-     cosine uses `step / total`. It should use `(step - warmup) / (total - warmup)`, so it starts at
-     max_lr after warmup and reaches the floor at the last step.
+  3. [find-the-bug] (O4) A WSD schedule with 1,000 warmup steps, 100,000 total and decay from step
+     90,000: `if step < warmup: return peak * step / warmup` / `if step < decay_start: return peak` /
+     `return peak * (total - step) / (total - warmup)`. The loss jumps at step 90,000. Which line, and
+     what does the LR do there? → Line 3. At step 90,000 it gives $10{,}000/99{,}000\approx0.10$ of
+     peak, a 10× drop in one step. The denominator should be `total - decay_start`.
   4. [choice] (O5) Why do most large runs train in bf16 rather than fp16? → bf16 has fp32's 8-bit
      exponent, so gradients don't underflow and no loss scaling is needed. Distractors: "bf16 is
      more precise" — it has 7 mantissa bits to fp16's 10; "bf16 uses less memory" — both are 2
@@ -133,26 +142,30 @@ what a run will cost before launching it, and which post-training method fits a 
   - Training FLOPs → $C\approx6ND$
   - Bytes per parameter, mixed-precision Adam → 16 (2 weights, 2 gradients, 4 master, 8 for $m$
     and $v$)
-  - Why warmup → Adam's second-moment estimate is noisy in the first steps, so full-size steps can
-    blow up
+  - Why prefer WSD to cosine when the run's length may change → cosine's decay is fixed by the
+    planned total; WSD stays at peak until a short final decay, so the run can be extended or
+    branched
   - What would happen if you trained in fp16 without loss scaling → small gradients underflow to
     zero and learning stalls
   - MFU → model FLOPs achieved ÷ hardware peak
 - Build: `budget.py` (FLOPs, memory, hours) and a training loop upgrade for the `tf.gpt` model
-  (AdamW, warmup with cosine decay, clipping, bf16 autocast where supported, tokens/s and an MFU
-  estimate in the log). Checked by `pytest tests/test_budget.py`:
+  (AdamW, a warmup–stable–decay schedule with cosine as an option, clipping, bf16 autocast where
+  supported, tokens/s and an MFU estimate in the log). Checked by `pytest tests/test_budget.py`:
   - the budget functions match 10 fixture configs;
-  - property tests on the schedule: monotone during warmup, continuous at the boundary, ending at
-    `min_lr`;
+  - property tests on both schedules: monotone during warmup, continuous at every boundary, ending
+    at `min_lr`;
   - clipping caps the global norm.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Kaplan et al. 2020, "Scaling Laws for Neural Language Models", arXiv 2001.08361. Brown et
   al. 2020, "Language Models are Few-Shot Learners", arXiv 2005.14165. Chowdhery et al. 2022, "PaLM:
   Scaling Language Modeling with Pathways", arXiv 2204.02311. Rajbhandari et al. 2019, "ZeRO: Memory
   Optimizations Toward Training Trillion Parameter Models", arXiv 1910.02054. Micikevicius et al.
   2017, "Mixed Precision Training", arXiv 1710.03740. Loshchilov, Hutter 2016, "SGDR: Stochastic
-  Gradient Descent with Warm Restarts", arXiv 1608.03983.
+  Gradient Descent with Warm Restarts", arXiv 1608.03983. Hu et al. 2024, "MiniCPM: Unveiling the
+  Potential of Small Language Models with Scalable Training Strategies", arXiv 2404.06395. Hägele et
+  al. 2024, "Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations", NeurIPS
+  2024, arXiv 2405.18392.
 
 ### `llm.data` — The dataset is most of the model
 - Path: elite
@@ -206,7 +219,8 @@ what a run will cost before launching it, and which post-training method fits a 
   - Synthetic data is a growing share. Training recursively on a model's own outputs without fresh
     data degrades it (Shumailov et al. 2024).
 - Lab: Worked prediction: "20 bands of 5 rows. Predict the Jaccard similarity at which the flag
-  probability crosses one half." → About $(1/20)^{1/5}=0.55$. Learners then plot the S-curve.
+  probability crosses one half." → About 0.51. The rule of thumb $(1/b)^{1/r}=(1/20)^{1/5}=0.55$
+  lands close; at 0.55 the probability is already 0.64. Learners then plot the S-curve.
 - Practice (hardest first; at least 3, at least half non-recognition):
   1. [derivation-to-number] (O2) $b=20$, $r=5$. Flag probability at $s=0.8$, and the approximate
      threshold? → $1-(1-0.8^5)^{20}=0.9996$. Threshold $\approx0.05^{0.2}=0.55$ (±0.01).
@@ -235,7 +249,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - identical documents always collide;
   - on the fixture, recall ≥ 0.95 and precision ≥ 0.95 for the labelled near-duplicate pairs.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Broder 1997, "On the resemblance and containment of documents", Compression and Complexity
   of Sequences. Lee et al. 2021, "Deduplicating Training Data Makes Language Models Better", arXiv
   2107.06499. Penedo et al. 2024, "The FineWeb Datasets: Decanting the Web for the Finest Text Data
@@ -283,7 +297,7 @@ what a run will cost before launching it, and which post-training method fits a 
     parameter.
   - Compute-optimal: $N^*=\sqrt{C/120}$, $D^*=20N^*$.
   - Lifetime cost is training plus serving. Inference-heavy products over-train small models
-    (Sardana, Frankle 2023).
+    (Sardana et al. 2023).
   - Teams extrapolate small runs to choose hyperparameters and predict the final loss before
     committing (OpenAI 2023 reports this for GPT-4).
   - Loss isn't capability. Some "emergent" jumps are artefacts of discontinuous metrics (Schaeffer
@@ -325,11 +339,12 @@ what a run will cost before launching it, and which post-training method fits a 
     fit and nonlinear fit with an irreducible term);
   - property test: `allocate(C)` satisfies $6ND=C$ and $D/N=20$.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Kaplan et al. 2020, arXiv 2001.08361. Hoffmann et al. 2022, "Training Compute-Optimal
   Large Language Models", arXiv 2203.15556. Rae et al. 2021, "Scaling Language Models: Methods,
-  Analysis & Insights from Training Gopher", arXiv 2112.11446. Sardana, Frankle 2023, "Beyond
-  Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws", arXiv 2401.00448.
+  Analysis & Insights from Training Gopher", arXiv 2112.11446. Sardana, Portes, Doubov, Frankle
+  2023, "Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws", ICML
+  2024, arXiv 2401.00448.
   Schaeffer, Miranda, Koyejo 2023, "Are Emergent Abilities of Large Language Models a Mirage?",
   arXiv 2304.15004. OpenAI 2023, "GPT-4 Technical Report", arXiv 2303.08774.
 
@@ -407,6 +422,8 @@ what a run will cost before launching it, and which post-training method fits a 
   - What would happen if the end-of-turn token were masked → the model never learns to stop
   - What would happen if you computed loss on user turns → the model learns to write user messages
   - Packing without block-diagonal masks → examples leak into each other's context
+  - Why 1,000 curated examples were enough for LIMA's usable assistant → SFT mostly teaches format
+    and style; the knowledge came from pretraining
 - Build: `collate.py`: chat template rendering, loss mask and packing. Checked by
   `pytest tests/test_sft.py`:
   - property test over random conversations: labels are $-100$ on exactly the non-assistant tokens,
@@ -414,7 +431,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - packed rows have no attention across documents;
   - `parse(render(conv)) == conv`.
 
-  Optional: fine-tune the `tf.gpt` model on a provided instruction set. Est. 1.5 h.
+  Optional: fine-tune the `tf.gpt` model on a provided instruction set. (~90 min)
 - Sources: Ouyang et al. 2022, "Training language models to follow instructions with human
   feedback", arXiv 2203.02155. Zhou et al. 2023, "LIMA: Less Is More for Alignment", arXiv
   2305.11206. Wei et al. 2021, "Finetuned Language Models Are Zero-Shot Learners", arXiv
@@ -487,7 +504,7 @@ what a run will cost before launching it, and which post-training method fits a 
      from the pretrained model. $B$ still gets gradient because $A$ is random.
 - Review cards:
   - LoRA parameters per matrix → $r(d_{in}+d_{out})$
-  - Where LoRA's memory savings come from → no gradients or optimizer state for the frozen base
+  - Why LoRA saves memory → the frozen base needs no gradients and no optimizer state
   - What would happen if $B$ and $A$ both started random → the model changes before any training,
     and early loss jumps
   - Merging → $W'=W+\frac{\alpha}{r}BA$, with no inference overhead
@@ -496,9 +513,13 @@ what a run will cost before launching it, and which post-training method fits a 
   - only $A$ and $B$ require grad;
   - property test: merged and unmerged outputs agree to 1e-5 over random shapes;
   - the parameter counter matches the formula;
-  - fine-tuning the `tf.gpt` model on a provided style dataset reaches the reference loss within 5%.
+  - fine-tuning the `tf.gpt` model on a provided style dataset reaches the reference loss within 5%;
+  - on your GPU or a free hosted notebook, the same wrapper adapts a pinned open-weight chat model of
+    about 0.5B parameters, loaded with Hugging Face `transformers` and fed through its own chat
+    template. Held-out loss on the style set lands within 5% of the pinned reference run, and only
+    the adapter weights are saved.
 
-  Est. 2 h.
+  (~180 min)
 - Sources: Hu et al. 2021, "LoRA: Low-Rank Adaptation of Large Language Models", arXiv 2106.09685.
   Dettmers et al. 2023, "QLoRA: Efficient Finetuning of Quantized LLMs", arXiv 2305.14314.
   Aghajanyan, Zettlemoyer, Gupta 2020, "Intrinsic Dimensionality Explains the Effectiveness of
@@ -621,7 +642,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - property test: adding a constant to every reward leaves the loss unchanged;
   - held-out pairwise accuracy is within 2 points of the reference.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Christiano et al. 2017, "Deep Reinforcement Learning from Human Preferences", arXiv
   1706.03741. Stiennon et al. 2020, "Learning to summarize from human feedback", arXiv 2009.01325.
   Ouyang et al. 2022, arXiv 2203.02155. Gao, Schulman, Hilton 2022, "Scaling Laws for Reward Model
@@ -713,7 +734,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - property test: adding the same constant to a response's policy and reference log-probs changes
     nothing.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Rafailov et al. 2023, "Direct Preference Optimization: Your Language Model is Secretly a
   Reward Model", arXiv 2305.18290. Azar et al. 2023, "A General Theoretical Paradigm to Understand
   Learning from Human Preferences", arXiv 2310.12036.
@@ -759,6 +780,10 @@ what a run will cost before launching it, and which post-training method fits a 
     is no reward model to exploit, but the checker itself can be gamed.
   - GRPO: sample $G$ responses per prompt, set $A_i=(r_i-\bar r)/\sigma_r$, then use PPO's clipped
     ratio objective plus a KL term to the reference. No value network (Shao et al. 2024).
+  - GRPO's normalisations have side effects. Averaging each response's loss over its own length
+    gives long wrong answers a smaller penalty per token, so wrong answers grow. Dividing by the
+    group's standard deviation gives extra weight to prompts that are nearly all right or all wrong.
+    Later recipes drop or change these terms (Liu et al. 2025; Yu et al. 2025).
   - Groups that are all right or all wrong carry zero advantage, so filter prompts by difficulty or
     build a curriculum.
   - Long chains of thought are a learned strategy: longer reasoning raises success, and success is
@@ -803,6 +828,8 @@ what a run will cost before launching it, and which post-training method fits a 
   - Why responses lengthen under RL with verifiable rewards → longer reasoning raises success, and
     only success is paid
   - Verifiable reward → a checker, not a learned model
+  - What would happen to wrong answers if each response's loss were averaged over its own length →
+    long wrong answers get a smaller per-token penalty, so they grow
 - Build: `grpo.py`. Start from a small `tf.gpt` model pretrained and SFT'd on arithmetic strings,
   then train on 3-digit addition with reward = exact match of the parsed answer. Checked by
   `pytest tests/test_grpo.py`:
@@ -812,12 +839,15 @@ what a run will cost before launching it, and which post-training method fits a 
   - after training, held-out pass@1 beats the SFT checkpoint by at least 10 points, with a 95%
     bootstrap interval that excludes 0.
 
-  Est. 3 h on CPU.
+  (~180 min on CPU)
 - Sources: Shao et al. 2024, "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open
   Language Models", arXiv 2402.03300. DeepSeek-AI 2025, "DeepSeek-R1: Incentivizing Reasoning
   Capability in LLMs via Reinforcement Learning", arXiv 2501.12948. Lightman et al. 2023, "Let's
   Verify Step by Step", arXiv 2305.20050. Wei et al. 2022, "Chain-of-Thought Prompting Elicits
   Reasoning in Large Language Models", arXiv 2201.11903. Schulman et al. 2017, arXiv 1707.06347.
+  Liu et al. 2025, "Understanding R1-Zero-Like Training: A Critical Perspective", arXiv 2503.20783.
+  Yu et al. 2025, "DAPO: An Open-Source LLM Reinforcement Learning System at Scale", arXiv
+  2503.14476.
 
 ### `llm.test-time-compute` — Spend inference compute: samples, votes and verifiers
 - Path: elite
@@ -844,10 +874,12 @@ what a run will cost before launching it, and which post-training method fits a 
      rising? → Not necessarily. Every extra candidate is another chance for a wrong answer to fool
      the reward model. Wrong: "Yes, more options are always better" → Follow-up: among 1,000
      plausible wrong answers, how likely is it that one of them gets the top score?
-  4. Q: You can spend 10× the tokens. Ten short samples, or one chain of reasoning ten times longer?
-     → It depends. With no verifier or canonical answer, you can't easily choose among ten samples,
-     and the best split varies with problem difficulty (Snell et al. 2024). Wrong: "Always more
-     samples" → Follow-up: with no checker and free-form answers, how do you pick among ten?
+  4. Q: You can spend 10× the tokens on a coding problem that ships with unit tests. Ten short
+     samples, or one chain of reasoning ten times longer? And on an essay question with no checker?
+     → With tests: ten samples, run the tests, keep one that passes. With no checker and free-form
+     answers you can't pick among ten, so spend the budget on longer reasoning, or vote if the
+     answers are canonical. The best split also shifts with difficulty (Snell et al. 2024). Wrong:
+     "Always more samples" → Follow-up: for the essay, how would you pick among ten?
 - Outline:
   - Parallel strategies: draw $N$ samples, then pick one by verifier (tests), majority vote
     (self-consistency) or reward model.
@@ -890,11 +922,11 @@ what a run will cost before launching it, and which post-training method fits a 
   - closed forms match for a perfect verifier and for binary majority vote (property tests);
   - Monte Carlo agrees with them within 1 point at $10^5$ trials.
 
-  Est. 1 h.
+  (~60 min)
 - Sources: Wang et al. 2022, "Self-Consistency Improves Chain of Thought Reasoning in Language
   Models", arXiv 2203.11171. Cobbe et al. 2021, "Training Verifiers to Solve Math Word Problems",
   arXiv 2110.14168. Snell et al. 2024, "Scaling LLM Test-Time Compute Optimally can be More
-  Effective than Scaling Model Parameters", arXiv 2408.03314.
+  Effective than Scaling Model Parameters", ICLR 2025, arXiv 2408.03314.
 
 ### `llm.distillation` — A large model's outputs make a better dataset
 - Path: elective
@@ -934,22 +966,24 @@ what a run will cost before launching it, and which post-training method fits a 
   1. [derivation-to-number] (O1) At $T=2$, teacher logits [2, 0] give [0.731, 0.269]. The student
      gives [0.5, 0.5]. KL(teacher ‖ student) in nats? → $0.731\ln1.462+0.269\ln0.538=0.111$
      (±0.003). With $T^2$: 0.444.
-  2. [find-the-bug] (O1) `loss = kl_div(log_softmax(student / T), softmax(teacher))`. What's wrong?
+  2. [derivation-to-number] (O2) Classes cat, lynx, truck. The student predicts [0.5, 0.25, 0.25].
+     The gradient of cross-entropy with respect to the logits is $p-y$. Compute it for the one-hot
+     target "cat" and for the teacher's soft target [0.7, 0.25, 0.05]. What does the soft target do
+     differently? → One-hot: $[-0.5, 0.25, 0.25]$, so lynx and truck are pushed down equally. Soft:
+     $[-0.2, 0, 0.2]$, so lynx is left alone and only truck is pushed down.
+  3. [find-the-bug] (O1) `loss = kl_div(log_softmax(student / T), softmax(teacher))`. What's wrong?
      → The teacher's logits aren't divided by $T$, and the $T^2$ factor is missing.
-  3. [choice] (O3) You can reach the teacher only through an API that returns text. Which method? →
+  4. [choice] (O3) You can reach the teacher only through an API that returns text. Which method? →
      Sequence-level distillation, i.e. SFT on its outputs. Distractors: "Logit matching" — needs
      logits; "Copy the weights" — not available; "RLHF against the teacher" — possible, but
      expensive and indirect.
-  4. [free recall] (O1) Why multiply by $T^2$? → Softening shrinks the gradients by about $1/T^2$.
+  5. [free recall] (O1) Why multiply by $T^2$? → Softening shrinks the gradients by about $1/T^2$.
      The factor restores their scale relative to the hard-label loss.
-  5. [free recall] (O2) For the next token, the teacher gives "happy" 0.6, "glad" 0.3 and "table"
-     0.001. What does a one-hot label lose that these soft targets keep? → That "glad" nearly
-     substitutes for "happy" and "table" doesn't: how the wrong answers relate, which is many bits
-     per example instead of one label.
 - Review cards:
-  - Soft targets → teacher probabilities that encode which classes are similar
+  - Why soft targets teach more than labels → they say which wrong classes are near misses
   - Distillation loss → $T^2\,\mathrm{KL}$ between softened teacher and student
-  - What happens at $T=1$ with a near-one-hot teacher → little information beyond the labels
+  - What would happen if you distilled at $T=1$ from a near-one-hot teacher → the student gets
+    little information beyond the labels
   - Sequence-level distillation → SFT on teacher generations
 - Build: none.
 - Sources: Hinton, Vinyals, Dean 2015, "Distilling the Knowledge in a Neural Network", arXiv
@@ -1004,6 +1038,11 @@ what a run will cost before launching it, and which post-training method fits a 
   - Weight-only quantization speeds up memory-bound decode. Speeding up compute-bound prefill needs
     low-precision matmuls.
   - The KV cache can be quantized separately (`tf.kv-cache`).
+  - Newer accelerators also run low-precision floating-point formats. FP8 comes as E4M3 for weights
+    and activations and E5M2 for gradients (Micikevicius et al. 2022). Microscaling formats such as
+    MXFP4 give each block of 32 four-bit values one shared 8-bit power-of-two scale: 4.25 bits per
+    weight (Rouhani et al. 2023). The trade-off is the one above: smaller blocks, less error, more
+    scale overhead.
   - Measure with task evals and intervals (`evals.statistics`), not perplexity alone.
 - Lab: `quantization` (`one-outlier`). Predict first: a group of 128 weights, 127 of them within
   ±0.05 and one at 0.8, quantized to 4 bits with step 0.8/7. How many distinct values do the 127
@@ -1035,7 +1074,8 @@ what a run will cost before launching it, and which post-training method fits a 
   - Maximum rounding error → $s/2$
   - What happens to a 4-bit group with one large outlier → most of its weights round to zero
   - Bits per weight for int4, group 128, fp16 scales → 4.125
-  - Which phase weight-only quantization speeds up → decode
+  - Why weight-only quantization speeds up decode but not prefill → decode is bound by bytes read;
+    prefill is bound by compute
 - Build: `quant.py`: per-tensor, per-channel and per-group quantization, symmetric and asymmetric,
   plus a memory calculator. Checked by `pytest tests/test_quant.py`:
   - every element's error is ≤ $s/2$ (property test);
@@ -1043,13 +1083,15 @@ what a run will cost before launching it, and which post-training method fits a 
   - the calculator matches the formula;
   - int8 on the `tf.gpt` model raises validation perplexity by less than the reference margin.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Dettmers et al. 2022, "LLM.int8(): 8-bit Matrix Multiplication for Transformers at
   Scale", arXiv 2208.07339. Frantar et al. 2022, "GPTQ: Accurate Post-Training Quantization for
   Generative Pre-trained Transformers", arXiv 2210.17323. Lin et al. 2023, "AWQ: Activation-aware
   Weight Quantization for LLM Compression and Acceleration", arXiv 2306.00978. Xiao et al. 2022,
   "SmoothQuant", arXiv 2211.10438. Jacob et al. 2017, "Quantization and Training of Neural Networks
-  for Efficient Integer-Arithmetic-Only Inference", arXiv 1712.05877.
+  for Efficient Integer-Arithmetic-Only Inference", arXiv 1712.05877. Micikevicius et al. 2022, "FP8
+  Formats for Deep Learning", arXiv 2209.05433. Rouhani et al. 2023, "Microscaling Data Formats for
+  Deep Learning", arXiv 2310.10537.
 
 ### `llm.moe` — Mixture of experts: more parameters, same FLOPs per token
 - Path: spine
@@ -1137,7 +1179,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - overflow tokens are dropped and counted;
   - the parameter counter matches the formula.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Shazeer et al. 2017, "Outrageously Large Neural Networks: The Sparsely-Gated
   Mixture-of-Experts Layer", arXiv 1701.06538. Fedus, Zoph, Shazeer 2021, "Switch Transformers",
   arXiv 2101.03961. Lepikhin et al. 2020, "GShard", arXiv 2006.16668. Jiang et al. 2024, "Mixtral of
@@ -1217,8 +1259,10 @@ what a run will cost before launching it, and which post-training method fits a 
   - What sets time to first token, and what sets time per output token → prefill compute; decode
     memory bandwidth
   - Maximum batch → (memory − weights − overhead) ÷ KV per sequence
-  - What happens to cost per token if the batch is 4× larger and you are still memory-bound →
-    roughly 4× cheaper
+  - What would happen to cost per token if the batch were 4× larger, with weight reads still
+    dominating each step → roughly 4× cheaper
+  - Why a bigger decode batch lowers cost per token → one read of the weights per step serves every
+    sequence in the batch
   - Continuous batching vs paged KV → the first fixes scheduling, the second memory fragmentation
   - Cost per million tokens → price per hour ÷ (tokens/s × 3,600) × $10^6$
 - Build: `serve_budget.py`: TTFT, TPOT, batch ceiling, throughput and cost per million tokens for a
@@ -1227,7 +1271,7 @@ what a run will cost before launching it, and which post-training method fits a 
   - property tests: cost per token never rises with batch size while memory-bound, and the batch
     ceiling never exceeds memory.
 
-  Est. 1 h.
+  (~60 min)
 - Sources: Pope et al. 2022, "Efficiently Scaling Transformer Inference", arXiv 2211.05102. Kwon et
   al. 2023, "Efficient Memory Management for Large Language Model Serving with PagedAttention", SOSP,
   arXiv 2309.06180. Yu et al. 2022, "Orca: A Distributed Serving System for Transformer-Based

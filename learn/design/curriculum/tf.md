@@ -70,9 +70,10 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
      make attention? → $10^6$ positions against $2.5\times10^5$, so 16× fewer pairs. Wrong: "4×" →
      Follow-up: how many pairs are there among $T$ positions, and among $T/4$?
   2. Q: Then why not make every word a token? A model trained on 2023 news meets "unbundlement".
-     What ID does the embedding lookup receive? → There is none. The word is unknown and its
-     information is lost. Wrong: "The model works it out from context." → Follow-up: what row of the
-     embedding table does an unknown word read?
+     What ID does the embedding lookup receive? → Only the shared `<unk>` ID, the same one every
+     unknown word gets. Everything that made this word different is lost. Wrong: "The model works it
+     out from context." → Follow-up: "unbundlement" and "Zelenskyy" both read the `<unk>` row. What
+     can the model tell apart about them?
   3. Q: What fixed set of base symbols can spell any string at all? → The 256 byte values. Wrong:
      "All Unicode characters" → Follow-up: there are over a million code points. How many embedding
      rows would that need, and how often would most of them be seen?
@@ -151,7 +152,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - the fixture text encodes to no more tokens than the reference produces;
   - special-token text in user input encodes as bytes unless explicitly allowed.
 
-  Est. 3 h.
+  (~180 min)
 - Sources: Sennrich, Haddow, Birch 2016, "Neural Machine Translation of Rare Words with Subword
   Units", ACL, arXiv 1508.07909. Radford et al. 2019, "Language Models are Unsupervised Multitask
   Learners", OpenAI technical report. Kudo, Richardson 2018, "SentencePiece", arXiv 1808.06226.
@@ -220,6 +221,8 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
     initialisation
   - Logit for token $j$ → dot product of the final hidden state with token $j$'s output vector
   - Parameters saved by tying → $V\times d$
+  - Why tying input and output embeddings is reasonable → both map token identity to and from the
+    same $d$-dimensional space, so similar tokens want similar vectors in both
 - Build: none. The embedding table is part of the `tf.gpt` build.
 - Sources: Mikolov, Chen, Corrado, Dean 2013, "Efficient Estimation of Word Representations in Vector
   Space", arXiv 1301.3781. Press, Wolf 2017, "Using the Output Embedding to Improve Language Models",
@@ -243,9 +246,10 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
 - Socratic sequence:
   1. Q: "The trophy did not fit in the suitcase because it was too big." An RNN has carried the
      sentence in one 512-number vector, overwritten a little at every step. When it reaches "it",
-     which earlier word does that vector store least precisely? → "trophy". It has been overwritten
-     the most times. Wrong: "None, the vector holds everything." → Follow-up: after "suitcase
-     because it was too", which word has been overwritten the fewest times?
+     which word does that vector hold more precisely, "trophy" or "suitcase"? → "suitcase". It was
+     written 1 step ago, "trophy" 7 steps ago. Yet "it" needs "trophy". Wrong: "Both equally, the
+     vector holds the whole sentence." → Follow-up: the same 512 numbers must also carry a
+     2,000-word document. Can every word in it survive intact?
   2. Q: Suppose "it" could score every earlier word for relevance and take a weighted mix. What does
      each earlier word need to provide: one thing to be scored against, one thing to hand over? → A
      key and a value. "it" brings a query. Wrong: "One vector can do both." → Follow-up: the
@@ -313,7 +317,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - every weight row sums to 1;
   - scores of $10^4$ produce no NaN.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Bahdanau, Cho, Bengio 2014, "Neural Machine Translation by Jointly Learning to Align and
   Translate", arXiv 1409.0473. Vaswani et al. 2017, "Attention Is All You Need", NeurIPS, arXiv
   1706.03762.
@@ -389,7 +393,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - a GQA output equals an MHA output whose K/V heads are copied within groups;
   - the parameter counter matches the formula.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Vaswani et al. 2017, arXiv 1706.03762. Shazeer 2019, "Fast Transformer Decoding: One
   Write-Head is All You Need", arXiv 1911.02150. Ainslie et al. 2023, "GQA: Training Generalized
   Multi-Query Transformer Models from Multi-Head Checkpoints", arXiv 2305.13245. Olsson et al. 2022,
@@ -473,7 +477,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - rotation preserves norms;
   - matches the reference in the documented half-split layout.
 
-  Est. 1 h.
+  (~60 min)
 - Sources: Vaswani et al. 2017, arXiv 1706.03762. Su et al. 2021, "RoFormer: Enhanced Transformer
   with Rotary Position Embedding", arXiv 2104.09864. Press, Smith, Lewis 2021, "Train Short, Test
   Long: Attention with Linear Biases Enables Input Length Extrapolation", arXiv 2108.12409.
@@ -554,7 +558,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - a pre-norm block with zero-initialised output projections is the identity at initialisation;
   - shapes are preserved.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Vaswani et al. 2017, arXiv 1706.03762. Xiong et al. 2020, "On Layer Normalization in the
   Transformer Architecture", ICML, arXiv 2002.04745. Zhang, Sennrich 2019, "Root Mean Square Layer
   Normalization", NeurIPS, arXiv 1910.07467. Shazeer 2020, "GLU Variants Improve Transformer", arXiv
@@ -656,7 +660,7 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
     loss on the shipped public-domain character corpus within 5%, in under 15 minutes on a laptop.
     The threshold is stored in the test.
 
-  Est. 5 h.
+  (~300 min)
 - Sources: Radford et al. 2018, "Improving Language Understanding by Generative Pre-Training", OpenAI
   technical report. Radford et al. 2019, OpenAI technical report (GPT-2). Loshchilov, Hutter 2019,
   "Decoupled Weight Decay Regularization", ICLR, arXiv 1711.05101. Karpathy 2022, nanoGPT (GitHub
@@ -701,6 +705,9 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - Top-k keeps $k$ tokens. That cuts plausible tokens when the distribution is flat and keeps junk
     when it's peaked.
   - Top-p keeps the smallest set whose mass reaches $p$, so it adapts to the distribution's shape.
+  - Min-p keeps tokens whose probability is at least a fraction of the top token's (Nguyen et al.
+    2024). Many open-model servers offer it. A re-analysis found its claimed quality gains don't
+    hold up (Schaeffer et al. 2025), so measure any sampler on your own task.
   - Greedy and beam search maximise likelihood. Human text isn't maximum-likelihood, and
     likelihood-maximising text repeats itself (Holtzman et al. 2019). For extraction and translation,
     greedy is fine.
@@ -739,9 +746,13 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - `top_k=1` equals greedy;
   - property test: a filtered token is never emitted.
 
-  Est. 1 h.
+  (~60 min)
 - Sources: Holtzman et al. 2019, "The Curious Case of Neural Text Degeneration", ICLR 2020, arXiv
   1904.09751. Fan, Lewis, Dauphin 2018, "Hierarchical Neural Story Generation", ACL, arXiv 1805.04833.
+  Nguyen et al. 2024, "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs",
+  ICLR 2025, arXiv 2407.01082. Schaeffer, Kazdan, Denisov-Blanch 2025, "Min-p, Max Exaggeration: A
+  Critical Analysis of Min-p Sampling in Language Models" (first posted as "Turning Down the Heat"),
+  arXiv 2506.13681.
 
 ### `tf.kv-cache` — Generation is memory-bound: the KV cache
 - Path: spine
@@ -769,8 +780,9 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
      8,192 tokens? → $2\cdot32\cdot8\cdot128\cdot2=131{,}072$ B (128 KiB). 1 GiB per sequence.
      Wrong: "64 KiB" → Follow-up: how many tensors per layer go into the cache?
   4. Q: Each decoding step reads every weight once and does about 2 FLOPs per weight. The
-     accelerator does $10^{15}$ FLOP/s and reads 3.35 TB/s. For a 16 GB model, which takes longer:
-     the reads or the math? → The reads: 4.8 ms against 0.03 ms. Decode is memory-bound. Wrong:
+     accelerator does $10^{15}$ FLOP/s and reads 3.35 TB/s. For 8B parameters in bf16 (16 GB),
+     which takes longer: the reads or the math? → The reads: 4.8 ms against 0.016 ms. Decode is
+     memory-bound. Wrong:
      "The math, LLMs are compute-heavy." → Follow-up: compute both times.
   5. Q: Now decode 64 sequences together. The weights are read once per step for all 64. What
      happens to tokens per second, and what eventually stops you adding sequences? → Throughput
@@ -782,6 +794,9 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
     recomputes projections for all $t$ positions.
   - Cache bytes per token: $2\cdot L\cdot n_{kv}\cdot d_h\cdot\text{bytes}$. GQA and MQA divide it
     by $h/n_{kv}$. An 8-bit cache halves it again.
+  - Multi-head latent attention (MLA) caches one compressed vector per token per layer and rebuilds
+    keys and values from it. DeepSeek-V2 reports a cache 93.3% smaller than its earlier 67B dense
+    model's (DeepSeek-AI 2024).
   - Prefill processes the prompt in parallel and is matrix-multiply heavy, so compute-bound. Decode
     produces one token per step and must read all weights plus the cache, so memory-bound.
   - Ceiling at batch 1: tokens/s ≤ bandwidth ÷ bytes read per step.
@@ -790,8 +805,8 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - A new token's RoPE position is the current cache length.
 - Lab: `roofline` (`batch-one`). Predict first: an 8B model in bf16, batch 1, context 512, on an
   accelerator with 3.35 TB/s. At most how many tokens per second can decode reach? → About 220.
-  Each token reads roughly 16 GB of weights. Then raise the batch and predict where the line meets
-  the compute roof.
+  Each token reads roughly 15 GB of weights: the input embedding table is indexed, not read in
+  full. Then raise the batch and predict where the line meets the compute roof.
 - Practice (hardest first; at least 3, at least half non-recognition):
   1. [derivation-to-number] (O2) $L=32$, $n_{kv}=8$, $d_h=128$, fp16, context 8,192, batch 16. Cache
      size? → 128 KiB × 8,192 × 16 = **16 GiB** (±1%).
@@ -825,15 +840,16 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   - generating 256 tokens is at least 3× faster than uncached on the CPU config. This check is
     reported, not failed.
 
-  Est. 2.5 h.
+  (~150 min)
 - Sources: Pope et al. 2022, "Efficiently Scaling Transformer Inference", arXiv 2211.05102. Shazeer
-  2019, arXiv 1911.02150. Ainslie et al. 2023, arXiv 2305.13245.
+  2019, arXiv 1911.02150. Ainslie et al. 2023, arXiv 2305.13245. DeepSeek-AI 2024, "DeepSeek-V2: A
+  Strong, Economical, and Efficient Mixture-of-Experts Language Model", arXiv 2405.04434.
 
 ### `tf.long-context` — A long context window isn't long-context ability
 - Path: elite
 - Promise: Compute what long context costs, and design a test that shows whether a model uses
   information 100,000 tokens back.
-- Minutes: read 22 · practice 20
+- Minutes: read 22 · practice 22
 - Prerequisites: `tf.positional`, `tf.kv-cache`
 - Objectives:
   - O1: Compute how KV memory and attention FLOPs scale from 8k to 128k context.
@@ -871,6 +887,10 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
     weakens over hops.
   - Attention sinks: keeping the first few tokens in a window cache keeps streaming stable (Xiao et
     al. 2023).
+  - Many recent models mix layer types to cut the cache. Gemma 2 alternates 4,096-token
+    sliding-window layers with global layers (Gemma Team 2024). Jamba has one attention layer for
+    every seven Mamba (state-space) layers, and only attention layers keep a KV cache (Lieber et al.
+    2024).
   - Effective context is shorter than advertised. Needle tests saturate early. Benchmarks with
     multi-hop and aggregation tasks show larger drops (Hsieh et al. 2024).
   - Long context or retrieval is a cost and quality decision you measure (`eng.rag`).
@@ -885,13 +905,16 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
      comparison.
   2. [derivation-to-number] (O3) Window 4,096 and 32 layers. Theoretical receptive field? →
      131,072 tokens.
-  3. [numeric] (O1) 8k → 128k. Factor on attention-score FLOPs for one full forward pass? → 256.
-  4. [choice] (O2) Trained at 4k with RoPE, run at 16k with position interpolation by 4. What
+  3. [derivation-to-number] (O3) At 128k context, half the layers are global and half use a
+     4,096-token window. What fraction of the all-global KV cache is left? →
+     $0.5+0.5\times4096/131072=0.516$ (±0.005). The global layers now hold almost all of it.
+  4. [numeric] (O1) 8k → 128k. Factor on attention-score FLOPs for one full forward pass? → 256.
+  5. [choice] (O2) Trained at 4k with RoPE, run at 16k with position interpolation by 4. What
      happens? → Positions are scaled by 1/4. Local resolution drops, and a brief fine-tune
      recovers most of it. Distractors: "Nothing, RoPE extrapolates" — unseen angles break it; "The
      KV cache shrinks 4×" — the token count is unchanged; "The model reads every fourth token" —
      every token is still present.
-  5. [free recall] (O3) What is an attention sink? → The first tokens receive large attention
+  6. [free recall] (O3) What is an attention sink? → The first tokens receive large attention
      whatever their content. Evicting them from a window cache breaks generation.
 - Review cards:
   - Attention FLOPs over a sequence when context grows $k$× → $k^2$×
@@ -908,7 +931,9 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   Large Language Models", arXiv 2309.00071. Xiao et al. 2023, "Efficient Streaming Language Models
   with Attention Sinks", arXiv 2309.17453. Beltagy, Peters, Cohan 2020, "Longformer", arXiv
   2004.05150. Hsieh et al. 2024, "RULER: What's the Real Context Size of Your Long-Context Language
-  Models?", arXiv 2404.06654.
+  Models?", arXiv 2404.06654. Gemma Team 2024, "Gemma 2: Improving Open Language Models at a
+  Practical Size", arXiv 2408.00118. Lieber et al. 2024, "Jamba: A Hybrid Transformer-Mamba Language
+  Model", arXiv 2403.19887.
 
 ### `tf.encoders` — Encoders still win at embedding and ranking
 - Path: elective
@@ -958,7 +983,8 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   4. [free recall] (O1) In cross-attention, where do Q, K and V come from? → Q from the decoder; K
      and V from the encoder output.
 - Review cards:
-  - Masked LM's advantage → sees both left and right context
+  - Why masked LM suits classification and embeddings → every position sees both left and right
+    context
   - Its cost → a loss on only about 15% of positions
   - What would happen if you embedded documents with a causal model's last token without
     fine-tuning → weaker embeddings, because the training objective didn't target a sentence vector

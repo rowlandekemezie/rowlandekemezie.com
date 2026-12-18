@@ -64,6 +64,17 @@ for Rowland.
 | C15 | `rl.policy-gradient` repeats the bandit case now taught in `llm.rlhf` | The integration pass cuts it to a recap and starts `rl` from MDPs. | Follows C6. |
 | C16 | `labs.md` §8 out of date after the curriculum moved lab uses | The integration pass rewrites §8 from the track files. | The track files are the source of truth for which lesson uses which lab. |
 
+## From the curriculum critics
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| R1 | About 110 practice items are labelled `[free recall]`, a kind `learning-system.md` allows only on review cards | They become `design` items (self-graded against a 2–3 criterion rubric, with an exemplar) when lessons are converted to `lesson.md` + `practice.ts`. Other labels map to §3 kinds: derivation-to-number → numeric, find-the-bug → findBug, predict-output → predictOutput, short design → design. The validator reports labels it cannot map. | Keeps one item vocabulary. Self-graded items still never count toward Mastered (I-50). |
+| R2 | FSRS-6 decay in `start.method` | 0.1542, confirmed against `ts-fsrs` 6.0.1 (`FSRS6_DECAY`). The lesson's numbers are recomputed from the pinned release's constant at build time. | The lesson teaches the scheduler the app runs. |
+| R3 | A pandas or polars lesson | Approved as the elective `code.dataframes`. | Tabular jobs use dataframes daily. |
+| R4 | The ~0.5B open-weight model for `llm.lora` | Chosen and pinned when the lesson is built: an instruct model under Apache 2.0 or similar (candidates: Qwen2.5-0.5B-Instruct, SmolLM2-360M-Instruct), licence checked at that time. | Follows C9 and C13. |
+| R5 | `evals.contamination` on the spine though only an elite lesson requires it | Keep on the spine. | A job-ready engineer must know a benchmark score can be contaminated. |
+| R6 | Lab presets must reproduce the numbers a lesson reveals | Each such lab gets a named preset and a property test that checks the lesson's numbers. | A lesson that says 0.96 and a lab that shows 0.94 teaches distrust. |
+
 ## Open for the author
 
 - **Name.** Working title "Zero to Frontier". The directions propose **Margin** (A), **Derive** (B)

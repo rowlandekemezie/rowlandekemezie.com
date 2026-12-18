@@ -78,8 +78,10 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
      better" → Follow-up: how were those 10 chosen, and what do they say about the other 290?
   2. Q: (`math.uncertainty`) Two prompts score 71.5% and 74.0% on 200 items. What's the standard
      error of each score? → About $\sqrt{0.73\times0.27/200}=0.031$. The 2.5-point gap is smaller
-     than either score's standard error. Wrong: "B is 2.5 points better" → Follow-up: on 200 fresh
-     items from the same pool, how far could A's score move?
+     than one score's standard error, so these two numbers alone don't show B is better. The
+     interval on the difference decides it, and `evals.statistics` computes that from paired items.
+     Wrong: "B is 2.5 points better" → Follow-up: on 200 fresh items from the same pool, how far
+     could A's score move?
   3. Q: A model scores 88% on a public grade-school maths benchmark. Your product extracts fields
      from insurance claims. What does the 88% tell you about your task? → Little. It measures
      another task on other data; you need a product eval built from your inputs. Wrong: "It's a
@@ -151,7 +153,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - the interval contains the score and lies in [0, 1] (property test);
   - changing any version field changes the run id.
 
-  Est. 1 h.
+  (~60 min)
 - Sources: Hendrycks et al. 2020, "Measuring Massive Multitask Language Understanding", arXiv
   2009.03300. Liang et al. 2022, "Holistic Evaluation of Language Models", arXiv 2211.09110. Miller
   2024, "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations", arXiv
@@ -250,7 +252,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - the Wilson interval contains k/n and lies in [0, 1] (property test);
   - exported items keep their trace ids.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Cohen 1960, "A Coefficient of Agreement for Nominal Scales", Educational and
   Psychological Measurement. Wilson 1927, "Probable Inference, the Law of Succession, and
   Statistical Inference", Journal of the American Statistical Association.
@@ -353,7 +355,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - ECE is 0 on perfectly calibrated synthetic data and always in [0, 1];
   - every normaliser is idempotent (property test).
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Chen et al. 2021, "Evaluating Large Language Models Trained on Code", arXiv 2107.03374.
   Guo et al. 2017, "On Calibration of Modern Neural Networks", arXiv 1706.04599. Lin 2004, "ROUGE: A
   Package for Automatic Evaluation of Summaries", ACL Workshop on Text Summarization Branches Out.
@@ -457,7 +459,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - stratified samples meet their quotas;
   - the size calculator matches the formula.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Gebru et al. 2018, "Datasheets for Datasets", arXiv 1803.09010. Cochran 1977, Sampling
   Techniques, 3rd ed., Wiley.
 
@@ -567,7 +569,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - the parser accepts only the enum;
   - pairwise mode calls the judge in both orders.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Zheng et al. 2023, "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", arXiv
   2306.05685. Dubois et al. 2024, "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic
   Evaluators", arXiv 2404.04475. Shankar et al. 2024, "Who Validates the Validators? Aligning
@@ -688,7 +690,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
     test);
   - with clusters of size 1, the clustered SE equals the plain SE.
 
-  Est. 3 h.
+  (~180 min)
 - Sources: Miller 2024, "Adding Error Bars to Evals: A Statistical Approach to Language Model
   Evaluations", arXiv 2411.00640. McNemar 1947, "Note on the sampling error of the difference
   between correlated proportions or percentages", Psychometrika. Holm 1979, "A Simple Sequentially
@@ -709,9 +711,9 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - O3: Compare clean and contaminated subsets, and a fresh parallel set, to estimate inflation.
   - O4: Design an eval that resists contamination: private items, dated items, regenerated
     variants, canary strings.
-- Hook: A model scores 81% on a public maths benchmark and 69% on 1,000 new problems written last
-  month in the same style. Fresh parallel sets have shown drops like this for some model families
-  (Zhang et al. 2024).
+- Hook: A model scores 81% on a public maths benchmark and 73% on 1,000 new problems written last
+  month in the same style. Fresh parallel sets have shown drops of up to 8 points for some model
+  families (Zhang et al. 2024).
 - Socratic sequence:
   1. Q: A benchmark's test set has been on GitHub since 2021, and a model trained on a 2024 web
      crawl scores 92%. Besides skill, what could explain the score? → Test items, and maybe their
@@ -797,7 +799,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - items shorter than n are reported as unchecked;
   - every generated variant's answer matches a solver fixture.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Brown et al. 2020, "Language Models are Few-Shot Learners", arXiv 2005.14165. Zhang et
   al. 2024, "A Careful Examination of Large Language Model Performance on Grade School Arithmetic",
   arXiv 2405.00332. Srivastava et al. 2022, "Beyond the Imitation Game: Quantifying and
@@ -862,6 +864,9 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
     confirmations requested.
   - Component metrics: retrieval (`eng.retrieval`), tool selection and argument accuracy
     (`eng.tool-use`), validated judges for intermediate steps only where code can't check them.
+  - To find where runs break, label the first failing step of each failed run by stage (plan, tool
+    choice, arguments, reading the result, final answer). Count transitions from the last good
+    stage to the first bad one. The most common transition is the component to fix first.
   - The injection suite from `eng.security` is part of the agent eval; any leak fails the build.
   - Budget runs × cost per run, parallelise, and cache environment setup.
 - Lab: Worked prediction: "An agent succeeds on 60% of runs. Before computing: is the chance it
@@ -898,7 +903,8 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
     not what it did
   - What a simulated user needs → a persona, a hidden goal, and checks that it doesn't reveal the
     goal
-  - Metrics beside success → steps, cost, latency, tool errors, policy violations
+  - Why report steps, cost and violations beside success → two agents with equal success can differ
+    in cost, latency and risk
 - Build: `agent_eval/` in `evalkit`: a resettable sandbox (SQLite plus a file directory) exposing
   tools to the `eng.agents` loop, 20 seeded tasks with end-state graders, a scripted simulated user,
   and a runner that does n runs per task in parallel and reports pass@k, pass^k, trajectory metrics
@@ -909,7 +915,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - the unbiased estimators match brute-force enumeration over all k-subsets for n ≤ 8 (property
     test).
 
-  Est. 2.5 h.
+  (~150 min)
 - Sources: Yao et al. 2024, "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World
   Domains", arXiv 2406.12045. Jimenez et al. 2023, "SWE-bench: Can Language Models Resolve
   Real-World GitHub Issues?", arXiv 2310.06770. Chen et al. 2021, "Evaluating Large Language Models
@@ -955,8 +961,8 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
 - Outline:
   - A benchmark is a dataset plus a protocol: prompt format, number of examples, decoding, answer
     extraction. Scores compare only under one protocol (HELM; Liang et al. 2022).
-  - Construct validity: does the task measure the claimed ability? A multiple-choice knowledge test
-    measures recognition in one format.
+  - Construct validity is whether the task measures the ability it claims. A multiple-choice
+    knowledge test measures recognition in one format.
   - Saturation: near the top, label noise sets the ceiling, and gaps fall inside it.
   - Gaps need intervals. With per-item outputs you can compute paired ones (`evals.statistics`).
   - Contamination (`evals.contamination`), and a community that keeps selecting models on the same
@@ -995,7 +1001,8 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - Elo win probability → $1/(1+10^{-\Delta/400})$; 200 points ≈ 76%
   - What would happen if you compared scores run with different prompt formats → you'd partly
     measure the format
-  - A saturated benchmark → top scores near the label-noise ceiling, gaps within noise
+  - Why gaps on a saturated benchmark mean little → top scores sit near the label-noise ceiling,
+    so the gaps fall within the noise
   - What an arena rating measures → its voters' preferences on their prompts, style included
 - Build: `ratings.py` in `evalkit`: a Bradley–Terry fit from pairwise votes, Elo conversion,
   bootstrap intervals over votes, and a style-controlled fit with a length covariate. Checked by
@@ -1006,7 +1013,7 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   - P(A beats B) + P(B beats A) = 1;
   - models in groups with no votes between them are reported as not comparable.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Liang et al. 2022, "Holistic Evaluation of Language Models", arXiv 2211.09110. Chiang et
   al. 2024, "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference", arXiv
   2403.04132. Zheng et al. 2023, "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", arXiv

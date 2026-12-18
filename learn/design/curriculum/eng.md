@@ -1,12 +1,12 @@
 # Building with models (`eng`)
-Phase: 5 · Lessons: 12 · Core hours: 31.5 · Spine hours: 28.2
+Phase: 5 · Lessons: 12 · Core hours: 31.6 · Spine hours: 28.2
 
 Hours count reading, practice and build time for each lesson.
 
 | Path | Lessons | Reading + practice | Build | Total |
 | --- | --- | --- | --- | --- |
 | Spine | 9 | 6.7 h | 21.5 h | 28.2 h |
-| All lessons | 12 | 8.5 h | 23 h | 31.5 h |
+| All lessons | 12 | 8.6 h | 23 h | 31.6 h |
 
 - Elite adds `eng.context-engineering` and `eng.adapt`.
 - Elective: `eng.multi-agent`.
@@ -33,6 +33,12 @@ through a web page the agent read.
 - **The RAG-variant zoo** (HyDE, GraphRAG, query rewriting recipes …). Each is a component you can
   add and measure with the retrieval metrics taught here. We teach the measurement, not the catalogue.
 - **Voice and multimodal apps.** Covered in `mm.vlm`. The engineering patterns here apply unchanged.
+- **Computer-use and browser agents.** The loop, budgets, end-state grading and injection defences
+  taught here carry over. Reading a screen is a vision-language problem (`mm.vlm`), and the
+  products change too fast to teach.
+- **Semantic response caching** (serving a stored answer to a similar query). It trades correctness
+  for cost in ways only your eval can price. Prompt caching, taught in `eng.cost-latency`, saves
+  money without changing answers.
 - **No-code agent builders and fine-tuning-as-a-service UIs.** They teach nothing that transfers.
 
 ## Entry and exit
@@ -57,7 +63,7 @@ through a web page the agent read.
 - Path: spine
 - Promise: Estimate a feature's cost per request, monthly bill and latency from token counts, and
   cut them with caching, model choice and output limits.
-- Minutes: read 18 · practice 20
+- Minutes: read 18 · practice 23
 - Prerequisites: `llm.inference`, `tf.sampling`
 - Objectives:
   - O1: Compute cost per request and per month from input and output tokens, including cached-input
@@ -65,7 +71,7 @@ through a web page the agent read.
   - O2: Break latency into time to first token plus output tokens × time per token, and predict
     the effect of output length.
   - O3: Implement retries with exponential backoff and jitter, timeouts and idempotency.
-  - O4: Choose model tier, caching and batch processing for a cost and latency target.
+  - O4: Choose model tier, caching, batch processing, or self-hosting for a cost and latency target.
 - Hook: A support bot sends a 6,000-token system prompt with every message. At a million messages a
   month and $3 per million input tokens, the prompt alone costs $18,000 a month. If cached tokens
   are billed at a tenth of the price, it costs $1,800.
@@ -98,6 +104,9 @@ through a web page the agent read.
   - Reasoning models spend thinking tokens, billed as output. Budget them or cap them.
   - Tiering: send routine requests to a small model and escalate on low confidence (`eng.production`).
     Batch APIs trade latency for a discount on offline jobs.
+  - Self-hosting pays only at high utilisation. A rented GPU costs the same per hour whether it is
+    busy or idle, so cost per token = hourly price ÷ tokens actually served. Add the engineering
+    time to run it.
   - Reliability:
     - rate limits (429) and transient errors (5xx) get exponential backoff with jitter and a retry
       cap;
@@ -111,25 +120,29 @@ through a web page the agent read.
      400 output tokens. $3 per M input, $15 per M output, 2M requests a month. Cache writes ignored.
      Monthly cost? → Uncached input $3,000 + cached input $1,500 + output $12,000 = **$16,500**,
      against $30,000 without caching (±1%).
-  2. [numeric] (O2) TTFT 0.4 s, time per token 20 ms, 600 output tokens. Latency? → 12.4 s. With 200
+  2. [derivation-to-number] (O4) Example prices: a rented GPU at $2.50 an hour serves 2,500 output
+     tokens/s at full load. An API sells a comparable model at $1 per million output tokens. Cost per
+     million on the GPU at full load, and at 20% average utilisation? Which is cheaper at 20%? →
+     $0.28 at full load (±2%); $1.39 at 20%, so the API. Break-even is about 28% utilisation.
+  3. [numeric] (O2) TTFT 0.4 s, time per token 20 ms, 600 output tokens. Latency? → 12.4 s. With 200
      output tokens: 4.4 s.
-  3. [find-the-bug] (O3) `for attempt in itertools.count():` / `try: return call(req)` /
+  4. [find-the-bug] (O3) `for attempt in itertools.count():` / `try: return call(req)` /
      `except Exception: time.sleep(2 ** attempt)`. Name two defects. → It retries forever (no cap or
      deadline) and on every error, 400 Bad Request included. It also has no jitter, so retries
      synchronise. Retry only 429, 5xx and timeouts, add jitter, cap attempts, honour Retry-After.
-  4. [short design] (O4) Summarise 10,000 documents a day, about 8k tokens each, into 300-token
+  5. [short design] (O4) Summarise 10,000 documents a day, about 8k tokens each, into 300-token
      summaries. Results are needed within 24 hours. Plan for cost. Rubric:
      - batch API at its discount;
      - a smaller model, if an eval shows parity;
      - a cost estimate with numbers;
      - no streaming needed;
      - a retry and dead-letter plan.
-  5. [choice] (O4) A classifier must answer in under 2 s at p95. It outputs one label and takes 3.5 s
+  6. [choice] (O4) A classifier must answer in under 2 s at p95. It outputs one label and takes 3.5 s
      on a reasoning model. Best change? → A non-reasoning or small model, or a capped thinking
      budget, with the output constrained to the label. Distractors: "Stream the response" — total
      time is what counts here; "Shorten the system prompt" — prefill is a small share; "Raise the
      temperature" — unrelated to speed.
-  6. [free recall] (O3) Why does backoff need jitter? → Without it, clients that failed together
+  7. [free recall] (O3) Why does backoff need jitter? → Without it, clients that failed together
      retry together and hit the server again in synchronised waves.
 - Review cards:
   - Which usually dominates latency, prompt or output → output tokens × time per token
@@ -145,7 +158,7 @@ through a web page the agent read.
   - it never retries 4xx except 429, and honours Retry-After;
   - backoff delays grow and include jitter (property test over the schedule).
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Pope et al. 2022, "Efficiently Scaling Transformer Inference", arXiv 2211.05102. Brooker
   2015, "Exponential Backoff And Jitter", AWS Architecture Blog.
 
@@ -174,7 +187,8 @@ through a web page the agent read.
      changed?
   3. Q: A 40-page contract and one question. Does the question go before or after the contract? →
      After the document, and check it on your eval. Wrong: "It doesn't matter." → Follow-up:
-     (`tf.long-context`) where in a long context is information used least reliably?
+     (`tf.long-context`) which positions does a model use most reliably, and which of them sits
+     right where the answer begins?
   4. Q: Prompt A scores 41/50, B scores 44/50 on the same 50 items. They disagree on 7 items: B wins
      5, A wins 2. Is B better? → Not shown. A 5–2 split is common under a fair coin ($p\approx0.45$).
      Wrong: "Yes, +6 points." → Follow-up: flip a fair coin 7 times. How often do you get 5 or more
@@ -193,6 +207,9 @@ through a web page the agent read.
     unprompted, so explicit chain-of-thought prompts add less there. Measure it.
   - Small wording changes move scores by points. Only a paired eval on enough items tells you which
     move is real (`evals.statistics`).
+  - Prompt optimisers search over instructions and few-shot examples, scored by your metric on your
+    eval set (DSPy; Khattab et al. 2023). They need what a hand-written prompt needs: a labelled eval
+    set you trust, with a held-out split the search never sees.
   - Cut: personas as capability boosters, tipping, threats, all-caps. Prompts are versioned
     artefacts with tests.
 - Lab: `eval-significance`, first met in `evals.why` (`rerun`). Predict first: the same setup, A
@@ -232,11 +249,13 @@ through a web page the agent read.
   - accuracy, per-class confusion and the paired difference with a bootstrap interval match
     fixtures.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Brown et al. 2020, "Language Models are Few-Shot Learners", arXiv 2005.14165. Zhao et al.
   2021, "Calibrate Before Use: Improving Few-Shot Performance of Language Models", arXiv 2102.09690.
   Wei et al. 2022, "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", arXiv
-  2201.11903. Liu et al. 2023, "Lost in the Middle", arXiv 2307.03172.
+  2201.11903. Liu et al. 2023, "Lost in the Middle", arXiv 2307.03172. Khattab et al. 2023, "DSPy:
+  Compiling Declarative Language Model Calls into Self-Improving Pipelines", ICLR 2024, arXiv
+  2310.03714.
 
 ### `eng.structured-output` — Structured output: make invalid JSON impossible, not unlikely
 - Path: spine
@@ -322,7 +341,7 @@ through a web page the agent read.
   - on the fixture grammars, no reachable non-final state has an empty mask;
   - when the unconstrained argmax is already valid, constrained greedy equals unconstrained greedy.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Willard, Louf 2023, "Efficient Guided Generation for Large Language Models", arXiv
   2307.09702. JSON Schema specification, json-schema.org.
 
@@ -366,6 +385,8 @@ through a web page the agent read.
 - Outline:
   - Tools are described by JSON schemas in the request. Models are trained to emit calls in a
     structured format, and the API's stop reason marks a tool call.
+  - Some providers also host server tools, such as web search or code execution, that run on their
+    side. Every tool you define runs in your code.
   - The loop: validate the arguments, check permission, execute with a timeout, append the result
     (or the error) as a tool-result message tied to the call id, then call the model again.
   - Errors are observations. A clear message lets the model recover. A raised exception ends the
@@ -414,7 +435,8 @@ through a web page the agent read.
   - Who executes a tool call → the application, never the model
   - What would happen if a tool raised instead of returning an error result → the loop dies and the
     model can't recover
-  - Tool descriptions are … → prompts, so write them as specifications
+  - Why tool descriptions need the care of a prompt → the model picks the tool and fills its
+    arguments from them
   - MCP → a JSON-RPC protocol: servers expose tools, resources and prompts; clients discover and
     call them
 - Build: `tools.py`, an executor with schema validation, timeouts and structured errors; and
@@ -424,7 +446,7 @@ through a web page the agent read.
     an error result, not a crash; a slow tool returns a timeout error within its deadline;
   - for random JSON arguments, the executor never raises (property test).
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Schick et al. 2023, "Toolformer: Language Models Can Teach Themselves to Use Tools", arXiv
   2302.04761. Yao et al. 2022, "ReAct: Synergizing Reasoning and Acting in Language Models", arXiv
   2210.03629. Model Context Protocol specification, modelcontextprotocol.io (Anthropic, 2024).
@@ -508,7 +530,8 @@ through a web page the agent read.
   - recall@k, MRR, nDCG → anything relevant in the top k; rank of the first relevant result; graded
     relevance with a log discount
   - What would happen if you added raw BM25 and cosine scores → BM25 dominates; use RRF instead
-  - Which normalisation matters for dot-product ranking → the documents', not the query's
+  - Why only the documents' normalisation changes a dot-product ranking → scaling the query scales
+    every score by the same factor
   - RRF score → $\sum 1/(60+\text{rank})$
 - Build: `retrieve.py` with BM25, dense retrieval (an open embedding model or the shipped
   precomputed vectors), RRF and the three metrics. Checked by `pytest tests/test_retrieve.py`:
@@ -518,7 +541,7 @@ through a web page the agent read.
   - on the shipped labelled set, hybrid recall@10 is at least the better single retriever's minus
     1 point.
 
-  Est. 2.5 h.
+  (~150 min)
 - Sources: Robertson, Zaragoza 2009, "The Probabilistic Relevance Framework: BM25 and Beyond",
   Foundations and Trends in Information Retrieval. Karpukhin et al. 2020, "Dense Passage Retrieval
   for Open-Domain Question Answering", arXiv 2004.04906. Malkov, Yashunin 2016, "Efficient and robust
@@ -639,7 +662,7 @@ through a web page the agent read.
   - on the shipped set, recall@5 after reranking is at least recall@5 before;
   - with a mock generator that cites nothing, reported retrieval recall doesn't change.
 
-  Est. 4 h.
+  (~240 min)
 - Sources: Lewis et al. 2020, "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
   arXiv 2005.11401. Nogueira, Cho 2019, "Passage Re-ranking with BERT", arXiv 1901.04085. Liu et al.
   2023, "Lost in the Middle: How Language Models Use Long Contexts", arXiv 2307.03172.
@@ -757,7 +780,7 @@ through a web page the agent read.
   - replaying a saved trace through the mock reproduces the same tool calls;
   - three identical failing calls in a row trigger the repeated-action stop.
 
-  Est. 3 h.
+  (~180 min)
 - Sources: Yao et al. 2022, "ReAct: Synergizing Reasoning and Acting in Language Models", arXiv
   2210.03629. Jimenez et al. 2023, "SWE-bench: Can Language Models Resolve Real-World GitHub
   Issues?", arXiv 2310.06770. Anthropic 2024, "Building effective agents", Anthropic engineering
@@ -859,7 +882,7 @@ through a web page the agent read.
   - every handle resolves to the full stored result;
   - no request exceeds the token limit.
 
-  Est. 1.5 h.
+  (~90 min)
 - Sources: Liu et al. 2023, "Lost in the Middle: How Language Models Use Long Contexts", arXiv
   2307.03172. Packer et al. 2023, "MemGPT: Towards LLMs as Operating Systems", arXiv 2310.08560.
 
@@ -972,7 +995,7 @@ through a web page the agent read.
 - Review cards:
   - Lethal trifecta → private data, untrusted content, an outbound channel; remove one leg
   - What would happen if a 98% filter faced 200 attempts → at least one gets through with
-    probability 0.98
+    probability about 0.98 ($1-0.98^{200}=0.982$)
   - Why markdown images are an outbound channel → the client fetches the URL, carrying data in the
     query string
   - Why test against a model that obeys every instruction → the defence must hold without the
@@ -995,7 +1018,7 @@ through a web page the agent read.
   - adding a restriction never turns a blocked attack into a leak (property test over random
     policies).
 
-  Est. 3 h.
+  (~180 min)
 - Sources: Greshake et al. 2023, "Not what you've signed up for: Compromising Real-World
   LLM-Integrated Applications with Indirect Prompt Injection", arXiv 2302.12173. Perez, Ribeiro 2022,
   "Ignore Previous Prompt: Attack Techniques For Language Models", arXiv 2211.09527. Wallace et al.
@@ -1098,6 +1121,8 @@ through a web page the agent read.
   - What would happen if the config named a moving alias → the model changes with no commit, and
     the baseline goes stale
   - The CI gate → a paired comparison against main with a margin, plus a must-pass set
+  - Why pin a dated model snapshot rather than an alias → an alias can change the model under you
+    with no commit, so last week's eval no longer describes production
   - What a trace needs for reproduction → resolved prompt, snapshot, parameters, retrieved ids, tool
     calls and results
   - Shadow or canary → shadow runs the new version unseen beside the old; a canary shows it to a
@@ -1115,7 +1140,7 @@ through a web page the agent read.
   - over random escalation decisions, the router's cost matches the formula (property test);
   - every span carries the manifest's version ids.
 
-  Est. 2 h.
+  (~120 min)
 - Sources: Sculley et al. 2015, "Hidden Technical Debt in Machine Learning Systems", NeurIPS. Chen,
   Zaharia, Zou 2023, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving
   Performance", arXiv 2305.05176. Chen, Zaharia, Zou 2023, "How is ChatGPT's behavior changing over
@@ -1154,10 +1179,11 @@ through a web page the agent read.
      on general and safety evals. Fine-tuning can erode behaviour outside the training data (Qi et
      al. 2023). Wrong: "Nothing, the target metric improved" → Follow-up: which eval, run before
      shipping, would have shown the refusal change?
-  5. Q: (`evals.statistics`) On 100 held-out items, prompting scores 0.85 and a LoRA fine-tune 0.88.
-     What is the standard error of an accuracy near 0.86 at n = 100? → $\sqrt{0.86\times0.14/100}=
-     0.035$. The 3-point gap is within one standard error, so it isn't established. Wrong: "Three
-     points, ship it" → Follow-up: how many items would make 3 points a reliable difference?
+  5. Q: (`evals.statistics`) On the same 100 held-out items, prompting scores 0.85 and a LoRA
+     fine-tune 0.88. They disagree on 9 items: the fine-tune wins 6, prompting wins 3. Is the
+     fine-tune better? → Not shown. An exact McNemar test on 6 against 3 gives $p=0.51$. Wrong:
+     "Three points, ship it" → Follow-up: flip a fair coin 9 times. How often do you get 6 or more
+     of either face?
 - Outline:
   - Match the method to what's missing:
     - knowledge (documents, fresh facts) → retrieval;
@@ -1209,6 +1235,8 @@ through a web page the agent read.
   - What would happen if you fine-tuned on a policy that changes monthly → monthly retraining, and
     stale answers in between
   - What to check after any fine-tune besides the target metric → general and safety regressions
+  - Why fine-tuning is a poor channel for facts that change → every change needs retraining, and
+    answers carry no citations
 - Build: none.
 - Sources: Hu et al. 2021, "LoRA: Low-Rank Adaptation of Large Language Models", arXiv 2106.09685.
   Qi et al. 2023, "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not
@@ -1290,7 +1318,8 @@ through a web page the agent read.
   5. [free recall] (O1) What's the fair baseline for a debate among three models over three rounds?
      → Nine samples from one model with a majority vote: the same compute.
 - Review cards:
-  - What multi-agent systems buy → context isolation and parallel time, not lower token cost
+  - Why split work across agents, if not to save tokens → context isolation and parallel time;
+    total tokens usually rise
   - What would happen if two sub-agents edited coupled code → conflicting changes, since neither
     sees the other's decisions
   - Fair baseline for debate → a majority vote from one model at equal compute
