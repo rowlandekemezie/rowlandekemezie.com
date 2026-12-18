@@ -47,6 +47,10 @@ const SCRIPT_BASELINE = {
 // (DESIGN-2.md 2.3 amendment 2); every post stays zero-WebGL (check-world AT-4 covers all of them).
 const ZERO_WEBGL = new Set(['/posts/improving-your-visual-review-with-percy/']);
 const TRIPWIRE_MS = 25;
+// SwiftShader timings are only relative (DESIGN.md 5.12): 25 ms was set on the reference machine
+// (4 vCPU), where the fixed calibration shader below takes CALIBRATION_REF_MS. A slower machine,
+// such as a CI runner, scales the budget by its measured ratio; a faster one keeps 25 ms.
+const CALIBRATION_REF_MS = 6.7;
 const PROJECTION_TOLERANCE_PX = 2;
 const HUE_TOLERANCE_DEG = 12;
 
@@ -585,7 +589,52 @@ for (const [path, baseline] of Object.entries(SCRIPT_BASELINE)) {
 
 // --- 8. Timing tripwire ----------------------------------------------------------------------
 
-await attempt(`8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms`, async () => {
+/** Median ms of a fixed SDF-loop shader at 320x180 (the tripwire's 640x360 at scale 0.5), each
+ *  draw GPU-synced with readPixels, on a blank page of the same browser. */
+async function calibrate(context) {
+  const page = await context.newPage();
+  await page.setContent('<canvas width="320" height="180"></canvas>');
+  const ms = await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2');
+    const compile = (type, source) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      return shader;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));
+    gl.attachShader(
+      program,
+      compile(
+        gl.FRAGMENT_SHADER,
+        '#version 300 es\nprecision highp float;out vec4 o;uniform float u;' +
+          'float m(vec3 p){vec3 q=abs(p)-.5;return min(length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.),length(p-vec3(sin(u),0,0))-.3);}' +
+          'void main(){vec2 v=gl_FragCoord.xy/vec2(160,90)-1.;vec3 d=normalize(vec3(v,1.5));float t=0.;' +
+          'for(int i=0;i<64;i++)t+=m(vec3(0,0,-3)+d*t);o=vec4(vec3(t*.05),1);}'
+      )
+    );
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    const location = gl.getUniformLocation(program, 'u');
+    const pixel = new Uint8Array(4);
+    const times = [];
+    for (let i = 0; i < 45; i += 1) {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      const start = performance.now();
+      gl.uniform1f(location, i * 0.1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      if (i >= 5) times.push(performance.now() - start);
+    }
+    times.sort((a, b) => a - b);
+    return times[times.length >> 1];
+  });
+  await page.close();
+  return ms;
+}
+
+await attempt(`8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms (reference machine)`, async () => {
   const { page, context } = await openPage({ width: 640, height: 360, theme: 'dark' });
   await page.goto(`${origin}/?gl=force&gl=t0`);
   await waitForEvent(page, 'portal:converged');
@@ -605,11 +654,16 @@ await attempt(`8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms`,
   const { frames } = await probe(page);
   const caption = await page.locator('[data-world-caption]').textContent();
   const typical = median(frames);
+  // Calibrated right after the frames, in the same browser, so the ratio sees the same load.
+  const calibration = await calibrate(context);
+  const budget = TRIPWIRE_MS * Math.max(1, calibration / CALIBRATION_REF_MS);
   check(
-    `8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms`,
-    tier === '0' && frames.length >= 10 && typical <= TRIPWIRE_MS,
+    `8 Tripwire: T0 frame at 640x360, scale 0.5 <= ${TRIPWIRE_MS} ms (reference machine)`,
+    tier === '0' && frames.length >= 10 && typical <= budget,
     `tier=${tier}, caption "${caption}"; median ${typical?.toFixed(1)} ms over ${frames.length} frames ` +
-      `(max ${Math.max(...frames).toFixed(1)} ms), GPU-synced with readPixels; SwiftShader, relative only`
+      `(max ${Math.max(...frames).toFixed(1)} ms), GPU-synced with readPixels; calibration ${calibration.toFixed(1)} ms ` +
+      `vs ${CALIBRATION_REF_MS} ms on the reference machine, so the budget here is ${budget.toFixed(1)} ms; ` +
+      `ratio frame/calibration ${(typical / calibration).toFixed(2)}`
   );
   await context.close();
 });
