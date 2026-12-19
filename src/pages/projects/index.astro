@@ -129,9 +129,19 @@ const builtProjects: readonly Project[] = projects;
     max-width: 50rem;
   }
 
-  /* The realm world's poster here: one slab on the void (DESIGN-2.md F1). */
-  .realm-world-poster {
-    background: linear-gradient(var(--world-steel) 0 0) 50% / 12rem 2rem no-repeat;
+  /* Until the scene draws, and for good where it cannot (Low Power Mode, no WebGL2, paused), the
+     band shows the engine's own render of this view (scripts/render-realm-posters.mjs). */
+  .realm-world-poster { background: url(/posters/projects-wide-light.webp) 50% / cover; }
+  [data-theme='dark'] .realm-world-poster { background-image: url(/posters/projects-wide-dark.webp); }
+
+  @media (max-width: 40rem) {
+    .realm-world-poster { background-image: url(/posters/projects-narrow-light.webp); }
+    [data-theme='dark'] .realm-world-poster { background-image: url(/posters/projects-narrow-dark.webp); }
+  }
+
+  @media (min-width: 88rem) and (min-aspect-ratio: 6/5) {
+    .realm-world-poster { background-image: url(/posters/projects-column-light.webp); }
+    [data-theme='dark'] .realm-world-poster { background-image: url(/posters/projects-column-dark.webp); }
   }
 
   .realm-head .lede {

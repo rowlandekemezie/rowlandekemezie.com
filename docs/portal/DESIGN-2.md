@@ -1013,7 +1013,7 @@ Every change carries a one-line reason in a comment next to its key. Gzip is lev
 |---|---|---|---|
 | `sizeBudgetBytes.home` | 12,013 / 18,000 | unchanged | hub line, About inscription, pass control, plate data add about 1.3 KB |
 | `sizeBudgetBytes.writing` | 28,827 / 31,000 | unchanged | realm world markup, the handoff script and `data-plate` add about 1.3 KB |
-| `sizeBudgetBytes.projects` | 13,962 / 16,000 | 18,500 since 19 Dec 2026 | realm world and the proof line add about 1.4 KB; preview cards and a fourth project about 2.4 KB more |
+| `sizeBudgetBytes.projects` | 13,962 / 16,000 | 19,000 since 19 Dec 2026 | realm world and the proof line add about 1.4 KB; preview cards, a fourth project and the inlined poster rules about 2.9 KB more |
 | `sizeBudgetBytes.about`, `percy`, `topThirty`, `searchCatalog` | as today | unchanged | `srcset` adds about 300 B to a post |
 | `gzipBudgetBytes.homeJsBeforeIdle` | 7,236 / 7,500 | unchanged | subscribe on intent frees about 665; the Search trigger (+232) and the pass control (+103) use it |
 | `gzipBudgetBytes.portalPageChunk` | 1,460 / 1,800 | unchanged | the pass control and the `view` option fit |
@@ -1022,7 +1022,7 @@ Every change carries a one-line reason in a comment next to its key. Gzip is lev
 | `gzipBudgetBytes.homeCss` | 9,960 / 10,240 | **10,752** | hub line, About inscription, pass control and the ring-travel name scoping (≤ 120 B of it) |
 | `gzipBudgetBytes.sharedCss` | 5,904 / 6,200 | unchanged | the Search button, `.brand-ring` and the header fix must fit; `::target-text` lives in the post CSS |
 | `gzipBudgetBytes.realmJsBeforeIdle` | new (`/writing/` today 5,041) | **7,500** each for `/writing/` and `/projects/` | the realm boot chunk joins the page; the same ceiling as `/` |
-| `gzipBudgetBytes.writingCss`, `projectsCss` | new (`/writing/` today 7,714) | **8,704** and **7,424** | the realm column and band CSS |
+| `gzipBudgetBytes.writingCss`, `projectsCss` | new (`/writing/` today 7,714) | **8,832** and **7,488** (8,704 and 7,424 until 19 Dec 2026; +128 B and +64 B for the rendered posters) | the realm column and band CSS |
 | `gzipBudgetBytes.notFoundCss` | new | **6,912** | the void CSS (about 750 B) on the 404 only |
 | `gzipBudgetBytes.searchPaletteChunk` | new | **3,584** | lazy; measured 3,327 in the prototype |
 | `searchIndex` (`/search.json`) | new | **12,288 raw, 4,096 gz** | loaded on first open |
