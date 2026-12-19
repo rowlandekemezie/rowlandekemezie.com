@@ -90,7 +90,7 @@ In the tables below, `{...}` marks a value computed at build time from content. 
 | Motto (beside the ring) | `Boring in production, elegant under the hood.` | about.ts `howIWork[1]`, cut |
 | Enter link | `Enter` | UI label |
 | Latest line | `Latest: ` + `<a>{newest title}</a>` → `Latest: The Alignment Tax` | content |
-| Still button | `Still image` (`aria-pressed`) | UI label |
+| Still button | a play/pause icon, accessible name `Pause the 3D scene` (`aria-pressed`; amended 19 Dec 2026, was `Still image`) | UI label |
 | Caption (aria-hidden, written by the engine) | `{Tier} · {k}/{N} samples`, e.g. `Cycles · 16/16 samples` | engine |
 
 **Hub (`#realms`, on `/`)**

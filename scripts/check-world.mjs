@@ -1925,7 +1925,8 @@ const ATS = [
         const done = cycle.filter((detail) => detail.state === 'done').length;
         t.check(lastStart >= 0 && samples.join() === expected.join() && done === 1 && cycle[cycle.length - 1]?.state === 'done', `${tier}: samples [${expected}] then one done`, `samples [${samples}], done ${done}`);
         const caption = await page.evaluate(() => document.querySelector('[data-world-caption]')?.textContent?.trim() ?? '');
-        t.check(/^(Workbench|Eevee|Cycles) · (\d+)\/\2 samples · \d+×\d+$/.test(caption), `${tier}: caption format`, `"${caption}"`);
+        // The caption is the render size only since 19 Dec 2026 (the tier name and sample count read as jargon).
+        t.check(/^\d+×\d+$/.test(caption), `${tier}: caption format`, `"${caption}"`);
       }
     },
   },

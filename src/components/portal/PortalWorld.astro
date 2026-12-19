@@ -40,7 +40,7 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
     <div class="gateway-actions">
       <a class="gateway-enter" href="#realms" data-portal-enter>Enter</a>
       <p class="gateway-latest">Latest: <a href={getPostPath(newest)}>{newest.data.title}</a></p>
-      <button class="gateway-still" type="button" aria-pressed="false" data-portal-still hidden>Still image</button>
+      <button class="gateway-still" type="button" aria-pressed="false" title="Pause the 3D scene" data-portal-still hidden><span class="visually-hidden">Pause the 3D scene</span></button>
     </div>
   </section>
 

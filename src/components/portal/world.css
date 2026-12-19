@@ -364,15 +364,17 @@
 .gateway-still {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
   /* The pill is the button's only affordance, so its edge is a 3:1 boundary (WCAG 1.4.11). */
   border: 1px solid var(--world-muted);
   border-radius: var(--radius-pill);
   background: var(--world-plaque);
   color: var(--world-muted);
-  font: var(--text-xs) / 1 var(--font-mono);
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-light), color var(--dur-fast) var(--ease-light);
 }
@@ -380,16 +382,23 @@
 /* Boot shows it only when the scene could run or a stored still can be undone. */
 .gateway-still[hidden] { display: none; }
 
-/* An open ring while the scene runs; filled while it holds a still. */
+/* Pause bars while the scene runs; a play triangle while it is paused (a still). */
 .gateway-still::before {
-  width: 0.6em;
-  height: 0.6em;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+  box-sizing: border-box;
+  width: 0.75em;
+  height: 0.85em;
+  border-inline: 0.25em solid currentColor;
   content: '';
 }
 
-.gateway-still[aria-pressed='true']::before { background: currentColor; }
+.gateway-still[aria-pressed='true']::before {
+  width: 0;
+  height: 0;
+  margin-left: 0.2em;
+  border-style: solid;
+  border-width: 0.45em 0 0.45em 0.75em;
+  border-color: transparent transparent transparent currentColor;
+}
 
 .gateway-still:hover {
   border-color: var(--world-emissive);
