@@ -66,10 +66,11 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
       pref = localStorage['rowland.motion'];
     } catch {}
     const stored = pref == 'still';
-    // Reduced motion is not a gate: the scene draws as still frames (MountOptions.still).
+    // Neither pause nor reduced motion is a gate: the scene draws as still frames
+    // (MountOptions.still). Pause used to drop to the poster, which left the hub a blank screen.
     const reason: FallbackReason | '' = forced.matches
         ? 'forced-colors'
-        : stored || gl.includes('off')
+        : gl.includes('off')
         ? 'still'
         : !('WebGL2RenderingContext' in window)
           ? 'no-webgl2'
@@ -81,7 +82,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
                 ? 'low-memory'
                 : '';
     // Still shows when the scene could run, or when a stored 'still' can be undone.
-    hide(forced.matches || (!!reason && !stored));
+    hide(!!reason);
     if (reason) return stop(reason);
 
     const id = ++run;
@@ -98,7 +99,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
             read: force && tokens.includes('read'),
             hold: force && tokens.includes('hold'),
             view: options.view,
-            still: reduce.matches && pref != 'motion',
+            still: stored || (reduce.matches && pref != 'motion'),
             onFirstFrame: () => set('live'),
             onFallback: stop,
           });
@@ -133,7 +134,10 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
     get state() {
       return data.portalState as PortalState;
     },
-    still: () => stop('still'),
+    still() {
+      stop();
+      start();
+    },
     resume(motion) {
       try {
         localStorage['rowland.motion'] = motion ? 'motion' : '';

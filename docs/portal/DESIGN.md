@@ -460,6 +460,8 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 
 **The white cyc reads through the ring (19 Dec 2026).** In the light theme the membrane is thinned to a fifth (`MEMBRANE*(1.-.8*lit)`) and the distance fog to 40% (`fog=FOG*(1.-.6*lit)`), and `--world-floor` is `#d2cec2` (was `#e2dfd5`). Mixing a pale scene 62% toward pale glass and then into pale haze left about a quarter of its contrast: from the gateway the room inside the ring was close to invisible. The dark studio is unchanged (`lit` is 0 there).
 
+**Pause freezes the scene (19 Dec 2026).** The pause control remounts the engine with `still` (the reduced-motion still frames) instead of stopping at the poster; the stored value is still `rowland.motion = 'still'`. Stopping at the poster left an empty ring on the gateway and, in landscape, a blank 100lvh hub with four cards in a corner. Where the scene cannot run at all (`data-portal-state="static"`), the landscape hub now takes its content's height and the plaques run across the page.
+
 **Portrait** (`max-aspect-ratio: 1/1`)
 
 - `.gateway`: `min-height: 100svh`, `display: grid; align-content: space-between`. The name block is at the top and the actions at the bottom, leaving the band from 34% to 58% of the height clear for the ring.
