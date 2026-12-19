@@ -692,6 +692,17 @@
   }
 }
 
+/* Where the scene cannot run there is nothing behind the hub: it takes its content's height and the
+   plaques run across the page, instead of four cards in the corner of an empty screen. */
+@media (min-aspect-ratio: 1/1) and (min-width: 40rem) {
+  .world[data-portal-state='static'] .realms { min-height: 0; }
+
+  .world[data-portal-state='static'] .realm-list {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    max-width: none;
+  }
+}
+
 /* A landscape phone, or a desktop window at 200% zoom: the column beside the ring holds one
    plaque across, not two squeezed ones. */
 @media (min-aspect-ratio: 1/1) and (max-width: 40rem) {

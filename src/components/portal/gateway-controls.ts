@@ -49,7 +49,7 @@ export function bindGatewayControls(world: HTMLElement, boot: PortalBoot): void 
     try {
       pref = localStorage['rowland.motion'];
     } catch {}
-    press(world.dataset.portalReason == 'still' || (reduce.matches && pref != 'motion'));
+    press(pref == 'still' || (reduce.matches && pref != 'motion'));
     still.addEventListener('click', () => {
       const on = still.getAttribute('aria-pressed') != 'true';
       press(on);
