@@ -114,16 +114,16 @@ export function attach(c: Core, view: RealmView = 'writing'): Ext {
       let moving = true;
       if (st.plateSel !== want && st.plateAmt > 0) {
         // A plate already out retracts first: 90 ms when another replaces it, else 180 ms.
-        st.plateAmt = Math.max(0, st.plateAmt - dt / (want < 0 ? 0.18 : 0.09));
+        st.plateAmt = c.still ? 0 : Math.max(0, st.plateAmt - dt / (want < 0 ? 0.18 : 0.09));
       } else {
         st.plateSel = want;
         const goal = want < 0 ? 0 : 1;
         moving = st.plateAmt !== goal;
-        st.plateAmt = goal ? Math.min(1, st.plateAmt + dt / 0.18) : 0;
+        st.plateAmt = goal ? (c.still ? 1 : Math.min(1, st.plateAmt + dt / 0.18)) : 0;
       }
       // Column only: the camera walks down the stack as the archive scrolls.
       const f = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      st.descent = column.matches ? Math.min(1, f) * 0.022 * (c.plates - 1) : 0;
+      st.descent = column.matches && !c.still ? Math.min(1, f) * 0.022 * (c.plates - 1) : 0;
       return moving;
     },
     camera() {
@@ -172,6 +172,8 @@ export function probe(c: Core): void {
     refine: () => r.state,
     drawCalls: () => draws,
     plateMode: () => (st.solid ? 'solid' : 'plates'),
+    camera: () => [...c.camera().pos, ...c.camera().target].map((v) => +v.toFixed(4)),
+    still: () => c.still,
   };
   const out: Record<string, unknown> = {
     /** Viewport CSS px of the centre of plate i's top face. */

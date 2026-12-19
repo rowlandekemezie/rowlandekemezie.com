@@ -181,7 +181,7 @@ const PASS_LABELS = ['Combined', 'Solid', 'Normal', 'Mist', 'AO', 'Emission'];
 const PROBE_KEYS = [
   'state', 'phase', 'tier', 'view', 'samples', 'target', 'source', 'width', 'height', 'restBytes', 'tilesPerFrame',
   'drawCalls', 'departId', 'departP', 'flightMs', 'maxFrameMs', 'fallback', 'trace', 'handoff', 'plateSel', 'plateAmt',
-  'plateMode', 'read', 'descent', 'swing', 'dragging', 'pass', 'lineFits',
+  'plateMode', 'read', 'descent', 'swing', 'dragging', 'pass', 'lineFits', 'camera', 'still',
 ];
 const TEXT_SPACING =
   '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
@@ -924,7 +924,7 @@ const ATS = [
   {
     id: 'AT-6',
     feature: 'reduced motion',
-    name: 'no engine, native navigation, short transitions',
+    name: 'still frames, native navigation, short transitions',
     engines: CWF,
     async run(t) {
       const recordAnimations = () => {
@@ -939,11 +939,29 @@ const ATS = [
           else collect();
         });
       };
+      // Reduced motion draws the scene as still frames (DESIGN.md 4.7): the camera holds the
+      // gateway pose through the first half of the crossing and cuts to the hub after it.
       const { page } = await t.open('/?gl=force', flightContext(t, { reducedMotion: 'reduce', init: [[recordAnimations]] }));
-      await sleep(3500);
-      const data = await world(page);
-      const { contexts } = await counters(page);
-      t.check(data?.portalState === 'static' && data?.portalReason === 'reduced-motion' && contexts === 0, '/ static, reduced-motion, 0 contexts', `state ${data?.portalState} reason ${data?.portalReason} contexts ${contexts}`);
+      await waitLive(page);
+      await settle(page, 0, 'reduced gateway');
+      const span = await page.evaluate(() => {
+        const top = document.querySelector('[data-world]').getBoundingClientRect().top + scrollY;
+        return document.querySelector('#realms').getBoundingClientRect().top + scrollY - top;
+      });
+      const pose = async (y) => {
+        const from = await mark(page);
+        await page.evaluate((to) => scrollTo(0, to), y);
+        await sleep(400);
+        await settle(page, from, `reduced at ${y}`).catch(() => {});
+        const snapshot = await requireProbe(page, t);
+        return { camera: snapshot.camera?.join(), phase: snapshot.phase, still: snapshot.still };
+      };
+      const start = await pose(0);
+      const early = await pose(Math.round(span * 0.4));
+      const late = await pose(Math.round(span * 0.8));
+      t.check(start.still === true && start.phase === 'outside' && early.camera === start.camera && early.phase === 'outside', 'reduced motion: live, the gateway pose holds through 40% of the crossing', JSON.stringify({ start, early }));
+      t.check(late.camera !== start.camera && late.phase === 'hub', 'reduced motion: a cut to the hub pose after the midpoint', JSON.stringify(late));
+      await page.evaluate(() => scrollTo(0, 0));
       await page.evaluate(() => document.querySelector('[data-portal-enter]')?.click());
       await sleep(500);
       const [record] = await Promise.all([
@@ -960,13 +978,11 @@ const ATS = [
         t.check(longest <= 150, 'no navigation animation longer than 150 ms', JSON.stringify(animations));
       }
       const second = await t.open('/writing/?gl=force', { reducedMotion: 'reduce' });
-      await sleep(3500);
-      const realm = await second.page.evaluate(() => {
-        const poster = document.querySelector('[data-world-poster]');
-        const box = poster?.getBoundingClientRect();
-        return { contexts: window.__h.contexts, poster: Boolean(box && box.width > 0 && box.height > 0) };
-      });
-      t.check(realm.contexts === 0 && realm.poster, '/writing/?gl=force: 0 contexts, poster', JSON.stringify(realm));
+      await waitLive(second.page);
+      await second.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await sleep(600);
+      const realm = await requireProbe(second.page, t);
+      t.check(realm.still === true && realm.state === 'live' && realm.descent === 0, '/writing/?gl=force: live still frames, no scroll descent', JSON.stringify({ state: realm.state, still: realm.still, descent: realm.descent }));
       await openSearch(second.page);
       const animations = await second.page.evaluate(() => document.querySelector('dialog[open]').getAnimations({ subtree: true }).length);
       t.check(animations === 0, 'Search opens with no animations', `${animations} animations`);

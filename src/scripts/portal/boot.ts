@@ -64,9 +64,8 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
     try {
       stored = localStorage['rowland.motion'] == 'still';
     } catch {}
-    const reason: FallbackReason | '' = reduce.matches
-      ? 'reduced-motion'
-      : forced.matches
+    // Reduced motion is not a gate: the scene draws as still frames (MountOptions.still).
+    const reason: FallbackReason | '' = forced.matches
         ? 'forced-colors'
         : stored || gl.includes('off')
         ? 'still'
@@ -80,7 +79,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
                 ? 'low-memory'
                 : '';
     // Still shows when the scene could run, or when a stored 'still' can be undone.
-    hide(reduce.matches || forced.matches || (!!reason && !stored));
+    hide(forced.matches || (!!reason && !stored));
     if (reason) return stop(reason);
 
     const id = ++run;
@@ -97,6 +96,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
             read: force && tokens.includes('read'),
             hold: force && tokens.includes('hold'),
             view: options.view,
+            still: reduce.matches,
             onFirstFrame: () => set('live'),
             onFallback: stop,
           });
@@ -114,8 +114,12 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
     else addEventListener('load', idle, { once: true });
   };
 
+  // A running scene remounts in the other mode.
   reduce.addEventListener('change', () => {
-    if (reduce.matches) stop('reduced-motion');
+    if (handle) {
+      stop();
+      start();
+    }
   });
   forced.addEventListener('change', () => {
     if (forced.matches) stop('forced-colors');
