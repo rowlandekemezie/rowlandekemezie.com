@@ -21,7 +21,7 @@ its feature ships.
 |---|---|---|---|
 | `sizeBudgetBytes.home` (`/` raw HTML) | 18,000 | 12,013 | hub line, About inscription, pass control, plate data add about 1.3 KB |
 | `sizeBudgetBytes.writing` (`/writing/`) | 31,000 | 28,827 | realm world markup, the handoff script and `data-plate` add about 1.3 KB |
-| `sizeBudgetBytes.projects` (`/projects/`) | 16,000 | 13,962 | realm world and the proof line add about 1.4 KB |
+| `sizeBudgetBytes.projects` (`/projects/`) | 17,500 (16,000 until 19 Dec 2026) | 13,962 | realm world and the proof line add about 1.4 KB; a preview card per project adds about 1.4 KB more |
 | `sizeBudgetBytes.about`, `percy`, `topThirty`, `searchCatalog` | 17,000; 34,000; 47,000; 10,000 | 14,373; 33,138; 44,877; 8,571 | `srcset` adds about 300 B to a post |
 | `gzipBudgetBytes.homeJsBeforeIdle` (every first-party script `/` references plus static imports) | 7,500 | 7,235 | subscribe on intent frees about 665; the Search trigger (+232) and the pass control (+103) use it |
 | `gzipBudgetBytes.portalPageChunk` (the module containing `rowland-portal-boot`) | 1,800 | 1,392 (+928 preload helper, counted in JS before idle) | the pass control and the `view` option fit |
