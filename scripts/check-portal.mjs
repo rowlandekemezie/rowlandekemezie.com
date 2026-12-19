@@ -323,28 +323,21 @@ await attempt('1 JS disabled: one H1, realm links and Enter present, links navig
 
 // --- 2. prefers-reduced-motion ---------------------------------------------------------------
 
-await attempt('2 Reduced motion: no engine request, static, zero WebGL contexts', async () => {
+// Reduced motion asks for less movement, not for no image: the engine loads and draws still
+// frames (DESIGN.md 4.7). Before this change the scene never loaded and iPhones with Reduce
+// Motion on saw an empty band where the world is.
+await attempt('2 Reduced motion: the scene loads and draws still frames', async () => {
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
-  const bodies = [];
-  page.on('response', (response) => {
-    if (response.request().resourceType() === 'script' || /\.m?js(\?|$)/.test(response.url())) {
-      bodies.push(response.text().then((text) => [response.url(), text], () => [response.url(), '']));
-    }
-  });
-  await page.goto(`${origin}/`, { waitUntil: 'load' });
-  // boot waits for load, then idle (timeout 2 s), before it would import the engine.
-  await page.waitForTimeout(3500);
-  const engineRequests = (await Promise.all(bodies))
-    .filter(([, text]) => text.includes('rowland-portal-engine'))
-    .map(([url]) => url);
+  await page.goto(`${origin}/?gl=force`, { waitUntil: 'load' });
+  await page
+    .waitForFunction(() => document.querySelector('[data-world]')?.dataset.portalState === 'live', null, { timeout: 20_000 })
+    .catch(() => {});
   const data = await worldData(page);
   const { contexts } = await probe(page);
   check(
-    '2 Reduced motion: no engine request, static, zero WebGL contexts',
-    engineRequests.length === 0 && data.portalState === 'static' && data.portalReason === 'reduced-motion' &&
-      contexts === 0 && data.stillHidden === true && errors.length === 0,
-    `scripts fetched ${bodies.length}, with the engine marker ${engineRequests.length}; ` +
-      `state=${data.portalState} reason=${data.portalReason}; WebGL contexts=${contexts}; ` +
+    '2 Reduced motion: the scene loads and draws still frames',
+    data.portalState === 'live' && !data.portalReason && contexts === 1 && data.stillHidden === false && errors.length === 0,
+    `state=${data.portalState} reason=${data.portalReason}; WebGL contexts=${contexts}; ` +
       `Still hidden=${data.stillHidden}; page errors=${errors.length}`
   );
   await context.close();

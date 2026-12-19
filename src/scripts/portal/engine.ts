@@ -30,6 +30,9 @@ export interface MountOptions {
   read?: boolean; // ?gl=force,read: preserveDrawingBuffer (F16f)
   hold?: boolean; // ?gl=force,hold: fly, store the handoff, do not navigate (F1)
   view?: RealmView; // a realm page's column or band (F1, F2)
+  /** prefers-reduced-motion: still frames. The camera cuts between the gateway and the hub
+   *  poses instead of moving with the scroll; no parallax, push, focus aim or eased highlights. */
+  still?: boolean;
   onFirstFrame(): void; // boot sets data-portal-state="live"
   onFallback(reason: FallbackReason): void; // boot sets static + reason, removes the canvas
 }
@@ -69,6 +72,8 @@ export interface Core {
   readonly lib: Lib;
   readonly force: boolean;
   readonly refiner: Refiner;
+  /** Reduced motion: still frames only (MountOptions.still). */
+  readonly still: boolean;
   live(): boolean;
   phase(): PortalPhase | '';
   progress(): number;
@@ -227,6 +232,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   measure();
 
   // Animated state. Angles in radians, progress values 0..1.
+  const still = !!options.still;
   let pTarget = progress();
   let pS = pTarget;
   let pV = 0;
@@ -473,14 +479,16 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     const dt = Math.min(lastMs, 100) / 1000;
     lastTick = now;
 
-    // Inputs and animation.
-    pTarget = progress();
+    // Inputs and animation. Reduced motion cuts: the camera holds the gateway pose until the
+    // crossing's midpoint, then the hub's, and every eased value jumps to its goal.
+    const e = still ? 1e9 : dt;
+    pTarget = still ? Math.round(progress()) : progress();
     [pS, pV] = spring(pS, pV, pTarget, 1 / 0.08, dt);
-    if (Math.abs(pS - pTarget) < 1e-4 && Math.abs(pV) < 1e-3) [pS, pV] = [pTarget, 0];
+    if (still || (Math.abs(pS - pTarget) < 1e-4 && Math.abs(pV) < 1e-3)) [pS, pV] = [pTarget, 0];
     const top = stageTop();
     // F16b: the aim is negated, so the scene and the plaques move toward the pointer.
     const aim =
-      pointer && finePointer.matches && !view
+      pointer && finePointer.matches && !view && !still
         ? [-((pointer[0] - stageLeft) / cssW - 0.5) * 6 * DEG, ((pointer[1] - top) / cssH - 0.5) * 6 * DEG]
         : [0, 0];
     for (let i = 0; i < 2; i++) {
@@ -489,16 +497,17 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       parallax[i * 2] = settled ? aim[i] : x;
       parallax[i * 2 + 1] = settled ? 0 : v;
     }
-    focusP = approach(focusP, focusId ? 1 : 0, dt / 0.6);
-    pushP = approach(pushP, pushing ? 1 : 0, dt / 0.35);
-    for (let i = 0; i < 4; i++) hover[i] = approach(hover[i], hot === REALMS[i] ? 1 : 0, dt / 0.15);
-    ringGain = approach(ringGain, hot === 'portal' ? 1.6 : 1, (0.6 * dt) / 0.15);
-    cutP = approach(cutP, hot === 'projects' ? 1 : 0, dt / 0.45);
+    focusP = approach(focusP, focusId && !still ? 1 : 0, dt / 0.6);
+    pushP = approach(pushP, pushing && !still ? 1 : 0, dt / 0.35);
+    for (let i = 0; i < 4; i++) hover[i] = approach(hover[i], hot === REALMS[i] ? 1 : 0, e / 0.15);
+    ringGain = approach(ringGain, hot === 'portal' ? 1.6 : 1, (0.6 * e) / 0.15);
+    cutP = approach(cutP, hot === 'projects' ? 1 : 0, e / 0.45);
     const paletteMoving = palette.step(now);
     const extMoving = ext?.tick(dt) ?? false;
     // A realm view lays the scene out for its full virtual frame, as the hub does.
     if (ext?.frame) layout = layoutFor(...(ext.frame().slice(0, 2) as [number, number]));
 
+    // Still: no aim, focus or push, so cameraFor returns the pose as it is.
     camera = view ? cameraAt(1, layout) : cameraFor(cameraAt(pS, layout), dt);
     if (ext) camera = ext.camera(camera);
     const nextPhase: PortalPhase = pS < 0.45 ? 'outside' : pS < 0.65 ? 'crossing' : 'hub';
@@ -953,6 +962,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     lib,
     force: options.force,
     refiner,
+    still,
     live: () => live,
     phase: () => phase,
     progress,
