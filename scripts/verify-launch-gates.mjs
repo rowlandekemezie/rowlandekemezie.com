@@ -49,8 +49,7 @@ const gzipBudgetBytes = {
   portalEngineGraph: 21_504,
   // The engine chunk and its static imports: what every capable visitor on / downloads. Keeps the
   // lazy split (hub, view, passes) honest (DESIGN-2.md 11.1).
-  // +64 B (19 Dec 2026): still frames under prefers-reduced-motion (DESIGN.md 4.7) measured +39 B.
-  portalEngineCore: 17_472,
+  portalEngineCore: 17_408,
   // Render-blocking CSS: every stylesheet a page links plus its inline <style> blocks, each
   // gzipped on its own as a server sends them. Hub line, About inscription, pass control and the
   // ring-travel name scoping (<= 120 B of it) (DESIGN-2.md 11.1).

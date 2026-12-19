@@ -456,9 +456,9 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   const refiner = createRefiner(s, activeTier, (d) => {
     emit('portal:refine', d);
   });
-  const caption1 = (k: number, n: number, w: number, h: number): void => {
+  const caption1 = (w: number, h: number): void => {
     // A realm page's caption names the plate under the pointer instead (view.ts).
-    if (!view) writeCaption(`${TIERS[activeTier].name} · ${k}/${n} samples · ${w}×${h}`);
+    if (!view) writeCaption(`${w}×${h}`);
   };
 
   const fallback = (reason: FallbackReason): void => {
@@ -614,7 +614,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
         if (refiner.step({ now, lastFrameMs: lastMs })) {
           st.source = 'rest';
           const r = refiner.rest;
-          if (r) caption1(refiner.samples, refiner.target, r.width, r.height);
+          if (r) caption1(r.width, r.height);
         }
         if (refiner.state === 'tiling') {
           raf = requestAnimationFrame(frame);
@@ -664,7 +664,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     lastRender = now;
     if (quality.tier !== want) compile();
 
-    caption1(1, refiner.target, w, h);
+    caption1(w, h);
     if (firstFrame) {
       firstFrame = false;
       live = true;
