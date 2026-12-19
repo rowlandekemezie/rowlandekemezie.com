@@ -30,8 +30,9 @@ const sizeBudgetBytes = {
   home: 18_000,
   percy: 36_000, // 34,000 before srcset on later images (AT-72): 2.2 KB of markup buys a phone 728 px files
   // 19 Dec 2026: +1,500 B for a 2:1 preview card per project (picture markup, srcset), then
-  // +1,000 B for a fourth project, Gate Change; both asked for by the owner.
-  projects: 18_500,
+  // +1,000 B for a fourth project, Gate Change; both asked for by the owner. Then +500 B for the
+  // rendered posters' rules, which Astro inlines into this page (measured 18,739 B).
+  projects: 19_000,
   searchCatalog: 10_000,
   // Top 30's thirty items are h2 sections, so its table of contents lists all of them.
   topThirty: 47_000,
@@ -64,8 +65,10 @@ const gzipBudgetBytes = {
   // The realm boot chunk joins /writing/ and /projects/: the same ceiling as / (DESIGN-2.md 11.1).
   realmJsBeforeIdle: 7_500,
   // The realm column and band CSS (DESIGN-2.md 11.1).
-  writingCss: 8_704,
-  projectsCss: 7_424,
+  // 19 Dec 2026: +128 B and +64 B for the rendered posters' rules (measured 8,806 and 7,455), so a
+  // realm band shows the scene's own image until it draws, not an empty band or a CSS slab.
+  writingCss: 8_832,
+  projectsCss: 7_488,
   // The void CSS (about 750 B) on the 404 only (DESIGN-2.md 11.1).
   notFoundCss: 6_912,
   // Lazy; measured 3,327 in the prototype (DESIGN-2.md 11.1).

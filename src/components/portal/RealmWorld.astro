@@ -49,7 +49,7 @@ if (plateOf.size > 0) throw new Error(`RealmWorld: no row link for ${[...plateOf
   <p class="realm-world-caption" data-world-caption></p>
 </aside>
 <script is:inline>
-  try{var s=sessionStorage,h=s.getItem('portal:handoff');s.removeItem('portal:handoff');h=JSON.parse(h);if(h&&h.v===1&&h.path===location.pathname&&Date.now()-h.t<1e4){var i=document.querySelector('[data-world-handoff]');i.src=h.src;i.hidden=false}}catch(e){}
+  try{var s=sessionStorage,h=s.getItem('portal:handoff');s.removeItem('portal:handoff');h=JSON.parse(h);if(h&&h.v===1&&h.path===location.pathname&&Date.now()-h.t<1e4){var i=document.querySelector('[data-world-handoff]');i.src=h.src;i.hidden=false;i.previousElementSibling.hidden=true}}catch(e){}
 </script>
 <Fragment set:html={rows} />
 

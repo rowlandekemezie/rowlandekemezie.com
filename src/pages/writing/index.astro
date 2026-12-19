@@ -51,6 +51,21 @@ const sections = [
 </BaseLayout>
 
 <style is:global>
+  /* Until the scene draws, and for good where it cannot (Low Power Mode, no WebGL2, paused), the
+     band shows the engine's own render of this view (scripts/render-realm-posters.mjs). */
+  .realm-world-poster { background: url(/posters/writing-wide-light.webp) 50% / cover; }
+  [data-theme='dark'] .realm-world-poster { background-image: url(/posters/writing-wide-dark.webp); }
+
+  @media (max-width: 40rem) {
+    .realm-world-poster { background-image: url(/posters/writing-narrow-light.webp); }
+    [data-theme='dark'] .realm-world-poster { background-image: url(/posters/writing-narrow-dark.webp); }
+  }
+
+  @media (min-width: 88rem) and (min-aspect-ratio: 6/5) {
+    .realm-world-poster { background-image: url(/posters/writing-column-light.webp); }
+    [data-theme='dark'] .realm-world-poster { background-image: url(/posters/writing-column-dark.webp); }
+  }
+
   /* The H1 is the morph target for the Writing label on the gateway (DESIGN.md 6.5). */
   #writing-heading {
     view-transition-name: realm-writing;
