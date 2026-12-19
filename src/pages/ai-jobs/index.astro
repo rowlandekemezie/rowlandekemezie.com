@@ -272,7 +272,9 @@ const sourceCounts = {
   secondary: sources.filter((s) => s.verification === 'secondary').length,
 };
 
-const description = `What job postings, pay, layoffs and adoption data say about AI work in 2025–26, and the signals to watch in 2027. ${pct(usLatest.v)} of US job postings mentioned AI in ${longDate(usLatest.date)}. Every number is sourced.`;
+const description = `What job postings, pay, layoffs and adoption data say about AI work in 2025–26, and the signals to watch in 2027. ${pct(usLatest.v)} of US job postings mentioned AI on ${longDate(usLatest.date)}. Every number is sourced.`;
+// The share card is drawn from explorer.json by scripts/ai-jobs/build-share-card.mjs.
+const shareCardAlt = `Chart of ${usFacts.categories} US job categories by exposure to AI and change in Indeed job postings since the same weeks of ${explorer.baseYear}. All postings are down ${absPct(usFacts.market)}. Most categories fell, and the two most exposed fell further: software development ${signedPct(usChangeOf('Software Development'))}, data and analytics ${signedPct(usChangeOf('Data & Analytics'))}.`;
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',
@@ -296,6 +298,8 @@ const structuredData = {
   title="The AI jobs ledger, 2025–2027 — Rowland I. Ekemezie"
   socialTitle="The AI jobs ledger, 2025–2027"
   description={description}
+  image="/social/ai-jobs-card.png"
+  imageAlt={shareCardAlt}
   structuredData={structuredData}
 >
   <article class="ledger">
