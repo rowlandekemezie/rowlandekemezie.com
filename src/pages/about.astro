@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import avatar from '../assets/rowland-avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
-import { aboutIntro, howIWork, whatIWriteAbout } from '../lib/about';
+import { aboutIntro, education, experience, experienceEarlier, howIWork, whatIWriteAbout } from '../lib/about';
 import { site } from '../lib/site';
 
 function iconId(label: string) {
@@ -86,6 +86,27 @@ function iconId(label: string) {
         </blockquote>
         <figcaption>From <a href="/posts/leading-without-losing-yourself/">Leading Without Losing Yourself</a></figcaption>
       </figure>
+    </section>
+    <section class="about-section" aria-labelledby="about-experience-heading">
+      <h2 id="about-experience-heading">Experience</h2>
+      <ol class="about-list about-roles">
+        {
+          experience.map((job) => (
+            <li>
+              <h3>
+                {job.role} <span>· {job.org}</span>
+              </h3>
+              <p class="about-role-meta">
+                {job.dates} · {job.place}
+              </p>
+              <p>{job.line}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="about-earlier">
+        {experienceEarlier} {education}
+      </p>
     </section>
     <section class="about-section" aria-labelledby="about-topics-heading">
       <h2 id="about-topics-heading">What I write about</h2>
@@ -219,6 +240,34 @@ function iconId(label: string) {
     margin: var(--space-5) 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .about-roles h3 {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .about-roles h3 span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .about-role-meta {
+    margin: var(--space-1) 0 var(--space-2);
+    color: var(--muted);
+    font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  }
+
+  .about-roles p:last-child,
+  .about-earlier {
+    margin: 0;
+  }
+
+  .about-earlier {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
   }
 
   .about-list li {
