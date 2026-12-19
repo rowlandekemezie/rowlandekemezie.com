@@ -59,7 +59,7 @@ export const CROSS_AT = 0.55;
 
 export function layoutFor(width: number, height: number): SceneLayout {
   const aspect = width / Math.max(height, 1);
-  const landscape = aspect >= 1.2;
+  const landscape = aspect >= 1;
   return {
     mode: landscape ? 'landscape' : 'portrait',
     spread: landscape ? clamp(aspect / 1.6, 0.62, 1) : 0.62,

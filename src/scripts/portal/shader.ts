@@ -54,7 +54,7 @@ bool hub,solid=true;
 float lipInk=0.;
 vec3 cStack,cBob;
 vec2 dsk;
-float pix,lit;
+float pix,lit,fog;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 float sdBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float sdRing(vec3 p){p-=RING_C;return length(vec2(length(p.xy)-RING_R,p.z))-RING_W;}
@@ -179,7 +179,7 @@ vec3 c=sky(r);
 if(r.y<0.){
 float t=-p.y/r.y;vec3 f=p+r*t;
 float k=mark(f.xz,.01+g*g*t*2.);
-c=mix(uFloor*(uKey*uKeyGain*KEY.y+uHaze*AMB)*(1.-k*lit)+uEmit*MARK_GAIN*k,uHaze,1.-exp(-FOG*t));
+c=mix(uFloor*(uKey*uKeyGain*KEY.y+uHaze*AMB)*(1.-k*lit)+uEmit*MARK_GAIN*k,uHaze,1.-exp(-fog*t));
 }
 c=mix(c,uKey*uKeyGain*CARD,smoothstep(.1,.7,r.z)*smoothstep(-.15,.1,r.y)*smoothstep(.75,.2,r.y));
 float d=dot(r,KEY);
@@ -298,7 +298,7 @@ float g2=0.;
 solid=false;
 vec2 k=trace(p,r,30.,REFL_STEPS,.01,g2);
 solid=true;
-if(k.y>0.){vec3 q=p+r*k.x;ref=shade(q,nrm(q),r,k.y,false);ref=mix(ref*min(1.,mix(REFL_CLAMP,1.,lit)/max(max(ref.r,ref.g),max(ref.b,1e-4))),uHaze,1.-exp(-FOG*k.x));}
+if(k.y>0.){vec3 q=p+r*k.x;ref=shade(q,nrm(q),r,k.y,false);ref=mix(ref*min(1.,mix(REFL_CLAMP,1.,lit)/max(max(ref.r,ref.g),max(ref.b,1e-4))),uHaze,1.-exp(-fog*k.x));}
 else ref=env(p,r,ROUGH_FLOOR);
 hub=inHub;
 #else
@@ -308,7 +308,7 @@ float mk=mark(p.xz,th*pix/max(c,.05));
 col=(dif*(1.-F)+ref*F*mix(o,1.,.5))*(1.-mk*lit)+uEmit*MARK_GAIN*(1.+MARK_HOVER*uHover.w)*mk;
 }
 else col=sky(rd);
-if(h.y>0.||rd.y<0.)col=mix(col,uHaze,(1.-exp(-FOG*th))*(1.-lipInk));
+if(h.y>0.||rd.y<0.)col=mix(col,uHaze,(1.-exp(-fog*th))*(1.-lipInk));
 if(inHub){
 vec3 so=ro,sd=rd;
 if(uSwing!=0.){vec3 v=vec3(cBob.x,THREAD_Y1,cBob.z);so-=v;so.xy*=rot(uSwing);so+=v;sd.xy*=rot(uSwing);}
@@ -316,13 +316,13 @@ vec2 d=sd.xz;
 float t=dot(cBob.xz-so.xz,d)/dot(d,d),y=so.y+sd.y*t;
 if(t>0.&&t<th&&y>THREAD_Y0&&y<THREAD_Y1){
 float fp=t*pix,w=max(THREAD_R,fp*.5),a=(1.-smoothstep(w-fp*.5,w+fp*.5,length(so.xz+d*t-cBob.xz)))*THREAD_R/w;
-col=mix(col,mix(uKey*THREAD_GAIN,uHaze,1.-exp(-FOG*t)),a);
+col=mix(col,mix(uKey*THREAD_GAIN,uHaze,1.-exp(-fog*t)),a);
 }
 }
 col+=uEmit*uRingGain*glow*GLOW_GAIN;
 if(disc){
 float t=-ro.z/rd.z,r=length(ro.xy+rd.xy*t-RING_C.xy),fr=pow(1.-abs(rd.z),5.)*.96+.04;
-if(t<th)col=mix(col,mix(uGlass,uHaze,1.-exp(-FOG*t)),MEMBRANE)+uEmit*uRingGain*RIM*smoothstep(.8*RING_R,RING_R,r)+env(ro+rd*t,reflect(rd,vec3(0.,0.,1.)),.04)*fr;
+if(t<th)col=mix(col,mix(uGlass,uHaze,1.-exp(-fog*t)),MEMBRANE*(1.-.8*lit))+uEmit*uRingGain*RIM*smoothstep(.8*RING_R,RING_R,r)+env(ro+rd*t,reflect(rd,vec3(0.,0.,1.)),.04)*fr;
 }
 float f=(1.-smoothstep(.05,.4,abs(ro.z)))*step(length(ro.xy-RING_C.xy),RING_R);
 return mix(col,uField,f);
@@ -333,6 +333,7 @@ cStack=vec3(-HUB_X*uSpread,0.,STACK_Z);
 cBob=vec3(HUB_X*uSpread,0.,BOB_Z);
 pix=2./(min(uRes.x,uRes.y)*FOCAL);
 lit=smoothstep(.05,.5,dot(uVoid,vec3(.2126,.7152,.0722)));
+fog=FOG*(1.-.6*lit);
 vec2 u=fract(fract(sin(vec2(dot(fc,vec2(12.9898,78.233)),dot(fc,vec2(39.346,11.135))))*43758.5453)+uJitter+.5);
 dsk=sqrt(u.x)*vec2(cos(6.2832*u.y),sin(6.2832*u.y));
 vec3 c=render(fc);

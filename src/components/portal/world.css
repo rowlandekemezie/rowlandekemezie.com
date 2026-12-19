@@ -1,6 +1,6 @@
 /*
  * The gateway world (docs/portal/DESIGN.md 4.2, 4.3). Portrait is the base; landscape starts at
- * an aspect ratio of 6/5, the same threshold the engine's layoutFor() uses. Text over the scene
+ * an aspect ratio of 1/1, the same threshold the engine's layoutFor() uses. Text over the scene
  * sits on --world-plaque or the left scrim and never takes the accent colour (2.3).
  */
 
@@ -179,7 +179,7 @@
 /* The white cyc takes half the vignette, as the engine does (palette.ts VIGNETTE). */
 :root:not([data-theme='dark']) .world-poster::after { opacity: 0.5; }
 
-@container (min-aspect-ratio: 6/5) {
+@container (min-aspect-ratio: 1/1) {
   .world-poster {
     --rx: calc(50cqw + 28.39cqh);
     --ry: calc(50cqh - 3.54cqh);
@@ -430,7 +430,7 @@
 
 /* Phones: kicker and name above the ring, the lede below it with the actions, like a poster.
    The name block alone fits between the header and the ring's top edge. */
-@media (width < 40rem) and (aspect-ratio < 6/5) {
+@media (width < 40rem) and (aspect-ratio < 1/1) {
   .gateway {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto auto;
@@ -470,12 +470,12 @@
 
 /* The narrowest phones: the name's two lines fit between the kicker and the ring's top edge
    (50lvh - 30.58vw), so the H1 never meets the ring (F16g, 320x568). */
-@media (width < 22.5rem) and (aspect-ratio < 6/5) {
+@media (width < 22.5rem) and (aspect-ratio < 1/1) {
   #gateway-heading { font-size: min(var(--text-display), 13lvh, (50lvh - 30.58vw - 7.75rem) / 2.3); }
 }
 
 /* Short phones put the ring's top arc behind the name; a void-coloured halo keeps it clean. */
-@media (width < 40rem) and (aspect-ratio < 6/5) and (height < 47rem) {
+@media (width < 40rem) and (aspect-ratio < 1/1) and (height < 47rem) {
   .gateway-kicker,
   #gateway-heading { text-shadow: 0 0 0.6em var(--world-void), 0 0 0.2em var(--world-void); }
 }
@@ -495,7 +495,7 @@
 
 /* Paused, or no scene on this device (static): nothing draws in that band, so close it up. Poster
    and loading keep it, as the scene is on its way and "Inside" must not move under the reader. */
-@media (max-aspect-ratio: 6/5) {
+@media (max-aspect-ratio: 1/1) {
   .world[data-portal-state='static'] .realms { padding-top: var(--space-7); }
 }
 
@@ -601,6 +601,9 @@
   box-shadow: 0 0 0 6px var(--world-focus-halo);
 }
 
+/* The heading takes focus only from the Enter control, to move reading order; it is not a control. */
+#realms-heading:focus-visible { outline: none; box-shadow: none; }
+
 .world .realm-link:focus-visible {
   outline: none;
   box-shadow: none;
@@ -624,7 +627,7 @@
   .world { --inset: max(var(--space-8), (100% - var(--page-width)) / 2); }
 }
 
-@media (min-aspect-ratio: 6/5) {
+@media (min-aspect-ratio: 1/1) {
   .gateway {
     display: flex;
     flex-direction: column;
@@ -691,14 +694,14 @@
 
 /* A landscape phone, or a desktop window at 200% zoom: the column beside the ring holds one
    plaque across, not two squeezed ones. */
-@media (min-aspect-ratio: 6/5) and (max-width: 40rem) {
+@media (min-aspect-ratio: 1/1) and (max-width: 40rem) {
   .realm-list { grid-template-columns: minmax(0, 17rem); }
 }
 
 /* 400% zoom (320 x 256 on a 1280 window): no column clears the ring. The copy and the plaques
    take the full width over the ring, on a full plaque scrim and on their own fills, and the
    motto joins the flow (WCAG 1.4.10). */
-@media (min-aspect-ratio: 6/5) and (max-width: 30rem) {
+@media (min-aspect-ratio: 1/1) and (max-width: 30rem) {
   .gateway-copy,
   .gateway-actions,
   .realm-list { max-width: none; }

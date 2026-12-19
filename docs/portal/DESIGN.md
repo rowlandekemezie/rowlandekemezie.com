@@ -450,7 +450,7 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 | `[data-portal-state="live"] .world-canvas` | `opacity: 1` |
 | `.world-caption` | `position: absolute; right: var(--space-4); bottom: var(--space-4); font: var(--text-xs)/1 var(--font-mono); color: var(--world-muted)`; hidden unless `[data-portal-state="live"]` and `(min-width: 48rem)` |
 
-**Landscape** (`min-aspect-ratio: 6/5`)
+**Landscape** (`min-aspect-ratio: 1/1; 6/5 until 19 Dec 2026, which gave square-ish desktop windows the phone layout`)
 
 - `.gateway`: `min-height: 100lvh`, padding-top equal to the header height (`5rem`).
 - `.gateway-copy`, `.gateway-actions`: in the left column, `max-width: min(40rem, 46vw)`, starting at `var(--space-8)` from the left edge.
@@ -458,7 +458,9 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 - `.gateway-motto` sits under the ring: `position: absolute; left: calc(50% + 28.39lvh); top: calc(50% + 21lvh); transform: translateX(-50%)`. It is set in `--font-mono` `--text-xs` with `--world-muted`.
 - `.realms`: `min-height: 100lvh`. `#realms-heading` sits at top-left, at the same inset as the gateway copy.
 
-**Portrait** (`max-aspect-ratio: 6/5`)
+**The white cyc reads through the ring (19 Dec 2026).** In the light theme the membrane is thinned to a fifth (`MEMBRANE*(1.-.8*lit)`) and the distance fog to 40% (`fog=FOG*(1.-.6*lit)`), and `--world-floor` is `#d2cec2` (was `#e2dfd5`). Mixing a pale scene 62% toward pale glass and then into pale haze left about a quarter of its contrast: from the gateway the room inside the ring was close to invisible. The dark studio is unchanged (`lit` is 0 there).
+
+**Portrait** (`max-aspect-ratio: 1/1`)
 
 - `.gateway`: `min-height: 100svh`, `display: grid; align-content: space-between`. The name block is at the top and the actions at the bottom, leaving the band from 34% to 58% of the height clear for the ring.
 - `.gateway-motto` is centred under the ring.
@@ -470,7 +472,7 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 - The link is a stretched link (`.realm-link::after { content: ""; position: absolute; inset: 0 }`), so the whole plaque is the click and touch target, at least `--tap` tall.
 - Hover, focus, or engine hover (`.world[data-portal-hover="writing"] [data-realm-plaque="writing"]`) brightens the border to `--world-emissive` over `--dur-fast` `--ease-light`.
 
-**Tracked mode** (`.world[data-portal-labels="tracked"]`, set by the engine on landscape screens of at least 60rem with a fine pointer)
+**Tracked mode** (`.world[data-portal-labels="tracked"]`, set by the engine on landscape screens of at least 52rem with a fine pointer)
 
 - `.realm-list` becomes `position: absolute; inset: 0; list-style: none; margin: 0; padding: 0`, inside `.realms`, which becomes `position: relative`.
 - Each `.realm` becomes `position: absolute; left: 0; top: 0; will-change: transform`. The engine writes `style.transform = translate3d(Xpx, Ypx, 0)`.
@@ -498,7 +500,7 @@ The poster is pure CSS, with no image request, so it can never become the LCP el
 
 The geometry comes from the camera keys in 5.4:
 
-| Variable | Landscape (`min-aspect-ratio: 6/5`), S = 100lvh | Portrait, S = 100vw |
+| Variable | Landscape (`min-aspect-ratio: 1/1`), S = 100lvh | Portrait, S = 100vw |
 |---|---|---|
 | ring centre x `--rx` | `calc(50% + 28.39lvh)` | `50%` |
 | ring centre y `--ry` | `calc(50% - 3.54lvh)` | `calc(50% - 9.38vw)` |
