@@ -165,7 +165,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   const plates = clamp(Math.round(Number(plateHost?.dataset.realmPlates) || 1), 1, 64);
   const plateData = parseList(plateHost?.dataset.plateData);
   const finePointer = matchMedia('(pointer: fine)');
-  const trackedQuery = matchMedia('(min-width: 60rem) and (min-aspect-ratio: 6/5) and (pointer: fine)');
+  const trackedQuery = matchMedia('(min-width: 52rem) and (min-aspect-ratio: 1/1) and (pointer: fine)');
 
   let cssW = stage.clientWidth || innerWidth;
   let cssH = stage.clientHeight || innerHeight;
