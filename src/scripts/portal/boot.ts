@@ -8,8 +8,9 @@ export interface PortalBoot {
   readonly state: PortalState;
   /** Stop now: destroy the engine if mounted, remove the canvas, set static/still. */
   still(): void;
-  /** Clear 'still', re-run the gates and load if they pass. */
-  resume(): void;
+  /** Clear 'still', re-run the gates and load if they pass. `motion`: under reduced motion, opt
+   *  into the moving scene (stored as 'motion'); without it, reduced motion draws still frames. */
+  resume(motion?: boolean): void;
 }
 
 type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
@@ -60,10 +61,11 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
 
   const start = (): void => {
     const net = (navigator as Nav).connection;
-    let stored = false;
+    let pref: string | undefined;
     try {
-      stored = localStorage['rowland.motion'] == 'still';
+      pref = localStorage['rowland.motion'];
     } catch {}
+    const stored = pref == 'still';
     // Reduced motion is not a gate: the scene draws as still frames (MountOptions.still).
     const reason: FallbackReason | '' = forced.matches
         ? 'forced-colors'
@@ -96,7 +98,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
             read: force && tokens.includes('read'),
             hold: force && tokens.includes('hold'),
             view: options.view,
-            still: reduce.matches,
+            still: reduce.matches && pref != 'motion',
             onFirstFrame: () => set('live'),
             onFallback: stop,
           });
@@ -132,10 +134,11 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
       return data.portalState as PortalState;
     },
     still: () => stop('still'),
-    resume() {
+    resume(motion) {
       try {
-        localStorage.removeItem('rowland.motion');
+        localStorage['rowland.motion'] = motion ? 'motion' : '';
       } catch {}
+      stop();
       start();
     },
   };

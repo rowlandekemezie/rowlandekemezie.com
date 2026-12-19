@@ -29,8 +29,9 @@ const sizeBudgetBytes = {
   // The gateway: the world is CSS and a lazily imported engine, so the HTML stays small.
   home: 18_000,
   percy: 36_000, // 34,000 before srcset on later images (AT-72): 2.2 KB of markup buys a phone 728 px files
-  // +1,500 B (19 Dec 2026): a 2:1 preview card per project (picture markup, srcset), asked for by the owner.
-  projects: 17_500,
+  // 19 Dec 2026: +1,500 B for a 2:1 preview card per project (picture markup, srcset), then
+  // +1,000 B for a fourth project, Gate Change; both asked for by the owner.
+  projects: 18_500,
   searchCatalog: 10_000,
   // Top 30's thirty items are h2 sections, so its table of contents lists all of them.
   topThirty: 47_000,

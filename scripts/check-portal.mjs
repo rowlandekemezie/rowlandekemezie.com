@@ -340,6 +340,29 @@ await attempt('2 Reduced motion: the scene loads and draws still frames', async 
     `state=${data.portalState} reason=${data.portalReason}; WebGL contexts=${contexts}; ` +
       `Still hidden=${data.stillHidden}; page errors=${errors.length}`
   );
+  // The play button opts into the moving scene and remembers it; pause returns to still frames.
+  const mode = () =>
+    page.evaluate(() => ({
+      still: document.querySelector('[data-world]').portalProbe?.still,
+      pressed: document.querySelector('[data-portal-still]').getAttribute('aria-pressed'),
+      stored: localStorage['rowland.motion'] ?? null,
+    }));
+  const toggle = async () => {
+    await page.click('[data-portal-still]');
+    await page.waitForFunction(() => document.querySelector('[data-world]')?.dataset.portalState === 'live', null, { timeout: 20_000 });
+    await page.waitForTimeout(300);
+    return mode();
+  };
+  const before = await mode();
+  const played = await toggle();
+  const paused = await toggle();
+  check(
+    '2 Reduced motion: play opts into motion, pause returns to still frames',
+    before.still === true && before.pressed === 'true' &&
+      played.still === false && played.pressed === 'false' && played.stored === 'motion' &&
+      paused.still === true && paused.pressed === 'true' && !paused.stored && errors.length === 0,
+    `before ${JSON.stringify(before)}; after play ${JSON.stringify(played)}; after pause ${JSON.stringify(paused)}`
+  );
   await context.close();
 });
 

@@ -908,11 +908,11 @@ const ATS = [
       t.check(writing.poster && writing.plates === 21 && writing.handoffHidden && writing.scroll, '/writing/ poster, 21 a[data-plate], handoff hidden, no h-scroll', JSON.stringify(writing));
       await page.goto(t.url('/projects/'));
       const projects = await page.evaluate(() => ({
-        projects: ['object-edge', 'swfactory', 'proofworks'].filter((id) => document.getElementById(id)).length,
+        projects: ['gatechange', 'object-edge', 'swfactory', 'proofworks'].filter((id) => document.getElementById(id)).length,
         proof: Boolean(document.querySelector('.project-proof')),
         scroll: document.documentElement.scrollWidth <= innerWidth,
       }));
-      t.check(projects.projects === 3 && projects.scroll, '/projects/ 3 projects, no h-scroll', JSON.stringify(projects));
+      t.check(projects.projects === 4 && projects.scroll, '/projects/ 4 projects, no h-scroll', JSON.stringify(projects));
       deferredCheck(t, 'F10', projects.proof, '/projects/ .project-proof', JSON.stringify(projects));
       for (const path of ['/about/', '/no-such-page/']) {
         await page.goto(t.url(path));

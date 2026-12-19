@@ -43,16 +43,24 @@ export function bindGatewayControls(world: HTMLElement, boot: PortalBoot): void 
     // A stored preference comes back pressed; boot has already applied it. The attribute, not the
     // ariaPressed property, which older browsers (Firefox before 119) do not reflect.
     const press = (on: boolean): void => still.setAttribute('aria-pressed', String(on));
-    press(world.dataset.portalReason == 'still');
+    // Pressed means no motion: a stored still, or reduced motion without the opt-in (still frames).
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let pref: string | undefined;
+    try {
+      pref = localStorage['rowland.motion'];
+    } catch {}
+    press(world.dataset.portalReason == 'still' || (reduce.matches && pref != 'motion'));
     still.addEventListener('click', () => {
       const on = still.getAttribute('aria-pressed') != 'true';
       press(on);
-      if (on) {
+      if (on && !reduce.matches) {
         try {
           localStorage['rowland.motion'] = 'still';
         } catch {}
         boot.still();
-      } else boot.resume(); // resume() clears the stored key and re-runs the gates
+        // Reduced motion: play opts into the moving scene, pause returns to still frames. Otherwise
+        // play clears the stored still. resume() stores the choice and re-runs the gates.
+      } else boot.resume(!on && reduce.matches);
     });
   }
 }
