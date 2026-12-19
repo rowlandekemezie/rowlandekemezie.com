@@ -1018,7 +1018,7 @@ Every change carries a one-line reason in a comment next to its key. Gzip is lev
 | `gzipBudgetBytes.homeJsBeforeIdle` | 7,236 / 7,500 | unchanged | subscribe on intent frees about 665; the Search trigger (+232) and the pass control (+103) use it |
 | `gzipBudgetBytes.portalPageChunk` | 1,460 / 1,800 | unchanged | the pass control and the `view` option fit |
 | `gzipBudgetBytes.portalEngineGraph` | 13,680 / 14,336 | **21,504** | everything reachable through `import('./engine')`, lazy chunks included: refinement (about +1.4 KB), the crossing and the realm view (about +3.7 KB), plates, pull and fit gate (about +0.9 KB), pendulum, passes. It loads after idle, only where the gates pass, never on posts |
-| `gzipBudgetBytes.portalEngineCore` | new | **17,408** | the engine chunk and its static imports, the part every capable visitor on `/` downloads; keeps the lazy split honest |
+| `gzipBudgetBytes.portalEngineCore` | new | **17,472** (17,408 until 19 Dec 2026; +64 B for the phone motion pixel budget) | the engine chunk and its static imports, the part every capable visitor on `/` downloads; keeps the lazy split honest |
 | `gzipBudgetBytes.homeCss` | 9,960 / 10,240 | **10,752** | hub line, About inscription, pass control and the ring-travel name scoping (≤ 120 B of it) |
 | `gzipBudgetBytes.sharedCss` | 5,904 / 6,200 | unchanged | the Search button, `.brand-ring` and the header fix must fit; `::target-text` lives in the post CSS |
 | `gzipBudgetBytes.realmJsBeforeIdle` | new (`/writing/` today 5,041) | **7,500** each for `/writing/` and `/projects/` | the realm boot chunk joins the page; the same ceiling as `/` |

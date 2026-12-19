@@ -51,7 +51,9 @@ const gzipBudgetBytes = {
   portalEngineGraph: 21_504,
   // The engine chunk and its static imports: what every capable visitor on / downloads. Keeps the
   // lazy split (hub, view, passes) honest (DESIGN-2.md 11.1).
-  portalEngineCore: 17_408,
+  // +64 B (19 Dec 2026): motion frames on phones spend the tier's 1440×900 pixel budget on a
+  // higher pixel ratio (measured 17,411 B), so the ring is not stair-stepped while scrolling.
+  portalEngineCore: 17_472,
   // Render-blocking CSS: every stylesheet a page links plus its inline <style> blocks, each
   // gzipped on its own as a server sends them. Hub line, About inscription, pass control and the
   // ring-travel name scoping (<= 120 B of it) (DESIGN-2.md 11.1).

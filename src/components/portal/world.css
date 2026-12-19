@@ -493,6 +493,12 @@
   padding: 46svh var(--inset) var(--space-7);
 }
 
+/* Paused, or no scene on this device (static): nothing draws in that band, so close it up. Poster
+   and loading keep it, as the scene is on its way and "Inside" must not move under the reader. */
+@media (max-aspect-ratio: 6/5) {
+  .world[data-portal-state='static'] .realms { padding-top: var(--space-7); }
+}
+
 #realms-heading {
   position: relative;
   width: fit-content;
