@@ -5,6 +5,13 @@ on:
   push:
     branches:
       - develop
+  # Runs the paused browser matrix on demand (Actions → Astro CI → Run workflow).
+  workflow_dispatch:
+
+# A new push supersedes the run in flight on the same branch or pull request.
+concurrency:
+  group: astro-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -68,8 +75,11 @@ jobs:
           retention-days: 3
 
   # Boundary II acceptance tests in three engines (docs/portal/DESIGN-2.md F17 and section 10).
+  # Paused on push and pull requests to save Actions minutes (19 Dec 2026, the owner's call): it
+  # runs only when started by hand. Run the same tests locally with check-world.mjs.
   browsers:
     needs: validate
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
