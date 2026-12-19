@@ -1728,6 +1728,9 @@ const ATS = [
         return;
       }
       const { page } = await t.open('/', { init: [[recordRing]] });
+      // Click what has been painted: on a slow CI runner the click came before the gateway's first
+      // frame, and a document that never rendered starts no view transition (h:ring stayed null).
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const ringSize = await page.evaluate(() => {
         const anchor = document.querySelector('.ring-anchor');
         return anchor ? anchor.getBoundingClientRect().width : null;
