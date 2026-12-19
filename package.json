@@ -18,9 +18,18 @@
     "verify:reading-experience": "node scripts/verify-reading-experience.mjs",
     "verify:agent-readiness": "node scripts/verify-agent-readiness.mjs",
     "verify:launch-gates": "node scripts/verify-launch-gates.mjs",
+    "verify:lines": "node scripts/verify-lines.mjs --negative",
+    "verify:positioning": "node scripts/verify-positioning.mjs",
+    "verify:cards": "node scripts/verify-cards.mjs",
+    "verify:reading-speed": "node scripts/verify-reading-speed.mjs",
+    "check:portal": "node scripts/check-portal.mjs",
+    "check:world": "node scripts/check-world.mjs",
+    "check:world:all": "node scripts/check-world.mjs --browser chromium && node scripts/check-world.mjs --browser webkit && node scripts/check-world.mjs --browser firefox",
+    "cards:render": "node scripts/render-cards.mjs",
     "lighthouse:local": "node scripts/run-lighthouse.mjs",
+    "lighthouse:ci": "node scripts/run-lighthouse.mjs --ci",
     "lighthouse:preview": "node scripts/run-lighthouse.mjs https://concept-signal-desk.rowlandekemezie-com.pages.dev",
-    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates",
+    "verify:all": "pnpm lint && pnpm astro:check && pnpm verify:content-assets && pnpm build && pnpm verify:reading-experience && pnpm verify:dist && pnpm verify:agent-readiness && pnpm verify:launch-gates && pnpm verify:lines && pnpm verify:positioning && pnpm verify:reading-speed",
     "clean": "rm -rf .astro dist"
   },
   "repository": "https://github.com/rowlandekemezie/rowlandekemezie.com",
@@ -33,19 +42,21 @@
     "static-site"
   ],
   "dependencies": {
-    "@astrojs/markdown-remark": "7.2.0",
-    "@astrojs/mdx": "^6.0.2",
-    "@astrojs/rss": "^4.0.18",
-    "astro": "^7.4.7",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.5.2",
     "mermaid": "^11.15.0",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
     "sharp": "^0.34.5"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.9",
+    "@astrojs/check": "0.9.12",
+    "ajv": "^8.20.0",
     "lighthouse": "^13.3.0",
     "oxlint": "^1.65.0",
+    "playwright": "1.63.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.14.1"
   }

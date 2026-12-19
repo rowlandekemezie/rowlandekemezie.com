@@ -1,0 +1,106 @@
+---
+// The gateway and the hub (DESIGN.md 4.1). Everything here is server-rendered HTML that works
+// without script; the engine only ever adds a canvas to the stage and moves the plaques.
+import { formatPostDate, getPostPath, groupPostsBySeries, type PostEntry } from '../../lib/content';
+import { plateData, platePosts } from '../../lib/plates';
+import { projects } from '../../lib/projects';
+import { site } from '../../lib/site';
+import RealmPlaque from './RealmPlaque.astro';
+import './world.css';
+
+interface Props {
+  /** Every published post, newest first (getPublishedPosts). */
+  posts: readonly PostEntry[];
+}
+
+const { posts } = Astro.props;
+const newest = posts[0];
+if (!newest) throw new Error('The gateway needs at least one published post.');
+
+// One plate per published essay, archived ones frosted (DESIGN-2.md F2).
+const plates = platePosts(posts).length;
+const seriesCount = groupPostsBySeries([...posts]).length;
+const writingState = `${posts.length} essays · ${seriesCount} series · latest ${formatPostDate(newest.data.date)}`;
+const projectsState = `${projects.length} projects · ${projects.map((project) => project.name).join(', ')}`;
+---
+
+<div class="world" data-world data-portal-state="poster" data-portal-labels="flow">
+  <div class="world-stage" data-world-stage aria-hidden="true">
+    <div class="world-poster" data-world-poster><span class="ring-anchor" aria-hidden="true"></span></div>
+    <p class="world-caption" data-world-caption></p>
+  </div>
+
+  <section class="gateway" id="gateway" aria-labelledby="gateway-heading">
+    <div class="gateway-copy">
+      <p class="gateway-kicker"><span>Engineering leader ·</span> <span>systems builder</span></p>
+      <h1 id="gateway-heading">{site.author.name}</h1>
+      <p class="gateway-lede">Building software and teams for real-world complexity.</p>
+    </div>
+    <p class="gateway-motto"><span>Boring in production,</span> <span>elegant under the hood.</span></p>
+    <div class="gateway-actions">
+      <a class="gateway-enter" href="#realms" data-portal-enter>Enter</a>
+      <p class="gateway-latest">Latest: <a href={getPostPath(newest)}>{newest.data.title}</a></p>
+      <button class="gateway-still" type="button" aria-pressed="false" title="Pause the 3D scene" data-portal-still hidden><span class="visually-hidden">Pause the 3D scene</span></button>
+    </div>
+  </section>
+
+  <section class="realms" id="realms" aria-labelledby="realms-heading">
+    <h2 id="realms-heading" tabindex="-1">Inside</h2>
+    <ul class="realm-list">
+      <RealmPlaque
+        id="writing"
+        href="/writing/"
+        label="Writing"
+        intro="I write to make engineering tradeoffs explicit and useful."
+        state={writingState}
+        plates={plates}
+        plateData={plateData(posts)}
+      />
+      <RealmPlaque
+        id="projects"
+        href="/projects/"
+        label="Projects"
+        intro="Turning ambiguity into reliable systems."
+        state={projectsState}
+      />
+      <RealmPlaque
+        id="about"
+        href="/about/"
+        label="About"
+        intro="Lead distributed teams with ownership, clarity, and leverage over busyness."
+        state={site.author.location}
+      />
+      <RealmPlaque
+        id="contact"
+        href="/contact/"
+        label="Contact"
+        intro="The best way to reach me is by email."
+        state="I read professional enquiries directly and reply when there is a clear reason for us to talk."
+      />
+    </ul>
+  </section>
+</div>
+
+<script>
+  import { bootPortal } from '../../scripts/portal/boot';
+  import { bindGatewayControls } from './gateway-controls';
+  const world = document.querySelector<HTMLElement>('[data-world]');
+  let started = false;
+  const start = (): void => {
+    if (started || !world) return;
+    started = true;
+    bindGatewayControls(world, bootPortal(world));
+  };
+  // Boot after the first contentful paint. On a fast machine the engine request otherwise starts
+  // a few ms before that paint is presented, and Lighthouse's simulated LCP on / then waits for
+  // the whole engine chunk (1,507 ms in CI against 1,200; AT-74).
+  if (PerformanceObserver.supportedEntryTypes?.includes('paint'))
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return;
+      observer.disconnect();
+      start();
+    }).observe({ type: 'paint', buffered: true });
+  else start();
+  // A browser that reports no paint entry (seen in Firefox under load) still boots.
+  setTimeout(start, 3000);
+</script>

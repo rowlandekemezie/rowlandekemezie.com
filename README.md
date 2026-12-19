@@ -23,6 +23,7 @@ pnpm build
 pnpm preview
 pnpm astro:check
 pnpm verify:all
+pnpm check:portal
 pnpm lighthouse:preview
 ```
 
@@ -32,10 +33,11 @@ pnpm lighthouse:preview
 - `src/layouts/`: site layout
 - `src/components/`: Astro components
 - `src/lib/`: content and site helpers
+- `src/scripts/portal/`: the WebGL2 engine behind the home page world (no dependencies)
 - `content/`: authored pages and posts
 - `public/`: static assets shipped as-is
 - `scripts/`: verification and audit scripts
-- `docs/`: migration and deployment notes
+- `docs/`: migration and deployment notes; `docs/portal/DESIGN.md` is the home page redesign spec
 
 ## Local secrets
 
@@ -60,6 +62,11 @@ Before merging branch work, run:
 ```sh
 pnpm verify:all
 ```
+
+`verify:all` lints, type-checks, builds, and checks the built output against the budgets in
+`docs/launch-gates.md`. After a build, `pnpm check:portal` drives headless Chromium through the home
+page's fallbacks and the forced WebGL engine. It is not part of `verify:all`, and it skips itself when
+Playwright is not installed globally.
 
 For preview performance checks:
 
