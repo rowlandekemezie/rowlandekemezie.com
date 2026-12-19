@@ -192,7 +192,10 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     width: 0,
     height: 0,
   };
-  const maxDpr = Math.min(devicePixelRatio || 1, TIERS[startTier].dpr);
+  // A tier's pixel budget is its count at 1440×900: a smaller stage (a phone) spends it on a
+  // higher pixel ratio instead of stretching a coarse motion frame; larger stages are unchanged.
+  const dprFor = (t: Tier): number => Math.min(devicePixelRatio, TIERS[t].dpr * Math.max(1, Math.sqrt(1296e3 / (cssW * cssH))));
+  const maxDpr = dprFor(startTier);
   const bucket = (x: number): number => Math.ceil((x * maxDpr) / 128) * 128;
   const targetSize = (): [number, number] => [bucket(cssW), bucket(cssH)];
   if (!initGL(s, ...targetSize())) return refuse('no-webgl2');
@@ -553,7 +556,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     // F16d: at Eevee and Cycles the stack is one solid while its plates would be under 3 px apart
     // in the tier's motion image; Workbench always draws the solid.
     const [W, H, rect] = vframe();
-    const dpr = Math.min(devicePixelRatio || 1, TIERS[activeTier].dpr);
+    const dpr = dprFor(activeTier);
     const a = project(plateTop(0, layout), camera, W, H);
     const b = project(plateTop(plates - 1, layout), camera, W, H);
     const pitch = a && b ? (Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, plates - 1)) * dpr * TIERS[activeTier].scale[1] : 0;
