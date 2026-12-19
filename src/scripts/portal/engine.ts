@@ -500,8 +500,11 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     focusP = approach(focusP, focusId && !still ? 1 : 0, dt / 0.6);
     pushP = approach(pushP, pushing && !still ? 1 : 0, dt / 0.35);
     for (let i = 0; i < 4; i++) hover[i] = approach(hover[i], hot === REALMS[i] ? 1 : 0, e / 0.15);
-    ringGain = approach(ringGain, hot === 'portal' ? 1.6 : 1, (0.6 * e) / 0.15);
-    cutP = approach(cutP, hot === 'projects' ? 1 : 0, e / 0.45);
+    const ringTo = hot === 'portal' ? 1.6 : 1;
+    // The block opens on hover in the hub, and stays open on /projects/ (no hover there).
+    const cutTo = (hot || view) === 'projects' ? 1 : 0;
+    ringGain = approach(ringGain, ringTo, e / 0.25);
+    cutP = approach(cutP, cutTo, e / 0.45);
     const paletteMoving = palette.step(now);
     const extMoving = ext?.tick(dt) ?? false;
     // A realm view lays the scene out for its full virtual frame, as the hub does.
@@ -591,8 +594,8 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       (focusP > 0 && focusP < 1) ||
       (pushP > 0 && pushP < 1) ||
       hover.some((v, i) => v !== (hot === REALMS[i] ? 1 : 0)) ||
-      ringGain !== (hot === 'portal' ? 1.6 : 1) ||
-      cutP !== (hot === 'projects' ? 1 : 0) ||
+      ringGain !== ringTo ||
+      cutP !== cutTo ||
       paletteMoving ||
       extMoving;
 
