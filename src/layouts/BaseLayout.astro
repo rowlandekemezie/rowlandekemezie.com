@@ -119,6 +119,8 @@ const viewTransitionScript =
     {/* The cross-document view-transition opt-in is inline: Chromium decides a new page's opt-in before external stylesheets apply, so in the shared CSS it drops transitions at random. */}
     <style is:inline>@view-transition{navigation:auto}</style>
     {/* A crossing morphs the realm label into this heading (DESIGN.md 6.5). On a slow device the new page painted before the parser reached it, and the morph fell back to a fade: hold the first frame until the heading is parsed. */}
+    {/* Field diagnostics: ?gl=why prints why the world is or is not running (public/scripts/portal-why.js). */}
+    {(isGateway || isRealm) && <script is:inline set:html={"/[?&]gl=[^&]*why/.test(location.search)&&document.head.append(Object.assign(document.createElement('script'),{src:'/scripts/portal-why.js'}))"} />}
     {isRealm && <link rel="expect" href={currentPath === '/writing/' ? '#writing-heading' : '#projects-heading'} blocking="render" />}
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
