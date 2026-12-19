@@ -1,0 +1,34 @@
+---
+import { sourceById } from '../../data/ai-jobs';
+import { verificationLabel } from '../../data/ai-jobs/sources';
+
+interface Props {
+  ids: string[];
+  label?: string;
+}
+
+const { ids, label = ids.length > 1 ? 'Sources' : 'Source' } = Astro.props;
+const sources = ids.map((id) => sourceById(id));
+---
+
+<p class="source-links">
+  <span class="source-links-label">{label}:</span>
+  {
+    sources.map((source, index) => (
+      <>
+        <a href={source.url} rel="noopener" data-verification={source.verification}>
+          {source.publisher}
+        </a>
+        {verificationLabel[source.verification] && (
+          <span class="source-flag" data-verification={source.verification}>
+            ({verificationLabel[source.verification]})
+          </span>
+        )}
+        <a class="source-anchor" href={`#src-${source.id}`} aria-label={`Source ${source.n} in the source list`}>
+          [{source.n}]
+        </a>
+        {index < sources.length - 1 && <span aria-hidden="true">·</span>}
+      </>
+    ))
+  }
+</p>
