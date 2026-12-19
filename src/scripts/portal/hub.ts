@@ -22,7 +22,6 @@ export function attach(c: Core): Ext {
   });
   const ac = new AbortController();
   const on = { signal: ac.signal };
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = new URLSearchParams(location.search).getAll('gl');
   let flying = 0; // 1: out to the hero pose; -1: back
   let first = false;
@@ -109,7 +108,7 @@ export function attach(c: Core): Ext {
         event.defaultPrevented ||
         !c.live() ||
         c.phase() !== 'hub' ||
-        reduce.matches ||
+        c.still ||
         flying
       )
         return;

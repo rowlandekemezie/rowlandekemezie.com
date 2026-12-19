@@ -29,6 +29,16 @@ export type WrittenDownRef = { kind: 'series'; slug: string } | { kind: 'post'; 
 
 export const projects = [
   {
+    id: 'gatechange',
+    name: 'Gate Change',
+    line: 'Gate Change is a job board for engineering leaders: engineering managers, directors, heads of engineering and VPs of engineering.',
+    lineSource: { label: "Gate Change's README", href: 'https://github.com/rowlandekemezie/gatechange#readme' },
+    links: [
+      { label: 'Site', href: 'https://gatechange.dev/' },
+      { label: 'Source', href: 'https://github.com/rowlandekemezie/gatechange' },
+    ],
+  },
+  {
     id: 'object-edge',
     name: 'object-edge',
     line: 'A small TypeScript implementation with S3-compatible object storage as the durable origin, a disk cache at each logical point of presence, and a router that moves the same request through different edge nodes.',

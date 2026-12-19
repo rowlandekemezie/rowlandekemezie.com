@@ -1013,7 +1013,7 @@ Every change carries a one-line reason in a comment next to its key. Gzip is lev
 |---|---|---|---|
 | `sizeBudgetBytes.home` | 12,013 / 18,000 | unchanged | hub line, About inscription, pass control, plate data add about 1.3 KB |
 | `sizeBudgetBytes.writing` | 28,827 / 31,000 | unchanged | realm world markup, the handoff script and `data-plate` add about 1.3 KB |
-| `sizeBudgetBytes.projects` | 13,962 / 16,000 | 17,500 since 19 Dec 2026 | realm world and the proof line add about 1.4 KB; the preview cards about 1.4 KB more |
+| `sizeBudgetBytes.projects` | 13,962 / 16,000 | 18,500 since 19 Dec 2026 | realm world and the proof line add about 1.4 KB; preview cards and a fourth project about 2.4 KB more |
 | `sizeBudgetBytes.about`, `percy`, `topThirty`, `searchCatalog` | as today | unchanged | `srcset` adds about 300 B to a post |
 | `gzipBudgetBytes.homeJsBeforeIdle` | 7,236 / 7,500 | unchanged | subscribe on intent frees about 665; the Search trigger (+232) and the pass control (+103) use it |
 | `gzipBudgetBytes.portalPageChunk` | 1,460 / 1,800 | unchanged | the pass control and the `view` option fit |

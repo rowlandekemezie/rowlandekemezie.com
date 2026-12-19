@@ -189,5 +189,6 @@ export function probe(c: Core): void {
     get: (target, key: string) => (key in fields ? fields[key]() : key in target ? target[key] : st[key as keyof typeof st]),
     set: () => false,
   });
-  Object.defineProperty(world, 'portalProbe', { value });
+  // Configurable: a remount (play/pause under reduced motion) replaces it with the new engine's.
+  Object.defineProperty(world, 'portalProbe', { value, configurable: true });
 }
