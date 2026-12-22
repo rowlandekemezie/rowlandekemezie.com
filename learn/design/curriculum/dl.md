@@ -1410,16 +1410,16 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     *CVPR 2016*. arXiv:1512.03385.
 
 ## Boss exam
-- Format: 90 minutes, closed book, calculator and a Python REPL without internet allowed. 24
-  auto-graded items (numeric, derivation-to-number, find-the-bug, ordering, cloze, choice) plus one
-  applied diagnosis task: three runs, each shown as loss curves, per-layer gradient norms and
-  activation statistics; for each, name the cause and the first fix (rubric-graded, 3 × 4 points).
-  Pass mark 80% overall and at least 2 of the 3 diagnoses right. About a quarter of the items reuse
-  earlier tracks inside deep-learning problems.
+- Format: two exams of 24 items, 80 minutes in all (about 40 minutes each), one per half of the track, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `dl` lesson on the learner's path (`learning-system.md` §5.3); every path has more than 12, so every learner takes two exams. Prerequisite tracks: `ml`, `code`, `math`.
+  - Spine: 14 lessons. First exam `dl.mlp` to `dl.normalization` (7 lessons), second `dl.residuals` to `dl.language-model` (7 lessons). Each: at least 2 items per lesson, 7 from prerequisite tracks, 17 from `dl`.
+  - Elite path: 15 lessons. `dl.residuals` moves to the first exam (8 lessons) and `dl.rnn` joins the second (7). With `dl.cnn-architectures` started too: 16 lessons, 8 in each exam. Each: at least 2 items per lesson, 7 from prerequisite tracks, 17 from `dl`.
+  - Any other mix of started lessons follows the same rule.
 - Objectives covered: all `dl` spine objectives, plus `math.matrix-calculus` (batched gradients),
   `math.expectation` (variance through layers), `math.entropy` (NLL, perplexity), `code.broadcasting`
   and `code.floating-point` (shapes, memory, precision), `ml.validation` and `ml.regularization`
   (what to tune on, what regularises).
+- Not in this exam: the diagnosis of three sabotaged runs from their curves. The Phase 3 capstone assesses it in Part D, the diagnosis log.
 - Sample items:
   1. [derivation-to-number] Batch of 2, mean cross-entropy loss. Example 1 has logits $(2, 1, 0)$ and
      label 0. Give $\partial L/\partial z_{1}$ for example 1, all three components. → $(p - y)/2 =

@@ -40,7 +40,7 @@ Status: design, validated by a spike (`spike/`). Every claim marked **verified**
 | 3D | three.js, loaded only by the labs that need it | Keeps it off every other page. |
 | Infra | Alchemy v2 (`alchemy@2.0.0-beta.88`, `@alchemy.run/cloudflare`) | Asked for; Effect-native. `Cloudflare.Website.EffectUI` builds the Vite app and deploys client assets plus the server handler as one Worker. |
 | Data | Cloudflare D1 for sync only | Progress is local-first; the server stores merged event logs by hashed key. |
-| Tests | Vitest 5 + `@effect/vitest`, fast-check 5, Effect UI `Story`/`Scene`/`Play`, Playwright, TLC | See `verification.md` (in progress). |
+| Tests | Vitest 5 + `@effect/vitest`, `effect/Arbitrary` property tests (fast-check 5 only as a fallback), Effect UI `Story`/`Scene`/`Play`, Playwright, TLC | See `verification.md`: the TLA+ models have run and every committed configuration passes; its findings are applied in `learning-system.md`. |
 
 ## Repository layout
 
@@ -87,17 +87,21 @@ A lesson is a folder, so adding one never touches a shared file.
 ### Socratic structure
 
 A lesson's Socratic sequence is data in `practice.ts` (steps, expected answers, wrong answers mapped
-to follow-up questions) and is placed in the prose with `::Ask{step="2"}` islands. The lesson view
+to follow-up questions) and is placed in the prose with `::Ask{step="s2"}` islands. The lesson view
 splits the compiled document at each `::Ask` into segments. With JavaScript, a segment after an
 unanswered question stays folded behind it ("Answer to continue", or "Show me", which is
-recorded); committing an answer appends an event and unfolds the next segment. Without
+recorded). Committing an answer appends an event; revealing the step unfolds the next segment. A
+wrong answer shows its follow-up and the segment stays folded. Without
 JavaScript, and for search engines, every segment is in the prerendered HTML. The step state
 machine is part of the formal model (`verification.md`).
 
 The optional AI tutor is a separate island and a separate endpoint (`/api/tutor` on the same
-Worker, or bring-your-own-key from the browser; decided in `learning-system.md`). It receives the
-lesson text, the current step and the learner's committed answers. Its behaviour contract is
-checked by an eval suite in CI, like any other model-backed feature.
+Worker, or bring-your-own-key from the browser). How it is offered is for the author (decision 5
+in `decisions.md`); until then the default is bring-your-own-key and local models at launch, with
+the hosted endpoint built behind a flag and off. It receives the lesson text, the current step and
+the learner's committed answers, never the expected answer or the reveal (`learning-system.md` §9).
+The tutor's pure functions and the deterministic eval cases against a mock model block CI; live
+evals need a paid key, measure leak rates and do not block a merge (`verification.md` §7.1, §7.4).
 
 ### Build-time validation (fails the build, with file and line)
 
@@ -145,10 +149,13 @@ pages read a small generated index (ids, titles, edges, minutes), not lesson bod
   through Effect UI shared state (`shares`/`reads`). The same store is used by Today, Review,
   Lesson, Map and Progress.
 - **Sync** is optional and end-to-end encrypted. The browser generates a 128-bit key, shown once as
-  words; it derives both the storage id (`SHA-256`) and the encryption key. Sync is incremental:
+  words. HKDF-SHA-256 derives an auth token (the server stores only its SHA-256) and the AES-256-GCM
+encryption key from it (`learning-system.md` §8.10). Sync is incremental:
   the client sends encrypted event batches the server lacks and fetches the ones it lacks. The
   server stores ciphertext it cannot read; the union happens on the client. Merge is a state-based CRDT: commutative, associative, idempotent. Requests
-  are size-limited and rate-limited (Cloudflare rate-limit binding).
+  are size-limited and rate-limited (Cloudflare rate-limit binding). The server's responses carry a
+generation number that changes when it deletes a key's rows; a client that sees a new one
+re-sends everything it holds (`learning-system.md` §8.10).
 - **Export/import** writes and reads the event set as one JSON file; import is the same merge.
 
 ## Server
@@ -188,7 +195,7 @@ amount of app discipline removes it. Revised budget:
 | Framework + app shell, cached immutably across pages | ≤ 120 KB |
 | One lesson's chunk (document, math table, practice) excluding labs | ≤ 30 KB |
 | A 2D lab | ≤ 25 KB |
-| A 3D lab including three.js | ≤ 180 KB, loaded only when scrolled near |
+| A 3D lab including three.js | ≤ 180 KB, fetched when the island is within one viewport of being visible |
 | Fonts | ≤ 3 WOFF2 files, subset, preloaded |
 | KaTeX CSS | ≈ 6 KB; its fonts load only for glyphs used |
 

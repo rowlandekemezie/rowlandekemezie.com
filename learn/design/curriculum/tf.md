@@ -3,7 +3,7 @@ Phase: 4 · Lessons: 11 · Core hours: 25.3 · Spine hours: 24.0
 
 Hours count reading + practice + build for each lesson. Reading and practice: 7.8 h for all lessons,
 6.5 h on the spine. Builds: 17.5 h, all of them on the spine. Spine: 9 lessons. Elite adds
-`tf.long-context`. Elective: `tf.encoders`. The boss exam is 1 h and is listed below. The track
+`tf.long-context`. Elective: `tf.encoders`. The boss exam (24 items, about 40 min) is listed below. The track
 starts where `dl.language-model` (Phase 3) ends: next-token loss, perplexity and a bigram baseline
 are taught there, so `tf` opens with tokenization.
 
@@ -997,14 +997,11 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   1901.04085.
 
 ## Boss exam
-- Format:
-  - 60 minutes, 18 items, timed.
-  - Items: 6 numeric or derivation-to-number, 4 find-the-bug, 3 predict-output, 3 choice with named
-    misconceptions, 1 ordering, 1 short design (self-graded against a rubric).
-  - The result is reported by objective.
-  - Pass: 75% overall, and no objective group below 50%.
-  - The placement test for `tf` draws from the same pool, 3 items per lesson, per
-    `learning-system.md`.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `tf` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `tf` lessons, so there is one exam. Prerequisite tracks: `dl`, `math`.
+  - Spine: 9 lessons; 6 items from prerequisite tracks, 18 from `tf`.
+  - Elite path: 10 lessons; 4 items from prerequisite tracks, 20 from `tf`.
+  - With `tf.encoders` started too: 11 lessons; 2 items from prerequisite tracks, 22 from `tf`.
 - Objectives covered:
   - all spine objectives of `tf` (`tf.tokenization` to `tf.kv-cache`);
   - for elite learners, `tf.long-context` O1–O3;
@@ -1021,3 +1018,4 @@ ends with a GPT the learner wrote, trained, and sampled from with a KV cache the
   3. [derivation-to-number] (`dl.backprop`, `math.entropy`) Logits $z=[0,\ln3]$, target class 0. The
      gradient of cross-entropy with respect to $z$? → $\text{softmax}(z)-y=[0.25-1,\,0.75]=
      [-0.75,\,0.75]$.
+

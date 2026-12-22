@@ -10,7 +10,7 @@ Hours count reading, practice and build time for each lesson.
 
 - Elite adds `eng.context-engineering` and `eng.adapt`.
 - Elective: `eng.multi-agent`.
-- The boss exam takes 1.25 h, listed separately. The Phase 5 capstone is in `evals.md`.
+- The boss exam (24 items, about 40 min) is listed separately. The Phase 5 capstone is in `evals.md`.
 - `eng` and `evals` interleave. `evals.why` comes before `eng.prompting`, and `evals.statistics`
   comes before `eng.production`.
 
@@ -1335,16 +1335,11 @@ through a web page the agent read.
   engineering blog.
 
 ## Boss exam
-- Format: 75 minutes, 20 items, closed book, with a calculator and a one-page sheet of formulas
-  provided by the exam:
-  - 7 derivation-to-number or numeric;
-  - 4 find-the-bug;
-  - 4 short design answers, each with a published 4-point rubric;
-  - 5 choice or multi-select.
-
-  The pass mark is 75% overall, with no objective group below 50%. Items are drawn from a bank of
-  at least 3 variants per objective, with numbers regenerated per learner.
-- Duration: 1.25 h.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `eng` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `eng` lessons, so there is one exam. Prerequisite tracks: `llm`, `tf`, `evals`, `ml`.
+  - Spine: 9 lessons; 6 items from prerequisite tracks, 18 from `eng`.
+  - Elite path: 11 lessons; 2 items from prerequisite tracks, 22 from `eng`.
+  - With `eng.multi-agent` started too: 12 lessons; no room for prerequisite items, so all 24 come from `eng`.
 - Objectives covered:
   - `eng.cost-latency` O1–O4; `eng.structured-output` O1, O3; `eng.tool-use` O2, O4;
     `eng.retrieval` O3, O5; `eng.rag` O1, O3, O5; `eng.agents` O1–O3; `eng.security` O2, O3, O5;
@@ -1366,3 +1361,4 @@ through a web page the agent read.
   3. [derivation-to-number] An agent's steps each succeed with probability 0.96, over 25 steps.
      End-to-end success? What per-step success gives 80%? → $0.96^{25}=0.360$;
      $0.8^{1/25}=0.9911$ (±0.0005).
+

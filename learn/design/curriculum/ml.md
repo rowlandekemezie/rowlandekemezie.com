@@ -1352,15 +1352,15 @@ industry ML.
     in neural networks. *NeurIPS 2018*. arXiv:1806.07572.
 
 ## Boss exam
-- Format: 90 minutes. 24 items plus one 30-minute applied task. 6 items come from `math` and `code`
-  (gradients, Bayes, standard errors, broadcasting). At least 65% non-recognition. Pass: 75% on items
-  and at least 2 of 3 on each applied-task rubric criterion.
-- Applied task: a provided tabular dataset with one planted leak. Write a validation plan (5
-  sentences), name the leak, and report a metric with a 95% bootstrap interval for a model of your
-  choice. Rubric (0–3 each): validation matches deployment; leak found and justified; metric fits the
-  stated costs; interval computed correctly.
+- Format: each exam has 24 items and takes about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). Spine learners take one exam, elite learners two (below). This section gives the blueprint only.
+- Blueprint: the scope is every `ml` lesson on the learner's path (`learning-system.md` §5.3). Prerequisite tracks: `math`, `code`.
+  - Spine: 12 lessons, at least 2 items each; no room for prerequisite items, so all 24 come from `ml`. One exam.
+  - Elite path: 14 lessons, so two exams. First half `ml.linear-regression` to `ml.regularization` (7 lessons), second half `ml.validation` to `ml.nearest-neighbors` (7 lessons); each at least 2 items per lesson, 7 from `math` and `code`, 17 from `ml`.
+  - Elite path with both electives started: 16 lessons; the first half runs to `ml.validation` and the second from `ml.evaluation` to `ml.svm` (8 each), with the same counts.
+  - Any other mix of started lessons follows the same rule.
 - Objectives covered: all spine objectives of `ml`; `math.bayes`, `math.uncertainty`,
   `math.matrix-calculus`, `code.broadcasting`.
+- Not in this exam: the applied task (a dataset with a planted leak, a validation plan and an interval). The Phase 2 capstone assesses it: its validation design note and leakage check.
 - Sample items:
   1. [derivation-to-number] Logistic regression, $w = (1, -2)$, $b = 0.5$, example $x = (2, 1)$,
      $y = 0$, learning rate 0.1. After one gradient step, what is $w$? → $z = 0.5$, $p = 0.622$;

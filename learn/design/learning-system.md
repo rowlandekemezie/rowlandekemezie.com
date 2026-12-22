@@ -12,7 +12,8 @@ clock, a random source or storage. Time, random ids and seeds, and content are a
 ## 0. Conventions and constants
 
 - **Time.** `t` is an integer count of milliseconds since the Unix epoch, taken from the event's
-  hybrid logical clock (§8.3). `now` is passed in by the caller.
+  hybrid logical clock (§8.3). `now` is passed in by the caller: the device's high-water mark of
+  physical clock readings (§8.3).
 - **Learning day.** `ld(t, tz) = floor((t + tz·60_000 − dayStartHour·3_600_000) / DAY)` where
   `DAY = 86_400_000`, `tz` is the device's UTC offset in minutes east, recorded on every event
   (JavaScript's `getTimezoneOffset()` returns minutes west: negate it), and `dayStartHour` is a
@@ -61,7 +62,9 @@ weekly loop mixes it and tests it under exam conditions.
 | 5 | Practice | The lesson's core cards (4–6, §4.1) plus up to 2 bridge cards from direct prerequisites, interleaved. Items failed the first time come back once at the end of the set, as a new variant where one exists. | 6–10 min |
 | 6 | Close | What entered review ("5 cards. First review Thursday."), links back to the steps where the learner needed a follow-up or Show me, and the next lesson. No score. | under 1 min |
 
-Steps 1–4 are the core reading and fit in 25 minutes (outcomes §2). A whole lesson takes 25–40.
+Steps 1–4 are the core reading and fit in 25 minutes (outcomes §2). Reading plus practice runs
+20–62 minutes across the 169 lessons in the track files (median 42); a lesson's build, where it
+has one, comes on top (decision C4). Each track file gives every lesson's minutes.
 
 Why the loop is in this order:
 
@@ -104,8 +107,10 @@ The Today screen offers, in this order:
 Nothing is locked: the learner can start the lesson first. Review is first because due cards
 sit at the target retention now; a day's delay lets recall fall further, which turns a quick
 success into a lapse more often. Review also warms up the prerequisites of today's lesson,
-which the queue puts first (§4.7). Daily time: review up to 15 minutes, then one lesson of 25–40
-minutes. A short day is review only.
+which the queue puts first (§4.7). Daily time: review up to 15 minutes, then one lesson: its
+reading fits in 25 minutes and its practice adds 8–40 more (median 20). A learner who stops
+partway resumes the same run the next day, since its events are kept (§2.3). A short day is review
+only.
 
 ### 1.3 Weekly loop: mixed set, boss exam, capstone
 
@@ -118,8 +123,9 @@ minutes. A short day is review only.
   card's FSRS review, brought forward. The set spaces retrieval of older material and interleaves
   tracks in one sitting (Cepeda et al., 2006, *Psychological Bulletin* 132(3); Rohrer & Taylor,
   2007).
-- **Boss exam** when every lesson in a track is learned (§6.3).
-- **Capstone** at the end of each phase (§6.4).
+- **Boss exam** when every lesson of the track on the learner's path is learned, or of each half
+  for a track that has two exams (§6.3).
+- **Capstone** at the end of each phase except Phase 0 (§6.4; decision C1).
 
 ## 2. Socratic sequences
 
@@ -217,27 +223,47 @@ words. The retry after a follow-up is again free text, then the list again.
 
 One machine per `(runId, stepId)`. A *run* is one pass through a lesson's questions. The first
 visit creates a run; "Answer the questions again" on a lesson creates a new one. A run's first
-step is step 1, except for a repair run (§4.8), which asks one step only; the fold takes a run's
-first step to be the step of its earliest event. The current run
-is the one whose latest event has the greatest key; a run with no events yet lives only in the
-UI. A `round` counts the follow-ups already given for the step.
+step is step 1, except for a repair run (§4.8), which asks one step only. Every Socratic event
+carries its run's first step (`firstStep`, §2.4), so a device holding only some of a run's events
+still knows where the run starts and never opens a later step first (verification F4). The
+current run, the one the lesson page shows, is the one whose latest event has the greatest key;
+a run with no events yet lives only in the UI. A `round` counts the follow-ups already given for
+the step.
 
 States: `Hidden`, `Asked(r)`, `FollowUp(w, r)`, `Revealed(outcome)` with
 `outcome ∈ {firstTry, afterFollowUp, exhausted, shown}`, `r ∈ {0, 1, 2}`, `w ∈ WrongId ∪ {other}`.
 
 | State | Event | Guard | Next | Effects |
 | --- | --- | --- | --- | --- |
-| `Hidden` | (derived) | step `k` is the run's first step, or step `k−1` of the run is `Revealed` | `Asked(0)` | the prose segment ending at this `::Ask` becomes visible |
-| `Asked(r)` | `SocraticCommitted(round = r, match = expected)` | — | `Revealed(r = 0 ? firstTry : afterFollowUp)` | show `reveal`, plus `addresses` of every wrong answer given in this run's earlier rounds; unfold the next segment |
+| `Hidden` | (derived) | step `k` is the run's first step, or step `k−1` of the run is `Revealed` | `Asked(0)` | the step's question appears |
+| `Asked(r)` | `SocraticCommitted(round = r, match = expected)` | — | `Revealed(r = 0 ? firstTry : afterFollowUp)` | show `reveal`, plus `addresses` of every wrong answer given in this run's earlier rounds |
 | `Asked(r)` | `SocraticCommitted(round = r, match = w)`, `w ≠ expected` | `r < MAX_ROUNDS` | `FollowUp(w, r + 1)` | show `w.followUp` (or `otherFollowUp`); no correction, no reveal |
 | `Asked(r)` | `SocraticCommitted(round = r, match = w)`, `w ≠ expected` | `r = MAX_ROUNDS` | `Revealed(exhausted)` | show `reveal` and `w.addresses` |
 | `FollowUp(w, r)` | `SocraticFollowUpCommitted(round = r, wrongId = w)` | — | `Asked(r)` | show the original question again with the learner's earlier answers above it |
 | `Asked(r)` or `FollowUp(w, r)` | `SocraticShowMe(round = r)` | — | `Revealed(shown)` | show `reveal` and `addresses` of answers given so far |
 | `Revealed(_)` | any | — | unchanged | absorbing |
 
-An event whose guard fails in the folded state (for example a second commit for the same round
-from another device that was offline) is ignored by the fold. It stays in the log. The state of
-a run is a function of the sorted, effective event set (§8.4).
+The table is what one device runs while the learner answers. Events from another device can
+arrive late and out of order, so the fold reads each step with one rule first (verification F3):
+
+- **Revealed is monotone.** Step `k` of a run is `Revealed` once the device holds any revealing
+  event for it, and step `k−1` of the run is revealed or `k` is the run's first step. The
+  revealing events are a `SocraticCommitted` with `match = expected`, a `SocraticShowMe`, and a
+  `SocraticCommitted` at round `MAX_ROUNDS`. The outcome comes from the earliest revealing event by
+  key: `firstTry` for the expected answer at round 0, `afterFollowUp` at a later round,
+  `exhausted` for a wrong answer at `MAX_ROUNDS`, `shown` for Show me.
+- **Otherwise the table applies** to the run's events for the step in key order. An event whose
+  guard fails in the folded state (for example a second commit for the same round from another
+  device that was offline) is ignored by the fold. It stays in the log.
+
+Adding events never un-reveals a step (I-39). The state of a run is a function of the sorted,
+effective event set (§8.4).
+
+**Prose segments.** The prose segment before step 1's `::Ask` is always visible. The segment that
+follows step `k`'s `::Ask` is visible once any lesson run has revealed step `k`; a repair run's
+reveals do not count. Committing an answer never unfolds anything: a wrong answer shows its
+follow-up and the segment stays folded. Segments never fold back, even when a newer run becomes
+the current one (verification F5).
 
 With `MAX_ROUNDS = 2` a step takes at most three commits on the main question and two follow-up
 answers. Show me is free in the sense that matters: it changes no schedule and no mastery level.
@@ -246,12 +272,16 @@ It is recorded so the close of the lesson and the tutor (§9) can see it.
 ### 2.4 Events
 
 ```ts
-type SocraticCommitted = { lessonId: LessonId; stepId: StepId; runId: RunId; round: 0 | 1 | 2;
-  response: Response; match: "expected" | WrongId | "other" }
+type SocraticCommitted = { lessonId: LessonId; stepId: StepId; runId: RunId; firstStep: StepId;
+  round: 0 | 1 | 2; response: Response; match: "expected" | WrongId | "other" }
 type SocraticFollowUpCommitted = { lessonId: LessonId; stepId: StepId; runId: RunId;
-  round: 1 | 2; wrongId: WrongId | "other"; response: Response }
-type SocraticShowMe = { lessonId: LessonId; stepId: StepId; runId: RunId; round: 0 | 1 | 2 }
+  firstStep: StepId; round: 1 | 2; wrongId: WrongId | "other"; response: Response }
+type SocraticShowMe = { lessonId: LessonId; stepId: StepId; runId: RunId; firstStep: StepId;
+  round: 0 | 1 | 2 }
 ```
+
+`firstStep` is the run's first step: step 1 for a lesson run, the one step for a repair run. Every
+event of a run carries the same value (I-37).
 
 `Response` is defined in §3.2. When the learner has turned off "keep typed answers", free text
 is stored as `{ kind: "free"; text: null; length: number }`. The match is still stored.
@@ -315,7 +345,11 @@ type Prediction = {
 
 Prediction machine per `(runId, predictionId)`: `Open → Committed → Resolved`, or
 `Open → Skipped`. The lab's result view renders only in `Committed`, `Resolved` or `Skipped`. A
-prediction is immutable once committed; predicting again needs a new run.
+prediction is never replaced by a later commit; predicting again needs a new run. Two devices can
+each commit a prediction in one run while offline. After sync the first by key is the effective
+prediction on both (I-43), because convergence needs one winner. When it differs from the one a
+device showed, that device's lab shows both: "You predicted 0.3 here and 0.7 on another device
+first. The result is compared with 0.7." (verification F7, decision V4).
 
 ```ts
 type PredictionCommitted = { lessonId: LessonId; predictionId: PredictionId; runId: RunId;
@@ -437,6 +471,14 @@ type Response =
 | design | self-graded against the rubric (below) | Rubric and exemplar after the answer is committed | no |
 | recall (cards only, §4.1) | self-graded | The answer beside the learner's typed text; authored key terms present in the text are highlighted (feedback only, never grading) | no |
 
+**Labels in the track files** (decision R1). The track files label practice items in words; each
+label maps to one kind above when a lesson is converted to `lesson.md` and `practice.ts`:
+derivation-to-number → `numeric`, find-the-bug → `findBug`, predict-output → `predictOutput`,
+short design → `design`. The roughly 110 items labelled `[free recall]` become `design` items:
+self-graded against a rubric of 2–3 criteria, with an exemplar. `recall` stays a card-only kind
+(§4.1); no practice item, exam item or placement item has it. The converter reports any label it
+cannot map. Self-graded items still never count toward `Mastered` (I-50).
+
 Text normalisation for cloze and output: Unicode NFC, trim, collapse internal whitespace, case-fold
 unless `caseSensitive`, strip one pair of surrounding backticks or `$`.
 
@@ -515,12 +557,17 @@ One event per answered question, in every context:
 
 ```ts
 type Answered = {
-  subject: { kind: "item"; itemId: ItemId; seed: number | null } | { kind: "recall"; cardId: CardId }
+  subject:
+    | { kind: "item"; itemId: ItemId; seed: number | null }
+    | { kind: "recall"; cardId: CardId }
+    | { kind: "challenge"; labId: LabId; challengeId: string; objectives: ReadonlyArray<ObjectiveId>;
+        value: string }                  // value: the setting or number that passed, ≤ 200 chars
   context:
     | { kind: "inline" | "practice"; lessonId: LessonId }
     | { kind: "review" | "mixed" | "repair"; sessionId: string }
     | { kind: "placement"; placementId: string; lessonId: LessonId }
     | { kind: "exam"; examId: string }
+    | { kind: "lab"; lessonId: LessonId; runId: RunId }
   response: Response
   grade: Grade | null                    // null when self-graded
   selfRating: Rating | null              // recall and design
@@ -531,6 +578,11 @@ type Answered = {
   review: { cardId: CardId; rating: Rating } | null
 }
 ```
+
+A lab challenge (`labs.md` §3.1) appends an `Answered` with a `challenge` subject and the `lab`
+context when the learner presses Check: `grade.correct` is whether it passed, `hintsUsed` counts the
+lab's hints, and `review` is null. A pass with no hints is one auto-graded answer for the objectives
+the challenge names, the same weight as a practice item (decision L5).
 
 `review` is non-null exactly when the answer is an FSRS review. That happens only in `practice`,
 `review`, `mixed` and `repair` contexts. Inline checks, placement and exams are evidence for
@@ -601,10 +653,10 @@ The scheduler is **FSRS-6** (21 parameters, `w0`–`w20`), the version in which 
 curve's decay is a trainable parameter (`w20`) and same-day reviews have their own stability
 rule. FSRS comes from the open-spaced-repetition project; its model is described in Ye, Su & Cao
 (2022, KDD) and Su, Ye, Nie, Cao & Chen (2023, *IEEE TKDE*). We implement the scheduler, not the
-optimiser, as a pure module in `src/domain/fsrs.ts`. Reference implementations to test against:
-`py-fsrs` 6.x, `ts-fsrs` 5.x and `fsrs-rs`. **The implementer must pin one reference release that
-implements FSRS-6, copy its default parameters and constants from source, and run the
-differential tests in §4.5 before trusting any number below.**
+optimiser, as a pure module in `src/domain/fsrs.ts`. The pinned reference is `ts-fsrs` 6.0.1
+(open-spaced-repetition's TypeScript implementation, npm; decision 1). Its default parameters and
+constants are copied from its source (`src/models/fsrs-6/constants.ts`), each with its citation
+(decision L4), and the differential tests in §4.5 run against it.
 
 ```ts
 type CardMemory =
@@ -638,30 +690,28 @@ First review          S = w[G−1]
 
 Later review          Δ = max(0, day − lastDay)   (whole learning days)
                       r = R(Δ, S)
-  same day (Δ = 0)    S' = S · e^(w17·(G − 3 + w18)) · S^(−w19);  if G ≥ 3: S' = max(S', S)
+  same day (Δ = 0)    S' = S · e^(w17·(G − 3 + w18)) · S^(−w19);  if G ≥ 2: S' = max(S', S)
   lapse (G = 1)       S' = min( w11 · D^(−w12) · ((S + 1)^w13 − 1) · e^(w14·(1 − r)),  S / e^(w17·w18) )
   success (G ≥ 2)     S' = S · (1 + e^w8 · (11 − D) · S^(−w9) · (e^(w10·(1 − r)) − 1) · h · b)
                       h = w15 if G = 2 else 1;   b = w16 if G = 4 else 1
   difficulty          D' = clamp( w7·D0(4) + (1 − w7)·(D − w6·(G − 3)·(10 − D)/9),  1, 10 )
                       (D0(4) unclamped inside the mean-reversion term)
-  bounds              S' = clamp(S', S_MIN, 36500)
+  bounds              S' = clamp(S', S_MIN, 36500),   S_MIN = 0.001
 ```
 
-Points the implementer must confirm against the pinned reference, because I am not certain of
-them to the last detail:
+Checked against `ts-fsrs` 6.0.1 (`src/models/fsrs-6/algorithm.ts`, read for this pass):
 
 1. The stability updates use `D` from *before* this review's difficulty update.
-2. The lapse cap `S / e^(w17·w18)` and the same-day rule's `max(S', S)` for Good and Easy are as
-   written for FSRS-6.
-3. `D0(4)` in the mean-reversion term is unclamped (py-fsrs passes `clamp=False`).
-4. `S_MIN`. The reference libraries have used both 0.01 and 0.001 in different versions; take
-   the pinned release's value.
-5. How the reference computes elapsed days. The reference libraries take timestamps and compute
-   elapsed days themselves; Anki uses day boundaries as we do. Differential tests must feed
-   histories whose reviews fall at the same local time of day, so the two conventions agree.
+2. The lapse cap is `S / e^(w17·w18)`. The same-day rule keeps `max(S', S)` for every success,
+   Hard included (`g >= Rating.Hard`).
+3. `D0(4)` in the mean-reversion term is unclamped; the result is clamped to [1, 10].
+4. `S_MIN` is 0.001 and the upper bound 36,500 (`FSRS6_MODEL_BOUNDS`).
+5. Still open: how elapsed days are computed. The reference takes timestamps and computes elapsed
+   days itself; Anki uses day boundaries as we do. Differential tests must feed histories whose
+   reviews fall at the same local time of day, so the two conventions agree.
 
-**Default parameters** (FSRS-6, as published in `py-fsrs` 6 `DEFAULT_PARAMETERS`; copy from the
-pinned source, do not copy from this table):
+**Default parameters** (`FSRS6_DEFAULT_WEIGHTS` in `ts-fsrs` 6.0.1; the module copies them from
+that source, not from this table):
 
 | w0 | w1 | w2 | w3 | w4 | w5 | w6 | w7 | w8 | w9 | w10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -675,14 +725,15 @@ With these values a first Good gives `S = 2.31` days and `D = 2.12`; a Good revi
 (`r ≈ 0.91`) gives `S ≈ 11` days. `w20 = 0.1542` makes `F ≈ 0.98`, and recall falls to 0.70 at
 about 9.3 × S, which is why `FADE_R` (§5) only triggers after a long absence.
 
-Personal parameters are out of scope for v1 (open question 2). `fsrsWeights` exists as a learner
+Personal parameters are out of scope for v1 (decision 2). `fsrsWeights` exists as a learner
 setting so an optimiser can be added later without a schema change.
 
 ### 4.5 How FSRS is verified
 
 - **Differential tests.** For random review histories (ratings and whole-day gaps from 0 to 400),
-  the pure module's `(S, D)` after every review equals the pinned reference's within 1e-9
-  relative error. Fuzz is off on both sides.
+  the pure module's `(S, D)` after every review equals `ts-fsrs` 6.0.1's within 1e-9 relative
+  error. Fuzz is off on both sides. (`ts-fsrs` rounds `S` and `D` to 8 decimal places at each
+  step; the test compares after the same rounding.)
 - **Property tests.** The FSRS invariants in §10 (I-16 to I-27).
 - **Load simulation in CI.** A simulated learner whose recall follows the model (a review
   succeeds with probability `R`) completes one lesson a day with 5 core cards (75% recall cards at
@@ -700,9 +751,9 @@ formulas above, no fuzz, no throttle), gave these mean daily review times:
 | 5, target retention 0.95 | 9.3 min | 16.9 min | 24.5 min |
 
 Load grows for as long as new cards keep arriving, because old cards never leave the deck; it
-falls once the learner stops adding lessons. If the spine comes to 150–200 lessons (the
-curriculum design will fix the number), it is about half a year at a lesson a day, and 4–6 core
-cards per lesson keeps one-lesson-a-day review inside 15 minutes for its length. Raising target retention to 0.95 roughly doubles the load; the Settings screen shows
+falls once the learner stops adding lessons. The spine has 127 lessons and the elite path 156
+(the track files): four to five months at a lesson a day, and 4–6 core cards per lesson keeps
+one-lesson-a-day review inside 15 minutes for that length. Raising target retention to 0.95 roughly doubles the load; the Settings screen shows
 that forecast before the learner commits the change.
 
 ### 4.6 Phases, intervals and due dates
@@ -825,15 +876,19 @@ For an effective event `e` at time `t` and an objective `o` of lesson `ℓ = les
 
 ```
 touches(e, o)       e is LessonOpened(ℓ), a Socratic or prediction event on a step or prediction
-                    listing o, or an Answered whose item or card lists o
-practised(e, o)     e is Answered, subject is an item listing o, grade.correct (first attempt),
-                    not solutionShown, hintsUsed ≤ 1
+                    listing o, or an Answered whose item, card or lab challenge lists o
+practised(e, o)     e is Answered, subject is an item or lab challenge listing o, grade.correct
+                    (first attempt), not solutionShown, hintsUsed ≤ 1
 success(e, o)       e is Answered touching o, and (review ≠ null and review.rating ≥ 2) or graded(e, o)
-graded(e, o)        e is Answered, subject is an item listing o, grade.correct, not grade.flawed,
-                    hintsUsed = 0, not solutionShown
+graded(e, o)        e is Answered, subject is an item or lab challenge listing o, grade.correct,
+                    not grade.flawed, hintsUsed = 0, not solutionShown
 lapse(e, o)         e is Answered touching o, and (review ≠ null and review.rating = 1)
                     or (context ∈ {mixed, exam} and grade ≠ null and not grade.correct)
 
+completedAt(ℓ)      = min t over effective LessonCompleted(ℓ)          (the earliest, F9)
+placementPassAt(ℓ)  = min t over PlacementFinished events f whose block for ℓ passes (§6.2),
+                      judged on exactly the answers f lists; undefined while any listed answer
+                      is missing (F10)
 exposedAt(o)        = min t over touches
 practisedAt(o)      = min( min t over practised(e, o), placementPassAt(ℓ) )
 learnedAt(ℓ)        = min( placementPassAt(ℓ),
@@ -853,34 +908,52 @@ display(o, now)     = Fading(peak(o)) if fading(o, now) else peak(o)
 ```
 
 Every `min` and `max` above ranges over a set that only grows as events are added, and
-`learnedAt` can only move earlier, so `peak` never falls when evidence is added (I-44). The only
-way down is `display`, through fading. Two levels, two gaps: *retained* means any success three
+`learnedAt` can only move earlier, so `peak` never falls when evidence is added (I-44). Two
+choices keep that true, and TLC shows each failing the other way (verification F9, F10):
+`completedAt` is the earliest completion, not the latest, and a placement result waits for every
+answer its finishing event lists instead of reading the answers present. The only way down is
+`display`, through fading. Two levels, two gaps: *retained* means any success three
 days after learning, self-graded included (the outcome's 3-day rule); *mastered* means a graded
 answer, with no hint, a week after learning (the brief's "still knew it a week later"). Mastery
 can never rest on self-grading alone.
 
-### 5.2 Objective state machine
+### 5.2 Computing it: one fold in key order
 
-The same rules written as transitions, in key order on one replica, for the formal model. `Tick`
-is time passing with no event. Rows are checked top to bottom; the first match applies.
+§5.1 is the only definition of mastery (decision V1). Earlier drafts also gave a transition table;
+TLC found it disagreeing with §5.1 in four places (verification F8), so it is gone. The
+implementation computes §5.1 incrementally: it folds the effective events in key order (§8.4) and
+keeps only these values.
 
-| State | Event | Guard | Next | Effects |
-| --- | --- | --- | --- | --- |
-| `Unseen` | any event that touches o | — | `Learning` | `exposedAt := t` |
-| `Unseen`, `Learning` | `Answered` | `practised(e, o)` | `Practised` | `practisedAt := t`; if ℓ is now learned, `learnedAt(ℓ) := t` |
-| `Unseen`, `Learning` | `PlacementFinished` | ℓ passed in it | `Practised` | `practisedAt := t`; `learnedAt(ℓ) := t` |
-| `Practised` | `LessonCompleted(ℓ)` | every objective of ℓ practised | `Practised` | `learnedAt(ℓ) := t` |
-| `Practised` | `Answered` | `graded(e, o)` and `t ≥ learnedAt + MASTER_GAP` | `Mastered` | `retainedAt := t`, `masteredAt := t` |
-| `Practised` | `Answered` | `success(e, o)` and `t ≥ learnedAt + RETAIN_GAP` | `Retained` | `retainedAt := t` |
-| `Retained` | `Answered` | `graded(e, o)` and `t ≥ learnedAt + MASTER_GAP` | `Mastered` | `masteredAt := t` |
-| `Retained`, `Mastered` | `Answered` | `lapse(e, o)` | `Fading(peak)` | `lastLapse := e` |
-| `Retained`, `Mastered` | `Tick(now)` | `minR(o, now) < FADE_R` | `Fading(peak)` | — |
-| `Fading(p)` | `Answered` | `graded(e, o)`, `p = Retained`, `t ≥ learnedAt + MASTER_GAP` | `Fading(Mastered)` or `Mastered` | `masteredAt := t`; leaves Fading if the recovery guard below also holds |
-| `Fading(p)` | `Answered` | `success(e, o)`, not `unrecovered` after e, and `minR(o, t) ≥ FADE_R` after e | `p` | — |
-| `Fading(p)` | `Answered` | `lapse(e, o)` | `Fading(p)` | `lastLapse := e` |
-| any | anything else | — | unchanged | — |
+| Kept | Per | Set by |
+| --- | --- | --- |
+| `exposedAt` | objective | the first event that touches o |
+| `practisedAt` | objective | the first practised answer, or the lesson's `placementPassAt`, whichever comes first |
+| `completedAt` | lesson | the first `LessonCompleted(ℓ)`; later ones change nothing |
+| `placementPassAt` | lesson | the first `PlacementFinished` whose block for ℓ passes, judged once every answer it lists is present |
+| `learnedAt` | lesson | `placementPassAt`, or the moment `completedAt` and every objective's `practisedAt` are all set, whichever comes first |
+| `retainedAt` | objective | the first success with `t ≥ learnedAt + RETAIN_GAP` |
+| `masteredAt` | objective | the first graded answer with `t ≥ learnedAt + MASTER_GAP` |
+| `lastLapse`, `recovered` | objective | a lapse once `retainedAt` is set records itself as `lastLapse` and clears `recovered`; a success on a later learning day than `lastLapse` sets `recovered` |
 
-Socratic answers, predictions and Show me appear only in the first row (I-40). Time alone never
+Each value is set at most once (`lastLapse` and `recovered` excepted). Because the fold runs in key
+order, `learnedAt` is fixed once set, and each value equals the minimum §5.1 names (I-44c). An event
+that arrives with a key before the last one folded reruns the fold from the checkpoint, or from the
+start if it lands at or before the checkpoint's cutoff (§8.4), so the result depends only on the
+event set.
+
+`peak` is read off the kept values: `Mastered` if `masteredAt` is set, else `Retained` if
+`retainedAt` is set, and so on down to `Unseen`. Fading is never stored. It is derived when a
+screen asks, from `(peak, lastLapse, recovered, cards, now)`:
+
+```
+fading(o, now)  = peak(o) ≥ Retained and (not recovered(o) or minR(o, now) < FADE_R)
+```
+
+`recovered` starts true and only a lapse after `retainedAt` clears it, so `not recovered` is
+`unrecovered(o)` of §5.1. A suspended card drops out of `minR` at once, so suspending a card ends
+fading that came only from its low recall.
+
+Socratic answers, predictions and Show me only ever set `exposedAt` (I-40). Time alone never
 raises a state: for a fixed event set, if `fading(o, t₁)` then `fading(o, t₂)` for every `t₂ > t₁`
 (I-48), because `R` falls with time.
 
@@ -900,9 +973,14 @@ The last guard on `Mastered` restates outcome §4 literally (a successful *revie
 after learning). It is almost always implied by the objective rules; it is there so the
 invariant can be checked without argument.
 
-A track is *learned* when every lesson is learned, *passed* when its boss exam is passed (§6.3)
-and *mastered* when every lesson is mastered. A phase is *complete* when every track in it is
-passed and its capstone is complete (§6.4).
+A track's lessons *on the learner's path* are the track's spine lessons (path `spine` or
+`custom`), its spine and elite lessons (path `elite`), or its lessons on the chosen role's route (a
+role, decision I6), plus any elite or elective lesson of the track the learner has opened (decision
+U3). A track is *learned* when every one of its lessons on the learner's path is learned, *passed*
+when its boss exam is passed, or both exams for a track that has two (§6.3), and *mastered* when
+every one of those lessons is mastered. Once passed, a track stays passed as events arrive (I-52b),
+even if a lesson opened later widens what "learned" covers. A phase is *complete* when every track
+in it is passed and its capstone is complete (§6.4); Phase 0 has no capstone (decision C1).
 
 ## 6. Gating and pacing
 
@@ -913,7 +991,7 @@ passed and its capstone is complete (§6.4).
 | Map | A lesson is *ready* when every prerequisite is `Learned`. Ready lessons on the learner's path are marked as next; others are dimmed and still open on click. |
 | Lesson with a missing prerequisite | A banner above the opening question: "This lesson uses the chain rule, which you have not learned. Learn it first (22 min) · Test out (3 questions, about 3 min) · Continue anyway". Dismissal is remembered per lesson on the device. |
 | Lesson with a fading prerequisite | A one-line note: "Gradients may have faded (last reviewed 40 days ago). Refresh: 6 cards, about 2 min". Refresh pulls that lesson's cards forward into a short review. |
-| Boss exam | Locked until every lesson in the track is learned, with the exact reason: "Learn 2 more lessons to take this exam: tf.positional, tf.kv-cache". |
+| Boss exam | Locked until every lesson of the exam's scope (§6.3) is learned, with the exact reason: "Learn 2 more lessons to take this exam: tf.positional, tf.kv-cache". Also locked while an exam is in progress (§6.3). |
 | Exam retake | Locked for 48 hours after a fail, with the time it opens. |
 
 Why lessons are not locked:
@@ -927,7 +1005,7 @@ Why lessons are not locked:
    adult to decide.
 
 The exam is the exception because an exam taken before learning is a placement test, and that
-already exists. The learner's path setting (`spine`, `elite`, or `custom`) orders the lessons;
+already exists. The learner's path setting (`spine`, `elite`, `custom`, or a role) orders the lessons;
 the next lesson is the first on the path that is not learned and whose prerequisites are all
 learned, or, if none is ready, the first that is not learned.
 
@@ -936,7 +1014,10 @@ learned, or, if none is ready, the first that is not learned.
 - **Where to start** (offered on Landing): a 10-minute probe of 2 level-3 items from the last
   anchor lesson of each of `math`, `code`, `ml`, `dl` and `tf`. Two correct answers in a track
   recommend proving that track. The probe places nothing; its answers are evidence.
-- **Prove a track**: one block per lesson, in topological order. A block has one item per
+- **Prove a track**: one block per lesson not already learned, in topological order. Learned
+  lessons are skipped, as Test out skips them (decision V6): placement answers are graded
+  evidence, so retesting a learned lesson would let placement alone reach `Retained`
+  (verification F11). A block has one item per
   objective and at least 3 items, at level ≥ 2, non-recognition where the lesson has them, with
   variants seeded from the placement id. No hints. No feedback until the test ends.
 - **Pass rule for a block**: every objective of the lesson has a correct, unflawed answer and the
@@ -963,21 +1044,30 @@ What a pass does to state:
 
 Failed blocks change nothing except that their correct answers count as `practised` evidence for
 their objectives. Events: `PlacementStarted`, `Answered` with placement context, and
-`PlacementFinished`. Pass or fail is derived from the answers, never stored.
+`PlacementFinished`, which lists the ids of the answers it covers. Pass or fail is derived from
+exactly those answers, never stored, and is pending until every listed answer is on the device
+(verification F10).
 
 ### 6.3 Boss exams
 
+These rules hold for every boss exam (decisions U1 and V5). Track files state each exam's
+blueprint (scope, items per lesson, items from prerequisite tracks, halves), never their own
+length, pass mark or retake rule. The career track's mock interview loop is its capstone, not a
+boss exam.
+
 | Aspect | Rule |
 | --- | --- |
-| Available | every lesson in the track learned; no other exam in progress; 48 h since a failed attempt on this track |
+| Scope | the track's lessons on the learner's path (§5.3). A track with more than 12 of them has two exams, one per half: the first ⌈n/2⌉ of those lessons in the track file's order, then the rest. Each half is its own exam with its own scope, cooldown and result. |
+| Available | every lesson in the exam's scope learned; no exam in progress; `EXAM_COOLDOWN` since this exam's last failed attempt. The start screen checks these against the events this device holds (below). |
 | Length | 24 items, about 40 minutes |
-| Composition | at least one item per lesson; 70% (17) from this track's objectives, 30% (7) from prerequisite tracks' objectives, weighted toward the learner's weakest (§7); recognition items (choice, multi, cloze) ≤ 25%; at least a third at level 3; items and variant seeds fixed by `ExamStarted.seed` and listed in the event |
+| Composition | at least 2 items for every lesson in scope. Items from prerequisite tracks (tracks other than `start` that hold a direct prerequisite of a lesson in scope): `p = min(7, 24 − 2n)` for n lessons in scope, weighted toward the learner's weakest objectives (§7); a track with no prerequisite track has `p = 0`. The other `24 − p` items come from the track. Recognition items (choice, multi, cloze) ≤ 25%; at least a third at level 3; items and variant seeds fixed by `ExamStarted.seed` and listed in the event |
 | Timer | `min(60 min, round(1.25 × Σ estSeconds))` of active time; the timer pauses while the tab is hidden, and the start screen says so: "The timer pauses when you leave. The exam measures you, not the clock." |
-| During | no hints, no feedback; items can be flagged and revisited; ends on submit or when time runs out |
-| Score | item score = `grade.score` (partial credit counts here); exam score = mean; track score = mean over the 17 track items |
-| Pass | exam score ≥ 0.80 and track score ≥ 0.80 and every lesson of the track has a mean item score ≥ 0.50 |
-| Result | per objective: the learner's answer, the right answer, the misconception explanation; pass or fail; active time |
-| Pass effect | track `Passed` on the map; exam answers are graded evidence for mastery |
+| During | no hints, no feedback; an item locks once its answer is committed; items can be flagged and revisited, and the navigator groups them by lesson (decision U6); ends on submit or when time runs out |
+| Answers | the first effective `Answered` by key for an item counts; a second answer to the same item (a reload, another device) is ignored (decision V2, as I-43) |
+| Score | item score = `grade.score` (partial credit counts here); exam score = mean; track score = mean over the `24 − p` track items |
+| Pass | exam score ≥ 0.80 and track score ≥ 0.80 and every lesson in scope has a mean item score ≥ 0.50 |
+| Result | pass or fail, active time, and the score of each lesson and each objective. Each missed item is shown as its question first, with "Try it again, then show the answer"; the second try appends nothing and changes no score. Then the right answer and the misconception explanation (decision U5). |
+| Pass effect | track `Passed` on the map once every exam of the track is passed; exam answers are graded evidence for mastery |
 | Fail effect | a Repair task for each objective scoring below 0.5; retake opens after `EXAM_COOLDOWN` |
 | Retake | new seed; at least half of the track items target objectives failed last time; retaking after a pass is allowed and changes nothing |
 | Abandon | an exam not finished within 24 h of starting is abandoned: no pass, no cooldown; its answers stay as evidence |
@@ -986,8 +1076,22 @@ Exam answers never touch FSRS (§3.7). The 48-hour cooldown puts a night's sleep
 cycle between attempts, so a retake measures retention rather than what was read in the result
 screen ten minutes earlier.
 
-An `ExamStarted` whose guard fails in the fold (two devices offline, say) is ignored as an exam;
-its answers still count as evidence.
+**Exams across devices** (decision V7, verification F12). The fold never ignores an exam. It
+counts every *complete* exam: an `ExamFinished` within 24 h of its `ExamStarted`, with every answer
+it lists present on the device. A complete exam that meets the pass rule passes the track, and a
+pass is never revoked by a sync. The guards act on the start screen instead, against the events
+the device holds:
+
+- *In progress* is an `ExamStarted` with no `ExamFinished`, less than 24 h old. This device's own
+  exam in progress resumes. Another device's blocks the start screen: while it is younger than its
+  time limit the screen says "An exam is in progress on another device"; after that, until 24 h
+  after its start, the screen names the time the exam opens.
+- *Cooldown* runs from the finish of the latest complete, failed exam of the same scope.
+- *Scope learned* is read from this device's events.
+
+Two devices offline can still each start an exam. Both count if both complete; a pass on either
+passes the track. An `ExamFinished` whose listed answers are not all present leaves its result
+pending, not failed (verification F10).
 
 ### 6.4 Capstones
 
@@ -1010,7 +1114,7 @@ mentor or interviewer can.
 
 | View | What it shows | Computed from |
 | --- | --- | --- |
-| Map overlay | Each lesson node filled by display state: outline (unseen), outline with dot (opened), quarter (completed), half (learned; hatched if proved), three quarters (retained), full (mastered), reduced opacity with a mark (fading). Track ring closes when the exam is passed; a phase marker when its capstone is complete. | §5.3 |
+| Map overlay | Each lesson node filled by display state: outline (unseen), outline with dot (opened), quarter (completed), half (learned; hatched if proved), three quarters (retained), full (mastered), reduced opacity with a mark (fading). Track ring closes when the track is passed (both exams, for a track that has two; the ring shows each half); a phase marker when the phase is complete. | §5.3 |
 | Coverage | Per track, objectives by state; hours of the spine and elite path learned, from lessons' core minutes | §5 |
 | What you can do | The competences of outcomes §1. A competence is held when every objective it maps to (mapped in content) is mastered; the row shows the date and links to the answers that counted. A fading competence stays listed, marked fading. | §5 |
 | Retention forecast | Predicted mean recall over active cards for the next 30 days if no reviews happen; review minutes per day for the next 14 days, labelled as an estimate | §4 |
@@ -1118,6 +1222,13 @@ learner who reviews a card on the laptop, syncs, then reviews it on the phone ge
 reviews folded in the order they did them, even if the phone's clock is an hour slow. Wall-clock
 timestamps alone cannot promise that (Lamport, 1978, *CACM* 21(7)).
 
+**`now` never goes backwards.** The service layer persists the greatest physical clock reading the
+device has made and passes that high-water mark as `now` to hold-back (§8.4) and to every derive
+and view. `tick` still takes the raw reading as `phys`. Against the raw clock, a device whose clock
+is stepped back could find one of its own events held back, and its next event would then sort
+before one it made earlier (verification F1). With the high-water mark, a replica's own appends
+have increasing keys (I-12b).
+
 What skew still does, and why it is acceptable:
 
 - **Device clock behind.** Its new events take `w = maxAt.w` with a rising counter until its clock
@@ -1151,7 +1262,8 @@ derive(E, content, now) =
 ```
 
 `step` is total: an event whose guard fails (a second commit for the same Socratic round, an
-answer for an unknown item id, an `ExamStarted` during cooldown) changes nothing. Steps 1–4 are
+answer for an unknown item id, a second answer to an exam item) changes nothing. Exams have no
+fold guard: every complete exam counts (§6.3). Steps 1–4 are
 functions of the set; step 5 sorts. So `derive` depends on which events are present, never on
 the order they arrived (I-6). Settings that the fold itself uses (`dayStartHour`, `fsrsWeights`)
 apply to the whole history: changing the day start re-derives every past learning day, as one
@@ -1242,10 +1354,12 @@ type Event =
   | { type: "LeechRepaired"; v: 1; p: { cardId: CardId } }
   | { type: "PlacementStarted"; v: 1; p: { placementId: string;
         scope: { trackId: TrackId } | { lessonId: LessonId } | { probe: true }; seed: number } }
-  | { type: "PlacementFinished"; v: 1; p: { placementId: string; endedBy: "complete" | "stopped" | "twoFailed" } }
-  | { type: "ExamStarted"; v: 1; p: { examId: string; trackId: TrackId; seed: number;
-        itemIds: ReadonlyArray<ItemId>; limitMs: number } }
-  | { type: "ExamFinished"; v: 1; p: { examId: string; endedBy: "submit" | "timeout"; activeMs: number } }
+  | { type: "PlacementFinished"; v: 1; p: { placementId: string; endedBy: "complete" | "stopped" | "twoFailed";
+        answerIds: ReadonlyArray<EventId> } }   // every Answered of this placement (§6.2)
+  | { type: "ExamStarted"; v: 1; p: { examId: string; trackId: TrackId; half: 0 | 1 | 2;  // 0: one exam
+        seed: number; itemIds: ReadonlyArray<ItemId>; limitMs: number } }
+  | { type: "ExamFinished"; v: 1; p: { examId: string; endedBy: "submit" | "timeout"; activeMs: number;
+        answerIds: ReadonlyArray<EventId> } }   // every Answered of this exam (§6.3)
   | { type: "CapstoneSubmitted"; v: 1; p: { capstoneId: string; url: string;
         criteria: ReadonlyArray<{ criterionId: string; level: 0 | 1 | 2 | 3; evidence: string }>;
         receipts: ReadonlyArray<{ criterionId: string; code: string }> } }
@@ -1258,7 +1372,7 @@ type LearnerSetting =
   | { key: "placedPerDay"; value: number }           // 0..30
   | { key: "dayStartHour"; value: number }           // 0..23
   | { key: "keepTypedAnswers"; value: boolean }
-  | { key: "path"; value: "spine" | "elite" | "custom" }
+  | { key: "path"; value: "spine" | "elite" | "custom" | { role: RoleId } }   // RoleId: the five roles of career.roles
   | { key: "fsrsWeights"; value: ReadonlyArray<number> | null }   // 21 numbers, or null for defaults
 ```
 
@@ -1271,10 +1385,10 @@ never stored, so they cannot disagree with the answers they come from.
 - **IndexedDB, not localStorage.** An `Answered` event is about 250 bytes of canonical JSON. A
   full day (60 reviews and one lesson of about 40 events) is about 25 KB, roughly 9 MB a year
   before compression. Browsers commonly give localStorage about 5 MB per origin, which a daily
-  learner fills within a year. `architecture.md` names localStorage; this changes it (open
-  question 3).
+  learner fills within a year (decision 3).
 - **Stores:** `events` (id → canonical bytes, indexed by key), `archive` (compressed monthly
-  segments), `checkpoint`, `outbox` (ids the sync server has not acknowledged), `device`.
+  segments), `checkpoint`, `outbox` (ids the sync server has not acknowledged), `device` (including
+  the clock high-water mark of §8.3 and the last sync generation of §8.10).
 - **Compaction:** events older than the checkpoint cutoff move into gzip segments of one month
   (`CompressionStream`). Repetitive JSON like this typically compresses several-fold; measure it
   on a simulated year before relying on a number. Nothing is deleted in v1. Revisit if any
@@ -1295,8 +1409,23 @@ never stored, so they cannot disagree with the answers they come from.
   `(keyHash, eventId, blob, seq, receivedDay)`.
 - **Protocol.** `POST /api/sync` with `{ token, since, push: [{ id, blob }] }` (≤ 500 events, ≤ 1 MiB).
   The server inserts rows whose `(keyHash, id)` is new and leaves existing ones; it returns
-  `{ pull: rows with seq > since (≤ 2,000), more, head }`. The client decrypts, merges, clears
-  acknowledged ids from the outbox, stores `head` as `since`, and repeats while `more`. The
+  `{ pull: rows with seq > since (≤ 2,000), more, head, generation }`. The client decrypts,
+  merges, clears acknowledged ids from the outbox, stores `head` as `since`, and repeats while
+  `more`.
+- **Generation.** The server keeps a generation number per key hash and starts a new one whenever
+  it deletes that key's rows (the 400-day expiry below, or `DELETE /api/sync`). The client stores
+  the generation it last saw. When a response carries a different one, the client puts every
+  event it holds back in its outbox and resets `since` to 0, then syncs again. Without this, an
+  event pushed, acknowledged and then expired on the server would be on one device and in no
+  outbox, and a new device would never receive it (verification F2).
+- **One id, different bytes** (decision V3). Ids are unique per device, so two replicas holding
+  different bytes for one id means corruption or a bug. A device that pulls an id it already holds
+  with different bytes keeps the smaller bytes (I-5), counts the case in diagnostics, and shows
+  once: "One event on this device does not match your other devices", with a link to export. The
+  server keeps the first blob it received for the id, so corruption on one device cannot spread
+  through it. If the diagnostic ever fires in the wild, move to AES-GCM-SIV with the event id as
+  associated data, so that equal bytes give equal blobs and the server can return every distinct
+  blob for an id. The
   server's set is the union of every push and each client's set becomes the union of its own and
   the server's: the same union merge, done in pieces. Retries are idempotent because inserts are
   keyed by id.
@@ -1520,215 +1649,282 @@ teaches this method, and this suite is a worked example for it.
 
 Every invariant is stated over pure functions: `derive(E, content, now)`, `merge`, `tick`, the
 FSRS functions of §4.4, the queue builder of §4.7, the step machine of §2.3, the mastery
-functions of §5.1 and the tutor functions of §9. `E` ranges over sets of envelope-valid events.
-"Effective" is as defined in §8.4. The tag says where each is checked: **M** the TLA+ model,
-**MBT** model-based tests against the real implementation, **P** property-based tests, **D**
-differential tests against the FSRS reference, **S** Effect UI `Story.explore`, **B** a build
-check, **E** the tutor eval suite.
+functions of §5.1 and §5.2 and the tutor functions of §9. `E` ranges over sets of envelope-valid
+events. "Effective" is as defined in §8.4. The tag says where each is checked, as
+`verification.md` §6 maps it: **M** the TLA+ model, **MBT** model-based tests against the real
+implementation, **P** property-based tests, **D** differential tests against `ts-fsrs` 6.0.1,
+**S** Effect UI `Story.explore`, **B** a build check, **E2E** an end-to-end test, **E** the tutor
+eval suite. The integration pass corrected the invariants `verification.md` §6 flagged and kept
+every number; an invariant with a letter (I-12b) was added then, and "moved" marks one that no
+longer belongs where it was.
 
 ### Event log, merge and fold
 
 1. **I-1** `merge(A, B) = merge(B, A)`. *M, P*
 2. **I-2** `merge(merge(A, B), C) = merge(A, merge(B, C))`. *M, P*
 3. **I-3** `merge(A, A) = A`. *M, P*
-4. **I-4** `ids(A) ⊆ ids(merge(A, B))`, and for an id held only by `A`, its bytes are unchanged. *M, P*
-5. **I-5** For an id held by both with different bytes, `merge` keeps the lexicographically smaller canonical bytes. *P*
+4. **I-4** `ids(A) ⊆ ids(merge(A, B))`, and for an id held only by `A`, its bytes are unchanged. *M, MBT, P*
+5. **I-5** For an id held by both with different bytes, `merge` keeps the lexicographically smaller
+   canonical bytes. The server keeps the first blob it receives for an id and blobs use random
+   IVs, so sync alone does not carry the smaller bytes to a replica that holds the larger. A
+   device that pulls an id it holds with different bytes applies `merge`, counts the case in
+   diagnostics and tells the learner (§8.10, decision V3). *M, MBT, P*
 6. **I-6** `derive` depends only on the set: for any two lists of events with the same set of
    distinct events, in any order and with any repetitions, `derive` gives the same state and views
-   for the same `content` and `now`. *M, P*
+   for the same `content` and `now`. *M, MBT, P*
 7. **I-7** Convergence: two replicas that hold equal event sets compute equal `derive` results for
-   equal `content` and `now`, whatever sequence of local appends, syncs and imports led there. *M, MBT*
-8. **I-8** Checkpoint equivalence: for a checkpoint valid against `E`,
-   `foldl(step, cp.state, effective events > cp.cutoff) = foldl(step, init, effective(E))`; a
-   checkpoint whose digest does not match the replica's effective events up to its cutoff is never
-   used. *P*
+   equal `content` and `now`, whatever sequence of local appends, syncs and imports led there. *M, MBT, E2E*
+   - **I-7b** Delivery: once devices stop creating events and keep syncing, every syncing device
+     eventually holds every event any syncing device created. *M*
+8. **I-8** Checkpoint equivalence: a checkpoint is used only when all three hold: its
+   `foldSettingsHash` equals the hash of the settings step 5 reads, its `contentHash` equals the
+   current content's, and the replica's effective events up to its cutoff hash to its
+   `eventsDigest`. Then `foldl(step, cp.state, effective events > cp.cutoff) =
+   foldl(step, init, effective(E))`. *M, MBT, P*
 9. **I-9** `importInto(∅, export(E))` holds exactly the envelope-valid events of `E`;
-   `importInto(A, export(B)) = merge(A, B)`; importing the same file twice equals importing it once. *P*
+   `importInto(A, export(B)) = merge(A, B)`; importing the same file twice equals importing it once. *MBT, P*
 10. **I-10** Merge, sync, export, import and checkpointing never drop or alter an envelope-valid
-    event, including Unknown and held-back events. *P, MBT*
+    event, including Unknown and held-back events. *M, MBT, P*
+    - **I-10b** Outbox and cursor: every event a syncing device holds is on the server or in its
+      outbox, and its `since` never passes a server row it has not received, including after the
+      server deletes the key's rows (the generation rule, §8.10). *M*
 11. **I-11** Every golden payload of every `(type, v)` decodes in the current build; for current
-    versions `decode(encode(x)) = x`; every upcaster is total on its input version's schema. *P*
+    versions `decode(encode(x)) = x`; every upcaster is total on its input version's schema. *MBT, P*
 12. **I-12** Clock: `tick(m, p) > m` for every `m` and `p`; an event appended by a replica has a key
-    greater than every non-held-back event in that replica's set at the time of appending. *M, P*
-13. **I-13** Immutability: no operation changes the canonical bytes of an event already in a set. *MBT*
+    greater than every non-held-back event in that replica's set at the time of appending. *M, MBT, P*
+    - **I-12b** A replica's own appends have increasing keys, also when its clock is stepped back;
+      this needs hold-back against the high-water mark `now` of §8.3. *M*
+13. **I-13** Immutability: no operation changes the canonical bytes of an event already in a set. *M, MBT*
 14. **I-14** For each learner setting key `k`, the resolved value is the payload of the effective
     `SettingChanged` for `k` with the greatest key, clamped to its range, or the default if there
-    is none. *P*
+    is none. *M, MBT, P*
 15. **I-15** Hold-back: if every event in `F` has `at.w > now + MAX_FUTURE`, then
-    `derive(E ∪ F, now) = derive(E, now)` and `F` does not affect `tick`. *P*
+    `derive(E ∪ F, now) = derive(E, now)` and `F` does not affect `tick`. *M, MBT, P*
 
 ### FSRS and cards
 
 16. **I-16** After every review, `S_MIN ≤ S ≤ 36500`. *P*
 17. **I-17** After every review, `1 ≤ D ≤ 10`. *P*
 18. **I-18** Due never precedes the review that produced it: after a rating of 1, `dueAt = t + RELEARN_STEP`;
-    after a rating ≥ 2, `dueDay ≥ lastDay + 1`, so the due instant is later than the review. *P, M*
+    after a rating ≥ 2, `dueDay ≥ lastDay + 1`, so the due instant is later than the review. *M, P*
 19. **I-19** For the same prior memory, time, target retention and fuzz seed, the review-phase
     interval is non-decreasing in the rating over {2, 3, 4}. *P*
 20. **I-20** With `Δ ≥ 1` and the default parameters (which satisfy `w15 ≤ 1 ≤ w16` and `w17·w18 ≥ 0`),
     `S'(1) ≤ S'(2) ≤ S'(3) ≤ S'(4)`. *P*
 21. **I-21** A lapse never raises stability: with `Δ ≥ 1` and rating 1, `S' ≤ S`. *P*
 22. **I-22** A success never lowers stability: with `Δ ≥ 1` and rating ≥ 2, `S' ≥ S`; with `Δ = 0` and
-    rating ≥ 3, `S' ≥ S`. *P*
+    rating ≥ 2, `S' ≥ S`. *P*
 23. **I-23** `R(0, S) = 1`; `R(S, S) = 0.9` within 1e-12; `R` is strictly decreasing in `t`; `0 < R ≤ 1`. *P*
 24. **I-24** `|R(I(S, r), S) − r| < 1e-9` for `r ∈ [0.80, 0.95]` and `S ∈ [S_MIN, 36500]`. *P*
 25. **I-25** The fuzzed interval is a pure function of `(cardId, lastReviewId, ivl)`, lies in `[lo, hi]`, and is ≥ 2 when fuzz applies. *P*
-26. **I-26** `lapses` equals the number of effective reviews rated 1 while the card was in the review phase. *P, M*
-27. **I-27** Phase changes are only those in §4.6, and `(S, D)` after each review equals the pinned
-    reference's within 1e-9 relative error for the same history. *P, D*
-28. **I-28** Undo: if `r` is a valid retraction of answer `a`, then `derive(E ∪ {r}) = derive(E ∖ {a})`. *P, MBT*
+26. **I-26** `lapses` equals the number of effective reviews rated 1 while the card was in the
+    review phase. *P* (moved: out of the formal model, whose abstract card counts lapses by
+    construction; property tests run the real FSRS phases)
+27. **I-27** Phase changes are only those in §4.6, and `(S, D)` after each review equals
+    `ts-fsrs` 6.0.1's within 1e-9 relative error for the same history. *P, D*
+28. **I-28** Undo: if `r` is a valid retraction of answer `a`, then `derive(E ∪ {r}) = derive(E ∖ {a})`. *M, MBT, P, S*
 
 ### Queue and pacing
 
-29. **I-29** The queue built at session start has total estimated seconds ≤ the budget, unless it
-    holds exactly one card. *P*
-30. **I-30** On one replica with no concurrent offline replica, the number of cards whose first
-    review falls on a learning day is ≤ `maxNewPerDay + placedPerDay` for that day's settings. *MBT*
-31. **I-31** Interleaving: if queue positions `i` and `i + 1` hold cards from the same lesson, every
-    card at positions `i + 1 … n` is from that lesson. *P*
-32. **I-32** A review queue holds only cards due by the end of the current learning day, plus
-    learning cards due within 30 minutes; only mixed sets and Refresh pull cards forward. *P*
-33. **I-33** Suspended cards never appear in any queue. *P, M*
+29. **I-29** Budget: the review-phase, unfinished-repair and new cards of a queue built at session
+    start (§4.7 steps 2–5) have total estimated seconds ≤ the budget, unless they are exactly one
+    card. Learning and relearning cards, appended after the budget cut (step 6), are not counted. *P, S*
+30. **I-30** (moved: guidance, not an invariant) On one replica with no concurrent offline
+    replica, the number of cards whose first review falls on a learning day is ≤
+    `maxNewPerDay + placedPerDay` for that day's settings. Two devices offline on the same day can
+    each introduce a full day's cards (§4.7), so nothing checks this as safety; model-based tests
+    check it on single-device runs.
+31. **I-31** Interleaving: in the interleaved part of a queue (every card before the appended
+    learning cards), if positions `i` and `i + 1` hold cards from the same lesson, every card of
+    that part at positions `i + 1` and later is from that lesson. *P, S*
+32. **I-32** A review queue holds only cards from four sources: review-phase cards with
+    `dueDay ≤ today`; learning and relearning cards with `dueAt ≤ now + 30 min`; unsuspended cards
+    in phase `none` that already have reviews (an unfinished leech repair); and `Queued` or
+    `placed` cards within the day's new-card slots. Only mixed sets and Refresh pull review-phase
+    cards forward. *P*
+33. **I-33** Suspended cards never appear in any queue. *M, MBT, P, S*
 34. **I-34** Raising target retention never moves a review-phase card's due day later. *P*
 
 ### Socratic steps and predictions
 
 35. **I-35** No reveal without commitment: if a step is `Revealed` in a run, that run holds an
     effective `SocraticCommitted` or `SocraticShowMe` for that step, and the UI has rendered the
-    step's `reveal` only in that state. *M, S, MBT*
-36. **I-36** A follow-up is shown only after the wrong answer it is mapped to: state
-    `FollowUp(w, r)` implies the run's latest commit on the step, at round `r − 1`, matched `w`
-    (or matched nothing, for `w = other`), and `w ≠ expected`. *M, S*
+    step's `reveal` only in that state. *M, MBT, P, S*
+36. **I-36** A follow-up is shown only after a wrong answer it is mapped to: state `FollowUp(w, r)`
+    implies some effective `SocraticCommitted` of the run on the step at round `r − 1` matched `w`
+    (or matched nothing, for `w = other`), and `w ≠ expected`. *M, MBT, P, S*
 37. **I-37** Order: step `k + 1` of a run is never `Asked` while step `k` is not `Revealed`, unless
-    `k + 1` is the run's first step; in a lesson run no prose segment after an unrevealed `::Ask`
-    is visible with JavaScript running. *M, S*
+    `k + 1` is the run's first step, which every Socratic event of the run carries (`firstStep`,
+    §2.4). No prose segment after an `::Ask` whose step no lesson run has revealed is visible with
+    JavaScript running. *M, MBT, P, S*
 38. **I-38** At most `MAX_ROUNDS` follow-ups per step per run; the commit at round `MAX_ROUNDS`
-    always reveals. *M*
-39. **I-39** `Revealed` is absorbing within a run. *M*
+    always reveals. *M, P, S*
+39. **I-39** `Revealed` is absorbing as events are added: if step `k` of a run is `Revealed` for
+    `E`, it is `Revealed` for every `E' ⊇ E`, with the outcome of the earliest revealing event by
+    key (§2.3). *M, P, S*
+    - **I-39b** A visible prose segment never folds back, and a run's first step never changes,
+      as events are added. *M*
 40. **I-40** Socratic and prediction events never change any card's memory, any `practisedAt`,
     `retainedAt` or `masteredAt`, or any queue: `derive(E ∪ F)` and `derive(E)` agree on these when
-    `F` holds only such events. Show me is free. *M, P*
+    `F` holds only such events. Show me is free. *M, MBT, P*
 41. **I-41** Every anticipated wrong answer has a follow-up; every non-expected choice option maps
     to exactly one wrong answer; numeric wrong windows do not overlap the expected window; each
     sequence has 3–7 steps, each placed once. *B*
 42. **I-42** A lab's result view renders only when its prediction is `Committed`, `Resolved` or
     `Skipped` in the current run. *S*
 43. **I-43** Per run and prediction, only the first effective `PredictionCommitted` (by key) is
-    folded; later ones are ignored. *M, P*
+    folded; later ones are ignored. A prediction is never replaced by a later commit; when the
+    effective one differs from the one a device showed, that device shows both (§2.6). *M, MBT, P, S*
 
 ### Mastery
 
 44. **I-44** Peak is monotone in evidence: if `effective(E) ⊆ effective(E')` then
     `peak_E(o) ≤ peak_E'(o)` for every objective, in the order
-    Unseen < Learning < Practised < Retained < Mastered. *M, P*
+    Unseen < Learning < Practised < Retained < Mastered. It holds because `completedAt` is the
+    earliest completion and placement results wait for every answer their finishing event lists
+    (§5.1). *M, MBT, P*
+    - **I-44b** What the learner sees drops only through fading: when events are added or time
+      passes, `peak` does not fall, and `display(o)` falls only to `Fading(peak)` with the same
+      peak. *M*
+    - **I-44c** The incremental fold of §5.2 equals the closed form of §5.1 for every effective
+      event set and `now`, fading included. *M, P*
 45. **I-45** Levels nest: `masteredAt` defined ⇒ `retainedAt` defined ⇒ `practisedAt` defined ⇒
-    `exposedAt` defined, and `masteredAt ≥ retainedAt`. *P*
+    `exposedAt` defined, and `masteredAt ≥ retainedAt`. *M, P*
 46. **I-46** Lesson `Mastered` ⇒ some effective `Answered` with `review.rating ≥ 2` on a card of the
     lesson has `t ≥ learnedAt + RETAIN_GAP`, and every objective has a graded success at
     `t ≥ learnedAt + MASTER_GAP`. *M, P*
-47. **I-47** `fading(o, now)` ⇒ `peak(o) ≥ Retained`. *P*
-48. **I-48** For fixed `E`, fading is monotone in time: `fading(o, t₁)` and `t₂ > t₁` ⇒ `fading(o, t₂)`. *P*
+47. **I-47** `fading(o, now)` ⇒ `peak(o) ≥ Retained`. *M, P*
+48. **I-48** For fixed `E`, fading is monotone in time: `fading(o, t₁)` and `t₂ > t₁` ⇒ `fading(o, t₂)`. *M, P*
 49. **I-49** Prerequisite readiness, the next lesson and exam availability depend on `peak` and
-    `learnedAt`, never on `fading`. *P*
+    `learnedAt`, never on `fading`. *M, P*
 50. **I-50** Mastery never rests on self-grading: `Mastered` ⇒ there is a `graded(e, o)` event,
-    which is auto-graded. *P*
+    which is auto-graded. *M, P*
 
 ### Exams and placement
 
 51. **I-51** Exam score is the mean of item scores, in `[0, 1]`; pass holds iff the three
-    conditions of §6.3 hold; neither is stored. *P*
-52. **I-52** No effective `ExamStarted` for a track has a key within `EXAM_COOLDOWN` after the
-    `ExamFinished` of a failed exam on that track; at most one exam is in progress. *M, P*
-53. **I-53** Every generated exam has ≥ 1 item per lesson of the track, 17 track items and 7 others,
-    recognition items ≤ 25% and at least a third at level 3. *P*
+    conditions of §6.3 hold; neither is stored. An item's score comes from its first effective
+    answer by key. *P*
+52. **I-52** Exam start: the start screen starts an exam only when, on the events the device
+    holds, no exam is in progress (an `ExamStarted` with no `ExamFinished`, under 24 h old),
+    `EXAM_COOLDOWN` has passed since the latest complete, failed exam of the same scope, and every
+    lesson in scope is learned. The fold has no exam guard: it counts every complete exam (§6.3). *M, P, S*
+    - **I-52b** A track shown as passed stays passed as events arrive. *M*
+53. **I-53** Every generated exam has 24 items: at least 2 for each lesson in its scope, which
+    has at most 12 lessons; `p = min(7, 24 − 2n)` from prerequisite tracks when the track has
+    any, else 0; the rest from the track; recognition items ≤ 25%; at least a third at level 3. *P*
 54. **I-54** Answers in exam and placement contexts have `hintsUsed = 0`, `solutionShown = false`
-    and `review = null`; inline answers have `review = null`. *P, MBT*
-55. **I-55** A placement pass makes a lesson `Learned` and its objectives `Practised`, never
-    `Retained` or `Mastered`; removing every later answer from `E` leaves them at `Practised`. *P*
+    and `review = null`; inline answers have `review = null`. *MBT, P, S*
+55. **I-55** Prove a track and Test out never test a lesson already learned. A placement pass
+    makes a lesson `Learned` and its objectives `Practised`, never `Retained` or `Mastered` by
+    itself: with every answer outside placement removed from `E`, no objective is above
+    `Practised`. *M, P*
 56. **I-56** A placement block passes iff every objective of its lesson has a correct, unflawed
-    answer in the block and the block's mean score is ≥ 0.8. *P*
+    answer in the block and the block's mean score is ≥ 0.8, over exactly the answers
+    `PlacementFinished` lists. *P*
 
 ### Privacy and tutor
 
 57. **I-57** No event schema has a field for a name, email, IP address, user agent or device
-    identifier; free-text fields are length-limited as in §0. *B*
+    identifier; free-text fields are length-limited as in §0. *P, B*
 58. **I-58** The tutor API key and the sync key never appear in an event, an export file or a sync
-    request body. *P, MBT*
+    request body. *MBT, P*
 59. **I-59** A sync request carries only the auth token, the `since` counter and `(id, blob)` pairs,
     and every blob decrypts to the canonical bytes of the event with that id. *P*
 60. **I-60** For an unrevealed step, the tutor request contains neither the expected answer, the
     reveal text, the `addresses` texts nor the lesson segments after the current `::Ask`. *P*
-61. **I-61** Every tutor reply shown for an unrevealed step passes the leak filter and the hard form
-    checks. *P, E*
+61. **I-61** Every tutor reply shown for an unrevealed step has passed the leak filter and the hard
+    form checks, because the filter sits on the display path; a property test checks that path.
+    The eval suite measures leak rates before the filter and cannot prove "every reply". *P* (E
+    measures the rate)
 62. **I-62** Within a step, the tutor's hint level never decreases and rises by at most one per
     learner turn. *P, S*
-63. **I-63** No event carries tutor content, and `derive` is identical with or without tutor use. *P*
+63. **I-63** No event carries tutor content, and `derive` is identical with or without tutor use. *P, B*
 
 ### Answers
 
-64. **I-64** `review ≠ null` only in `practice`, `review`, `mixed` and `repair` contexts. *P*
+64. **I-64** `review ≠ null` only in `practice`, `review`, `mixed` and `repair` contexts. *MBT, P, S*
 65. **I-65** For auto-graded subjects, `review.rating = ratingFor(...)`, or 4 when `ratingFor` gives 3
-    and the learner pressed Too easy; for self-graded subjects it is within the caps of §3.2 and §3.4. *P, MBT*
+    and the learner pressed Too easy; for self-graded subjects it is within the caps of §3.2 and §3.4. *MBT, P, S*
 66. **I-66** One presentation of a question emits at most one `Answered`. *MBT, S*
 
-### What goes in the formal model
+### Where the formal model lives
 
-The TLA+ model abstracts what property tests already cover in detail. Suggested scope: 2–3
-replicas; 1 lesson with 2 objectives, 2 Socratic steps, 2 cards and 1 item; ratings 1–4; time as
-whole learning days 0..12 with a coarse in-day counter; FSRS replaced by an abstract update that
-satisfies I-16 to I-22 (stability as a small integer, lapse lowers, success raises); HLC with
-bounded wall clocks per replica, including one replica with skew. Actions: local appends of every
-event kind, sync between any two replicas, import, retraction, clock advance. Check I-1 to I-7,
-I-12, I-18, I-26, I-33, I-35 to I-40, I-43 to I-46, I-52 as invariants, and convergence (I-7) as
-a property after every pair of replicas has synced. Model-based tests run the same action
-alphabet with fast-check commands against the real `ProgressStore` and compare `derive` with the
-model after each step.
+The TLA+ model is built. `verification.md` §2 gives its five modules, the bounds and what TLC
+checked; §6 maps every invariant above to its checks. Model-based tests run the same action
+alphabet against the real `ProgressStore` with `effect/Arbitrary` command generators
+(`fast-check` only as a fallback, `verification.md` §3.7) and compare `derive` with the model after
+each step.
 
-## 11. Open questions for the lead
+## 11. Questions for the lead, and what was decided
 
-Each with my recommendation.
+Each question kept its design recommendation; the line after it gives the lead's decision
+(`decisions.md`, items 1–15), which the sections above follow. The verification decisions V1–V7
+are applied where `verification.md` §2.6 lists them. Question 16 is new in the
+integration pass and still open.
 
 1. **FSRS-6 or FSRS-5?** FSRS-6 is current and models same-day reviews, which our lesson-end
    practice and relearning step produce. *Recommendation:* FSRS-6, pinned to one reference
    release with differential tests. Fall back to FSRS-5 (19 parameters, fixed decay) only if no
    FSRS-6 reference with test vectors can be pinned.
+   **Decided (1):** FSRS-6, pinned to `ts-fsrs` 6.0.1 as the differential-test oracle (§4.3).
 2. **Personal FSRS parameters.** The optimiser needs a substantial review history; the reference
    documents the minimum. *Recommendation:* not in v1. Later, a learner-triggered optimiser in a
    Web Worker that writes `SettingChanged(fsrsWeights)`; the schema already allows it.
+   **Decided (2):** not in v1.
 3. **localStorage or IndexedDB.** `architecture.md` says localStorage; a daily learner fills it
    within a year (§8.9). *Recommendation:* IndexedDB; update `architecture.md`.
+   **Decided (3):** IndexedDB, with checkpoints and compression; `architecture.md` now says so.
 4. **End-to-end encrypted sync.** It costs a lost-key-means-lost-server-copy rule and makes
    server-side debugging impossible. *Recommendation:* encrypt. It turns outcome §14 from a policy
    into a property, at little cost with WebCrypto.
+   **Decided (4):** encrypt (§8.10).
 5. **Tutor offering.** *Recommendation:* bring-your-own-key and local model at launch; hosted
    built behind a flag and off, including on rowlandekemezie.com/learn, until the author decides
    to fund it with the limits in §9.3.
+   **For the author (5):** until then, the default is as recommended: bring-your-own-key and
+   local models at launch, hosted endpoint off.
 6. **Mastery needs a graded answer a week after learning**, which is stricter than the 3-day rule
    in outcomes §4 (that rule still holds, as `Retained` and as a guard on lesson mastery).
    *Recommendation:* keep it, and change the outcome's wording to "at least 3 days" being
    necessary, not sufficient, so nobody reads 3 days as the definition.
+   **Decided (6):** keep; the outcome is reworded.
 7. **Lessons warn, exams lock.** *Recommendation:* as specified in §6.1.
+   **Decided (7):** yes (§6.1).
 8. **Response time stays out of ratings.** *Recommendation:* keep it out. With no tracking there
    will be no population data to justify a rule.
+   **Decided (8):** yes, response time stays out.
 9. **Card budget per lesson.** 4–6 core cards and a cap of 8 new cards a day keep one lesson a day
    under 15 minutes for the length of the spine in the first simulation (§4.5). Authors will want
    more. *Recommendation:* hold the limit; extra cards are non-core and the learner adds them.
    Let the CI simulation set the final defaults once real lessons exist.
+   **Decided (9):** hold; the load simulation in CI sets the final defaults.
 10. **Exam timer pauses when the tab is hidden.** A local, account-free exam cannot enforce a
     clock. *Recommendation:* pause, and say so on the start screen; the score report shows active
     time.
+    **Decided (10):** yes, stated on the start screen (§6.3).
 11. **Typed answers kept by default.** Useful for the learner and the tutor, personal in content.
     *Recommendation:* keep them by default, encrypted in sync, with the toggle and the erase flow
     of §8.10.
+    **Decided (11):** yes, encrypted in sync, with the toggle and the erase flow.
 12. **Placement strictness (3 of 3 per lesson).** *Recommendation:* keep. A false pass costs a
     Socratic sequence; a false fail costs a 24-hour wait or one lesson.
+    **Decided (12):** keep.
 13. **Leech threshold 6** (Anki's default is higher). Our decks are small and conceptual, so a
     card failed 6 times points at a misunderstanding or a bad card. *Recommendation:* 6, revisited
     when contributors report cards.
+    **Decided (13):** keep.
 14. **Export format id** contains the working title. *Recommendation:* rename it once the name
     is chosen, before the first public release; `formatVersion` stays 1.
+    **Decided (14):** rename when the name is chosen.
 15. **Capstone review by people.** Out of scope without accounts. *Recommendation:* v1 ships the
     rubric in the Portfolio export so a mentor or interviewer can apply it; no review service.
+    **Decided (15):** out of scope; the rubric ships in the Portfolio export.
+16. **Self-graded items in exams.** §6.3 scores an item by `grade.score`, but a `design` item is
+    self-graded and its `grade` is null, so an exam that draws one has no score for it. R1 turns
+    about 110 practice items into `design` items, which makes the case common. *Recommendation:*
+    exams and placement draw only auto-graded kinds; `design` items stay in practice and review,
+    where the rating caps of §3.2 apply. Open.
 
 ## Sources
 
@@ -1784,8 +1980,8 @@ Scheduling:
   repetition scheduling. *KDD 2022*.
 - Su, J., Ye, J., Nie, L., Cao, Y., & Chen, Y. (2023). Optimizing spaced repetition schedule by
   capturing the dynamics of memory. *IEEE Transactions on Knowledge and Data Engineering*.
-- open-spaced-repetition: `py-fsrs`, `ts-fsrs`, `fsrs-rs` (the reference implementations; pin a
-  release, §4.3).
+- open-spaced-repetition: `ts-fsrs` 6.0.1 (the pinned reference, §4.3); `py-fsrs` and `fsrs-rs`
+  implement the same model.
 
 Distributed systems:
 

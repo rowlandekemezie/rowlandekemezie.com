@@ -1515,10 +1515,10 @@ piece introduced by the place it is used later, and nothing that is not used lat
     reward model. *NeurIPS 2023*. arXiv:2305.18290.
 
 ## Boss exam
-- Format: 70 minutes, 28 items. 22 from this track, 6 from `code` lessons the learner has completed
-  (if any; otherwise all from `math`). At least 60% non-recognition (numeric, derivation, find-the-bug,
-  predict-output). Pass: 75% overall and at least 60% on each objective group (linear algebra,
-  calculus, probability, information). Results broken down by lesson objective.
+- Format: two exams of 24 items, 80 minutes in all (about 40 minutes each), one per half of the track, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `math` lesson on the learner's path (`learning-system.md` §5.3); every path has more than 12, so every learner takes two exams. Prerequisite track: `code` (from `math.eigen` on, lessons require `code.numpy`).
+  - Spine: 16 lessons. First exam `math.vectors` to `math.matrix-calculus` (8 lessons), second `math.probability` to `math.kl` (8 lessons). Each: at least 2 items per lesson, 7 from `code`, 17 from `math`.
+  - Elite path: 18 lessons. `math.hessian` joins the first exam and `math.constrained` the second (9 lessons each). Each: at least 2 items per lesson, 6 from `code`, 18 from `math`.
 - Objectives covered: every spine objective of `math`; elite objectives appear only for learners on
   the elite path.
 - Sample items:

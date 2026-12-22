@@ -546,7 +546,10 @@ Reference hardware throughout: an H100-class GPU with ≈ 989 TFLOP/s dense bf16
 - Sources: Sculley et al. 2015, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. Breck et al. 2017, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017. Kohavi, Tang, Xu 2020, *Trustworthy Online Controlled Experiments*, Cambridge University Press. Huyen 2022, *Designing Machine Learning Systems*, O'Reilly, chapters 8–9.
 
 ## Boss exam
-- Format: 60 minutes, 15 items, calculator allowed, no notes. At least 11 non-recognition items, most of them numeric. Pass: 75% overall and at least half of each objective group.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `sys` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `sys` lessons, so there is one exam. Prerequisite tracks: `code`, `dl`, `tf`, `llm`, `evals`, `ml`.
+  - Spine: 9 lessons; 6 items from prerequisite tracks, 18 from `sys`.
+  - Elite path: 12 lessons; no room for prerequisite items, so all 24 come from `sys`.
 - Objectives covered: spine objectives of `sys`; `sys.kernels` O3 and `sys.serving-fast` O1 for elite learners; earlier tracks: `llm.scaling-laws` (6ND), `tf.kv-cache` (cache bytes), `llm.quantization` (bytes per weight), `evals.statistics` (power), `dl.training-diagnostics` (reading curves).
 - Sample items:
   1. [derivation-to-number] A 13B dense model trained on 1T tokens on 256 GPUs at 989 TFLOP/s and 45% MFU. Days? → 6 × 13 × 10⁹ × 10¹² = 7.8 × 10²² FLOPs; ÷ (256 × 4.45 × 10¹⁴) = 6.85 × 10⁵ s ≈ **7.9 days.**

@@ -1004,14 +1004,14 @@ loading, joins, group-by and time-safe features. Everything past that is taught 
 - Volatile: `verified: 2026-12`, `volatile: true` (C14). The pandas 3 and Polars APIs shown here change between releases; join cardinality and point-in-time features do not.
 
 ## Boss exam
-- Format: 75 minutes, 26 items plus one 25-minute coding task run against hidden tests. 6 items come
-  from `math` (shapes, gradients, cross-entropy). At least 70% non-recognition. Pass: 75% on items
-  and all hidden tests on the coding task.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `code` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `code` lessons, so there is one exam. Prerequisite tracks: `math`.
+  - Spine: 8 lessons; 7 items from prerequisite tracks, 17 from `code`.
+  - Elite path: 9 lessons; 6 items from prerequisite tracks, 18 from `code`.
+  - Elite path with both electives started: 11 lessons; 2 items from prerequisite tracks, 22 from `code`.
 - Objectives covered: every spine objective of `code`; `math.matrix-calculus`, `math.mle`,
   `math.entropy`.
-- Coding task: implement `softmax_cross_entropy(logits, y)` returning the mean loss and the gradient
-  with respect to logits, vectorised, stable for logits up to $\pm10^4$, for any batch size including
-  1.
+- Not in this exam: the hidden-test coding task (a stable, vectorised `softmax_cross_entropy`). The Phase 1 capstone, `tinynum`, assesses that skill with its tests.
 - Sample items:
   1. [find-the-bug]
      ```python

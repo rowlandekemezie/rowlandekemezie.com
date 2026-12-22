@@ -8,20 +8,20 @@ Hours in every track file count reading + practice + build for each lesson. Core
 
 | Track | Phase | Lessons | Core h | Spine h | Spine + elite h | Boss exam | Capstone |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `gen` | 6 | 7 | 13.0 | 10.4 | 12.5 | 45 min | — |
+| `gen` | 6 | 7 | 13.0 | 10.4 | 12.5 | 40 min | — |
 | `mm` | 6 | 7 | 11.1 | 7.0 | 9.8 | 40 min | — |
-| `rl` | 6 | 7 | 15.8 | 11.2 | 15.1 | 50 min | Phase 6: ~20 h, ≤ 8 GPU-hours on one 24 GB GPU |
-| `sys` | 7 | 12 | 29.6 | 22.2 | 29.6 | 60 min | Phase 7: ~24 h (plan + engine or FSDP run) |
-| `safety` | 8 | 8 | 18.0 | 14.1 | 18.0 | 50 min | — |
-| `research` | 8 | 8 | 19.2 | 13.6 | 19.2 | 50 min | Phase 8: ~30 h, ≤ 12 GPU-hours |
-| `career` | 9 | 11 | 40.0 | 34.8 | 39.4 | 2 h 30 min (mock loop) | Phase 9: ~12 h on top of the career builds it reuses |
-| **All** | 6–9 | **60** | **146.7** | **113.2** | **143.7** | **7.4 h** | **~86 h** |
+| `rl` | 6 | 7 | 15.8 | 11.2 | 15.1 | 40 min | Phase 6: ~20 h, ≤ 8 GPU-hours on one 24 GB GPU |
+| `sys` | 7 | 12 | 29.6 | 22.2 | 29.6 | 40 min | Phase 7: ~24 h (plan + engine or FSDP run) |
+| `safety` | 8 | 8 | 18.0 | 14.1 | 18.0 | 40 min | — |
+| `research` | 8 | 8 | 19.2 | 13.6 | 19.2 | 40 min | Phase 8: ~30 h, ≤ 12 GPU-hours |
+| `career` | 9 | 11 | 40.0 | 34.8 | 39.4 | 40 min (the mock loop is the capstone) | Phase 9: ~12 h on top of the career builds it reuses |
+| **All** | 6–9 | **60** | **146.7** | **113.2** | **143.7** | **4.7 h** | **~86 h** |
 
 From the minutes: core 8,799 min; spine 6,791 min; elite lessons 1,828 min; electives 180 min.
 
-- Spine learner through Phases 6–9: 113.2 h of lessons + 7.4 h of boss exams + ~86 h of capstones ≈ 206.6 h.
-- Elite learner: 143.7 h + 7.4 h + ~86 h ≈ 237.1 h.
-- Everything, electives included: 146.7 h + 7.4 h + ~86 h ≈ 240.1 h.
+- Spine learner through Phases 6–9: 113.2 h of lessons + 4.7 h of boss exams + ~86 h of capstones ≈ 203.9 h.
+- Elite learner: 143.7 h + 4.7 h + ~86 h ≈ 234.4 h.
+- Everything, electives included: 146.7 h + 4.7 h + ~86 h ≈ 237.4 h.
 
 Capstone hours are estimates of learner working time; the GPU budgets are stated in each capstone brief.
 

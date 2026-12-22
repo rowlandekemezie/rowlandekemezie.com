@@ -24,12 +24,12 @@ Assessments, not in the table:
 
 | Item | Time |
 |---|---|
-| Boss exams: `start` 10 min, `math` 70 min, `code` 75 min + 25-min coding task, `ml` 90 min + 30-min applied task, `dl` 90 min (diagnosis task included) | about 6.5 h |
+| Boss exams on the spine, each 24 items and about 40 minutes (`learning-system.md` §6.3): `start`, `math` (two, one per half), `code`, `ml`, `dl` (two). The elite path splits `ml` into two as well (+40 min). The coding, applied and diagnosis tasks moved to the capstones. | about 4.7 h |
 | Capstone Phase 1, `tinynum` (in `code.md`) | about 10 h |
 | Capstone Phase 2, a tabular model you can defend (in `ml.md`) | about 12 h |
 | Capstone Phase 3, build the engine and break it on purpose (in `dl.md`) | about 15 h |
 
-Spine through Phase 3 with exams and capstones: about 124 hours. At 10 hours a week, about three
+Spine through Phase 3 with exams and capstones: about 122 hours. At 10 hours a week, about three
 months. Reviews (FSRS, target retention 0.9) add roughly 10–15 minutes a day on top.
 
 ## Lessons per track, in prerequisite order

@@ -374,9 +374,13 @@ Models are trained against proxies, and proxies get exploited: coding agents edi
 - Sources: Shevlane et al. 2023, "Model evaluation for extreme risks", arXiv:2305.15324. Greenblatt et al. 2023, "AI Control: Improving Safety Despite Intentional Subversion", arXiv:2312.06942. Hubinger et al. 2024, "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training", arXiv:2401.05566. Greenblatt et al. 2024, "Alignment faking in large language models", arXiv:2412.14093. Baker et al. 2025, "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation", arXiv:2503.11926.
 
 ## Boss exam
-- Format: 50 minutes, 13 items, no notes. At least 8 non-recognition items. Pass: 75% overall and at least half of each objective group.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `safety` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `safety` lessons, so there is one exam. Prerequisite tracks: `llm`, `rl`, `evals`, `eng`, `tf`, `dl`, `math`.
+  - Spine: 5 lessons; 7 items from prerequisite tracks, 17 from `safety`.
+  - Elite path: 8 lessons; 7 items from prerequisite tracks, 17 from `safety`.
 - Objectives covered: spine objectives of `safety` (`safety.alignment`, `safety.red-teaming`, `safety.interp`, `safety.superposition`, `safety.sae`); elite objectives for elite learners (`safety.circuits` O2, `safety.control` O3); earlier tracks: `evals.statistics` (intervals), `evals.llm-judge` (judge validation), `eng.security` (prompt injection), `llm.rlhf` (KL penalty), `rl.ppo` (what the policy optimises).
 - Sample items:
   1. [derivation-to-number] Clean logit difference 3.0, corrupted −2.0. Patching an MLP output gives 0.5. Fraction recovered? → **0.5.**
   2. [find-the-bug] An SAE evaluation reports "variance explained 0.97" as proof the SAE captures what the model uses. What measurement is missing? → **Fraction of loss recovered when the reconstruction is spliced into the forward pass; high variance explained can coexist with a large loss increase.**
   3. [short design answer] A team says their jailbreak filter is "99.9% effective" based on 1,000 attempts with one success. Write the two-sentence correction. Rubric: gives the interval (Wilson 95% roughly 0.02% to 0.6%) instead of a point estimate; notes the attempts were not adaptive and asks for an adaptive evaluation against the filter.
+

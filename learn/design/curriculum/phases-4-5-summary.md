@@ -26,11 +26,11 @@ Assessments, not in the table:
 
 | Item | Time |
 |---|---|
-| Boss exams: `tf` 60 min, `llm` 75 min, `eng` 75 min, `evals` 75 min | 4.75 h |
+| Boss exams: `tf`, `llm`, `eng`, `evals`, each 24 items and about 40 minutes (`learning-system.md` §6.3). An elite learner who also starts `llm.distillation` takes two `llm` exams (+40 min). | about 2.7 h |
 | Capstone Phase 4, one small model through its whole life (in `llm.md`) | about 20 h |
 | Capstone Phase 5, ship an LLM feature with an eval suite and a measured baseline (in `evals.md`) | about 25 h |
 
-Spine through Phases 4–5 with exams and capstones: about 150 hours. At 10 hours a week, about 15
+Spine through Phases 4–5 with exams and capstones: about 148 hours. At 10 hours a week, about 15
 weeks. Builds are most of it (about 74 of the 101 spine lesson hours), because the exit competences
 are things a learner implements, not recognises.
 

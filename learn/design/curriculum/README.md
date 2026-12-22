@@ -35,37 +35,37 @@ The track files: [`start`](start.md), [`math`](math.md), [`code`](code.md), [`ml
 | Phase | Track | Lessons | Spine / elite / elective | Spine h | Elite path h | All h | Boss exam | Capstone |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | `start` How this school works | 2 | 2 / 0 / 0 | 0.7 | 0.7 | 0.7 | 10 min | none (decision C1) |
-| 1 | `math` Math for ML | 18 | 16 / 2 / 0 | 19.4 | 22.2 | 22.2 | 70 min | — |
-| 1 | `code` Numerical programming | 11 | 8 / 1 / 2 | 11.7 | 13.2 | 15.5 | 100 min | Phase 1, ~10 h |
-| 2 | `ml` Learning from data | 16 | 12 / 2 / 2 | 19.7 | 22.3 | 24.9 | 120 min | Phase 2, ~12 h |
-| 3 | `dl` Neural networks | 16 | 14 / 1 / 1 | 28.8 | 30.9 | 31.4 | 90 min | Phase 3, ~15 h |
-| 4 | `tf` Transformers | 11 | 9 / 1 / 1 | 24.0 | 24.8 | 25.3 | 60 min | — |
-| 4 | `llm` Training LLMs | 13 | 10 / 2 / 1 | 27.5 | 31.8 | 32.4 | 75 min | Phase 4, ~20 h |
-| 5 | `eng` Building with models | 12 | 9 / 2 / 1 | 28.2 | 31.0 | 31.6 | 75 min | — |
-| 5 | `evals` Evaluating LLM systems | 10 | 8 / 2 / 0 | 21.0 | 23.8 | 23.8 | 75 min | Phase 5, ~25 h |
-| 6 | `gen` Generative models | 7 | 5 / 1 / 1 | 10.3 | 12.5 | 13.0 | 45 min | — |
+| 1 | `math` Math for ML | 18 | 16 / 2 / 0 | 19.4 | 22.2 | 22.2 | 80 min | — |
+| 1 | `code` Numerical programming | 11 | 8 / 1 / 2 | 11.7 | 13.2 | 15.5 | 40 min | Phase 1, ~10 h |
+| 2 | `ml` Learning from data | 16 | 12 / 2 / 2 | 19.7 | 22.3 | 24.9 | 40 min | Phase 2, ~12 h |
+| 3 | `dl` Neural networks | 16 | 14 / 1 / 1 | 28.8 | 30.9 | 31.4 | 80 min | Phase 3, ~15 h |
+| 4 | `tf` Transformers | 11 | 9 / 1 / 1 | 24.0 | 24.8 | 25.3 | 40 min | — |
+| 4 | `llm` Training LLMs | 13 | 10 / 2 / 1 | 27.5 | 31.8 | 32.4 | 40 min | Phase 4, ~20 h |
+| 5 | `eng` Building with models | 12 | 9 / 2 / 1 | 28.2 | 31.0 | 31.6 | 40 min | — |
+| 5 | `evals` Evaluating LLM systems | 10 | 8 / 2 / 0 | 21.0 | 23.8 | 23.8 | 40 min | Phase 5, ~25 h |
+| 6 | `gen` Generative models | 7 | 5 / 1 / 1 | 10.3 | 12.5 | 13.0 | 40 min | — |
 | 6 | `mm` Vision and multimodal | 7 | 3 / 2 / 2 | 7.0 | 9.8 | 11.1 | 40 min | — |
-| 6 | `rl` Reinforcement learning | 7 | 5 / 1 / 1 | 11.2 | 15.1 | 15.8 | 50 min | Phase 6, ~20 h |
-| 7 | `sys` ML systems | 12 | 9 / 3 / 0 | 22.2 | 29.6 | 29.6 | 60 min | Phase 7, ~24 h |
-| 8 | `safety` Safety and interpretability | 8 | 5 / 3 / 0 | 14.1 | 17.9 | 17.9 | 50 min | — |
-| 8 | `research` Research skills | 8 | 3 / 5 / 0 | 13.6 | 19.2 | 19.2 | 50 min | Phase 8, ~30 h |
-| 9 | `career` Getting hired and getting great | 11 | 9 / 1 / 1 | 34.8 | 39.4 | 40.0 | 150 min | Phase 9, ~12 h |
-| | **All** | **169** | **127 / 29 / 13** | **294.2** | **344.3** | **354.3** | **18.7 h** | **~168 h** |
+| 6 | `rl` Reinforcement learning | 7 | 5 / 1 / 1 | 11.2 | 15.1 | 15.8 | 40 min | Phase 6, ~20 h |
+| 7 | `sys` ML systems | 12 | 9 / 3 / 0 | 22.2 | 29.6 | 29.6 | 40 min | Phase 7, ~24 h |
+| 8 | `safety` Safety and interpretability | 8 | 5 / 3 / 0 | 14.1 | 17.9 | 17.9 | 40 min | — |
+| 8 | `research` Research skills | 8 | 3 / 5 / 0 | 13.6 | 19.2 | 19.2 | 40 min | Phase 8, ~30 h |
+| 9 | `career` Getting hired and getting great | 11 | 9 / 1 / 1 | 34.8 | 39.4 | 40.0 | 40 min | Phase 9, ~12 h |
+| | **All** | **169** | **127 / 29 / 13** | **294.2** | **344.3** | **354.3** | **11.5 h** | **~168 h** |
 
 By phase:
 
 | Phase | Tracks | Lessons | Spine h | Elite path h | All h | Exams | Capstone |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | `start` | 2 | 0.7 | 0.7 | 0.7 | 10 min | none (decision C1) |
-| 1 | `math`, `code` | 29 | 31.1 | 35.4 | 37.6 | 170 min | ~10 h |
-| 2 | `ml` | 16 | 19.7 | 22.3 | 24.9 | 120 min | ~12 h |
-| 3 | `dl` | 16 | 28.8 | 30.9 | 31.4 | 90 min | ~15 h |
-| 4 | `tf`, `llm` | 24 | 51.5 | 56.6 | 57.7 | 135 min | ~20 h |
-| 5 | `eng`, `evals` | 22 | 49.2 | 54.9 | 55.4 | 150 min | ~25 h |
-| 6 | `gen`, `mm`, `rl` | 21 | 28.5 | 37.5 | 39.9 | 135 min | ~20 h |
-| 7 | `sys` | 12 | 22.2 | 29.6 | 29.6 | 60 min | ~24 h |
-| 8 | `safety`, `research` | 16 | 27.6 | 37.1 | 37.1 | 100 min | ~30 h |
-| 9 | `career` | 11 | 34.8 | 39.4 | 40.0 | 150 min | ~12 h |
+| 1 | `math`, `code` | 29 | 31.1 | 35.4 | 37.6 | 120 min | ~10 h |
+| 2 | `ml` | 16 | 19.7 | 22.3 | 24.9 | 40 min | ~12 h |
+| 3 | `dl` | 16 | 28.8 | 30.9 | 31.4 | 80 min | ~15 h |
+| 4 | `tf`, `llm` | 24 | 51.5 | 56.6 | 57.7 | 80 min | ~20 h |
+| 5 | `eng`, `evals` | 22 | 49.2 | 54.9 | 55.4 | 80 min | ~25 h |
+| 6 | `gen`, `mm`, `rl` | 21 | 28.5 | 37.5 | 39.9 | 120 min | ~20 h |
+| 7 | `sys` | 12 | 22.2 | 29.6 | 29.6 | 40 min | ~24 h |
+| 8 | `safety`, `research` | 16 | 27.6 | 37.1 | 37.1 | 80 min | ~30 h |
+| 9 | `career` | 11 | 34.8 | 39.4 | 40.0 | 40 min | ~12 h |
 <!-- /overview:tracks -->
 
 ## Time to job-ready and to frontier
@@ -78,9 +78,9 @@ decision C10 requires each GPU capstone to offer a reduced variant that fits a f
 <!-- overview:time -->
 | Path | Lessons h | Boss exams h | Capstones h | Total h | At 1 h a day | At 2 h a day |
 | --- | --- | --- | --- | --- | --- | --- |
-| Spine: zero to job-ready | 294.2 | 18.7 | 168 | 481 | 481 days, about 15.8 months | 240 days, about 7.9 months |
-| Elite: zero to frontier | 344.3 | 18.7 | 168 | 531 | 531 days, about 17.4 months | 266 days, about 8.7 months |
-| Everything, electives included | 354.3 | 18.7 | 168 | 541 | 541 days, about 17.8 months | 270 days, about 8.9 months |
+| Spine: zero to job-ready | 294.2 | 11.5 | 168 | 474 | 474 days, about 15.6 months | 237 days, about 7.8 months |
+| Elite: zero to frontier | 344.3 | 11.5 | 168 | 524 | 524 days, about 17.2 months | 262 days, about 8.6 months |
+| Everything, electives included | 354.3 | 11.5 | 168 | 534 | 534 days, about 17.5 months | 267 days, about 8.8 months |
 <!-- /overview:time -->
 
 ## The order to take them in
@@ -172,11 +172,11 @@ The elite path adds 29 lessons and 50.1 h over the spine; the most in `sys` (7.4
 
 | Role | Hired for | Capstones to lead with | Tracks skipped on the way | Spine lessons h | Exams h | Capstones h | Total h |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ML engineer | End-to-end ownership, data and metric judgement, reliability | Phase 2, Phase 7, Phase 5 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 14.8 | 61 | 314 |
-| AI engineer | Shipping LLM features that measurably work, within cost and latency | Phase 5, Phase 7, Phase 4 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 14.8 | 69 | 322 |
-| Research engineer | Implementing and scaling ideas correctly and fast | Phase 4, Phase 7, Phase 8 | `gen`, `mm` | 276.9 | 17.3 | 74 | 368 |
-| Research scientist | Choosing problems and producing original findings | Phase 8, Phase 6, Phase 4 (Phase 8 with an original extension) | none | 294.2 | 18.7 | 70 | 383 |
-| Applied scientist | Modelling plus rigorous offline and online experimentation | Phase 2, Phase 8, Phase 5 | `gen`, `mm` | 276.9 | 17.3 | 67 | 361 |
+| ML engineer | End-to-end ownership, data and metric judgement, reliability | Phase 2, Phase 7, Phase 5 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 8.2 | 61 | 307 |
+| AI engineer | Shipping LLM features that measurably work, within cost and latency | Phase 5, Phase 7, Phase 4 | `gen`, `mm`, `rl`, `safety`, `research` | 238.0 | 8.2 | 69 | 315 |
+| Research engineer | Implementing and scaling ideas correctly and fast | Phase 4, Phase 7, Phase 8 | `gen`, `mm` | 276.9 | 10.2 | 74 | 361 |
+| Research scientist | Choosing problems and producing original findings | Phase 8, Phase 6, Phase 4 (Phase 8 with an original extension) | none | 294.2 | 11.5 | 70 | 376 |
+| Applied scientist | Modelling plus rigorous offline and online experimentation | Phase 2, Phase 8, Phase 5 | `gen`, `mm` | 276.9 | 10.2 | 67 | 354 |
 <!-- /overview:roles -->
 
 ## Where the graph is narrow

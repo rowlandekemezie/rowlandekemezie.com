@@ -7,7 +7,7 @@ Hours count reading + practice + build for each lesson. Reading and practice: 9.
 Spine: 10 lessons, the anchors. Elite adds `llm.data` and `llm.test-time-compute`. Elective:
 `llm.distillation`.
 
-Listed separately: the boss exam (1.25 h) and the Phase 4 capstone (about 20 h).
+Listed separately: the boss exam (24 items, about 40 min) and the Phase 4 capstone (about 20 h).
 
 ## Why this track exists
 Base model, SFT, preference tuning, RL on verifiable rewards, quantization, serving: every model
@@ -1276,13 +1276,8 @@ what a run will cost before launching it, and which post-training method fits a 
   Generative Models", OSDI.
 
 ## Boss exam
-- Format:
-  - Timed, 75 minutes, 20 items: 8 numeric or derivation-to-number, 4 find-the-bug, 3 choice with
-    named misconceptions, 1 ordering, 2 derivations (self-graded against a rubric), 2 short design.
-  - Results are reported by objective.
-  - Pass: 75% overall, and no objective group below 50%.
-  - The placement test for `llm` draws from the same pool, 3 items per lesson.
-  - Estimated time: 1.25 h.
+- Format: each exam has 24 items and takes about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). One exam on the spine and the elite path; two for a learner who also starts `llm.distillation` (below). This section gives the blueprint only.
+- Blueprint: the scope is every `llm` lesson on the learner's path (`learning-system.md` §5.3). Spine: 10 lessons, at least 2 items each; 4 items from prerequisite tracks, 20 from `llm`. Elite path: 12 lessons, at least 2 items each; no items from prerequisite tracks, all 24 from `llm`. Prerequisite tracks: `tf`, `dl`, `ml`, `math`. An elite learner who also starts the elective `llm.distillation` has 13 lessons and takes two exams: `llm.pretraining` to `llm.dpo` (7 lessons, 7 items from `tf`, `dl`, `ml` and `math`), then `llm.reasoning-rl` to `llm.inference` (6 lessons, 7 items from `tf` and `math`).
 - Objectives covered:
   - all spine objectives of `llm`;
   - for elite learners, `llm.data` O2 and `llm.test-time-compute` O1–O3;

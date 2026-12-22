@@ -9,7 +9,7 @@ Hours count reading, practice and build time for each lesson.
 | All lessons | 10 | 7.3 h | 16.5 h | 23.8 h |
 
 - Elite adds `evals.benchmarks` and `evals.online`. There are no electives.
-- The boss exam takes 1.25 h, listed separately. The Phase 5 capstone (about 25 h) is at the end of
+- The boss exam (24 items, about 40 min) is listed separately. The Phase 5 capstone (about 25 h) is at the end of
   this file.
 - `eng` and `evals` interleave. `evals.why` comes before `eng.prompting`, and `evals.statistics`
   comes before `eng.production`. `phases-4-5-summary.md` gives the combined order.
@@ -1113,14 +1113,10 @@ would survive a rerun. Engineers who can do this decide what ships. The builds a
   on Accumulating Data", Journal of the Royal Statistical Society, Series A.
 
 ## Boss exam
-- Format:
-  - Timed, 75 minutes, 20 items: 8 numeric or derivation-to-number, 4 find-the-bug, 3 choice or
-    multi-select with named misconceptions, 3 short design (rubric-graded), 2 free recall.
-  - Results are reported by objective.
-  - Pass: 75% overall, and no objective group below 50%.
-  - Items come from a bank with at least 3 variants per objective; numbers are regenerated per
-    learner.
-  - Estimated time: 1.25 h.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `evals` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `evals` lessons, so there is one exam. Prerequisite tracks: `ml`, `math`, `tf`, `eng`, `llm`.
+  - Spine: 8 lessons; 7 items from prerequisite tracks, 17 from `evals`.
+  - Elite path: 10 lessons; 4 items from prerequisite tracks, 20 from `evals`.
 - Objectives covered:
   - all spine objectives of `evals`;
   - for elite learners, `evals.benchmarks` O2–O3 and `evals.online` O2–O3;

@@ -360,7 +360,11 @@ Post-training of language models is reinforcement learning: PPO with a reward mo
 - Sources: Kocsis, Szepesvári 2006, "Bandit based Monte-Carlo Planning", ECML 2006. Silver et al. 2017, "Mastering the game of Go without human knowledge", Nature 550. Silver et al. 2018, "A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play", Science 362. Schrittwieser et al. 2020, "Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model", arXiv:1911.08265. Lightman et al. 2023, "Let's Verify Step by Step", arXiv:2305.20050.
 
 ## Boss exam
-- Format: 50 minutes, 14 items, no notes. At least 10 non-recognition items. Pass: 75% overall and at least half of each objective group.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `rl` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `rl` lessons, so there is one exam. Prerequisite tracks: `llm`, `math`, `code`, `ml`, `dl`.
+  - Spine: 5 lessons; 7 items from prerequisite tracks, 17 from `rl`.
+  - Elite path: 6 lessons; 7 items from prerequisite tracks, 17 from `rl`.
+  - With `rl.search` started too: 7 lessons; 7 items from prerequisite tracks, 17 from `rl`.
 - Objectives covered: spine objectives of `rl` (`rl.mdp` through `rl.ppo`); `rl.llm` O2–O4 for elite learners; earlier tracks: `llm.rlhf` and `llm.dpo` (what each changes), `math.expectation` (log-derivative trick), `dl.training-diagnostics` (reading a training curve), `evals.statistics` (is a held-out gain real).
 - Sample items:
   1. [derivation-to-number] γ = 0.9. From s, action A pays 2 and ends; action B pays 0 and moves to s′, where the only action pays 3 and ends. Q(s, A), Q(s, B), V*(s)? → **2; 2.7; 2.7.**

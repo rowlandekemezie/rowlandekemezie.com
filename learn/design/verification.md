@@ -22,7 +22,9 @@ The committed specs are the corrected ones. Where the design documents are wrong
 corrections are switches in the model (`Fixes`, `PassRule`, `HoldBackClock`, `Recover` and
 others), the passing configurations use the corrected setting, and a `FINDING` configuration
 reproduces the failure of the text as written. §2.6 lists every finding with its counterexample
-and the proposed change to `learning-system.md`.
+and the change to `learning-system.md`. The lead accepted every change (`decisions.md`, V1–V10),
+and the integration pass wrote each into `learning-system.md`; §2.6 and §8 say where each now
+lives.
 
 ## 1. Seven layers, and the gap each one leaves
 
@@ -73,7 +75,7 @@ its first line names. `spec/check.sh` reruns all of it (§2.7).
 | `SyncProtocol_live.cfg` | as above, with fairness, checking liveness | — | 2,883,672 | — | 2 min 14 s |
 | `MergeAlgebra.cfg` | every store over 3 ids and 3 byte strings: 64 stores, 4,096 pairs, 262,144 triples | 2 | 1 | 1 | 4 s |
 | `SocraticLesson.cfg` | 2 devices, 2 steps, `MAX_ROUNDS` = 2, two lesson runs and a repair run, 5 events | 5,907,489 | 2,643,729 | 11 | 5 min 57 s |
-| `MasteryGating.cfg` | 1 objective, days 0–4, 5 events: Socratic, completion, graded, self-graded, wrong, suspension; §5.2 machine checked against §5.1 | 1,812,731 | 1,812,731 | 10 | 5 min 50 s |
+| `MasteryGating.cfg` | 1 objective, days 0–4, 5 events: Socratic, completion, graded, self-graded, wrong, suspension; incremental fold checked against the §5.1 closed form | 1,812,731 | 1,812,731 | 10 | 5 min 50 s |
 | `MasteryGating_two.cfg` | 2 objectives in one lesson, days 0–4, 4 events: completion, graded, hinted, self-graded | 328,361 | 328,361 | 9 | 1 min 02 s |
 | `MasteryGating_placement.cfg` | 1 objective, days 0–3, 5 events, two placements: correct, wrong, finished | 109,170 | 109,170 | 9 | 25 s |
 | `MasteryGating_exam.cfg` | 1 objective, days 0–4, 6 events, two exams; a second device can run a whole exam offline | 156,753 | 151,277 | 11 | 44 s |
@@ -82,6 +84,18 @@ its first line names. `spec/check.sh` reruns all of it (§2.7).
 behaviours. The liveness run reports no generated count or depth. `MasteryGating.cfg` took 5 min
 08 s alone; the 5 min 50 s run shared the CPUs with another TLC job. A rerun of
 `SyncConvergence.cfg` through `check.sh` reproduced its counts exactly.)
+
+Every committed configuration models the rules the lead decided: `HoldBackClock = "hwm"`
+(`SyncConvergence`), `Recover = TRUE` (`SyncProtocol`), `RevealRule = "monotone"`,
+`FirstRule = "declared"` and `SegmentRule = "union"` (`SocraticLesson`), and `PassRule = "listed"`,
+`CompletedRule = "min"`, `ExamRule = "monotone"`, `PlaceLearned = FALSE` and all four `Fixes`
+(`MasteryGating`). None models a rejected alternative as its default; the rejected values live
+only in `spec/mutants/`. One reading changed after V1: the variable `mc` in `MasteryGating.tla` is
+the deleted §5.2 table with all four corrections on, which computes the same values as the
+incremental fold now in `learning-system.md` §5.2, so `MachineAgrees` checks that the incremental
+fold equals the closed form (I-44c). The model has one exam scope (`Track`). A learner's path and
+the two halves of a long track (`learning-system.md` §6.3) are separate scopes under the same rules,
+so the model covers each; the I-53 property test (§4.9) covers how scopes are built.
 
 What "checked" means here: within these bounds every reachable state satisfies every invariant and
 every behaviour satisfies every property. The bounds are small on purpose. The bugs these models
@@ -173,8 +187,9 @@ the committed run to keep it under 6 minutes; F7 turns it on.
 
 ### 2.5 `MasteryGating`: mastery, placement and exams over every subset of the evidence
 
-**Covers** §5.1 (the closed form), §5.2 (the transition table, run event by event beside it), §6.1
-to §6.3 (gating, placement, exams). Time is whole learning days; the 3-day and 7-day gaps are
+**Covers** §5.1 (the closed form), §5.2 (the incremental fold, run event by event beside it; the
+model's `mc` is the old transition table with its four corrections, which computes the same
+values), §6.1 to §6.3 (gating, placement, exams). Time is whole learning days; the 3-day and 7-day gaps are
 scaled to 1 and 2 days so the rules fit in four days. Each objective has one abstract card whose
 stability is a small integer; recall counts as low once more than `FadeK · S` days have passed
 since its last review. The event set only grows. Partial sync is checked directly: the
@@ -185,14 +200,14 @@ exam offline and deliver it at once.
 **Checks:** `TypeOK`; `PeakMonotone` (I-44); `LevelsNest` (I-45); `MasteredNeedsGradedLater` and
 `LessonMasteredNeedsReview` (I-46, I-50); `FadingNeedsRetained` (I-47); `SocraticFree` (I-40);
 `PlacementLearns` and `PlacementNeverAlone` (I-55); `DueAfterReview` (I-18); `SuspendedNotQueued`
-(I-33); `MachineAgrees` (§5.2 equals §5.1); `ExamCooldown` and `OneExamAtATime` (I-52 as
-written); `ExamNeedsLearned`, `AvailableNeedsLearned` (I-49); `AbandonedHasNoEffect`;
-`TrackPassedMonotone`; properties `DisplayDropsOnlyByFading`, `FadingMonotoneInTime` (I-48) and
-`ExamStartGuarded` (I-52 restated). Each configuration lists the checks that apply to it.
+(I-33); `MachineAgrees` (§5.2 equals §5.1, I-44c); `ExamCooldown` and `OneExamAtATime` (I-52 as
+first written, meaningful only under the rejected `ExamRule = "guarded"`); `ExamNeedsLearned`, `AvailableNeedsLearned` (I-49); `AbandonedHasNoEffect`;
+`TrackPassedMonotone` (I-52b); properties `DisplayDropsOnlyByFading` (I-44b),
+`FadingMonotoneInTime` (I-48) and `ExamStartGuarded` (I-52 restated). Each configuration lists the checks that apply to it.
 
-The committed configurations switch on the four corrections to §5.2 (`Fixes`), take
+The committed configurations switch on the four corrections to the old §5.2 table (`Fixes`), take
 `completedAt` as the earliest completion, read placement and exam results from the answers listed
-in the finishing event, and count exams by the proposed rule. §2.6 shows each of those choices
+in the finishing event, and count exams by the decided rule. §2.6 shows each of those choices
 failing the other way.
 
 | Mutant | Fails | Shortest trace (day.sequence) | Distinct | Time |
@@ -207,9 +222,10 @@ on its named check.
 ### 2.6 Findings: where the documents as written fail, and the change each needs
 
 A finding is a mutant whose "bug" is the text of `learning-system.md` as written. Each was found
-by TLC with the text modelled as a switch, and each proposed change is the switch's other value,
-which the committed configuration checks. Traces are TLC's shortest. Status "proposed" means
-`learning-system.md` has not been changed; that is the lead's call (§8).
+by TLC with the text modelled as a switch, and each change is the switch's other value, which
+the committed configuration checks. Traces are TLC's shortest. The lead accepted every change
+(`decisions.md`, "From verification"); "Status: applied" names the section of `learning-system.md`
+where it now lives.
 
 **F1. Hold-back against the raw clock lets a device's own events go backwards (§8.3).**
 `sync_F1_rawclock` fails `OwnAppendsIncrease`, 33,199 states. Device 3, exactly `MAX_FUTURE`
@@ -219,7 +235,8 @@ ahead, appends at w2; its event reaches device 1, which adopts it and stamps its
 the new event sorts before one the same device made earlier. I-12 still holds, because it only
 speaks of non-held-back events. *Change:* hold back against a persisted high-water mark of the
 device's physical clock (`max` of every reading), and add I-12b: a replica's own appends have
-increasing keys. Status: proposed; `HoldBackClock = "hwm"` in every committed config.
+increasing keys. Status: applied in `learning-system.md` §0 and §8.3 (`now` is the high-water
+mark) and §10 (I-12b); `HoldBackClock = "hwm"` in every committed config.
 
 **F2. A server expiry strands events in no outbox (§8.10).** `proto_F2_norecover` fails
 `OutboxSafe`, 497 states. Device 1 creates an event and pushes it; the acknowledgement clears it
@@ -227,8 +244,8 @@ from the outbox; the server deletes the key's rows after 400 idle days; device 1
 event is on device 1, not on the server, and not in any outbox, so a new device never receives
 it. *Change:* the server returns a generation number that changes on deletion; a device that sees
 a new generation puts every event it holds back in its outbox and resets its cursor. Status:
-proposed; `Recover = TRUE` in the committed configs, which pass `OutboxSafe` and
-`EventuallyDelivered`.
+applied in `learning-system.md` §8.10 ("Generation") and §10 (I-7b, I-10b); `Recover = TRUE` in the
+committed configs, which pass `OutboxSafe` and `EventuallyDelivered`.
 
 **F3. The sequential reveal un-reveals a step after a sync (I-39, §2.3).** `soc_F3_sequential`
 fails `RevealStable`, 3,730 states. Device 1 answers step 2 of a repair run wrong at round 0
@@ -237,33 +254,36 @@ fails `RevealStable`, 3,730 states. Device 1 answers step 2 of a repair run wron
 rounds 0 and 1 and ignores k3 as a round already passed. The step folds back to unrevealed on a
 screen that showed the answer. *Change:* a step is revealed
 once the device holds any revealing event for it (the expected answer, Show me, or the
-last-round commit) and its previous step is revealed. Status: proposed; `RevealRule = "monotone"`.
+last-round commit) and its previous step is revealed. Status: applied in `learning-system.md`
+§2.3 ("Revealed is monotone") and I-39; `RevealRule = "monotone"`.
 
 **F4. A run's first step taken from its earliest event (I-37, §2.3).** `soc_F4_earliest` fails
 `Order`, 173 states. Device 1 commits step 2 in a repair run, then steps 1 and 2 in lesson run a.
 Only the last event reaches device 2, which takes run a's first step to be 2 and asks step 2
-before step 1. *Change:* every Socratic event carries its run's first step. Status: proposed;
-`FirstRule = "declared"`.
+before step 1. *Change:* every Socratic event carries its run's first step. Status: applied in
+`learning-system.md` §2.3, §2.4 (`firstStep`) and I-37, I-39b; `FirstRule = "declared"`.
 
 **F5. Prose that follows the current run folds back (§2.3).** `soc_F5_current` fails
 `SegmentsStable`, 183 states. Device 1 reveals step 1 of lesson run a, then starts repair run r on
 step 2. The current run is now r, which has not revealed step 1, so the lesson text after step 1
 folds back. *Change:* a segment stays unfolded once any lesson run has revealed its step. Status:
-proposed; `SegmentRule = "union"`.
+applied in `learning-system.md` §2.3 ("Prose segments") and I-37, I-39b; `SegmentRule = "union"`.
 
 **F6. I-36 as written fails with two devices (I-36).** `soc_F6_latest` fails
 `FollowUpMatchesLatest`, 15,732 states. Device 1 answers "other" at round 0 (k1) and gets the
 generic follow-up (k2), then answers w1 at round 1 (k3). Device 2 receives k3 and commits w1 at
 round 0 (k4). When k1 arrives, the latest commit at round 0 is k4 (w1), but the follow-up k2 was
 for "other". *Change:* restate I-36 as "some effective commit at round r − 1 matched w". The
-model checks that form (`FollowUpMatchesAnswer`) and it holds.
+model checks that form (`FollowUpMatchesAnswer`) and it holds. Status: applied in
+`learning-system.md` I-36.
 
 **F7. A prediction a device showed can be replaced (§2.6).** `soc_F7_prediction` fails
 `PredictionStable`, 113,002 states, 7 s. Device 1 commits the expected prediction; device 2,
 offline, commits w1 and shows it; device 1's commit arrives with the smaller key and becomes the
 effective prediction on device 2. I-43 (first by key wins) holds and is needed for convergence; the
 promise that a prediction "is immutable once committed" does not survive two devices. *Change:*
-open question 4.
+open question 4. Status: applied (decision V4) in `learning-system.md` §2.6 ("never replaced by a
+later commit"; both predictions shown) and I-43; `labs.md` §3.1 follows.
 
 **F8. The §5.2 table disagrees with the §5.1 closed form in four places.** Each fails
 `MachineAgrees` with one correction switched off:
@@ -276,13 +296,16 @@ open question 4.
 | Row 3 never fires for a passing placement | placement answer 0.0, placement finished 0.1 (pass), tick, graded 1.0 | Retained (`learnedAt` = 0) | Practised: the placement answer already moved the objective to Practised by row 2, row 3 needs `Unseen` or `Learning`, so `learnedAt` is never set |
 
 Distinct states: 20, 7,282, 907,174 (3 min 55 s) and 1,653. *Change:* delete the table and
-implement §5.1 incrementally, deriving fading at read time (open question 1).
+implement §5.1 incrementally, deriving fading at read time (open question 1). Status: applied
+(decision V1): the table is deleted, and `learning-system.md` §5.2 is now the incremental fold,
+with fading derived; I-44c.
 
 **F9. `completedAt` undefined; read as the latest completion, peak falls (I-44).**
 `mg_F9_completedmax` fails `PeakMonotone`, 17,938 states. Graded 0.0, complete 0.1, tick,
 complete 1.0, graded 1.1. With all four events `learnedAt` = 1 and the graded answer on day 1 is
 not a day later: Practised. Drop the second completion and `learnedAt` = 0: Retained. Adding an
-event lowered peak. *Change:* `completedAt(ℓ)` = the earliest effective `LessonCompleted`.
+event lowered peak. *Change:* `completedAt(ℓ)` = the earliest effective `LessonCompleted`. Status:
+applied in `learning-system.md` §5.1, §5.2 and I-44.
 
 **F10. Placement and exam results read from the answers present (I-44, I-52).**
 `mg_F10_passanswers` fails `PeakMonotone`, 5,931 states: day 1, one correct and one wrong
@@ -291,20 +314,23 @@ fails (1 of 2); a replica missing the wrong answer sees it pass and reaches Reta
 `mg_F10b_examanswers` fails `TrackPassedMonotone`, 4,516 states: an exam with one wrong and one
 correct answer, finished, fails with both and passes without the wrong one. *Change:*
 `PlacementFinished` and `ExamFinished` list the ids of the answers they cover, and the result is
-pending until every listed answer is present.
+pending until every listed answer is present. Status: applied in `learning-system.md` §5.1
+(`placementPassAt`), §6.2, §6.3, §8.8 (`answerIds`) and I-56.
 
 **F11. Prove a track lets placement alone reach Retained (I-55).** `mg_F11_placelearned` fails
 `PlacementNeverAlone`, 930 states. Complete lesson A on day 1, a correct placement answer the same
 day (Prove a track retests learned lessons), another on day 2: Retained from placement answers and
 a completion, with no practice. *Change:* Prove a track skips learned lessons (open question 6).
+Status: applied (decision V6) in `learning-system.md` §6.2 and I-55.
 
 **F12. The exam fold as written revokes a pass after sync (I-52).** `mg_F12_exampass` fails
 `TrackPassedMonotone`, 316 states. Day 1: complete, graded, exam x1 starts on this device and is
 left open. Another device, offline, runs exam x2 start to finish, passes, and shows the track
 passed. After sync the fold meets x2's start while x1 is in progress and ignores it: the pass
 disappears. *Change:* enforce the guards on the start screen and count
-every complete, passing exam (open question 7). Status: proposed; `ExamRule = "monotone"` in the
-committed exam config, which passes.
+every complete, passing exam (open question 7). Status: applied (decision V7) in
+`learning-system.md` §6.3 ("Exams across devices"), §8.4 and I-52, I-52b; `ExamRule = "monotone"`
+in the committed exam config, which passes.
 
 ### 2.7 How to run
 
@@ -635,10 +661,10 @@ sides and every review at the same local time of day so whole-day elapsed times 
 | Mastered needs a graded answer at least `MASTER_GAP` after learning; lesson Mastered needs a review success at least `RETAIN_GAP` after | as above | I-46, I-50 |
 | Fading implies at least Retained; fading is monotone in time | sets and two times t1 < t2 | I-47, I-48 |
 | Readiness, the next lesson and exam availability ignore fading | pairs of sets that differ only in recall (same peaks, different `lastAt`) | equal results (I-49, metamorphic) |
-| A placement pass gives Learned and Practised and nothing more | placement-only sets | I-55 (finding F11 for repeated placements) |
+| A placement pass gives Learned and Practised and nothing more; Prove a track never tests a learned lesson | placement-only sets | I-55 (finding F11, applied) |
 | A placement block passes iff every objective has a correct unflawed answer and the mean is ≥ 0.8 | random blocks of 3–6 answers | I-56 |
 | Exam score is the mean in [0, 1]; pass iff the three conditions of §6.3 | random exams | I-51 |
-| Generated exams: ≥ 1 item per lesson, 17 track and 7 other items, recognition ≤ 25%, ≥ a third at level 3 | random tracks and item pools | I-53 (flag in §6 for tracks with no prerequisite track) |
+| Generated exams: 24 items; ≥ 2 per lesson in scope; scope ≤ 12 lessons (longer paths split into halves); `min(7, 24 − 2n)` items from prerequisite tracks when the track has any, else 0; recognition ≤ 25%; ≥ a third at level 3 | random tracks, paths and item pools, including tracks with no prerequisite track and paths of 13–18 lessons | I-53 (decision V5) |
 | No exam starts within the cooldown or while one is in progress, on the device that starts it | random event sets and times | I-52 restated (finding F12) |
 | Exam and placement answers carry no hints, solution or review; inline answers no review | generated answers in every context | I-54, I-64 |
 
@@ -805,7 +831,7 @@ of a quarter of the limit, so the search stays finite.
 | Model | phase (`Locked`, `Ready`, `InProgress`, `Finished`, `Abandoned`), items, answers, flags, active time, hidden flag |
 | Messages | `Start`, `Answered(i, response)`, `Flag(i)`, `Go(i)`, `Submit`, `Tick`, `Hidden`, `Visible`, `Reload` (resume from the store), `RemoteArrived` (an exam started or finished on another device), repeats |
 | Commands | `AppendExamStarted`, `AppendAnswered`, `AppendExamFinished`, each success or error |
-| Invariants | `Start` does nothing unless the exam is available on this device's events: every lesson learned, none in progress, cooldown over (§6.1; I-52 restated, F12); exactly one `ExamFinished` per exam, whether by `Submit` or timeout; active time grows only while visible; at the limit the exam finishes once with `timeout`; no grade, score or feedback in `visible(model)` before `Finished`; no `Hint` or solution exists in the move set's effect; answers after finish append nothing; `Reload` resumes the same items, answers and active time |
+| Invariants | `Start` does nothing unless the exam is available on this device's events: every lesson in scope learned, none in progress, cooldown over (§6.1; I-52 restated, F12); an item, once answered, takes no second answer (V2); the navigator groups items by lesson (U6); the result shows each missed item as its question before the answer, and the retry appends nothing (U5); exactly one `ExamFinished` per exam, whether by `Submit` or timeout; active time grows only while visible; at the limit the exam finishes once with `timeout`; no grade, score or feedback in `visible(model)` before `Finished`; no `Hint` or solution exists in the move set's effect; answers after finish append nothing; `Reload` resumes the same items, answers and active time |
 | Bound | depth 12 with a 3-item exam; states ≤ 50,000 |
 
 ### 5.5 Lab: predict, reveal, ask, state, challenge (`labs.md` §3.1)
@@ -839,14 +865,14 @@ finding that shows it (§2.6).
 | I-2 | merge associates | `MergeAlgebra.Associative` | | §4.3 | | | |
 | I-3 | merge idempotent | `MergeAlgebra.Idempotent` | | §4.3 | | | |
 | I-4 | merge keeps ids and bytes | `MergeAlgebra.Inflationary` | ids check | §4.3 | | | |
-| I-5 | smaller bytes win | `MergeAlgebra.SmallerWins` | bytes check | §4.3 | | | Holds for `merge`, but sync cannot deliver it: the server keeps the first blob for an id and random IVs make blobs differ, so a replica holding the larger bytes never receives the smaller. Open question 3. |
+| I-5 | smaller bytes win | `MergeAlgebra.SmallerWins` | bytes check | §4.3 | | | Applied (V3): `learning-system.md` §8.10, "One id, different bytes"; I-5 now says what sync does not deliver and what the device does instead. |
 | I-6 | derive depends only on the set | `SyncConvergence.DeriveIsFunctionOfSet` | derive check | §4.4 | | | |
 | I-7 | equal sets, equal derive | `SyncConvergence.Convergence`; `[]SyncProtocol.EventuallyDelivered` | quiesce check | | | E2E two-context sync | |
-| I-8 | checkpoint equivalence | `SyncConvergence.DeriveIsFunctionOfSet` with checkpoints (mutants `nodigest`, `nosettings` fail it) | `Reload`, `Checkpoint` | §4.4 | | | I-8 names only the digest. §8.4's validity rule also needs `foldSettingsHash` and `contentHash`, and the `nosettings` mutant shows the settings hash is load-bearing: the digest matches and the fold runs with stale settings. State all three conditions in I-8. |
+| I-8 | checkpoint equivalence | `SyncConvergence.DeriveIsFunctionOfSet` with checkpoints (mutants `nodigest`, `nosettings` fail it) | `Reload`, `Checkpoint` | §4.4 | | | Applied: I-8 states all three conditions. |
 | I-9 | import and export | | `Import` | §4.3 | | | |
 | I-10 | nothing dropped | `[]SyncConvergence.NoLoss`, `[]SyncProtocol.NoLoss` | ids check | §4.1 | | | |
 | I-11 | goldens decode; round trip; upcasters total | | `ContentRelease` | §4.1 | | | |
-| I-12 | clock moves forward | `[]SyncConvergence.ClockAboveVisible` | key check | §4.2 | | | Too weak (F1): with hold-back against the raw clock, a device's own earlier event can become held back, and its next event then sorts before it while I-12 still holds. Add "a replica's own appends have increasing keys" (`[]OwnAppendsIncrease`) and hold back against a persisted high-water mark of physical time. |
+| I-12 | clock moves forward | `[]SyncConvergence.ClockAboveVisible` | key check | §4.2 | | | Applied (F1): `learning-system.md` §8.3 holds back against the high-water mark; I-12b added. |
 | I-13 | bytes never change | `SyncConvergence.Immutable` | bytes check | | | | |
 | I-14 | settings: greatest key, clamped | settings events in `SyncConvergence.cfg` under `DeriveIsFunctionOfSet` | derive check | §4.4 | | | |
 | I-15 | held-back events ignored | `SyncConvergence.HoldBackTick` | derive check | §4.2, §4.4 | | | |
@@ -860,25 +886,25 @@ finding that shows it (§2.6).
 | I-23 | forgetting curve shape | | | §4.6 | | | |
 | I-24 | interval inverts R | | | §4.6 | | | |
 | I-25 | fuzz pure and bounded | | | §4.6 | | | |
-| I-26 | lapse count | not checked: the abstract card counts by construction | | §4.6 | | | §10 lists it for the formal model; it belongs to PBT, where the real FSRS phases exist. |
+| I-26 | lapse count | not checked: the abstract card counts by construction | | §4.6 | | | Applied: moved to property tests (tag P). |
 | I-27 | phases and (S, D) match the reference | | | §4.6 | | D: `ts-fsrs` 6.0.1 | |
 | I-28 | undo is removal | `SyncConvergence.UndoIsRemoval` (`SyncConvergence_undo.cfg`) | `Retract` | §4.4 | §5.3 | | |
-| I-29 | queue within budget | | | §4.7 | §5.3 | | §4.7 appends learning cards after the budget cut, so as written I-29 fails whenever a learning card is due. Either count learning cards in the budget or state I-29 over review and new cards. |
-| I-30 | new cards per day within caps | | single-device runs | | | | Holds only without concurrent devices; §4.7 says so. It is guidance, not safety. |
-| I-31 | interleaving | | | §4.7 | §5.3 | | Same cause as I-29: learning cards appended after interleaving can put two cards of one lesson together with a different lesson after them. State I-31 over the interleaved part, or interleave learning cards too. |
-| I-32 | queue holds only due cards | | | §4.7 | | | Omits new cards and unfinished leech repairs, which §4.7 step 2 and step 5 put in the queue. Restate with all four sources. |
+| I-29 | queue within budget | | | §4.7 | §5.3 | Applied: I-29 counts review-phase, repair and new cards; learning cards appended after the budget cut are excluded. |
+| I-30 | new cards per day within caps | | single-device runs | | | Applied: moved out of the invariants as guidance. |
+| I-31 | interleaving | | | §4.7 | §5.3 | Applied: stated over the interleaved part of the queue. |
+| I-32 | queue holds only due cards | | | §4.7 | | | Applied: restated with all four sources. |
 | I-33 | suspended never queued | `MasteryGating.SuspendedNotQueued` (abstract) | derive check | §4.7 | §5.3 | | |
 | I-34 | higher retention, no later due day | | | §4.6 | | | |
 | I-35 | no reveal without commit | `SocraticLesson.NoRevealWithoutCommit` | derive check | §4.5 | §5.1 | | |
-| I-36 | follow-up after its wrong answer | `SocraticLesson.FollowUpMatchesAnswer` | derive check | §4.5 | §5.1 | | Wrong as written (F6): "the run's latest commit at round r − 1" fails when two devices commit at the same round offline. Restate: some effective commit at round r − 1 matched w. |
-| I-37 | step order; segments folded | `SocraticLesson.Order`, `SocraticLesson.SegmentsInOrder` | derive check | §4.5 | §5.1 | | Needs the run's first step declared in its first event (F4). Derived from the earliest step event, a device missing that event opens a later step out of order. |
+| I-36 | follow-up after its wrong answer | `SocraticLesson.FollowUpMatchesAnswer` | derive check | §4.5 | §5.1 | Applied (F6). |
+| I-37 | step order; segments folded | `SocraticLesson.Order`, `SocraticLesson.SegmentsInOrder` | derive check | §4.5 | §5.1 | Applied (F4, F5): every Socratic event carries `firstStep`; segments follow any lesson run. |
 | I-38 | at most 2 follow-ups | `SocraticLesson.RoundsBounded` | | §4.5 | §5.1 | | |
-| I-39 | Revealed absorbing | `[]SocraticLesson.RevealStable` | | §4.5 | §5.1 | | Fails across sync with §2.3's sequential table (F3). Holds with the monotone rule (revealed iff some commit matched expected, or reached round 2, or Show me), which the model uses. Restate as "absorbing as events are added". |
+| I-39 | Revealed absorbing | `[]SocraticLesson.RevealStable` | | §4.5 | §5.1 | Applied (F3): absorbing as events are added; I-39b added. |
 | I-40 | Socratic events free | `MasteryGating.SocraticFree` | derive check | §4.5 | | | |
 | I-41 | authoring rules | | | | | B | |
 | I-42 | lab result only after commit or skip | | | | §5.5 | Scene | |
-| I-43 | first prediction wins | `SocraticLesson.FirstPredictionWins` | derive check | §4.5 | §5.5 | | Holds, but §2.6's promise "a prediction is immutable once committed" does not survive two devices (F7): first-by-key replaces the prediction the second device showed. Open question 4. |
-| I-44 | peak monotone in evidence | `MasteryGating.PeakMonotone` (all four configs) | derive check | §4.9 | | | False as written (F9, F10): with `completedAt` taken as the latest completion, or a placement or exam result read from the answers present, adding an event lowers peak. Holds with `completedAt` = earliest and results pending until every listed answer is present. |
+| I-43 | first prediction wins | `SocraticLesson.FirstPredictionWins` | derive check | §4.5 | §5.5 | Applied (V4): `learning-system.md` §2.6 shows both predictions. |
+| I-44 | peak monotone in evidence | `MasteryGating.PeakMonotone` (all four configs) | derive check | §4.9 | | | Applied (F9, F10): `completedAt` is the earliest; results wait for every listed answer; I-44b and I-44c added. |
 | I-45 | levels nest | `MasteryGating.LevelsNest` | | §4.9 | | | |
 | I-46 | Mastered needs late evidence | `MasteryGating.MasteredNeedsGradedLater`, `MasteryGating.LessonMasteredNeedsReview` | | §4.9 | | | |
 | I-47 | fading needs Retained | `MasteryGating.FadingNeedsRetained` | | §4.9 | | | |
@@ -886,33 +912,34 @@ finding that shows it (§2.6).
 | I-49 | gating ignores fading | by construction (`Available` reads only `LearnedAt`) | | §4.9 | | | |
 | I-50 | no mastery from self-grading | `MasteryGating.MasteredNeedsGradedLater` | | §4.9 | | | |
 | I-51 | exam score and pass | | | §4.9 | | | |
-| I-52 | exam cooldown; one at a time | `[]MasteryGating.ExamStartGuarded`; `ExamCooldown`, `OneExamAtATime` under the rule as written | | §4.9 | §5.4 | | As a rule of the fold it revokes passes (F12): an exam passed on an offline device is ignored after sync because another device's earlier exam was still open. Restate per device (the start screen enforces it on the events the device holds) and count every complete exam. Open question 7. |
-| I-53 | exam composition | | | §4.9 | | | Unsatisfiable for a track with no prerequisite track (the 7 others must come from one), and for a track of more than 17 lessons (one item per lesson already exceeds 17 track items). Open question 5. |
+| I-52 | exam cooldown; one at a time | `[]MasteryGating.ExamStartGuarded`; `ExamCooldown`, `OneExamAtATime` under the rule as written | | §4.9 | §5.4 | Applied (V7): restated for the start screen; the fold counts every complete exam; I-52b added. |
+| I-53 | exam composition | | | §4.9 | | | Applied (V5): 24 items, ≥ 2 per lesson, `min(7, 24 − 2n)` prerequisite items when the track has prerequisite tracks, two exams above 12 lessons. |
 | I-54 | no hints in exams and placement | | answer check | §4.9 | §5.2 | | |
-| I-55 | placement gives Practised, never more | `MasteryGating.PlacementLearns`, `MasteryGating.PlacementNeverAlone` | | §4.9 | | | False as written (F11): placement answers are graded evidence, and Prove a track retests lessons already learned, so placement answers alone reach Retained and Mastered. Fix: Prove a track skips learned lessons, as Test out already does. Open question 6. |
+| I-55 | placement gives Practised, never more | `MasteryGating.PlacementLearns`, `MasteryGating.PlacementNeverAlone` | | §4.9 | | | Applied (V6): Prove a track skips learned lessons. |
 | I-56 | placement block pass rule | | | §4.9 | | | |
 | I-57 | no identity fields | | | §4.1 | | B | |
 | I-58 | keys never leak | | key check | §4.16 | | | |
 | I-59 | sync body shape; blobs decrypt | | | §4.16 | | | |
 | I-60 | tutor request withholds the answer | | | §4.16 | | | |
-| I-61 | shown tutor replies pass the filter | | | §4.16 | | Eval E1, E2, E10 | The guarantee is the filter on the display path, a property test. The eval measures raw leak rates; it cannot prove "every reply". |
+| I-61 | shown tutor replies pass the filter | | | §4.16 | | Eval E1, E2, E10 | Applied: tag P, with E measuring the rate only. |
 | I-62 | hint level monotone, steps of one | | | §4.16 | tutor island | | |
 | I-63 | tutor leaves no trace in events | | | §4.1 | | B | |
 | I-64 | review only in four contexts | | answer check | §4.9 | §5.2 | | |
 | I-65 | rating rules | | rating check | §4.10 | §5.2 | | |
 | I-66 | one `Answered` per presentation | | answer check | | §5.2, §5.3, §5.4 | | |
 
-TLC also checks properties `learning-system.md` does not state. They should become invariants:
+TLC also checks properties `learning-system.md` did not state. The integration pass added each as
+a lettered invariant:
 
-| Proposed | Check | Why |
-| --- | --- | --- |
-| A replica's own appends have increasing keys | `[]SyncConvergence.OwnAppendsIncrease` | F1 |
-| Every event a syncing device holds is on the server or in its outbox; no cursor passes rows the device has not received | `SyncProtocol.OutboxSafe`, `SyncProtocol.CursorSafe` | F2, and the `globalhead` and `importnooutbox` mutants |
-| Every syncing device eventually holds every event any syncing device created | `[]SyncProtocol.EventuallyDelivered` | I-7 as liveness |
-| Visible segments and the first step never fold back as events arrive | `[]SocraticLesson.SegmentsStable`, `[]SocraticLesson.FirstStepStable` | F4, F5 |
-| The incremental mastery fold equals the closed form | `MasteryGating.MachineAgrees` | F8 |
-| A track shown as passed stays passed as events arrive | `MasteryGating.TrackPassedMonotone` | F10, F12 |
-| Display drops only through fading | `[]MasteryGating.DisplayDropsOnlyByFading` | I-44 restated for what the learner sees |
+| Proposed | Check | Why | Now |
+| --- | --- | --- | --- |
+| A replica's own appends have increasing keys | `[]SyncConvergence.OwnAppendsIncrease` | F1 | I-12b |
+| Every event a syncing device holds is on the server or in its outbox; no cursor passes rows the device has not received | `SyncProtocol.OutboxSafe`, `SyncProtocol.CursorSafe` | F2, and the `globalhead` and `importnooutbox` mutants | I-10b |
+| Every syncing device eventually holds every event any syncing device created | `[]SyncProtocol.EventuallyDelivered` | I-7 as liveness | I-7b |
+| Visible segments and the first step never fold back as events arrive | `[]SocraticLesson.SegmentsStable`, `[]SocraticLesson.FirstStepStable` | F4, F5 | I-39b |
+| The incremental mastery fold equals the closed form | `MasteryGating.MachineAgrees` | F8 | I-44c |
+| A track shown as passed stays passed as events arrive | `MasteryGating.TrackPassedMonotone` | F10, F12 | I-52b |
+| Display drops only through fading | `[]MasteryGating.DisplayDropsOnlyByFading` | I-44 restated for what the learner sees | I-44b |
 
 ## 7. CI gates
 
@@ -981,10 +1008,11 @@ replay token or trace attached; it does not block merges, but the next release w
 | Nightly jobs | They search. When one finds something it becomes a stored regression, which then blocks. |
 | `Story.check` beyond its budget | Random stories past the explored depth add coverage, not a guarantee. |
 
-## 8. Open questions for the lead
+## 8. Open questions for the lead, now decided
 
 Each has a recommendation. Questions 1, 5, 6 and 7 change `learning-system.md`; the rest change
-other documents or need a product decision.
+other documents or need a product decision. The lead decided all ten (`decisions.md`, V1–V10); the
+line after each says where the decision now lives.
 
 1. **Delete the §5.2 mastery table, or fix four of its rows.** TLC found four places where the
    table disagrees with the §5.1 closed form (F8): a graded answer on an unseen objective,
@@ -993,9 +1021,11 @@ other documents or need a product decision.
    `practisedAt`, `learnedAt` and the evidence days; compute peak at the end) and derive fading
    from `(peak, card, now)` instead of storing it. If the table stays, `MachineAgrees` becomes a
    blocking property test that runs the table and the closed form side by side.
+   **Applied (V1):** `learning-system.md` §5.2 is the incremental fold; the table is deleted; fading is derived (§5.2) and I-44c holds the two together.
 2. **Which answer counts when an exam item is answered twice.** §6.3 does not say, and two
    `Answered` events for one exam item are possible across a reload. *Recommendation:* the first
    effective answer by key, the same rule as I-43, and the exam UI locks an item once committed.
+   **Applied (V2):** `learning-system.md` §6.3, rows "During" and "Answers", and I-51.
 3. **What I-5 means once sync is in the path.** The server keeps the first blob it receives for an
    id (§8.10), and blobs use random IVs, so the server cannot compare plaintexts. Two replicas
    that hold different bytes for one id (possible only through corruption or a bug, since ids are
@@ -1009,22 +1039,26 @@ other documents or need a product decision.
    after decrypting. (b) tells the server only whether two blobs for one id hold the same bytes.
    *Recommendation:* (a) for the first release, since the case needs corruption; (b) if the
    diagnostic ever fires in the wild.
+   **Applied (V3, option a):** `learning-system.md` §8.10, "One id, different bytes", and I-5.
 4. **A prediction can change after a device has shown it (F7).** Two devices commit different
    predictions in one lab run while offline; after sync the first by key wins, so one device's
    displayed prediction is replaced. Convergence needs a single winner, so I-43 stays.
    *Recommendation:* when the effective prediction differs from the one a device showed, the lab
    shows both: "You predicted 0.3 here and 0.7 on another device first. The result is compared
    with 0.7." Restate §2.6's "immutable once committed" as "never replaced by a later commit".
+   **Applied (V4):** `learning-system.md` §2.6 and I-43; `labs.md` §3.1.
 5. **Exam composition for first tracks and long tracks (I-53).** A track with no prerequisite
    track has nowhere to draw its 7 other items from, and a track of more than 17 lessons cannot
    put one item per lesson into 17 track items. *Recommendation:* 24 items, at least one per
    lesson, up to 7 from prerequisite tracks when they exist and the rest from the track; a track
    of more than 24 lessons gets one exam per half.
+   **Applied (V5, which changes the recommendation):** at least 2 items per lesson and one exam per half above 12 lessons, in `learning-system.md` §6.3 and I-53; every track file states its blueprint.
 6. **Prove a track retests learned lessons (F11).** Placement answers are graded evidence, so a
    learner who completes a lesson and then takes Prove a track reaches Retained, and later
    Mastered, from placement answers alone, against I-55. *Recommendation:* Prove a track skips
    lessons already learned, as Test out does. The alternative, excluding placement answers from
    graded evidence, throws away real evidence for lessons placement does pass.
+   **Applied (V6):** `learning-system.md` §6.2 and I-55.
 7. **An exam started offline on two devices (F12).** Under §6.3 as written, the fold ignores an
    exam whose start guard fails, so a pass on an offline device is revoked when an earlier
    unfinished exam from another device arrives. *Recommendation:* enforce the cooldown and the
@@ -1032,18 +1066,22 @@ other documents or need a product decision.
    complete, passing exam in the fold (`ExamRule = "monotone"` in the model). The start screen
    shows "An exam is in progress on another device" when it sees an unfinished one younger than
    the time limit.
+   **Applied (V7):** `learning-system.md` §6.3, "Exams across devices", §8.4, I-52 and I-52b.
 8. **FSRS version in the forgetting-curve lab.** `labs.md` (around lines 3072 and 3510) cites
    FSRS-4.5 and FSRS-5 defaults; `decisions.md` fixes FSRS-6. *Recommendation:* FSRS-6 throughout,
    and recompute the lab's "two reviews (days 5 and 29)" figure from the FSRS-6 defaults before it
    is written into copy.
+   **Applied (V8):** `labs.md` §6.3 and §11 cite FSRS-6; the figures are recomputed from `ts-fsrs` 6.0.1 (two reviews; the latest schedule is days 4 and 34), and `labs/checks/fsrs.js` asserts them.
 9. **`architecture.md` describes the `unfoldOnCommit` mutant as the design.** Its lesson-view
    paragraph says "committing an answer appends an event and unfolds the next segment". Only a
    reveal unfolds: a wrong answer shows a follow-up and keeps the segment folded (I-37 and the
    `unfoldOnCommit` mutant). *Recommendation:* "committing an answer appends an event; revealing
    the step unfolds the next segment".
+   **Applied (V9):** `architecture.md`, "Socratic structure".
 10. **Lab event names.** `labs.md` §3.6 lists `LabPredicted`, `LabFollowUpAnswered` and others;
     `learning-system.md` §8, which owns the schema, has `PredictionCommitted`,
     `PredictionResolved`, `PredictionSkipped` and `SocraticCommitted`. *Recommendation:*
     `learning-system.md` wins; `labs.md` §3.6 points to it instead of restating payloads. Also in
     `labs.md`: properties "each become a fast-check test" should read "an `effect/Arbitrary`
     property" (§3.7 here).
+    **Applied (V10):** `labs.md` §3.6 points to `learning-system.md` §8; `labs.md` §4 and §7 say `effect/Arbitrary` property.

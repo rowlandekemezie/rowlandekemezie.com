@@ -344,7 +344,10 @@ Research engineers and scientists are paid to find out what is true about models
 - Sources: Hamming 1986, "You and Your Research", talk at Bell Communications Research (transcript). Schulman 2020, "An Opinionated Guide to ML Research" (blog post).
 
 ## Boss exam
-- Format: 50 minutes, 12 items, no notes. At least 8 non-recognition items, including one short critique graded against a rubric. Pass: 75% overall and at least half of each objective group.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `research` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `research` lessons, so there is one exam. Prerequisite tracks: `evals`, `dl`, `llm`.
+  - Spine: 3 lessons; 7 items from prerequisite tracks, 17 from `research`.
+  - Elite path: 8 lessons; 7 items from prerequisite tracks, 17 from `research`.
 - Objectives covered: spine objectives of `research` (`research.reading`, `research.experiments`, `research.reproducing`); elite objectives for elite learners (`research.critique` O2–O3, `research.scaling-proxies` O1); earlier tracks: `evals.statistics` (intervals and power), `llm.scaling-laws` (power laws), `dl.training-diagnostics` (loss at initialisation), `safety.superposition` (as a reproduction target).
 - Sample items:
   1. [derivation-to-number] σ = 1.0 across seeds; you want to detect a 0.25-point difference with 80% power at α = 0.05, unpaired. Seeds per arm? → 2 × 7.84 × 1 / 0.0625 = **251.**

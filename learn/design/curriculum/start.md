@@ -251,8 +251,8 @@ yourself honestly) and the map (what each phase gives you and which parts your t
   - Sutton, R. (2019). The bitter lesson. Essay, incompleteideas.net.
 
 ## Boss exam
-- Format: 8 items, 10 minutes, untimed retries allowed. It exists so every track ends the same way
-  and so the learner's first review cards are seeded; it gates nothing.
+- Format: a short check of 6 items, about 10 minutes, that gates nothing (decisions C1 and I9). It is not a boss exam: the §6.3 rules of `learning-system.md` apply to boss exams in Phases 1–9. A learner may skip it.
+- Blueprint: 3 items from each `start` lesson. No prerequisite track.
 - Objectives covered: all of `start.method` and `start.map`.
 - Sample items:
   1. [numeric] With $R(t) = (1 + 0.980\,t/S)^{-0.1542}$, $S = 10$ days and target retention 0.95,

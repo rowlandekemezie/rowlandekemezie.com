@@ -80,8 +80,11 @@ confirms what they have already reasoned out.
 - At least half of all practice items are not recognition: numeric answers, derivations, predict
   the output, find the bug, order the steps, choose and justify a design.
 - Every wrong option names the misconception it represents and explains it.
-- Every track ends in a boss exam that mixes its objectives with earlier tracks'.
-- Every phase ends in a capstone with a rubric a reviewer could apply.
+- Every track ends in a boss exam, or one per half when more than 12 of its lessons are on the
+  learner's path. Each exam covers every lesson in its scope and mixes in objectives from earlier
+  tracks wherever the track builds on them (`learning-system.md` §6.3).
+- Every phase from 1 to 9 ends in a capstone with a rubric a reviewer could apply. Phase 0 teaches
+  the method, not a skill a project could show, so it has none (decision C1).
 - A placement test lets an experienced learner prove a track and skip it.
 
 ## 6. Engagement
@@ -130,7 +133,7 @@ makes practice feel fast.
 - Every content page is prerendered HTML.
 - A lesson page without labs ships at most 150 KB of JavaScript, gzipped: at most 120 KB of framework
   (Effect UI's measured floor is about 103 KB) and at most 30 KB for the lesson. A 2D lab adds at
-  most 25 KB; a 3D lab at most 180 KB, loaded only when opened. The page is readable before any of
+  most 25 KB; a 3D lab at most 180 KB, fetched only when it comes within one viewport of being visible. The page is readable before any of
   it loads. (Revised from 60 KB after the spike; see `architecture.md`.)
 - Largest Contentful Paint under 1.5 s on a throttled 4G profile; no layout shift from math or labs.
 - Lighthouse 95 or better on performance, accessibility, best practices and SEO for Landing, Map

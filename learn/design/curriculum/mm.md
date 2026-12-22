@@ -333,9 +333,14 @@ Most AI products now take images, screenshots, documents or audio as input, and 
 - Sources: Radford et al. 2022, "Robust Speech Recognition via Large-Scale Weak Supervision", arXiv:2212.04356. Baevski et al. 2020, "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations", arXiv:2006.11477. Défossez et al. 2022, arXiv:2210.13438.
 
 ## Boss exam
-- Format: 40 minutes, 12 items, no notes. At least 8 non-recognition items. Pass: 75% overall and at least half of each objective group.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `mm` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `mm` lessons, so there is one exam. Prerequisite tracks: `dl`, `tf`, `math`, `ml`, `llm`, `evals`, and `gen` once `mm.native` is started.
+  - Spine: 3 lessons; 7 items from prerequisite tracks, 17 from `mm`.
+  - Elite path: 5 lessons; 7 items from prerequisite tracks, 17 from `mm`.
+  - With both electives started: 7 lessons; 7 items from prerequisite tracks, 17 from `mm`.
 - Objectives covered: spine objectives of `mm` (`mm.vit`, `mm.clip`, `mm.vlm`); earlier tracks: `tf.kv-cache` (cache bytes), `tf.attention` (quadratic cost), `math.entropy` (cross-entropy at uniform logits), `evals.statistics` (intervals on a probe), `gen.vae` (latent compression, for learners who took the `mm.native` elite lesson).
 - Sample items:
   1. [derivation-to-number] ViT/16 at 448×448. Patch tokens? Attention-score FLOPs relative to 224×224? → **784 tokens; 16×** (tokens ×4).
   2. [numeric] CLIP batch with uniform initial logits, N = 1,024. Image-to-text loss? → ln 1,024 = **6.93 nats.**
   3. [short design answer] A VLM agent takes a 1,280×800 screenshot every step and the context fills after 12 steps. Give two ways to fit 50 steps and the cost of each. Rubric: computes current tokens per screenshot from the tiling scheme; options with numbers (fewer tiles or a lower resolution for old screenshots, token merging, dropping or summarising old screenshots, a resampler); names what each loses (small text, earlier visual state) and how to test it (task success on a held-out agent benchmark).
+

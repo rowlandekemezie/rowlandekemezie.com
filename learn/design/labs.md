@@ -148,8 +148,11 @@ check the rules below across message orders.
    - If the prediction was **right**, the card says what the result shows in one line and moves on.
    - If it was **wrong**, the card does not correct. It asks a **follow-up question** that the lab can
      answer, with the action to take ("Press Step three times and watch y on step 2: which way did
-     it move?"). The learner commits an answer to the follow-up the same way. Only after that does
-     the card give the plain explanation (two or three sentences).
+     it move?"). The learner commits an answer to the follow-up the same way. Then the card asks
+     the original question again, with the learner's earlier answer above it. A right answer, a
+     wrong answer after the second follow-up, or Show me gives the plain explanation (two or three
+     sentences). This is the step machine of `learning-system.md` §2.3 with `MAX_ROUNDS` = 2; labs
+     do not have their own.
 3. **Ask (tier 1).** A Socratic path of 2–4 questions, each answered by *doing something in the lab*.
    Each step names the action ("Do: drag q until ‖q‖ = 3") and the answer form. Steps are one of:
    - `observe`: do the action, then commit a choice or number about what happened;
@@ -169,7 +172,12 @@ Rules the formal tests enforce (`Story.explore`, model-based tests):
 - No control message changes the simulation state while `phase = Predicting`.
 - The answer to the current question is not present in the rendered view before it is committed
   (Scene test: the reveal text and result marks are absent).
-- A committed prediction cannot be changed; the event log keeps the first answer.
+- A committed prediction is never replaced by a later commit. When two devices committed in one run,
+  the first by key counts (`learning-system.md` I-43); if it differs from the one this device
+  showed, the card shows both: "You predicted 0.3 here and 0.7 on another device first. The result
+  is compared with 0.7." (`learning-system.md` §2.6).
+- After a follow-up the original question is asked again; the explanation appears only once the
+  step is revealed (`learning-system.md` §2.3).
 - Reset restores the post-reveal starting state, never the Predicting phase (a learner who has
   committed is not asked again on the same page).
 
@@ -266,16 +274,14 @@ CI checks for every challenge (they are property tests, run with the lab's math)
 
 ### 3.6 Evidence
 
-Labs append events to the learner's event log (the schema is owned by `learning-system.md`; these
-are the payloads labs need):
-
-```ts
-LabPredicted        { lab, question, answer, correct, at }
-LabPredictionSkipped{ lab, question, at }
-LabFollowUpAnswered { lab, question, answer, correct, at }
-LabStepAnswered     { lab, question, step, answer, correct, usedShowMe, at }
-LabChallengeChecked { lab, challenge, passed, value, attempt, at }
-```
+Labs append events to the learner's event log. `learning-system.md` §8 owns the schema and the
+catalogue (§8.8); this document does not restate payloads. A lab's prediction uses
+`PredictionCommitted`, `PredictionSkipped` and `PredictionResolved` (`learning-system.md` §2.6); its
+Socratic path uses `SocraticCommitted`, `SocraticFollowUpCommitted` and `SocraticShowMe` (§2.4);
+a challenge result is an `Answered` event with a `challenge` subject and the `lab` context (§3.7).
+The "Evidence" lines in §4 to §6 name objectives by descriptive slugs (`tf.attention.weights`).
+They are not ids: when a lab is built, each becomes the `lesson#oN` id of the objective in the
+track file that uses the lab (`learning-system.md` §0).
 
 Practice credit (decision L5 in `decisions.md`): a challenge passed without hints counts as one
 auto-graded answer for the objectives it names, the same weight as a practice item, so mastery
@@ -701,7 +707,7 @@ const withBug: (g: Graph, node: string, wrong: (xs: ReadonlyArray<number>, out: 
 ```
 
 **Properties.**
-- For random graphs (fast-check generator over the op set, depth ≤ 8, inputs in [−3, 3] avoiding
+- For random graphs (an `effect/Arbitrary` generator over the op set, depth ≤ 8, inputs in [−3, 3] avoiding
   ReLU kinks within 10⁻³ and log of values below 10⁻³), `gradients` matches `finiteDiff` within
   10⁻⁶ relative or 10⁻⁸ absolute.
 - Folding `backwardSteps` gives exactly `gradients` (the stepper and the one-shot result agree).
@@ -969,8 +975,8 @@ const tokenBytes: (id: TokenId, merges: ReadonlyArray<Merge>) => Uint8Array
 ```
 
 **Properties.**
-- Round trip: `decode(encode(s)) === s` for arbitrary Unicode strings (fast-check
-  `fullUnicodeString`, including lone surrogates replaced per WHATWG encoding rules: the property
+- Round trip: `decode(encode(s)) === s` for arbitrary Unicode strings (an `effect/Arbitrary`
+  full-Unicode string generator, including lone surrogates replaced per WHATWG encoding rules: the property
   is stated on `TextEncoder` output), both modes, any merge count.
 - With zero merges, `encode` returns the UTF-8 bytes.
 - Monotone: encoding with the first k + 1 merges never gives more tokens than with the first k.
@@ -2566,8 +2572,9 @@ ZeRO 0, model state is 16 bytes × parameters; ZeRO-3 model state is 16P/(DP·TP
 [0, 1), decreasing in m, and 0 for p = 1; `validate` rejects exactly the layouts whose product is not
 the GPU count or whose TP/PP do not divide heads/layers.
 
-**Island attributes.** `question: OneOf(["state-bytes"])`, `challenges`, `model: OneOf(["7b", "13b", "70b"])`,
-`gpus: Int(1, 4096)`.
+**Island attributes.** `question: OneOf(["state-bytes"])`, `challenges`, `model: OneOf(["7b", "13b", "70b", "1.3b"])`,
+`gpus: Int(1, 4096)`. The `1.3b` preset is the shape `sys.training-memory` names: 24 layers, hidden
+2,048, 16 heads, vocabulary 50,304, sequence 4,096, on one GPU with recomputation none (§8.4).
 
 **Accessibility and performance.** The GPU grid has a text equivalent ("64 GPUs: 2 data-parallel
 replicas × 4 pipeline stages × 8 tensor shards"). State line gives per-GPU memory and idle share.
@@ -3069,10 +3076,12 @@ Tier 3 · `ForgettingLab` · `start.method` · SVG.
   keep recall high with far fewer sessions than daily repetition.
 - **Predict first** (`fewest-reviews`). "Keep a new card above 85% predicted recall for 60 days.
   Reviewing every day takes 60 reviews. How few can it take?" Options: 30 · 10 · 5 · **2**. With
-  the FSRS-5 default parameters and every review answered Good, two reviews do it (days 5 and 29;
-  stability goes 3.2 → 15 → 62 days); FSRS-4.5 defaults give days 6 and 37. The build recomputes the
-  answer with the school's own FSRS module and fails if it is not 2. Follow-up for 10 or more: "Place
-  one review on day 5. How many days until recall falls to 0.85 again?"
+  the FSRS-6 default parameters (`ts-fsrs` 6.0.1, decision 1) and every review answered Good, two
+  reviews do it. The latest schedule that works is days 4 and 34: stability goes 2.3 → 16.2 → 89.5
+  days, and recall is 0.858 and 0.852 at the two reviews; 75 two-review schedules work, every one
+  with its first review by day 4. The build recomputes the answer with the school's own FSRS module
+  and fails if it is not 2 (`labs/checks/fsrs.js`). Follow-up for 10 or more: "Place one review on
+  day 4. How many days until recall falls to 0.85 again?"
 - **Interaction.** A 60-day timeline; click to place reviews (each assumed answered "Good"); the
   predicted recall curve redraws with each review; target-retention slider.
 - **Challenge** `fewest-reviews`: "Place reviews so predicted recall never drops below 0.85 over 60
@@ -3094,7 +3103,7 @@ Code shared by more than one lab lives in `src/labs/_shared/`. Every module is p
 services, no DOM, no clock), works on `Float64Array` where arrays are large, and has its own property
 tests. A lab's `math.ts` imports from here and adds only what is specific to it.
 
-| Module | Exports | Used by | Properties (each becomes a fast-check test) |
+| Module | Exports | Used by | Properties (each becomes an `effect/Arbitrary` property) |
 | --- | --- | --- | --- |
 | `rng.ts` | `mulberry32(seed): () => number`, `normal(rand)`, `substream(seed, label)`, `shuffle(rand, xs)` | every lab with a seed | Same seed, same sequence. Values in [0, 1). Over 10⁵ draws from a fixed seed, 16-bin chi-square below the 0.999 quantile (deterministic, so not flaky). `normal` mean and variance within 4 standard errors of 0 and 1. `substream` gives different streams for different labels. |
 | `softmax.ts` | `logSumExp(xs)`, `softmax(xs, T = 1)`, `logSoftmax(xs)`, `entropyBits(p)` | attention, sampling, rlhf-kl, clip, policy-gradient, backprop | Sums to 1 within 10⁻¹². Adding a constant to every logit changes nothing. No NaN or Infinity for logits in ±10⁴. T → 0 gives the argmax (ties split evenly). `exp(logSoftmax) = softmax` within 10⁻¹². |
@@ -3358,20 +3367,21 @@ edit to the track file, which the track critics own; until then the validator re
 | — | — | Every lab id in the track files has a spec. |
 <!-- /labmap:unspecified -->
 
-Proposals:
+How the ten ids the track files once named without a spec were resolved (decision I1). The track
+files now name only specified labs or worked predictions, so the generated table above is empty.
 
-| Id | Proposal | Why |
+| Former id | Resolution in the track files | Lessons |
 | --- | --- | --- |
-| `bayes-update` | `base-rate` (`test-positive`) | The id §2 renamed; `math.bayes` is its anchor. |
-| `threshold-explorer` | `base-rate` (`roc-or-pr`) | The variant was written for `ml.evaluation`. |
-| `pca-3d` | `linear-transform` (`pca-axis`) | The variant was written for `ml.pca`; a 3D cloud adds a second 3D lab to the three.js chunk (decision L2) for one lesson. |
-| `regression-fit` | `math.mle`, `ml.linear-regression`, `ml.features`: `gradient-descent-3d` (`regression-scaling`). `ml.generalization`, `ml.regularization`: `decision-boundary` (`early-stop` challenge; its L2 control) | The split §2 made when it merged the seed id. |
-| `signal-propagation` | `training-doctor` (`depth-init`) for all three lessons | §2 folded it in; `depth-init` is the activation-std strip the lessons describe. |
-| `broadcast-visualizer` | Worked prediction ("predict the shape") | §2 cut it. |
-| `svd-compress` | `lora-rank`, photograph matrix with the rank slider, for `math.svd` | The lab already shows a truncated SVD of a photograph and its spectrum, and lists `math.matrices` as a second use. |
-| `sampling-distribution` | Worked prediction with a code cell that simulates the means | `eval-significance`'s rerun histogram is a sampling distribution, but it needs phase 5 context; a tier-2 lab is possible if the lead wants one in phase 1. |
-| `float-precision` | Worked prediction with a code cell (exp(1000), then softmax after subtracting the max) | `quantization` shows fp16 rounding later; a lab for one spine lesson is not worth a spec. |
-| `boosting-stepper` | Lead decides: a new tier-2 lab (axis-aligned splits and residual fitting on a 2D dataset, Canvas 2D) or a worked prediction | `ml.trees` and `ml.boosting` are spine lessons and no lab covers trees. |
+| `bayes-update` | `base-rate` (`test-positive`), people mode | `math.bayes` |
+| `threshold-explorer` | `base-rate` (`roc-or-pr`), scores mode | `ml.evaluation` |
+| `pca-3d` | `linear-transform` (`pca-axis`) with the point cloud on | `ml.pca` |
+| `regression-fit` | Worked predictions | `math.mle`, `ml.linear-regression`, `ml.features`, `ml.generalization`, `ml.regularization` |
+| `signal-propagation` | `training-doctor` (`depth-init`) | `dl.init`, `dl.normalization`, `dl.residuals` |
+| `sampling-distribution` | Worked prediction with a code cell | `math.expectation`, `math.gaussian` |
+| `broadcast-visualizer` | Worked prediction ("predict the shape") | `code.broadcasting` |
+| `float-precision` | Worked prediction with a code cell | `code.floating-point` |
+| `svd-compress` | `lora-rank` (`which-compresses`) | `math.svd` |
+| `boosting-stepper` | Worked predictions with a scikit-learn code cell; no new lab | `ml.trees`, `ml.boosting` |
 
 Lessons also name modes, settings and question ids inside specified labs that the specs do not have.
 Each needs its setup, controls, what is computed and a property test added to the lab's section
@@ -3388,7 +3398,7 @@ were found by `labModes` in `_check/parse.mjs` and by reading the Lab fields.
 | `scaling-laws` | reproduction mode | `research.reproducing` |
 | `agent-loop` | control mode: audit budget, monitor recall, three attacker policies over 500 episodes | `safety.control` |
 | `sampling-lab` | a distribution the learner types ([0.5, 0.3, 0.15, 0.05] for top-p); the spec offers peaked, flat and live only | `career.coding` |
-| `training-doctor` | two recorded runs, peak η 10⁻³ with and without 1,000 warmup steps | `dl.schedules` |
+| `training-doctor` | two recorded runs, peak η 10⁻³ with and without 1,000 warmup steps, played by a worked prediction (made with the lab's simulator and stored with their seed, decision C13) | `dl.schedules` |
 | `forgetting-curve` | projected daily reviews for 300 cards over a year as target retention moves from 0.70 to 0.97 | `start.method` |
 | `rl-gridworld` (tier 3) | GAE λ slider; MCTS mode | `rl.actor-critic`; `rl.search` |
 
@@ -3406,13 +3416,18 @@ value below and checks it against the lesson's text (§11).
 | `ml.gradient-descent` | κ about 10⁵ and about a million steps unscaled; about 50 standardised | `gradient-descent-3d` `house-prices`: κ 1.12 × 10⁵, 763,814 steps; κ 10.0, 47 steps | §4.1 Properties |
 | `math.uncertainty` | 82% against 79% on 200 items: standard error 4.0 points unpaired, 2.2 paired | `eval-significance` `math-uncertainty`: 3.96 and 2.23 | §4.10 Properties |
 | `ml.nearest-neighbors` | Median farthest/nearest distance ratio for 1,000 uniform points: about 70, 3.7, 1.4, 1.12 at d = 2, 10, 100, 1,000 | None: a worked prediction. The build runs the simulation (200 queries, seed 7): 70.8, 3.80, 1.44, 1.12 | `reveal-numbers.mjs`: d = 2 within 40–100 (it swings with the queries: 68 over 20,000), d ≥ 10 within about 5% |
+| `sys.training-memory` | In one GPU's memory bar, model states against activations at micro-batch 1 and 8 (the lesson states none of the values; practice item 4 says model states take 21 GB) | `parallelism-planner` `1.3b`: 24 layers, hidden 2,048, 16 heads, vocabulary 50,304, sequence 4,096, recomputation none. Model states 21.0 GB (1.31 × 10⁹ parameters × 16 bytes). Activations 39.1 GB at micro-batch 1 and 312 GB at 8 with no recomputation; 6.8 GB and 54.8 GB without the attention-score term; 0.40 GB and 3.2 GB with full recomputation | §5.8 Properties |
 
 Reveals that follow from a formula need no data preset, only a lab that offers the setup:
 `sys.roofline` (crossing near 295, 148 with fp8 weights, ridge 590), `mm.vit` (196 tokens, 784 at
 patch 8), `llm.scaling-laws` (`ten-x`), and, once their modes exist (above), `career.coding` (top-p
 keeps three tokens; the third renormalises to 0.158) and `dl.rnn` (0.9¹⁹ ≈ 0.14). Reveals that
 come from a simulation in a mode the spec does not have yet need a preset written with the mode:
-`safety.control`, `dl.schedules`, `start.method`, `sys.training-memory`, `safety.sae`.
+`safety.control` (`agent-loop` control mode) and `start.method` (`forgetting-curve` projected daily
+reviews). `dl.schedules` is a worked prediction that plays the two recorded `training-doctor` runs
+in the table above. `sys.training-memory` uses the `1.3b` model preset of `parallelism-planner`
+(§5.8; row above). `safety.sae` states no numbers from the run: it uses `superposition`'s SAE panel,
+which §4.13 specifies, and its `recover` challenge has a witness found at build.
 
 ---
 
@@ -3507,7 +3522,7 @@ property tests. Run one with `node learn/design/labs/checks/<file>`; all finish 
 | `clip.js` | `clip-contrastive`: identical, 4-pair and 16-pair losses, the hard-negative temperature optimum and band. |
 | `pg.js`, `pg-witness.js` | `policy-gradient`: seeds reaching 0.9 with and without a baseline at offsets 0 and +5, across learning rates; updates to 0.9 for the witness. |
 | `lora.js` | `lora-rank`: smallest ranks at 10% error, Jacobi SVD timing. |
-| `fsrs.js` | `forgetting-curve`: fewest reviews to hold 0.85 for 60 days under FSRS-4.5 and FSRS-5 defaults. |
+| `fsrs.js` | `forgetting-curve`: fewest all-Good reviews to hold 0.85 for 60 days under FSRS-6 defaults (`ts-fsrs` 6.0.1), by exhaustive search; exits non-zero unless it is 2 with days 4 and 34 as the latest schedule. |
 | `batching-sim.mjs` | `batching-sim`: KV capacity, requests that fit under reservation and per page size, throughput and TTFT per policy and rate, the `sla` sweep over maximum batch, the `knee` rate. Written in the integration pass and kept at `labs/checks/batching-sim.mjs`. One run takes 50–120 ms. |
 | `reveal-numbers.mjs` | Numbers lessons reveal that a lab preset or the build must reproduce (§8.4): the `two-rates` and `eigen-edge` stability edges, the `house-prices` κ and step counts, the `math-uncertainty` standard errors, the `ml.nearest-neighbors` distance ratios. Exits non-zero if a value leaves the lesson's band. Kept in `labs/checks/`. |
 

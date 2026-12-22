@@ -337,9 +337,14 @@ Production image, video and audio generators are diffusion or flow-matching mode
 - Sources: Rombach et al. 2021, "High-Resolution Image Synthesis with Latent Diffusion Models", arXiv:2112.10752. Peebles, Xie 2022, "Scalable Diffusion Models with Transformers", arXiv:2212.09748. Esser et al. 2024, arXiv:2403.03206. Heusel et al. 2017, "GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium", arXiv:1706.08500 (FID). Hessel et al. 2021, "CLIPScore: A Reference-free Evaluation Metric for Image Captioning", arXiv:2104.08718. Wallace et al. 2023, "Diffusion Model Alignment Using Direct Preference Optimization", arXiv:2311.12908.
 
 ## Boss exam
-- Format: 45 minutes, 14 items, no notes. At least 9 non-recognition items (numeric, derivation, find-the-bug, short design). Pass: 75% overall and every objective group at least half right; a failed group schedules the lessons behind it.
+- Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
+- Blueprint: the scope is every `gen` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `gen` lessons, so there is one exam. Prerequisite tracks: `math`, `tf`, `dl`, `llm`.
+  - Spine: 5 lessons; 7 items from prerequisite tracks, 17 from `gen`.
+  - Elite path: 6 lessons; 7 items from prerequisite tracks, 17 from `gen`.
+  - With `gen.gan` started too: 7 lessons; 7 items from prerequisite tracks, 17 from `gen`.
 - Objectives covered: all spine objectives of `gen`; `gen.flow-matching` O2 for elite learners; earlier tracks: `math.kl` (closed-form KL), `math.mle` (forward KL), `tf.sampling` (temperature vs guidance), `llm.scaling-laws` (compute estimates), `dl.training-diagnostics` (reading a loss curve).
 - Sample items:
   1. [derivation-to-number] Encoder outputs μ = 0, σ = 2 for one latent dimension. KL to N(0, 1)? → ½(0 + 4 − 1 − ln 4) = ½(3 − 1.386) = **0.807 nats**.
   2. [find-the-bug] A DDPM sampler loop: `for t in range(T): x = step(model, x, t)` with `step` implementing the reverse update. → **The loop runs t upwards; reverse sampling must run from T − 1 down to 0.**
   3. [short design answer] A product team wants 1024² images in under 1 second on one GPU; the current model takes 50 steps with CFG at 45 ms per forward pass. Give the current latency and a plan. Rubric: computes 50 × 2 × 45 ms = 4.5 s; proposes step reduction (distillation or solver), guidance distillation or batched CFG, and states the quality checks (FID plus human preference on a fixed prompt set); a strong answer reaches < 1 s with arithmetic (e.g. 8 distilled steps × 1 pass × 45 ms = 0.36 s).
+
