@@ -450,7 +450,7 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 | `[data-portal-state="live"] .world-canvas` | `opacity: 1` |
 | `.world-caption` | `position: absolute; right: var(--space-4); bottom: var(--space-4); font: var(--text-xs)/1 var(--font-mono); color: var(--world-muted)`; hidden unless `[data-portal-state="live"]` and `(min-width: 48rem)` |
 
-**Landscape** (`min-aspect-ratio: 1/1; 6/5 until 19 Dec 2026, which gave square-ish desktop windows the phone layout`)
+**Landscape** (`min-aspect-ratio: 1/1`; it was 6/5 until 19 Dec 2026, which gave square-ish desktop windows the phone layout)
 
 - `.gateway`: `min-height: 100lvh`, padding-top equal to the header height (`5rem`).
 - `.gateway-copy`, `.gateway-actions`: in the left column, `max-width: min(40rem, 46vw)`, starting at `var(--space-8)` from the left edge.
@@ -460,7 +460,7 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 
 **The white cyc reads through the ring (19 Dec 2026).** In the light theme the membrane is thinned to a fifth (`MEMBRANE*(1.-.8*lit)`) and the distance fog to 40% (`fog=FOG*(1.-.6*lit)`), and `--world-floor` is `#d2cec2` (was `#e2dfd5`). Mixing a pale scene 62% toward pale glass and then into pale haze left about a quarter of its contrast: from the gateway the room inside the ring was close to invisible. The dark studio is unchanged (`lit` is 0 there).
 
-**Pause freezes the scene (19 Dec 2026).** The pause control remounts the engine with `still` (the reduced-motion still frames) instead of stopping at the poster; the stored value is still `rowland.motion = 'still'`. Stopping at the poster left an empty ring on the gateway and, in landscape, a blank 100lvh hub with four cards in a corner. Where the scene cannot run at all (`data-portal-state="static"`), the landscape hub now takes its content's height and the plaques run across the page.
+**Pause freezes the scene (19 Dec 2026).** The pause control switches the running engine to `still` (the reduced-motion still frames) in place, with no remount, instead of stopping at the poster; the stored value is still `rowland.motion = 'still'`. Stopping at the poster left an empty ring on the gateway and, in landscape, a blank 100lvh hub with four cards in a corner. Where the scene cannot run at all (`data-portal-state="static"`), the landscape hub now takes its content's height and the plaques run across the page.
 
 **No flash between realm pages (21 Dec 2026).** Two flashes showed in the realm band when moving between /writing/ and /projects/. Arriving: the canvas mounts opaque and black over the poster, so `realm-world.css` keeps it out of sight while the state is `loading`. Leaving: Chromium dropped the WebGL layer from the view transition's old-page picture in about one navigation in three, so `view.ts` hides the canvas on `pageswap` (the poster is captured instead) and shows it again on `pageshow`. Drawing a frame on `pageswap` was tried and did not help. The twelve posters were re-rendered after the 19 Dec lighting change.
 

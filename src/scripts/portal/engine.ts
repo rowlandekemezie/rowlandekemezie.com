@@ -108,6 +108,7 @@ export interface Ext {
 }
 
 export interface PortalHandle {
+  still(on: boolean): void; // still frames on or off (MountOptions.still), without a remount
   focus(id: RealmId | null): void; // re-aim the camera and highlight; null clears
   depart(id: RealmId): void; // 350 ms push toward the object; never blocks navigation
   pause(): void;
@@ -235,7 +236,7 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
   measure();
 
   // Animated state. Angles in radians, progress values 0..1.
-  const still = !!options.still;
+  let still = !!options.still;
   let pTarget = progress();
   let pS = pTarget;
   let pV = 0;
@@ -952,6 +953,11 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
       paused = false;
       wake();
     },
+    still(on) {
+      still = on;
+      dirty = true;
+      wake();
+    },
     destroy,
   };
 
@@ -968,7 +974,9 @@ export function mount(world: HTMLElement, options: MountOptions): PortalHandle |
     lib,
     force: options.force,
     refiner,
-    still,
+    get still() {
+      return still;
+    },
     live: () => live,
     phase: () => phase,
     progress,

@@ -394,7 +394,7 @@ await attempt('3 Default load: static with software-renderer, page usable', asyn
       `H1 visible=${usable.heading}, Enter visible=${usable.enter}, visible realm links=${usable.realms}; ` +
       `page errors=${errors.length}; outside requests=${outside.length}`
   );
-  // 4.5: the Still image button is visible only when the scene could run or a stored 'still' exists.
+  // 4.5: the Still image button is visible only when the scene could run.
   check(
     '3 Default load: Still image button hidden when the scene cannot run (4.5)',
     data.stillHidden === true,

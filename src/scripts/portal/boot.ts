@@ -6,11 +6,10 @@ import type { PortalHandle } from './engine';
 
 export interface PortalBoot {
   readonly state: PortalState;
-  /** Stop now: destroy the engine if mounted, remove the canvas, set static/still. */
-  still(): void;
-  /** Clear 'still', re-run the gates and load if they pass. `motion`: under reduced motion, opt
-   *  into the moving scene (stored as 'motion'); without it, reduced motion draws still frames. */
-  resume(motion?: boolean): void;
+  /** Store the motion preference and apply it. 'still': still frames (the pause control).
+   *  'motion': under reduced motion, opt into the moving scene. '': the system default, which is
+   *  still frames under reduced motion. A mounted scene switches in place; otherwise the gates re-run. */
+  resume(pref: '' | 'motion' | 'still'): void;
 }
 
 type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
@@ -49,23 +48,27 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
   };
 
   // Every stop bumps `run`, which cancels a scheduled or in-flight load. destroy() removes the
-  // canvas, and the engine destroys itself before it reports a fallback. Any stop other than
-  // 'still' means the scene cannot run here, so the Still image button goes too (4.5).
+  // canvas, and the engine destroys itself before it reports a fallback. A stop means the scene
+  // cannot run here, so the Still image button goes too (4.5).
   const stop = (reason?: FallbackReason): void => {
     run++;
     handle?.destroy();
     handle = null;
-    if (reason != 'still') hide(true);
+    hide(true);
     set('static', reason);
   };
 
-  const start = (): void => {
-    const net = (navigator as Nav).connection;
+  // Still frames: the pause control ('still'), or reduced motion without the opt-in ('motion').
+  const still = (): boolean => {
     let pref: string | undefined;
     try {
       pref = localStorage['rowland.motion'];
     } catch {}
-    const stored = pref == 'still';
+    return pref == 'still' || (reduce.matches && pref != 'motion');
+  };
+
+  const start = (): void => {
+    const net = (navigator as Nav).connection;
     // Neither pause nor reduced motion is a gate: the scene draws as still frames
     // (MountOptions.still). Pause used to drop to the poster, which left the hub a blank screen.
     const reason: FallbackReason | '' = forced.matches
@@ -81,7 +84,6 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
               : !force && ((navigator as Nav).deviceMemory ?? 8) <= 2
                 ? 'low-memory'
                 : '';
-    // Still shows when the scene could run, or when a stored 'still' can be undone.
     hide(!!reason);
     if (reason) return stop(reason);
 
@@ -99,7 +101,7 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
             read: force && tokens.includes('read'),
             hold: force && tokens.includes('hold'),
             view: options.view,
-            still: stored || (reduce.matches && pref != 'motion'),
+            still: still(),
             onFirstFrame: () => set('live'),
             onFallback: stop,
           });
@@ -117,13 +119,8 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
     else addEventListener('load', idle, { once: true });
   };
 
-  // A running scene remounts in the other mode.
-  reduce.addEventListener('change', () => {
-    if (handle) {
-      stop();
-      start();
-    }
-  });
+  // A running scene switches mode in place.
+  reduce.addEventListener('change', () => handle?.still(still()));
   forced.addEventListener('change', () => {
     if (forced.matches) stop('forced-colors');
   });
@@ -134,16 +131,12 @@ export function bootPortal(world: HTMLElement, options: { view?: RealmView } = {
     get state() {
       return data.portalState as PortalState;
     },
-    still() {
-      stop();
-      start();
-    },
-    resume(motion) {
+    resume(pref) {
       try {
-        localStorage['rowland.motion'] = motion ? 'motion' : '';
+        localStorage['rowland.motion'] = pref;
       } catch {}
-      stop();
-      start();
+      if (handle) handle.still(still());
+      else start();
     },
   };
 }

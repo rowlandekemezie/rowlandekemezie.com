@@ -54,7 +54,7 @@
 
 /* Without a live engine (poster, loading, static: Low Power Mode, reduced motion, no JS) the
    stage holds the gateway's view of the ring from outside. Pinned, it sat behind "Inside" and the
-   plaques, and a pause mid-scroll left the ring alone on an empty field. So only a live scene stays
+   plaques, alone on an empty field. So only a live scene stays
    pinned; the poster scrolls away with the gateway it belongs to. */
 .world:not([data-portal-state='live']) .world-stage { position: relative; }
 
@@ -493,7 +493,7 @@
   padding: 46svh var(--inset) var(--space-7);
 }
 
-/* Paused, or no scene on this device (static): nothing draws in that band, so close it up. Poster
+/* No scene on this device (static): nothing draws in that band, so close it up. Poster
    and loading keep it, as the scene is on its way and "Inside" must not move under the reader. */
 @media (max-aspect-ratio: 1/1) {
   .world[data-portal-state='static'] .realms { padding-top: var(--space-7); }
@@ -602,8 +602,7 @@
 }
 
 /* The heading takes focus only from the Enter control, to move reading order; it is not a control. */
-#realms-heading:focus-visible { outline: none; box-shadow: none; }
-
+#realms-heading:focus-visible,
 .world .realm-link:focus-visible {
   outline: none;
   box-shadow: none;

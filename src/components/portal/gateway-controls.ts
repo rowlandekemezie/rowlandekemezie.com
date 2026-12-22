@@ -53,14 +53,9 @@ export function bindGatewayControls(world: HTMLElement, boot: PortalBoot): void 
     still.addEventListener('click', () => {
       const on = still.getAttribute('aria-pressed') != 'true';
       press(on);
-      if (on && !reduce.matches) {
-        try {
-          localStorage['rowland.motion'] = 'still';
-        } catch {}
-        boot.still();
-        // Reduced motion: play opts into the moving scene, pause returns to still frames. Otherwise
-        // play clears the stored still. resume() stores the choice and re-runs the gates.
-      } else boot.resume(!on && reduce.matches);
+      // Pause stores 'still'. Under reduced motion, pause returns to the default (still frames) and
+      // play opts into the moving scene. Otherwise play clears the stored still.
+      boot.resume(on ? (reduce.matches ? '' : 'still') : reduce.matches ? 'motion' : '');
     });
   }
 }

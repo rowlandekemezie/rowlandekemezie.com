@@ -103,7 +103,9 @@ export function attach(c: Core, view: RealmView = 'writing'): Ext {
   // Chromium sometimes drops the WebGL layer from the view transition's picture of the page being
   // left, and the band flashed white. The canvas hides on pageswap, so the picture is of the poster
   // under it, and comes back on pageshow (a return from the back/forward cache).
-  const flip = (e: Event): void => void c.canvas.toggleAttribute('hidden', e.type > 'pagesi');
+  const flip = (e: Event): void => {
+    c.canvas.hidden = e.type == 'pageswap';
+  };
   addEventListener('pageswap', flip, on);
   addEventListener('pageshow', flip, on);
   world.addEventListener(
