@@ -547,9 +547,10 @@ Reference hardware throughout: an H100-class GPU with ≈ 989 TFLOP/s dense bf16
 
 ## Boss exam
 - Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
-- Blueprint: the scope is every `sys` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `sys` lessons, so there is one exam. Prerequisite tracks: `code`, `dl`, `tf`, `llm`, `evals`, `ml`.
-  - Spine: 9 lessons; 6 items from prerequisite tracks, 18 from `sys`.
-  - Elite path: 12 lessons; no room for prerequisite items, so all 24 come from `sys`.
+- Blueprint: the scope is every `sys` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. `sys` also hosts `inf`: while fewer than 3 `inf` lessons are on the path, they are examined here (decision S3). Prerequisite tracks: `code`, `dl`, `tf`, `llm`, `evals`, `ml`, `eng`.
+  - Spine: 11 lessons, 9 from `sys` plus `inf.engine` and `inf.load-testing`; 2 items from prerequisite tracks, 22 from the lessons in scope.
+  - Elite path: 14 lessons, 12 from `sys` plus the two `inf` lessons, so two exams of 7 lessons; 7 items from prerequisite tracks in each.
+  - Inference route: `inf` has its own exam, so this one covers only the `sys` lessons on that route.
 - Objectives covered: spine objectives of `sys`; `sys.kernels` O3 and `sys.serving-fast` O1 for elite learners; earlier tracks: `llm.scaling-laws` (6ND), `tf.kv-cache` (cache bytes), `llm.quantization` (bytes per weight), `evals.statistics` (power), `dl.training-diagnostics` (reading curves).
 - Sample items:
   1. [derivation-to-number] A 13B dense model trained on 1T tokens on 256 GPUs at 989 TFLOP/s and 45% MFU. Days? → 6 × 13 × 10⁹ × 10¹² = 7.8 × 10²² FLOPs; ÷ (256 × 4.45 × 10¹⁴) = 6.85 × 10⁵ s ≈ **7.9 days.**
@@ -567,9 +568,9 @@ Reference hardware throughout: an H100-class GPU with ≈ 989 TFLOP/s dense bf16
 
 **Deliverables.** The plan; a repository with one command per benchmark; a report of at most four pages with every number traceable to a log; a list of what you would do with ten times the hardware.
 
-**Rubric** (each 1–4; pass = no criterion below 2 and a total of at least 14 of 20):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 | 2 | 3 | 4 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Arithmetic of the plan | Missing or wrong memory or FLOP figures | Figures right, layout unjustified | Every degree justified with memory or bandwidth numbers | Also sensitivity: what changes if MFU is 30% or a node fails daily |
 | Correctness of the build | Outputs differ from reference | Matches reference on happy path only | Property tests (allocator invariants, sharded = unsharded) pass | Also tested under failure: preemption, OOM, a dropped request |

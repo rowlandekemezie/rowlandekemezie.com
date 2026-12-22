@@ -1046,9 +1046,9 @@ relies on, with derivations and tests that prove each one is right. Requires all
 4. A Hypothesis test suite with at least one property per function.
 5. A benchmark table: each vectorised function against a loop reference, with speed-ups.
 
-**Rubric** (each criterion scored 0–3; pass = at least 2 on every criterion)
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 0 | 1 | 2 | 3 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Correctness | Fails hidden tests | Passes typical inputs only | Passes all hidden tests | Also handles edge cases the tests do not name (empty batch, $K = 1$) with clear errors |
 | Numerical stability | `nan`/`inf` on large logits | Stable softmax only | All functions stable for logits to $\pm10^4$ and probabilities to $10^{-30}$ | Documents the precision limits of each function and tests them |

@@ -35,11 +35,15 @@ const lessonRow = (l, { detail = false } = {}) => {
   return `<li${cur ? " data-cur" : ""}>${lg(st, { fading: s.fading })}<span><a href="${cur ? "lesson-start.html" : "track.html"}">${md(l.title)}</a>${l.path !== "spine" ? `<span class="tag">${l.path}</span>` : ""}${sub.length ? `<span class="sub">${sub.join(" · ")}</span>` : ""}</span><span class="min">${l.read + l.practice} min</span></li>`;
 };
 
+// Specialism tracks: on the spine path their lessons are examined with the host track (decision S3).
+const HOST = { sec: ["eng", "AI security engineer"], inf: ["sys", "inference engineer"] };
 const examLine = (t) => {
+  if (HOST[t.id]) return `The spine lessons here are part of the ${T[HOST[t.id][0]].name} exam. The electives are the ${HOST[t.id][1]}'s route.`;
   const e = EXAMS[t.id];
   if (t.id === "start") return "No exam: this track teaches how the school works.";
   if (e?.passed) return `Exam passed ${fmtDate(e.passed)}${e.failed ? ", at the second attempt" : ""}.`;
-  const left = t.lessons.filter((l) => l.path === "spine" && !["learned", "retained", "mastered"].includes(S[l.id].state));
+  const scope = [t, ...TRACKS.filter((x) => HOST[x.id]?.[0] === t.id)].flatMap((x) => x.lessons);
+  const left = scope.filter((l) => l.path === "spine" && !["learned", "retained", "mastered"].includes(S[l.id].state));
   return left.length ? `Exam: learn ${left.length} more lessons to take it.` : "Exam available.";
 };
 

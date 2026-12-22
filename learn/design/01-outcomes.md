@@ -14,9 +14,10 @@ This is the point of everything else.
 | Deep learning | Implement reverse-mode autodiff and train an MLP with it. Diagnose a broken run from its loss curve (learning rate too high, dead units, bad init). Explain why residual connections and normalisation make depth trainable. |
 | Language models | Implement BPE, scaled dot-product attention and a small GPT from scratch. Estimate training compute (≈6ND) and KV-cache memory for a given model. Explain what SFT, RLHF, DPO and RL with verifiable rewards each change, and when to use which. |
 | AI engineering | Ship an LLM feature with an eval suite and a measured baseline. Build RAG and measure retrieval quality separately from generation. Build a tool-using agent with guardrails against prompt injection. Budget cost and latency. |
+| AI application security | Give an agent its user's authority and no more, and check it in code. Run tools and model-written code where a compromise stays contained. On the security route: threat-model a whole AI application, exploit a vulnerable one, fix it, and keep every exploit as a test. |
 | Generative and multimodal | Explain diffusion as learned denoising and implement a toy one. Explain how a ViT turns an image into tokens, what CLIP's contrastive loss aligns, and how a vision-language model feeds image features to an LLM. |
 | Reinforcement learning | Derive the policy-gradient estimator and say why a baseline lowers its variance without biasing it. Explain what PPO's clipping and an RLHF KL penalty each prevent. |
-| Systems | Reason about data, tensor and pipeline parallelism and their memory costs. Read a roofline plot. Size a serving setup (KV cache, batch size, GPU count) for a target latency and throughput. |
+| Systems | Reason about data, tensor and pipeline parallelism and their memory costs. Read a roofline plot. Size a serving setup (KV cache, batch size, GPU count) for a target latency and throughput. Run a real serving engine, load-test it and explain the gap between prediction and measurement. On the inference route: serve a model to a fixed latency and cost under real traffic, and prove quality held. |
 | Frontier | Explain superposition and what sparse autoencoders find. Red-team a model and report each finding with how to reproduce it. Read a paper, reproduce its main result at small scale, and say what would falsify it. |
 | Career | Hold a portfolio of capstones that each prove a competence above. Pass ML and AI engineering interviews: theory, coding, and ML system design. |
 
@@ -81,7 +82,7 @@ confirms what they have already reasoned out.
   the output, find the bug, order the steps, choose and justify a design.
 - Every wrong option names the misconception it represents and explains it.
 - Every track ends in a boss exam, or one per half when more than 12 of its lessons are on the
-  learner's path. Each exam covers every lesson in its scope and mixes in objectives from earlier
+  learner's path. A specialism with fewer than 3 lessons on the path is examined with its host track. Each exam covers every lesson in its scope and mixes in objectives from earlier
   tracks wherever the track builds on them (`learning-system.md` §6.3).
 - Every phase from 1 to 9 ends in a capstone with a rubric a reviewer could apply. Phase 0 teaches
   the method, not a skill a project could show, so it has none (decision C1).

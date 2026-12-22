@@ -63,7 +63,7 @@ weekly loop mixes it and tests it under exam conditions.
 | 6 | Close | What entered review ("5 cards. First review Thursday."), links back to the steps where the learner needed a follow-up or Show me, and the next lesson. No score. | under 1 min |
 
 Steps 1–4 are the core reading and fit in 25 minutes (outcomes §2). Reading plus practice runs
-20–62 minutes across the 169 lessons in the track files (median 42); a lesson's build, where it
+20–62 minutes across the 184 lessons in the track files (median 42); a lesson's build, where it
 has one, comes on top (decision C4). Each track file gives every lesson's minutes.
 
 Why the loop is in this order:
@@ -751,8 +751,8 @@ formulas above, no fuzz, no throttle), gave these mean daily review times:
 | 5, target retention 0.95 | 9.3 min | 16.9 min | 24.5 min |
 
 Load grows for as long as new cards keep arriving, because old cards never leave the deck; it
-falls once the learner stops adding lessons. The spine has 127 lessons and the elite path 156
-(the track files): four to five months at a lesson a day, and 4–6 core cards per lesson keeps
+falls once the learner stops adding lessons. The spine has 131 lessons and the elite path 160
+(the track files): a little over four to a little over five months at a lesson a day, and 4–6 core cards per lesson keeps
 one-lesson-a-day review inside 15 minutes for that length. Raising target retention to 0.95 roughly doubles the load; the Settings screen shows
 that forecast before the learner commits the change.
 
@@ -973,12 +973,13 @@ The last guard on `Mastered` restates outcome §4 literally (a successful *revie
 after learning). It is almost always implied by the objective rules; it is there so the
 invariant can be checked without argument.
 
-A track's lessons *on the learner's path* are the track's spine lessons (path `spine` or
-`custom`), its spine and elite lessons (path `elite`), or its lessons on the chosen role's route (a
-role, decision I6), plus any elite or elective lesson of the track the learner has opened (decision
+A track's lessons *on the learner's path* are the track's spine lessons (path `spine`), its spine
+and elite lessons (path `elite`), or its lessons on the chosen role's route (a role, decisions I6
+and S5), plus any elite or elective lesson of the track the learner has opened (decision
 U3). A track is *learned* when every one of its lessons on the learner's path is learned, *passed*
 when its boss exam is passed, or both exams for a track that has two (§6.3), and *mastered* when
-every one of those lessons is mastered. Once passed, a track stays passed as events arrive (I-52b),
+every one of those lessons is mastered. A specialism track (`sec`, `inf`) with fewer than 3 lessons
+on the path has no exam of its own; it is passed when its host track is (decision S3). Once passed, a track stays passed as events arrive (I-52b),
 even if a lesson opened later widens what "learned" covers. A phase is *complete* when every track
 in it is passed and its capstone is complete (§6.4); Phase 0 has no capstone (decision C1).
 
@@ -1005,7 +1006,7 @@ Why lessons are not locked:
    adult to decide.
 
 The exam is the exception because an exam taken before learning is a placement test, and that
-already exists. The learner's path setting (`spine`, `elite`, `custom`, or a role) orders the lessons;
+already exists. The learner's path setting (`spine`, `elite` or a role; decision I11) orders the lessons;
 the next lesson is the first on the path that is not learned and whose prerequisites are all
 learned, or, if none is ready, the first that is not learned.
 
@@ -1057,10 +1058,10 @@ boss exam.
 
 | Aspect | Rule |
 | --- | --- |
-| Scope | the track's lessons on the learner's path (§5.3). A track with more than 12 of them has two exams, one per half: the first ⌈n/2⌉ of those lessons in the track file's order, then the rest. Each half is its own exam with its own scope, cooldown and result. |
+| Scope | the track's lessons on the learner's path (§5.3). A specialism track with fewer than 3 lessons on the path has no exam; those lessons are added, after the host's own, to the scope of its host's exam: `sec` to `eng`, `inf` to `sys`. A single lesson that a role's route names from a track otherwise off it joins the specialism's exam (decision S3). A scope of more than 12 lessons has two exams, one per half: the first ⌈n/2⌉ of those lessons in the track file's order, then the rest. Each half is its own exam with its own scope, cooldown and result. |
 | Available | every lesson in the exam's scope learned; no exam in progress; `EXAM_COOLDOWN` since this exam's last failed attempt. The start screen checks these against the events this device holds (below). |
 | Length | 24 items, about 40 minutes |
-| Composition | at least 2 items for every lesson in scope. Items from prerequisite tracks (tracks other than `start` that hold a direct prerequisite of a lesson in scope): `p = min(7, 24 − 2n)` for n lessons in scope, weighted toward the learner's weakest objectives (§7); a track with no prerequisite track has `p = 0`. The other `24 − p` items come from the track. Recognition items (choice, multi, cloze) ≤ 25%; at least a third at level 3; items and variant seeds fixed by `ExamStarted.seed` and listed in the event |
+| Composition | at least 2 items for every lesson in scope. Items from prerequisite tracks (tracks other than `start` that hold a direct prerequisite of a lesson in scope): `p = min(7, 24 − 2n)` for n lessons in scope, weighted toward the learner's weakest objectives (§7); a track with no prerequisite track has `p = 0`. The other `24 − p` items, the *track items*, come from the lessons in scope, a hosted specialism's included. Recognition items (choice, multi, cloze) ≤ 25%; at least a third at level 3; items and variant seeds fixed by `ExamStarted.seed` and listed in the event |
 | Timer | `min(60 min, round(1.25 × Σ estSeconds))` of active time; the timer pauses while the tab is hidden, and the start screen says so: "The timer pauses when you leave. The exam measures you, not the clock." |
 | During | no hints, no feedback; an item locks once its answer is committed; items can be flagged and revisited, and the navigator groups them by lesson (decision U6); ends on submit or when time runs out |
 | Answers | the first effective `Answered` by key for an item counts; a second answer to the same item (a reload, another device) is ignored (decision V2, as I-43) |
@@ -1097,7 +1098,7 @@ pending, not failed (verification F10).
 
 | Aspect | Rule |
 | --- | --- |
-| Where | one per phase 1–9 |
+| Where | one per phase 1–9. A specialism track (`sec`, `inf`) also has a track capstone, recommended once its lessons are learned and led with on its role's route. Everything below applies to it, except that no phase needs it to be complete (decision S4). |
 | Content | a brief; a starter repository template; a rubric of criteria, each with four levels (0 missing, 1 partial, 2 meets, 3 exceeds) described with an example; the evidence each criterion needs (a link, a number, a plot) |
 | Available | always; recommended once the phase's exams are passed |
 | Submission | a URL to the learner's repository or notebook; for each criterion a level and evidence text (≤ 500 chars); receipts where defined |
@@ -1372,7 +1373,7 @@ type LearnerSetting =
   | { key: "placedPerDay"; value: number }           // 0..30
   | { key: "dayStartHour"; value: number }           // 0..23
   | { key: "keepTypedAnswers"; value: boolean }
-  | { key: "path"; value: "spine" | "elite" | "custom" | { role: RoleId } }   // RoleId: the five roles of career.roles
+  | { key: "path"; value: "spine" | "elite" | { role: RoleId } }   // RoleId: the seven roles of career.roles (decisions I11, S5)
   | { key: "fsrsWeights"; value: ReadonlyArray<number> | null }   // 21 numbers, or null for defaults
 ```
 
@@ -1812,7 +1813,7 @@ longer belongs where it was.
     - **I-52b** A track shown as passed stays passed as events arrive. *M*
 53. **I-53** Every generated exam has 24 items: at least 2 for each lesson in its scope, which
     has at most 12 lessons; `p = min(7, 24 − 2n)` from prerequisite tracks when the track has
-    any, else 0; the rest from the track; recognition items ≤ 25%; at least a third at level 3. *P*
+    any, else 0; the rest from the lessons in scope; recognition items ≤ 25%; at least a third at level 3. *P*
 54. **I-54** Answers in exam and placement contexts have `hintsUsed = 0`, `solutionShown = false`
     and `review = null`; inline answers have `review = null`. *MBT, P, S*
 55. **I-55** Prove a track and Test out never test a lesson already learned. A placement pass

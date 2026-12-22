@@ -53,6 +53,7 @@ const CHECKS = {
   "field-duplicate": ["error", "field given twice"],
   "path-invalid": ["error", "Path is not spine, elite or elective"],
   "minutes": ["error", "Minutes not 'read N · practice M', or lesson minutes cannot be computed"],
+  "read-limit": ["error", "reading over 25 minutes (01-outcomes.md §2: longer topics split)"],
   "objectives": ["error", "no objectives, or an objective without an O<n> id"],
   "socratic-count": ["error", "Socratic sequence does not have 3–7 steps"],
   "socratic-expected": ["error", "Socratic step without an expected answer (→)"],
@@ -201,6 +202,8 @@ for (const l of lessons) {
 
   const m = l.minutes
   if (l.fields.has("Minutes") && (m.read === null || m.practice === null)) report("minutes", rel, l.fields.get("Minutes").line, l.id, `"${l.fields.get("Minutes").text}"`)
+
+  if ((m.read ?? 0) > 25) report("read-limit", rel, l.fields.get("Minutes").line, l.id, `read ${m.read}`)
 
   if (l.fields.has("Objectives")) {
     if (l.objectives.length === 0) report("objectives", rel, l.fields.get("Objectives").line, l.id, "no objectives listed")

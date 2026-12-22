@@ -207,7 +207,9 @@ const trackGlyph = (cx, cy, r, tid) => {
 };
 const lessonState = (l) => { const s = S[l.id]; return s.proved && s.state === "learned" ? "proved" : s.state; };
 
-export function arcMap({ width = 1240, idp = "am", lessons = true } = {}) {
+// A column is 66 px wide with 18 tracks: two short names lose a word here only. The title keeps the full name.
+const MAP_LABEL = { dl: "Nets", mm: "Vision" };
+export function arcMap({ width = 1184, idp = "am", lessons = true } = {}) {
   const n = TRACKS.length, colW = width / n, X = (i) => colW * i + colW / 2;
   const base = 170, nameY = base + 34, dotY0 = nameY + 34, gap = 15;
   const maxL = Math.max(...TRACKS.map((t) => t.lessons.length));
@@ -232,7 +234,7 @@ export function arcMap({ width = 1240, idp = "am", lessons = true } = {}) {
     const x = X(i), ts = trackState(t.id), cur = t.id === "tf";
     if (cur) s += `<circle cx="${x}" cy="${base}" r="19" fill="none" stroke="var(--pen)" stroke-width="1.5"/>`;
     s += trackGlyph(x, base, 13, t.id);
-    s += `<text class="${cur ? "t-pen" : "t-ink"}" x="${x}" y="${nameY}" text-anchor="middle"${cur ? ' style="font-style:normal;font-weight:600"' : ""}>${t.short}</text>`;
+    s += `<text class="${cur ? "t-pen" : "t-ink"}" x="${x}" y="${nameY}" text-anchor="middle"${cur ? ' style="font-style:normal;font-weight:600"' : ""}><title>${t.name}</title>${MAP_LABEL[t.id] ?? t.short}</text>`;
     s += `<text class="t-tick" x="${x}" y="${nameY + 16}" text-anchor="middle">${ts.done} of ${ts.of}</text>`;
     if (lessons) t.lessons.forEach((l, k) => {
       const cy = dotY0 + 14 + k * gap, st = lessonState(l), r = l.path === "spine" ? 1 : 0.78;

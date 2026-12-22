@@ -88,10 +88,12 @@ fixed; designers add the rest using `track.slug` ids.
 | 4 Language models | `llm` | Training LLMs | `llm.pretraining`, `llm.scaling-laws`, `llm.sft`, `llm.lora`, `llm.rlhf`, `llm.dpo`, `llm.reasoning-rl`, `llm.quantization`, `llm.moe`, `llm.inference` |
 | 5 AI engineering | `eng` | Building with models | `eng.prompting`, `eng.structured-output`, `eng.tool-use`, `eng.rag`, `eng.agents`, `eng.security` |
 | 5 AI engineering | `evals` | Evaluation | `evals.why`, `evals.metrics`, `evals.llm-judge`, `evals.statistics` |
+| 5 AI engineering | `sec` | AI application security (specialism, decision S1) | `sec.identity`, `sec.sandbox` |
 | 6 Beyond text | `gen` | Generative models | `gen.vae`, `gen.diffusion` |
 | 6 Beyond text | `mm` | Vision and multimodal | `mm.vit`, `mm.clip`, `mm.vlm` |
 | 6 Beyond text | `rl` | Reinforcement learning | `rl.mdp`, `rl.policy-gradient`, `rl.ppo` |
 | 7 Systems | `sys` | ML systems | `sys.gpu`, `sys.distributed`, `sys.serving`, `sys.mlops` |
+| 7 Systems | `inf` | Inference engineering (specialism, decision S1) | `inf.engine`, `inf.load-testing` |
 | 8 Frontier | `safety` | Safety and interpretability | `safety.alignment`, `safety.interp`, `safety.superposition`, `safety.red-teaming` |
 | 8 Frontier | `research` | Research skills | `research.reading`, `research.reproducing`, `research.experiments` |
 | 9 Career | `career` | Getting hired and getting great | `career.roles`, `career.portfolio`, `career.interviews` |

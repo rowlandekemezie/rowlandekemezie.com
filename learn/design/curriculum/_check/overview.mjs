@@ -41,7 +41,22 @@ for (const t of tracks) {
 }
 capstones.sort((a, b) => a.phase - b.phase)
 const capHours = capstones.reduce((a, c) => a + (c.hours ?? 0), 0)
-const examMin = tracks.reduce((a, t) => a + (t.exam?.minutes ?? 0), 0)
+
+// Boss exam minutes by rule (learning-system.md §6.3): 40 minutes an exam, two exams above 12
+// lessons on the path. A specialism with fewer than 3 lessons on the path has no exam of its own:
+// its lessons count in its host's exam (decision S3). Phase 0 has a 10-minute check (decision I9).
+const EXAM_MIN = 40
+function examMinutes(keep) {
+  const n = Object.fromEntries(tracks.map((t) => [t.id, t.lessons.filter(keep).length]))
+  for (const t of TRACKS) if (t.host && n[t.id] < 3) { n[t.host] += n[t.id]; n[t.id] = 0 }
+  return Object.fromEntries(TRACKS.map((t) => [t.id, t.phase === 0 ? 10 : n[t.id] === 0 ? 0 : n[t.id] > 12 ? 2 * EXAM_MIN : EXAM_MIN]))
+}
+const sumVals = (o) => Object.values(o).reduce((a, x) => a + x, 0)
+const spineExams = examMinutes(isSpine)
+const examMin = sumVals(spineExams)
+const eliteExamMin = sumVals(examMinutes(isElite))
+const allExamMin = sumVals(examMinutes(() => true))
+const trackCapHours = tracks.reduce((a, t) => a + (t.trackCapstone?.hours ?? 0), 0)
 
 function trackRow(t) {
   const n = (p) => t.lessons.filter((l) => l.path === p).length
@@ -50,8 +65,8 @@ function trackRow(t) {
     phase: PHASE_OF[t.id], id: t.id, title: t.h1,
     counts: [t.lessons.length, n("spine"), n("elite"), n("elective")],
     spine: sumMin(t.lessons.filter(isSpine)), elite: sumMin(t.lessons.filter(isElite)), all: sumMin(t.lessons),
-    exam: t.exam?.minutes ?? null,
-    cap: cap ? `Phase ${cap.phase}, ~${cap.hours} h${cap.source === "track file" ? "" : "*"}` : (t.capstone?.none && !capstones.some((c) => c.phase === PHASE_OF[t.id]) ? "none (decision C1)" : "—"),
+    exam: spineExams[t.id],
+    cap: t.trackCapstone ? `its own, ~${t.trackCapstone.hours} h, on its role route` : cap ? `Phase ${cap.phase}, ~${cap.hours} h${cap.source === "track file" ? "" : "*"}` : (t.capstone?.none && !capstones.some((c) => c.phase === PHASE_OF[t.id]) ? "none (decision C1)" : "—"),
   }
 }
 const rows = tracks.map(trackRow)
@@ -66,7 +81,7 @@ function blockTracks() {
   out.push("| Phase | Track | Lessons | Spine / elite / elective | Spine h | Elite path h | All h | Boss exam | Capstone |")
   out.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
   for (const r of rows) {
-    out.push(`| ${r.phase} | ${code(r.id)} ${r.title} | ${r.counts[0]} | ${r.counts[1]} / ${r.counts[2]} / ${r.counts[3]} | ${h(r.spine)} | ${h(r.elite)} | ${h(r.all)} | ${r.exam ?? "—"} min | ${r.cap} |`)
+    out.push(`| ${r.phase} | ${code(r.id)} ${r.title} | ${r.counts[0]} | ${r.counts[1]} / ${r.counts[2]} / ${r.counts[3]} | ${h(r.spine)} | ${h(r.elite)} | ${h(r.all)} | ${r.exam ? `${r.exam} min` : `in ${code(TRACKS.find((t) => t.id === r.id).host)}'s`} | ${r.cap} |`)
   }
   out.push(`| | **All** | **${total.counts[0]}** | **${total.counts[1]} / ${total.counts[2]} / ${total.counts[3]}** | **${h(total.spine)}** | **${h(total.elite)}** | **${h(total.all)}** | **${h(examMin)} h** | **~${capHours} h** |`)
   out.push("")
@@ -90,8 +105,8 @@ function blockTracks() {
 // ---------- time ----------
 function blockTime() {
   const spineTotal = total.spine / 60 + examMin / 60 + capHours
-  const eliteTotal = total.elite / 60 + examMin / 60 + capHours
-  const allTotal = total.all / 60 + examMin / 60 + capHours
+  const eliteTotal = total.elite / 60 + eliteExamMin / 60 + capHours
+  const allTotal = total.all / 60 + allExamMin / 60 + capHours + trackCapHours
   const at = (hours, perDay) => {
     const days = hours / perDay
     return `${Math.round(days)} days, about ${(days / 30.44).toFixed(1)} months`
@@ -100,8 +115,8 @@ function blockTime() {
   out.push("| Path | Lessons h | Boss exams h | Capstones h | Total h | At 1 h a day | At 2 h a day |")
   out.push("| --- | --- | --- | --- | --- | --- | --- |")
   out.push(`| Spine: zero to job-ready | ${h(total.spine)} | ${h(examMin)} | ${capHours} | ${spineTotal.toFixed(0)} | ${at(spineTotal, 1)} | ${at(spineTotal, 2)} |`)
-  out.push(`| Elite: zero to frontier | ${h(total.elite)} | ${h(examMin)} | ${capHours} | ${eliteTotal.toFixed(0)} | ${at(eliteTotal, 1)} | ${at(eliteTotal, 2)} |`)
-  out.push(`| Everything, electives included | ${h(total.all)} | ${h(examMin)} | ${capHours} | ${allTotal.toFixed(0)} | ${at(allTotal, 1)} | ${at(allTotal, 2)} |`)
+  out.push(`| Elite: zero to frontier | ${h(total.elite)} | ${h(eliteExamMin)} | ${capHours} | ${eliteTotal.toFixed(0)} | ${at(eliteTotal, 1)} | ${at(eliteTotal, 2)} |`)
+  out.push(`| Everything, electives included | ${h(total.all)} | ${h(allExamMin)} | ${capHours + trackCapHours} | ${allTotal.toFixed(0)} | ${at(allTotal, 1)} | ${at(allTotal, 2)} |`)
   return out.join("\n")
 }
 
@@ -239,7 +254,7 @@ function blockOrder() {
 // Name the boss exams and capstones that fall due once a phase's lessons are placed.
 function examsAfter(ids) {
   const p = PHASE_OF[byId.get(ids[0]).track]
-  const ts = tracks.filter((t) => PHASE_OF[t.id] === p && t.exam).map((t) => code(t.id))
+  const ts = tracks.filter((t) => PHASE_OF[t.id] === p && spineExams[t.id]).map((t) => code(t.id))
   const cap = capstones.find((c) => c.phase === p)
   const parts = []
   if (ts.length) parts.push(`boss exam${ts.length > 1 ? "s" : ""} ${ts.join(", ")}`)
@@ -251,24 +266,35 @@ function examsAfter(ids) {
 function roles() {
   const career = readFileSync(join(CURRICULUM_DIR, "career.md"), "utf8")
   const map = /Role → capstones to lead with:([^\n]*)/.exec(career)
-  const table = [...career.matchAll(/^\s*\| (ML engineer|AI engineer|Research engineer|Research scientist|Applied scientist) \| ([^|]*)\| ([^|]*)\|/gm)]
+  const table = [...career.matchAll(/^\s*\| (ML engineer|AI engineer|Research engineer|Research scientist|Applied scientist|AI security engineer|Inference engineer) \| ([^|]*)\| ([^|]*)\|/gm)]
   const hiredFor = Object.fromEntries(table.map((m) => [m[1], m[3].trim()]))
   const out = []
   if (!map) return out
-  for (const m of map[1].matchAll(/(ML engineer|AI engineer|Research engineer|Research scientist|Applied scientist):([^.]*)\./g)) {
+  for (const m of map[1].matchAll(/(ML engineer|AI engineer|Research engineer|Research scientist|Applied scientist|AI security engineer|Inference engineer):(.*?)\.(?=\s|$)/g)) {
     const phases = [...m[2].matchAll(/Phase (\d)/g)].map((x) => Number(x[1]))
     // Tracks: the spine of every track in the capstone phases and in career, plus every track
     // those spines need through the prerequisite graph.
-    const seed = lessons.filter((l) => isSpine(l) && (phases.includes(PHASE_OF[l.track]) || l.track === "career"))
+    // A specialist role (decision S5) also takes every lesson of its specialism track and any lesson
+    // named after "with".
+    const special = [...m[2].matchAll(/`([a-z]+)` track capstone/g)].map((x) => x[1])
+    const named = [...m[2].matchAll(/`([a-z]+\.[a-z0-9-]+)`/g)].map((x) => x[1])
+    const seed = lessons.filter((l) => special.includes(l.track) || named.includes(l.id)
+      || (isSpine(l) && (phases.includes(PHASE_OF[l.track]) || l.track === "career")))
     const need = new Set(seed.map((l) => l.id))
     const stack = [...need]
     while (stack.length) for (const p of deps.get(stack.pop()) ?? []) if (!need.has(p)) { need.add(p); stack.push(p) }
+    // A track reached only through a named lesson contributes those lessons, not its whole spine, and has
+    // no exam: the named lesson joins the specialism's (decision S3).
+    const partial = new Set(named.map((id) => byId.get(id)?.track).filter((t) => t && !phases.includes(PHASE_OF[t])))
     const trackIds = TRACKS.map((t) => t.id).filter((t) => [...need].some((id) => byId.get(id).track === t))
     const skipped = TRACKS.map((t) => t.id).filter((t) => !trackIds.includes(t))
-    const lessonMin = trackIds.reduce((a, t) => a + sumMin(trackOf[t].lessons.filter(isSpine)), 0)
-    const exam = trackIds.reduce((a, t) => a + (trackOf[t].exam?.minutes ?? 0), 0)
+    const onRoute = (l) => need.has(l.id) || (isSpine(l) && trackIds.includes(l.track) && !partial.has(l.track))
+    const lessonMin = sumMin(lessons.filter(onRoute))
+    const exams = examMinutes(onRoute)
+    const exam = trackIds.reduce((a, t) => a + (partial.has(t) ? 0 : exams[t]), 0)
     const cap = phases.reduce((a, p) => a + (capstones.find((c) => c.phase === p)?.hours ?? 0), 0)
-    out.push({ role: m[1], phases, extra: /original extension/.test(m[2]), hiredFor: hiredFor[m[1]], trackIds, skipped, lessonMin, exam, cap })
+      + special.reduce((a, t) => a + (trackOf[t].trackCapstone?.hours ?? 0), 0)
+    out.push({ role: m[1], phases, special, count: lessons.filter(onRoute).length, extra: /original extension/.test(m[2]), hiredFor: hiredFor[m[1]], trackIds, skipped, lessonMin, exam, cap })
   }
   return out
 }
@@ -279,11 +305,11 @@ function blockRoles() {
   const byTrack = TRACKS.map((t) => [t.id, sumMin(eliteOnly.filter((l) => l.track === t.id))]).filter(([, m]) => m > 0).sort((a, b) => b[1] - a[1])
   out.push(`The elite path adds ${eliteOnly.length} lessons and ${h(sumMin(eliteOnly))} h over the spine; the most in ${byTrack.slice(0, 3).map(([t, m]) => `${code(t)} (${h(m)} h)`).join(", ")}.`)
   out.push("")
-  out.push("| Role | Hired for | Capstones to lead with | Tracks skipped on the way | Spine lessons h | Exams h | Capstones h | Total h |")
+  out.push("| Role | Hired for | Capstones to lead with | Tracks skipped on the way | Lessons h | Exams h | Capstones h | Total h |")
   out.push("| --- | --- | --- | --- | --- | --- | --- | --- |")
   for (const r of roles()) {
     const total = r.lessonMin / 60 + r.exam / 60 + r.cap
-    out.push(`| ${r.role} | ${r.hiredFor ?? ""} | ${r.phases.map((p) => `Phase ${p}`).join(", ")}${r.extra ? " (Phase 8 with an original extension)" : ""} | ${r.skipped.length ? r.skipped.map(code).join(", ") : "none"} | ${h(r.lessonMin)} | ${h(r.exam)} | ${r.cap} | ${total.toFixed(0)} |`)
+    out.push(`| ${r.role} | ${r.hiredFor ?? ""} | ${[...r.special.map((t) => `${code(t)} track`), ...r.phases.map((p) => `Phase ${p}`)].join(", ")}${r.extra ? " (Phase 8 with an original extension)" : ""} | ${r.skipped.length ? r.skipped.map(code).join(", ") : "none"} | ${h(r.lessonMin)} | ${h(r.exam)} | ${r.cap} | ${total.toFixed(0)} |`)
   }
   return out.join("\n")
 }

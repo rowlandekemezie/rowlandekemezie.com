@@ -82,6 +82,20 @@ const gz = (file) => zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
           if (px < 11.95) (el.closest(".katex") ? tinyMath : tiny).push(`${el.tagName.toLowerCase()}.${String(el.className.baseVal ?? el.className).split(" ")[0]} "${t.textContent.trim().slice(0, 20)}" ${px.toFixed(1)}px`);
         }
         out.tiny = tiny; out.tinyMath = tinyMath.length;
+        // map labels: no name may run into another, and a wide screen shows the whole drawing
+        const clash = [];
+        for (const svg of document.querySelectorAll("svg.arcmap")) {
+          if (!vis(svg)) continue;
+          const ts = [...svg.querySelectorAll("text")].filter(vis).map((t) => [[...t.childNodes].filter((n) => n.nodeType === 3 || n.tagName === "tspan").map((n) => n.textContent).join(""), t.getBoundingClientRect()]);
+          for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+            const [a, A] = ts[i], [b, B] = ts[j];
+            const ox = Math.min(A.right, B.right) - Math.max(A.left, B.left), oy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
+            if (ox > -2 && oy > 4) clash.push(`${a} | ${b}`);
+          }
+          const box = svg.closest(".figscroll");
+          if (box && w >= 1280 && box.scrollWidth > box.clientWidth + 1) clash.push(`map cut off by ${box.scrollWidth - box.clientWidth}px`);
+        }
+        out.mapClash = clash;
         // contrast of rendered text
         const rgb = (c) => { let m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]; m = c.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?/); if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : +m[4]]; return null; };
         const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -146,7 +160,7 @@ const gz = (file) => zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
   for (const r of results) delete r.text;
   fs.writeFileSync(path.join(__dirname, "check-results.json"), JSON.stringify({ lint, results }, null, 1));
   console.log("\n");
-  const bad = (r) => [r.scroll > 0 && `scroll +${r.scroll}`, r.small.length && `targets<24: ${r.small.length}`, r.primarySmall.length && `primary<44: ${r.primarySmall.length}`, !r.skip && "no skip", r.main !== 1 && `main=${r.main}`, r.h1 !== 1 && `h1=${r.h1}`, !r.live && "no live", r.tiny.length && `text<12: ${r.tiny.length}`, r.lowContrast.length && `contrast: ${r.lowContrast.length}`, r.groups && !r.kbdReach && "radios unreachable", r.groups && !r.kbdArrow && "arrow fails", r.groups && r.groupsWithLegend !== r.groups && "legend missing"].filter(Boolean);
+  const bad = (r) => [r.scroll > 0 && `scroll +${r.scroll}`, r.small.length && `targets<24: ${r.small.length}`, r.primarySmall.length && `primary<44: ${r.primarySmall.length}`, !r.skip && "no skip", r.main !== 1 && `main=${r.main}`, r.h1 !== 1 && `h1=${r.h1}`, !r.live && "no live", r.tiny.length && `text<12: ${r.tiny.length}`, r.mapClash.length && `map labels: ${r.mapClash.join("; ")}`, r.lowContrast.length && `contrast: ${r.lowContrast.length}`, r.groups && !r.kbdReach && "radios unreachable", r.groups && !r.kbdArrow && "arrow fails", r.groups && r.groupsWithLegend !== r.groups && "legend missing"].filter(Boolean);
   let fails = 0;
   for (const r of results) { const b = bad(r); if (b.length) { fails++; console.log(`${r.name} ${r.w} ${r.theme}: ${b.join(", ")}`); } }
   console.log(`\n${results.length} renders, ${fails} with findings. Lint: ${lint.length ? lint.join("; ") : "clean"}`);

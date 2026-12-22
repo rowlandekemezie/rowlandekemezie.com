@@ -167,3 +167,26 @@ track files' Boss exam sections and the three phase summaries agree with each ot
 decision in `decisions.md`, with the six judgement calls above open for the lead. They still
 disagree with `curriculum/README.md`'s generated hour and exam figures and with four track-file
 header lines, all listed above and all outside this pass's scope.
+
+## Added on 2026-12-22: the `sec` and `inf` tracks
+
+Decisions S1–S8 add two specialism tracks, 15 lessons, two roles and one rubric scale. The figures
+above this section describe the pass before them. Each track was written by one author and reviewed
+by another who recomputed every number (`curriculum/review-sec.md`, `curriculum/review-inf.md`).
+
+Changed to match: `00-brief.md`, `01-outcomes.md`, `learning-system.md` §5.3, §6.3, §6.4 and §8.8's
+path setting, `verification.md` (I-53's generator), `career.md` (two roles), the boss exams of `eng`
+and `sys`, eleven capstone rubrics, the phase summaries, `labs.md` §5.13 (`knee`) and §8, and the
+map, settings and landing screens.
+
+The build still has to make these. No lesson may claim them before they exist:
+
+- `inf`: three recorded runs of a real engine, graded answers in three precisions, all-reduce
+  timings, and the capstone's reference run. Until that run exists, nobody knows whether its price
+  target can be met on a real engine.
+- `sec`: the vulnerable assistant and its stub model, two weeks of traces, the sealed variants, the
+  fake network and resolver, and the three model files.
+
+Checks, all passing: `validate.mjs` (18 tracks, 184 lessons, now also the 25-minute reading limit),
+`sec-numbers.py`, `inf-numbers.py`, `labmap.mjs`, `reveal-numbers.mjs`, `fsrs.js`, and the screen
+checks, which now also catch map labels that touch.

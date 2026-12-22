@@ -2897,7 +2897,7 @@ on its own chart. The predicted factor is drawn dashed on the running-requests c
 | Id | Goal | Pass | Certificate |
 | --- | --- | --- | --- |
 | `sla` | "Serve the 20-requests-per-second trace with p99 time to first token under 1 s." | p99 TTFT ≤ 1 s over the 60-s trace | Witness: continuous batching, 16-token pages (0.05 s). Impossible, swept over every maximum batch from 1 to 1,024: static batching with either allocation (best 11.2 s) and continuous batching with a 4,096-token reservation (best 51.2 s). |
-| `knee` | "Continuous batching, 16-token pages. Find the highest arrival rate at which p99 time to first token stays under 1 s." | Within 0.5 requests per second of the computed rate | Computed by a sweep at the slider's step: 24.5 on the shipped trace. |
+| `knee` | "Continuous batching, 16-token pages. On this lab's 60-second trace, find the highest arrival rate at which p99 time to first token stays under 1 s." | 24 or 24.5 requests per second | Computed by a sweep at the slider's step: 24.5 on the shipped 60-second trace (0.07 s; 25 gives 3.2 s). This is a property of a short trace, not the server's capacity: over 15 minutes 23 holds (0.06 s) and 23.5 doesn't (172 s). `inf.load-testing` uses the difference. |
 | `pages-256` | "Pages of 256 tokens. How many 600-token requests fit in 66 GB?" | Numeric 163 ± 1 | ⌊⌊125,885 / 256⌋ / 3⌋ = ⌊491 / 3⌋ = 163. |
 
 **Math core.** `kvBytesPerToken(layers, kvHeads, headDim, bytes)`, `kvCapacity(hbm, weightBytes,
@@ -3249,6 +3249,14 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | evals | `evals.agentic` | spine | worked prediction, and revisits `agent-loop` |
 | evals | `evals.benchmarks` | elite | worked prediction |
 | evals | `evals.online` | elite | worked prediction |
+| sec | `sec.identity` | spine | worked prediction |
+| sec | `sec.sandbox` | spine | worked prediction |
+| sec | `sec.threat-model` | elective | worked prediction |
+| sec | `sec.tool-supply-chain` | elective | worked prediction |
+| sec | `sec.data-poisoning` | elective | worked prediction |
+| sec | `sec.model-supply-chain` | elective | worked prediction |
+| sec | `sec.data-leakage` | elective | worked prediction |
+| sec | `sec.operations` | elective | worked prediction |
 | gen | `gen.objectives` | spine | worked prediction |
 | gen | `gen.vae` | spine | worked prediction, and revisits `entropy-kl`: `which-kl` |
 | gen | `gen.gan` | elective | worked prediction |
@@ -3282,6 +3290,13 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | sys | `sys.serving-fast` | elite | worked prediction |
 | sys | `sys.training-ops` | elite | worked prediction |
 | sys | `sys.mlops` | spine | `eval-significance`: rollout mode |
+| inf | `inf.engine` | spine | worked prediction |
+| inf | `inf.load-testing` | spine | `batching-sim`: `knee` |
+| inf | `inf.quantized-serving` | elective | worked prediction |
+| inf | `inf.multi-gpu` | elective | worked prediction |
+| inf | `inf.multi-tenant` | elective | worked prediction |
+| inf | `inf.autoscaling` | elective | worked prediction |
+| inf | `inf.operations` | elective | worked prediction |
 | safety | `safety.alignment` | spine | `rlhf-kl`: `collapse` |
 | safety | `safety.red-teaming` | spine | `agent-loop`: attack mode |
 | safety | `safety.interp` | spine | `activation-patching` |
@@ -3341,13 +3356,13 @@ lesson's own prediction is worked, and a lab it met earlier returns with a quest
 | `agent-loop` | 2 | `eng.tool-use`, `eng.security`, `evals.agentic`, `safety.red-teaming`, `safety.control` | 5 |
 | `clip-contrastive` | 2 | `mm.clip` | 1 |
 | `policy-gradient` | 2 | `llm.reasoning-rl`, `rl.ppo` | 2 |
-| `batching-sim` | 2 | `sys.serving` | 1 |
+| `batching-sim` | 2 | `sys.serving`, `inf.load-testing` | 2 |
 | `activation-patching` | 2 | `safety.interp` | 1 |
 | `rope` | 3 | `tf.positional` | 1 |
 | `rl-gridworld` | 3 | `rl.mdp`, `rl.td`, `rl.actor-critic`, `rl.search` | 4 |
 | `forgetting-curve` | 3 | `start.method` | 1 |
 
-169 lessons: 84 use a specified lab, 0 use only an id with no spec, 90 use a worked prediction (5 of them also revisit a lab). Labs in this document used by no lesson: none. Ids used by lessons with no spec here: none.
+184 lessons: 85 use a specified lab, 0 use only an id with no spec, 104 use a worked prediction (5 of them also revisit a lab). Labs in this document used by no lesson: none. Ids used by lessons with no spec here: none.
 <!-- /labmap:labs -->
 
 Every lab specified in this document is used by at least one lesson. Some are used by one lesson

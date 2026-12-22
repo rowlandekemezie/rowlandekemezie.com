@@ -72,7 +72,7 @@ Models are trained against proxies, and proxies get exploited: coding agents edi
 - Path: spine
 - Promise: Run a red-team campaign against an LLM system, report attack success with correct intervals, and evaluate a defence against an adaptive attacker.
 - Minutes: read 20 · practice 30
-- Prerequisites: `safety.alignment`, `eng.security`, `evals.llm-judge`, `evals.statistics`
+- Prerequisites: `llm.rlhf`, `eng.security`, `evals.llm-judge`, `evals.statistics`
 - Objectives:
   - O1: Write a threat model: attacker, capabilities, assets, harms, success criteria.
   - O2: Compute attack success rate with a Wilson interval, and an upper bound when there are zero successes (rule of three).

@@ -1336,10 +1336,10 @@ through a web page the agent read.
 
 ## Boss exam
 - Format: one exam of 24 items, about 40 minutes, under the rules of `learning-system.md` §6.3, which set the pass mark, the per-lesson floor, the timer and the retake wait (decisions U1 and V5). This section gives the blueprint only.
-- Blueprint: the scope is every `eng` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. No path has more than 12 `eng` lessons, so there is one exam. Prerequisite tracks: `llm`, `tf`, `evals`, `ml`.
-  - Spine: 9 lessons; 6 items from prerequisite tracks, 18 from `eng`.
-  - Elite path: 11 lessons; 2 items from prerequisite tracks, 22 from `eng`.
-  - With `eng.multi-agent` started too: 12 lessons; no room for prerequisite items, so all 24 come from `eng`.
+- Blueprint: the scope is every `eng` lesson on the learner's path (`learning-system.md` §5.3), with at least 2 items per lesson. `eng` also hosts `sec`: while fewer than 3 `sec` lessons are on the path, they are examined here (decision S3). Prerequisite tracks: `llm`, `tf`, `evals`, `ml`.
+  - Spine: 11 lessons, 9 from `eng` plus `sec.identity` and `sec.sandbox`; 2 items from prerequisite tracks, 22 from the lessons in scope.
+  - Elite path: 13 lessons, 11 from `eng` plus the two `sec` lessons, so two exams of 7 and 6 lessons; 7 items from prerequisite tracks in each.
+  - AI security route: `sec` has its own exam, so this one covers the 9 spine lessons of `eng`; 6 items from prerequisite tracks, 18 from `eng`.
 - Objectives covered:
   - `eng.cost-latency` O1–O4; `eng.structured-output` O1, O3; `eng.tool-use` O2, O4;
     `eng.retrieval` O3, O5; `eng.rag` O1, O3, O5; `eng.agents` O1–O3; `eng.security` O2, O3, O5;

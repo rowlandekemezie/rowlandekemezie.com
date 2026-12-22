@@ -1,6 +1,6 @@
 # Phases 6–9: summary
 
-Tracks: `gen`, `mm`, `rl` (Phase 6, beyond text); `sys` (Phase 7, systems); `safety`, `research` (Phase 8, frontier); `career` (Phase 9).
+Tracks: `gen`, `mm`, `rl` (Phase 6, beyond text); `sys` (Phase 7, systems); `inf` (Phase 7, the inference engineering specialism); `safety`, `research` (Phase 8, frontier); `career` (Phase 9).
 
 Hours in every track file count reading + practice + build for each lesson. Core hours cover every lesson in a track (spine, elite and elective); spine hours cover spine lessons only. Build minutes are the learner's working time, not unattended compute, and appear as "(~N min)" at the end of each Build field. Boss exams and capstones are counted below, separately.
 
@@ -12,27 +12,28 @@ Hours in every track file count reading + practice + build for each lesson. Core
 | `mm` | 6 | 7 | 11.1 | 7.0 | 9.8 | 40 min | — |
 | `rl` | 6 | 7 | 15.8 | 11.2 | 15.1 | 40 min | Phase 6: ~20 h, ≤ 8 GPU-hours on one 24 GB GPU |
 | `sys` | 7 | 12 | 29.6 | 22.2 | 29.6 | 40 min | Phase 7: ~24 h (plan + engine or FSDP run) |
+| `inf` | 7 | 7 | 23.1 | 6.8 | 6.8 | in `sys`'s; 40 min on its role route | Track capstone, ~20 h, on its role route |
 | `safety` | 8 | 8 | 18.0 | 14.1 | 18.0 | 40 min | — |
 | `research` | 8 | 8 | 19.2 | 13.6 | 19.2 | 40 min | Phase 8: ~30 h, ≤ 12 GPU-hours |
 | `career` | 9 | 11 | 40.0 | 34.8 | 39.4 | 40 min (the mock loop is the capstone) | Phase 9: ~12 h on top of the career builds it reuses |
-| **All** | 6–9 | **60** | **146.7** | **113.2** | **143.7** | **4.7 h** | **~86 h** |
+| **All** | 6–9 | **67** | **169.7** | **120.0** | **150.4** | **4.7 h** | **~86 h** |
 
-From the minutes: core 8,799 min; spine 6,791 min; elite lessons 1,828 min; electives 180 min.
+From the minutes: core 10,182 min; spine 7,199 min; elite lessons 1,828 min; electives 1,155 min.
 
-- Spine learner through Phases 6–9: 113.2 h of lessons + 4.7 h of boss exams + ~86 h of capstones ≈ 203.9 h.
-- Elite learner: 143.7 h + 4.7 h + ~86 h ≈ 234.4 h.
-- Everything, electives included: 146.7 h + 4.7 h + ~86 h ≈ 237.4 h.
+- Spine learner through Phases 6–9: 120.0 h of lessons + 4.7 h of boss exams + ~86 h of capstones ≈ 210.7 h.
+- Elite learner: 150.4 h + 5.3 h (two `sys` exams, decision S3) + ~86 h ≈ 241.8 h.
+- Everything, electives and the `inf` track capstone included: 169.7 h + 5.3 h + ~106 h ≈ 281.0 h.
 
 Capstone hours are estimates of learner working time; the GPU budgets are stated in each capstone brief.
 
 ## The two paths
 
-**Spine** (39 lessons, 113.2 h; what every learner who finishes the school has done):
+**Spine** (41 lessons, 120.0 h; what every learner who finishes the school has done):
 
 1. `gen`: `gen.objectives` → `gen.vae` → `gen.diffusion` → `gen.guidance` → `gen.latent-diffusion`
 2. `mm`: `mm.vit` → `mm.clip` → `mm.vlm`
 3. `rl`: `rl.mdp` → `rl.td` → `rl.policy-gradient` → `rl.actor-critic` → `rl.ppo` → Phase 6 capstone
-4. `sys`: `sys.gpu` → `sys.roofline` → `sys.profiling` → `sys.training-memory` → `sys.distributed` → `sys.model-parallel` → `sys.parallelism-planning` → `sys.serving` → `sys.mlops` → Phase 7 capstone
+4. `sys`: `sys.gpu` → `sys.roofline` → `sys.profiling` → `sys.training-memory` → `sys.distributed` → `sys.model-parallel` → `sys.parallelism-planning` → `sys.serving` → `sys.mlops`, then `inf`: `inf.engine` → `inf.load-testing` → Phase 7 capstone
 5. `safety`: `safety.alignment` → `safety.red-teaming` → `safety.interp` → `safety.superposition` → `safety.sae`
 6. `research`: `research.reading` → `research.experiments` → `research.reproducing` → Phase 8 capstone
 7. `career`: `career.roles` → `career.portfolio` → `career.search` → `career.interviews` → `career.ml-theory` → `career.coding` → `career.ml-system-design` → `career.llm-system-design` → `career.behavioural` → Phase 9 capstone
@@ -46,7 +47,7 @@ Capstone hours are estimates of learner working time; the GPU budgets are stated
 - Phase 8: `safety.circuits`, `safety.oversight`, `safety.control`, `research.critique`, `research.debugging`, `research.scaling-proxies`, `research.writing`, `research.problems`
 - Phase 9: `career.operating`
 
-**Electives** (5 lessons, 3.0 h): `gen.gan`, `mm.dense`, `mm.audio`, `rl.search`, `career.offers`.
+**Electives** (10 lessons, 19.3 h): `gen.gan`, `mm.dense`, `mm.audio`, `rl.search`, `career.offers`, and `inf.quantized-serving`, `inf.multi-gpu`, `inf.multi-tenant`, `inf.autoscaling`, `inf.operations`. The `inf` electives are the core of the inference engineer's route.
 
 ## Lessons per track, in prerequisite order
 
@@ -113,12 +114,26 @@ Core 950 min (15.8 h) · spine 673 min (11.2 h) · elite lessons 235 min (3.9 h)
 
 Core 1777 min (29.6 h) · spine 1334 min (22.2 h) · elite lessons 443 min (7.4 h) · electives 0 min (0.0 h).
 
+### Phase 7 · Inference engineering (`inf`)
+
+| # | Lesson | Path | Read | Practice | Build | Total (min) | Prerequisites in Phases 6–9 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `inf.engine` | spine | 25 | 27 | 150 | 202 | `sys.serving`, `sys.profiling` |
+| 2 | `inf.load-testing` | spine | 25 | 31 | 150 | 206 | `inf.engine` |
+| 3 | `inf.quantized-serving` | elective | 25 | 26 | 120 | 171 | `inf.load-testing` |
+| 4 | `inf.multi-gpu` | elective | 25 | 28 | 120 | 173 | `inf.load-testing`, `sys.model-parallel`, `sys.serving-fast` |
+| 5 | `inf.multi-tenant` | elective | 23 | 26 | 150 | 199 | `inf.load-testing`, `sys.serving-fast` |
+| 6 | `inf.autoscaling` | elective | 25 | 25 | 150 | 200 | `inf.load-testing` |
+| 7 | `inf.operations` | elective | 25 | 27 | 180 | 232 | `inf.autoscaling` |
+
+Core 1383 min (23.1 h) · spine 408 min (6.8 h) · elite lessons 0 min (0.0 h) · electives 975 min (16.3 h).
+
 ### Phase 8 · Safety and interpretability (`safety`)
 
 | # | Lesson | Path | Read | Practice | Build | Total (min) | Prerequisites in Phases 6–9 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `safety.alignment` | spine | 22 | 25 | 90 | 137 | `rl.ppo` |
-| 2 | `safety.red-teaming` | spine | 20 | 30 | 150 | 200 | `safety.alignment` |
+| 2 | `safety.red-teaming` | spine | 20 | 30 | 150 | 200 | — |
 | 3 | `safety.interp` | spine | 24 | 25 | 120 | 169 | — |
 | 4 | `safety.superposition` | spine | 22 | 27 | 90 | 139 | `safety.interp` |
 | 5 | `safety.sae` | spine | 24 | 27 | 150 | 201 | `safety.superposition` |
@@ -201,7 +216,7 @@ Every lab reference in my files now opens with "Predict first:" and states what 
 
 ## Lessons whose facts date quickly (C14)
 
-These lessons carry a Volatile field with `verified: 2026-12` and `volatile: true`, and name what dates in each: `mm.vlm`, `rl.llm`, `sys.serving-fast`, `safety.control`, `career.roles`, `career.coding`, `career.llm-system-design`. The integration pass should move the field into frontmatter if lesson pages carry frontmatter.
+These lessons carry a Volatile field with `verified: 2026-12` and `volatile: true`, and name what dates in each: `mm.vlm`, `rl.llm`, `sys.serving-fast`, every `inf` lesson, `safety.control`, `career.roles`, `career.coding`, `career.llm-system-design`. The integration pass should move the field into frontmatter if lesson pages carry frontmatter.
 
 ## What these phases leave out
 

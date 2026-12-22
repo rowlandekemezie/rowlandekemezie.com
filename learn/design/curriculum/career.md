@@ -6,12 +6,12 @@ lesson in the track (spine, elite and elective); spine hours cover spine lessons
 capstones are listed separately in `phases-6-9-summary.md`.
 
 ## Why this track exists
-Competence that no one can see does not get hired, and the five job titles in this field hire for different things with different interviews. A learner who aims at "AI jobs" in general builds the wrong portfolio, prepares for the wrong rounds and loses offers to people with less skill and better evidence. This track names what each role is hired for, turns the capstones into evidence a reviewer can check in minutes, rehearses every interview round with real questions and the rubric an interviewer applies, and ends with how the strongest people work once hired.
+Competence that no one can see does not get hired, and the job titles in this field hire for different things with different interviews. A learner who aims at "AI jobs" in general builds the wrong portfolio, prepares for the wrong rounds and loses offers to people with less skill and better evidence. This track names what each role is hired for, turns the capstones into evidence a reviewer can check in minutes, rehearses every interview round with real questions and the rubric an interviewer applies, and ends with how the strongest people work once hired.
 
 ## What it leaves out, and why
 - **Motivation, confidence and mindset content.** Not testable and not what decides a hiring loop.
 - **Company-by-company interview folklore and compensation figures.** Changes every quarter and varies by team; the lessons teach how loops are scored and how to read an offer, and say plainly where practice varies.
-- **Data-scientist (analytics) and ML-infrastructure-only roles.** Adjacent roles with their own loops; infrastructure-heavy research-engineering roles are covered as a variant of the research engineer.
+- **Data-scientist (analytics) and cluster-infrastructure roles.** Adjacent roles with their own loops; infrastructure-heavy research-engineering roles are covered as a variant of the research engineer, and model serving as the inference engineer.
 - **Generic data-structures-and-algorithms drilling.** `career.coding` says where it is still required and how much; the drilling itself is widely available elsewhere and is not ML-specific.
 - **Management and leadership tracks.** Out of scope for a school that ends at senior individual contributor.
 - **Immigration, visas and employment law.** Jurisdiction-specific; get professional advice.
@@ -26,14 +26,14 @@ Competence that no one can see does not get hired, and the five job titles in th
 
 ## Lessons
 
-### `career.roles` — Five titles, five hiring bars
+### `career.roles` — Seven titles, seven hiring bars
 - Path: spine
 - Volatile: `verified: 2026-12`, `volatile: true` (C14). The share of postings in each role, and the titles companies use, change year to year.
 - Promise: Map any job posting to the role it really is, say what that role's interview loop tests, and name the evidence that gets you through it.
 - Minutes: read 18 · practice 23
 - Prerequisites: `start.map`
 - Objectives:
-  - O1: Classify a posting as ML engineer, AI engineer, research engineer, research scientist or applied scientist from its responsibilities, not its title.
+  - O1: Classify a posting as ML engineer, AI engineer, research engineer, research scientist, applied scientist, AI security engineer or inference engineer from its responsibilities, not its title.
   - O2: State, for each role, what it ships, what it is hired for, the rounds of its typical loop, and the strongest portfolio evidence.
   - O3: Choose a target role from your current skills and write the gap list for it.
   - O4: State what separates senior from junior on most engineering ladders.
@@ -56,8 +56,11 @@ Competence that no one can see does not get hired, and the five job titles in th
     | Research engineer | Training code, experiments and infrastructure for research | Implementing and scaling ideas correctly and fast | Implementation coding (often from scratch), ML depth, systems, research discussion | From-scratch GPT with tests, a measured distributed or serving project, a reproduction (Phase 4, 7, 8 capstones) |
     | Research scientist | New results and research direction | Choosing problems and producing original findings | Research talk, paper discussion, ML depth, coding (varies by lab) | Publications or equivalent public research with original results |
     | Applied scientist | Models and experiments for product problems | Modelling plus rigorous offline and online experimentation | ML breadth and depth, coding, statistics or experiment case, behavioural | An experiment design and analysis write-up with statistics |
+    | AI security engineer | Controls, reviews and tests that keep AI products safe from attackers | Finding how a system can be made to do harm, and fixing it in code rather than in a prompt | Security design or threat-model review of an AI feature, coding, security fundamentals, behavioural | The `sec` track capstone: a vulnerable AI application exploited, fixed, and every exploit kept as a test |
+    | Inference engineer | The serving stack: engines, scheduling, quantized models, autoscaling | Latency and cost per token under real load, with quality held | Serving-system design with numbers, systems coding, GPU and memory reasoning, behavioural | The `inf` track capstone: a model served to a fixed latency and cost on recorded traffic |
   - The same person can fit two rows; pick one target per application and present the evidence for that row first.
   - Levels: on most ladders, seniority is the size and ambiguity of the problems you own without direction, not years or tools.
+  - The last two are specialisms: each has its own track (`sec`, `inf`) after the main path's lessons. Both are new enough as titles that loops vary more between companies than in the rows above.
   - What is uncertain: the share of roles in each row changes year to year; check current postings before choosing, and the gap analysis in the build does that.
 - Lab: Worked prediction. Predict first: for five anonymised real postings, write the role before reading the responsibilities section, using only the title and company type. Then read the responsibilities and count how many you changed.
 - Practice (hardest first):
@@ -65,7 +68,7 @@ Competence that no one can see does not get hired, and the five job titles in th
   2. [short design answer] (O3) From your own skills inventory, choose a target role and write its gap list. Rubric: the role follows from evidence (what you have built and want to do next), not from a title; at most five gaps; each gap tied to a round of that role's loop or to the portfolio evidence it expects; each gap mapped to a lesson, build or capstone with a date.
   3. [choice] (O1) "Design and run pretraining data ablations; implement new architectures in our training codebase; analyse scaling results." → **Research engineer.** Distractors: "Research scientist" — the posting asks to implement and run, not to set the agenda or publish. "AI engineer" — nothing is built on top of a model for users. "ML engineer" — no production serving or ownership of a product model.
   4. [choice] (O4) What most often separates senior from junior on an engineering ladder? → **The size and ambiguity of the problems owned without direction.** Distractors: "Years of experience" — a proxy, not the criterion. "Number of frameworks known" — tools are not scope. "Publications" — relevant to research scientists only.
-  5. [free recall] (O2) For each of the five roles, name the single strongest piece of portfolio evidence. → As in the table's last column.
+  5. [free recall] (O2) For each of the seven roles, name the single strongest piece of portfolio evidence. → As in the table's last column.
 - Review cards:
   - AI engineer is hired for → shipping LLM features that measurably work within cost and latency.
   - Research engineer is hired for → implementing and scaling ideas correctly and fast.
@@ -95,7 +98,7 @@ Competence that no one can see does not get hired, and the five job titles in th
      - Wrong: "the three most recent, Phases 6 to 8" → Follow-up: which capstones show building, evaluating and serving LLM features, the work an AI engineer is hired for?
 - Outline:
   - Evidence a reviewer can check beats claims they must trust: from-scratch implementations with tests, measured results with baselines and variance, write-ups that state limits.
-  - Role → capstones to lead with: ML engineer: Phase 2, Phase 7, Phase 5. AI engineer: Phase 5, Phase 7, Phase 4. Research engineer: Phase 4, Phase 7, Phase 8. Research scientist: Phase 8 plus an original extension, Phase 6, Phase 4. Applied scientist: Phase 2, Phase 8, Phase 5.
+  - Role → capstones to lead with: ML engineer: Phase 2, Phase 7, Phase 5. AI engineer: Phase 5, Phase 7, Phase 4. Research engineer: Phase 4, Phase 7, Phase 8. Research scientist: Phase 8 plus an original extension, Phase 6, Phase 4. Applied scientist: Phase 2, Phase 8, Phase 5. AI security engineer: the `sec` track capstone, Phase 5, Phase 7, with `safety.red-teaming`. Inference engineer: the `inf` track capstone, Phase 7, Phase 4.
   - Project page template: one-line claim with the number; one figure; one command; what is inside; limitations; what you would do next.
   - Tutorials reproduced without change, certificates and badges carry little weight with technical reviewers.
   - A merged, non-trivial pull request to a widely used ML library is evidence anyone can verify.
@@ -538,13 +541,13 @@ Competence that no one can see does not get hired, and the five job titles in th
 
 **Auto-checks.** Site links resolve; each reproduce command runs in the school's container within its stated time; the résumé is one page and passes the lint; all rubric files are complete and signed by two distinct peers.
 
-**Rubric** (each criterion scored 1–4; pass = no criterion below 2 and a total of at least 14 of 20):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 | 2 | 3 | 4 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Role fit | No target role, or projects unrelated to it | Target named; projects only loosely mapped | Every requirement in the postings mapped to evidence or a named gap | Gaps closed with new work completed during the capstone |
 | Evidence quality | Claims without numbers or reproduce commands | Numbers present, but no baseline or variance | Each page has a number with its baseline, variance and a working reproduce command | A reviewer outside the school reproduces one result from the page alone |
-| Technical rounds (theory and coding) | Below 2 on either round | 2 on both | 3 on both | 4 on one and at least 3 on the other |
+| Technical rounds (theory and coding; round scores run from 1 to 4) | Below 2 on either round | 2 on both | 3 on both | 4 on one and at least 3 on the other |
 | System design | No numbers, or numbers wrong by an order of magnitude | Numbers present with errors that change the design | Numbers right; design follows from them; failure modes named | Also names the controls and the evaluation that would show the design works |
 | Communication (behavioural and writing) | Stories without first-person actions or results | Stories have actions but few numbers | Every story has a first-person action and a measured result; documents lead with the claim | Peers' evidence notes quote specific results from every round |
 

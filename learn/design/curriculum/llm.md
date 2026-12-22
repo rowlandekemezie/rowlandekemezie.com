@@ -1319,12 +1319,12 @@ Deliverables:
    - what you would change at 100× the compute;
    - one claim you could not support.
 
-Rubric (each criterion scored 1–4):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 Missing | 2 Developing | 3 Proficient | 4 Exceptional |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
-| Correctness | Tests fail or components were imported | Tests pass, but a component is copied rather than written | All components written from scratch, all tests pass | As 3, plus extra property tests that caught a real bug, documented |
+| Correctness | Tests fail or components were imported | Tests pass, but a component is copied rather than written | All components written from scratch, all tests pass | As 2, plus extra property tests that caught a real bug, documented |
 | Prediction before measurement | No predictions recorded | Predictions recorded after the runs, or off by >3× | FLOPs and time predicted within 2× and memory within 30%; scaling extrapolation error reported | Predictions within 30%; extrapolation error explained by a named cause |
-| Post-training | One stage missing | SFT and GRPO run, gain reported without intervals | Gain with 95% intervals; pass@k curve; reward-hacking check on the checker | As 3, plus an ablation (group size, KL coefficient, or difficulty filter) with intervals |
+| Post-training | One stage missing | SFT and GRPO run, gain reported without intervals | Gain with 95% intervals; pass@k curve; reward-hacking check on the checker | As 2, plus an ablation (group size, KL coefficient, or difficulty filter) with intervals |
 | Efficiency | Not measured | Numbers without a baseline | Quantization and cache effects measured against baselines, with the memory-bound reasoning stated | Measured speedups compared with the bandwidth model's prediction, and the gap explained |
 | Report | Missing or a summary of the code | Describes what was done | States failures, their symptoms and fixes; one unsupported claim named | A reader could reproduce the decisions, not only the numbers |

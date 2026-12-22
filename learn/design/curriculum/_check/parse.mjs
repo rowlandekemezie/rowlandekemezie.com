@@ -9,7 +9,9 @@ export const CHECK_DIR = dirname(fileURLToPath(import.meta.url))
 export const CURRICULUM_DIR = join(CHECK_DIR, "..")
 export const DESIGN_DIR = join(CURRICULUM_DIR, "..")
 
-// Track ids and phases are fixed by 00-brief.md.
+// Track ids and phases are fixed by 00-brief.md. A specialism track (decision S1) names its host:
+// the track whose boss exam covers its lessons while fewer than 3 of them are on the learner's path
+// (decision S3).
 export const TRACKS = [
   { id: "start", phase: 0 },
   { id: "math", phase: 1 },
@@ -20,10 +22,12 @@ export const TRACKS = [
   { id: "llm", phase: 4 },
   { id: "eng", phase: 5 },
   { id: "evals", phase: 5 },
+  { id: "sec", phase: 5, host: "eng" },
   { id: "gen", phase: 6 },
   { id: "mm", phase: 6 },
   { id: "rl", phase: 6 },
   { id: "sys", phase: 7 },
+  { id: "inf", phase: 7, host: "sys" },
   { id: "safety", phase: 8 },
   { id: "research", phase: 8 },
   { id: "career", phase: 9 },
@@ -235,6 +239,12 @@ export function parseTrack(trackId) {
       line: capSec.line, none, hours: h ? Number(h[1]) : null,
       phase: phase ? Number(phase[1]) : PHASE_OF[trackId],
     }
+  }
+  // A specialism's own capstone (decision S4): "## Track capstone". It is not the phase's capstone.
+  const trackCap = track.sections.find((s) => /^Track capstone/.test(s.title))
+  if (trackCap) {
+    const h = /\babout\s+(\d+)\s*(?:h\b|hours)/i.exec(trackCap.text)
+    track.trackCapstone = { line: trackCap.line, hours: h ? Number(h[1]) : null }
   }
   return track
 }

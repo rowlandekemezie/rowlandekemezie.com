@@ -30,8 +30,8 @@ ${head({ due: 0 })}
       <dt>Further</dt><dd>${totals.elite} elite, ${totals.elective} elective</dd>
       <dt>Labs</dt><dd>${totals.labs} lessons have one</dd>
       <dt>Review</dt><dd>up to ${SETTINGS.budget} min a day</dd>
-      <dt>Exams</dt><dd>one per track<small>${K.EXAM_ITEMS} questions, about 40 min</small></dd>
-      <dt>Capstones</dt><dd>${totals.capstones}, one per phase</dd>
+      <dt>Exams</dt><dd>one per main track<small>${K.EXAM_ITEMS} questions, about 40 min</small></dd>
+      <dt>Capstones</dt><dd>${totals.capstones}, one per phase<small>and one each for security and inference</small></dd>
     </dl></div></aside>
 
   <section class="span-lead lsec" aria-labelledby="l1">

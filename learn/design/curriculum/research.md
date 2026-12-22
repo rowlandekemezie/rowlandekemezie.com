@@ -363,9 +363,9 @@ Research engineers and scientists are paid to find out what is true about models
 3. A report of at most six pages: claim, spec, outcome (reproduced, partially, not), one new experiment the paper did not run with a prediction recorded beforehand, limitations specific enough to test.
 4. A ten-minute talk, recorded or given to peers, followed by five questions from a reviewer using the `research.critique` checklist.
 
-**Rubric** (each 1–4; pass = no criterion below 2 and a total of at least 15 of 24):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 | 2 | 3 | 4 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Reading | Claim misstated | Claim right, evidence locations missing | Ledger complete with falsifiers | Also identifies an unstated assumption the reproduction tests |
 | Spec discipline | No criterion, or set after results | Criterion vague | Numeric criterion and tolerance committed first | Also a power or seed calculation justifying the run count |

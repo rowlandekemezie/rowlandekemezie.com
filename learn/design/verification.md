@@ -664,7 +664,7 @@ sides and every review at the same local time of day so whole-day elapsed times 
 | A placement pass gives Learned and Practised and nothing more; Prove a track never tests a learned lesson | placement-only sets | I-55 (finding F11, applied) |
 | A placement block passes iff every objective has a correct unflawed answer and the mean is ≥ 0.8 | random blocks of 3–6 answers | I-56 |
 | Exam score is the mean in [0, 1]; pass iff the three conditions of §6.3 | random exams | I-51 |
-| Generated exams: 24 items; ≥ 2 per lesson in scope; scope ≤ 12 lessons (longer paths split into halves); `min(7, 24 − 2n)` items from prerequisite tracks when the track has any, else 0; recognition ≤ 25%; ≥ a third at level 3 | random tracks, paths and item pools, including tracks with no prerequisite track and paths of 13–18 lessons | I-53 (decision V5) |
+| Generated exams: 24 items; ≥ 2 per lesson in scope; scope ≤ 12 lessons (longer paths split into halves); a specialism with 1 or 2 lessons on the path adds them to its host's scope and has no exam, and with 3 or more has its own, so every lesson on the path is in exactly one scope (decision S3); `min(7, 24 − 2n)` items from prerequisite tracks when the track has any, else 0; recognition ≤ 25%; ≥ a third at level 3 | random tracks, paths and item pools, including tracks with no prerequisite track, paths of 13–18 lessons, and specialisms with 0–8 lessons on the path | I-53 (decision V5) |
 | No exam starts within the cooldown or while one is in progress, on the device that starts it | random event sets and times | I-52 restated (finding F12) |
 | Exam and placement answers carry no hints, solution or review; inline answers no review | generated answers in every context | I-54, I-64 |
 

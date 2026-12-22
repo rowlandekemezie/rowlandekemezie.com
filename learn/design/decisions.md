@@ -84,7 +84,7 @@ for Rowland.
 | I3 | `ml.nearest-neighbors` says the d = 2 median ratio is "about 60"; the simulation gives 68–71 | Say "about 70". | Match the lab. |
 | I4 | `phases-0-3-summary.md` orders `ml.validation` before its prerequisites | The graph wins: fix the summary's order. | The fixture must agree with the graph it tests (C2). |
 | I5 | Math lessons from `math.eigen` on use NumPy | Give them an explicit `code.numpy` prerequisite, and drop the special case for Phase 1 ordering. | An edge in the graph beats a rule outside it. |
-| I6 | Is the spine the union of all five role routes? | Yes: the spine (474 h after V5's exam rules) is the default for a learner who has not picked a role. A learner who picks a role gets that role's route, the prerequisite closure of its target lessons (307–376 h), computed, never hand-listed. | The promise is the fastest path to the job the learner wants. |
+| I6 | Is the spine the union of all five role routes? | Yes: the spine (474 h after V5's exam rules) is the default for a learner who has not picked a role. A learner who picks a role gets that role's route, the prerequisite closure of its target lessons (307–376 h), computed, never hand-listed. With the four lessons S2 adds, the spine is 487 h and the seven routes run from 320 to 376 h (`curriculum/README.md`). | The promise is the fastest path to the job the learner wants. |
 | I7 | Where the lab number scripts live | Moved to `labs/checks/` with the other 19. | One place for lab checks. |
 | I8 | One form for volatile lessons (C14) | In the design files, a line after Sources: ``- Volatile: `verified: 2026-12`, `volatile: true` (C14). <what dates, and what does not>.`` It becomes frontmatter when lessons are converted. | One form the validator and the converter can both read. |
 
@@ -126,10 +126,29 @@ to property tests, I-30 becomes guidance).
 | --- | --- | --- | --- |
 | I9 | V5 would give Phase 0 a 24-item exam over a 45-minute orientation | Phase 0 keeps a 6-item, 10-minute check that gates nothing. It is not a boss exam; §6.3 governs boss exams in Phases 1–9. | C1 already exempted Phase 0; a 40-minute exam on two short lessons tests nothing. |
 | I10 | Self-graded `design` items have no exam score (`learning-system.md` §11, question 16) | Boss exams and placement draw only auto-graded items. `design` items stay in lessons, practice and capstones. | An exam score must not rest on self-grading (I-50). |
-| I11 | The path setting's `custom` value is undefined | No `custom` in v1. The path is `spine`, `elite` or one of the five roles. | Every path must be computable from the graph; a hand-picked path is not. |
+| I11 | The path setting's `custom` value is undefined | No `custom` in v1. The path is `spine`, `elite` or one of the roles (five then; seven since S5). | Every path must be computable from the graph; a hand-picked path is not. |
 | I12 | A lab-challenge `Answered` event, added to support L5 | Accepted. | L5 needs the evidence recorded like any other graded answer. |
 | I13 | In labs, the result is already on screen when the question is asked again | Accepted: in a lab the re-ask records the learner's revised answer with the evidence in view. The re-ask still happens (U2). | The lab is the evidence; hiding it would be artificial. |
 | I14 | The `1.3b` preset's vocabulary (50,304) | Accepted. | A multiple of 64, as real models pad it. |
+
+## Two specialism tracks: `sec` and `inf`
+
+The author approved both on 2026-12-22 and asked for separate tracks. A learning domain here means:
+it answers a question no other field owns, has its own knowledge and methods, is proved by its own
+kind of work, keeps its core when tools change, and employers recognise it. AI application security
+meets all five. Inference engineering meets them more narrowly: most of its knowledge is ML systems
+applied to serving.
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| S1 | Where do the tracks go? | `sec` (AI application security) in Phase 5 after `evals`; `inf` (Inference engineering) in Phase 7 after `sys`. `sec` is a domain; `inf` is a specialism of ML systems. Security asks what an attacker can make the system do; `safety` asks whether the model itself behaves. | Each sits where its prerequisites end. |
+| S2 | What joins the main path? | Four lessons: `sec.identity`, `sec.sandbox`, `inf.engine`, `inf.load-testing`. The rest are `elective`, and all of them are on the matching role route. | Anyone who ships an agent needs the first two; anyone who claims serving skill has run and measured a real engine. |
+| S3 | A 24-item exam over two lessons is meaningless | A specialism track has its own boss exam once at least 3 of its lessons are on the learner's path. Below that, its lessons join the scope of its host's exam: `sec` → `eng`, `inf` → `sys`. A lesson from another track that a role's route names (S5: `safety.red-teaming`) joins the specialism's exam. The two-exam rule above 12 lessons then applies as usual. | Keeps §6.3 as one rule set and leaves no main-path lesson unexamined. |
+| S4 | Does each specialism get a capstone? | Yes, a track capstone under `## Track capstone`. A phase still has exactly one phase capstone, and completing a phase never needs a track capstone. The `inf` one needs 10 GPU hours, about $25 at the example price, or its free-notebook variant. | C1's "one per phase" stays true. |
+| S5 | Roles | Two are added: AI security engineer (leads with the `sec` track capstone, Phase 5, Phase 7, with `safety.red-teaming`) and Inference engineer (the `inf` track capstone, Phase 7, Phase 4). Routes are computed, as in I6. | A specialism without a route is a list of electives. |
+| S6 | Tools and attacks change fast | Every lesson that depends on a tool's behaviour or a current standard carries C14's volatile line. Builds check a property or a measurement, never a vendor's flag names. Numbers that come from a simulator are labelled as simulated where the learner sees them. | The core must outlast the tools. |
+| S7 | `safety.red-teaming` required `safety.alignment`, and through it all of `rl` | It requires `llm.rlhf` instead. | The lesson uses nothing from `safety.alignment`; it needs to know what safety training does, which `llm.rlhf` teaches. The old link put 5 reinforcement-learning lessons on the security route for no reason. The spine order doesn't change. |
+| S8 | Capstone rubrics used two scales and five pass rules | One of each, as `learning-system.md` §6.4 already said: levels 0 missing, 1 partial, 2 meets, 3 exceeds; complete at 2 or more on every criterion. The old level 3 is the new 2, and the level descriptions stay. | The app has one submission form. Four capstones (`rl`, `sys`, `research`, `career`) used to pass work with a criterion below "meets". |
 
 ## Open for the author
 

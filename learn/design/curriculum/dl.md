@@ -1462,9 +1462,9 @@ a doctor reads an X-ray. Without that, transformers and LLM training are recipes
     match.
   - **A two-page report** (README): results, the ablation's conclusion in one paragraph with numbers,
     what you would try next, and how to reproduce everything with one command per part.
-- Rubric (each criterion 0–3; pass at ≥ 2 on every criterion and ≥ 14 of 18 in total):
+- **Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-  | Criterion | 0 | 1 | 2 | 3 |
+  | Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
   |---|---|---|---|---|
   | Autograd correctness | Ops missing or gradients wrong | Gradients right for fixed shapes; broadcasting backward wrong | All property tests pass | All pass, plus their own Hypothesis tests for edge cases (size-1 axes, zeros, large logits) |
   | Training results | Neither target met | One of MNIST ≥ 97% or CIFAR-10 ≥ 90% | Both met | Both met, with 3-seed mean ± standard error and wall time reported |

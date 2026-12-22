@@ -1,8 +1,9 @@
 # Phases 4–5: summary
 
-Four tracks take a learner from "trains and debugs a deep network" to "builds a GPT from scratch,
+Five tracks take a learner from "trains and debugs a deep network" to "builds a GPT from scratch,
 explains every stage of post-training, and ships an LLM feature with a measured baseline":
-`tf` and `llm` (Phase 4, language models), `eng` and `evals` (Phase 5, AI engineering). 46 lessons.
+`tf` and `llm` (Phase 4, language models), `eng` and `evals` (Phase 5, AI engineering), and the
+specialism `sec` (Phase 5, AI application security). 54 lessons.
 Every lesson has a Socratic sequence (3–7 steps, each wrong answer met by a follow-up question),
 testable objectives each assessed by at least one practice item, practice ordered hardest first with
 at least half non-recognition items, at least four review cards including "why" and "what would
@@ -20,18 +21,20 @@ counted separately below.
 | 4 | `llm` | 13 (10 / 2 / 1) | 27.5 | 31.8 | 32.4 |
 | 5 | `eng` | 12 (9 / 2 / 1) | 28.2 | 31.0 | 31.6 |
 | 5 | `evals` | 10 (8 / 2 / 0) | 21.0 | 23.8 | 23.8 |
-| | **Total** | **46 (36 / 7 / 3)** | **100.7** | **111.5** | **113.1** |
+| 5 | `sec` | 8 (2 / 0 / 6) | 6.3 | 6.3 | 22.5 |
+| | **Total** | **54 (38 / 7 / 9)** | **107.0** | **117.7** | **135.6** |
 
 Assessments, not in the table:
 
 | Item | Time |
 |---|---|
-| Boss exams: `tf`, `llm`, `eng`, `evals`, each 24 items and about 40 minutes (`learning-system.md` §6.3). An elite learner who also starts `llm.distillation` takes two `llm` exams (+40 min). | about 2.7 h |
+| Boss exams: `tf`, `llm`, `eng`, `evals`, each 24 items and about 40 minutes (`learning-system.md` §6.3). An elite learner who also starts `llm.distillation` takes two `llm` exams (+40 min). `sec`'s two spine lessons are examined in `eng`'s exam, which becomes two exams on the elite path (+40 min); on the AI security route `sec` has its own (decision S3). | about 2.7 h |
 | Capstone Phase 4, one small model through its whole life (in `llm.md`) | about 20 h |
 | Capstone Phase 5, ship an LLM feature with an eval suite and a measured baseline (in `evals.md`) | about 25 h |
+| Track capstone, break a multi-tenant assistant and fix it (in `sec.md`), on the AI security route only | about 20 h |
 
-Spine through Phases 4–5 with exams and capstones: about 148 hours. At 10 hours a week, about 15
-weeks. Builds are most of it (about 74 of the 101 spine lesson hours), because the exit competences
+Spine through Phases 4–5 with exams and capstones: about 155 hours. At 10 hours a week, about 16
+weeks. Builds are most of it (about 78 of the 107 spine lesson hours), because the exit competences
 are things a learner implements, not recognises.
 
 ## Lessons per track, in prerequisite order
@@ -100,6 +103,18 @@ Minutes = read + practice + build.
 | `evals.benchmarks` | Reading a leaderboard: what a 2-point lead and an Elo gap can't tell you | elite | 130 | `evals.statistics`, `evals.contamination`, `evals.llm-judge` |
 | `evals.online` | Online evals: an offline gain is a hypothesis until users confirm it | elite | 40 | `evals.statistics`, `eng.production` |
 
+### `sec` (Phase 5, specialism)
+| Lesson | Title | Path | Min | Requires |
+|---|---|---|---|---|
+| `sec.identity` | The agent borrows the user's authority, narrowed to the task, and code checks every action | spine | 168 | `eng.security`, `eng.tool-use` |
+| `sec.sandbox` | A sandbox is a list of what the code can't reach: secrets, files, network, kernel, time | spine | 208 | `sec.identity`, `eng.security` |
+| `sec.threat-model` | Threat-model the whole application: list the paths before you list the attacks | elective | 166 | `sec.identity`, `sec.sandbox`, `math.expectation` |
+| `sec.tool-supply-chain` | Third-party tools: the description you approved is a prompt someone else can edit | elective | 144 | `sec.identity`, `sec.sandbox` |
+| `sec.data-poisoning` | Poisoned documents and memories: five out of millions are enough | elective | 166 | `eng.security`, `eng.rag`, `math.bayes` |
+| `sec.model-supply-chain` | Model files: loading one can run code, and a signature says nothing about behaviour | elective | 164 | `sec.sandbox`, `llm.sft`, `code.pytorch` |
+| `sec.data-leakage` | One customer message, eight copies: keep tenants apart in stores, caches and timing | elective | 168 | `sec.identity`, `eng.rag`, `eng.production`, `tf.kv-cache`, `llm.inference`, `math.uncertainty` |
+| `sec.operations` | Abuse, alarms and the off switch: the numbers to know before the incident | elective | 168 | `sec.identity`, `eng.production`, `eng.cost-latency`, `math.bayes` |
+
 ## The spine path, in recommended order
 
 `eng` and `evals` interleave: `evals.why` comes before `eng.prompting`, the eval-building lessons
@@ -117,11 +132,13 @@ marked ◆, slot in where shown; electives, marked ◇, can be taken any time af
    and the Phase 4 capstone.
 3. **Phase 5, building.** `evals.why`, `eng.cost-latency`, `eng.prompting`,
    `eng.structured-output`, `eng.tool-use`, `eng.retrieval`, `eng.rag`, `eng.agents`,
-   ◆`eng.context-engineering`, `eng.security`.
+   ◆`eng.context-engineering`, `eng.security`, `sec.identity`, `sec.sandbox`.
 4. **Phase 5, measuring.** `evals.error-analysis`, `evals.metrics`, `evals.datasets`,
    `evals.llm-judge`, `evals.statistics`, `eng.production`, `evals.contamination`,
    `evals.agentic`, ◆`eng.adapt`, ◆`evals.benchmarks`, ◆`evals.online`, ◇`eng.multi-agent`. Then
    the `eng` and `evals` boss exams and the Phase 5 capstone.
+5. **Phase 5, security (the AI security engineer's route).** ◇`sec.threat-model`, ◇`sec.tool-supply-chain`, ◇`sec.data-poisoning`, ◇`sec.model-supply-chain`, ◇`sec.data-leakage`, ◇`sec.operations`.
+   Then the `sec` boss exam and the track capstone.
 
 Entry from Phase 3 runs through `dl.language-model` (→ `tf.tokenization`), `dl.mlp` and
 `dl.backprop` (→ `tf.embeddings`, `tf.attention`), `dl.residuals` and `dl.normalization`

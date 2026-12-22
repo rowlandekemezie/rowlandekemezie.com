@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { loadLabIds } from "../../../curriculum/_check/parse.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CUR = join(here, "../../../curriculum");
@@ -19,15 +20,20 @@ const TRACKS = [
   ["llm", 4, "Training LLMs", "LLMs"],
   ["eng", 5, "Building with models", "AI eng."],
   ["evals", 5, "Evaluation", "Evals"],
+  ["sec", 5, "AI application security", "Security"],
   ["gen", 6, "Generative models", "Generative"],
   ["mm", 6, "Vision and multimodal", "Multimodal"],
   ["rl", 6, "Reinforcement learning", "RL"],
   ["sys", 7, "ML systems", "Systems"],
+  ["inf", 7, "Inference engineering", "Inference"],
   ["safety", 8, "Safety and interpretability", "Safety"],
   ["research", 8, "Research skills", "Research"],
   ["career", 9, "Getting hired and getting great", "Career"],
 ];
 
+// A Lab field can quote code (`1e8`, `mse`): only an id with a spec in labs.md counts as a lab.
+const LABS = loadLabIds();
+const isLab = (id) => (typeof LABS.has === "function" ? LABS.has(id) : id in LABS);
 const tracks = [];
 const missingFiles = [];
 for (const [id, phase, name, short] of TRACKS) {
@@ -53,7 +59,7 @@ for (const [id, phase, name, short] of TRACKS) {
     const bm = fields.Build && !/^none/i.test(fields.Build.trim()) ? [...fields.Build.matchAll(/(?:~|Est\.?|about)\s*(\d+(?:\.\d+)?)\s*(h|min)\b/gi)].pop() : null;
     const build = bm ? Math.round(+bm[1] * (bm[2].toLowerCase() === "h" ? 60 : 1)) : 0;
     const prereq = [...(fields.Prerequisites || "").matchAll(/`([a-z]+\.[a-z0-9-]+)`/g)].map((x) => x[1]);
-    const lab = (fields.Lab || "").match(/`([a-z0-9-]+)`/)?.[1] ?? null;
+    const lab = [...(fields.Lab || "").matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1]).find(isLab) ?? null;
     const objText = [...body.matchAll(/^\s+- O\d+: ([\s\S]*?)(?=\n\s+- O\d+:|\n- [A-Z])/gm)].map((x) => x[1].replace(/\s+/g, " ").trim());
     const objectives = objText.length;
     const q1 = body.match(/^\s+1\. Q: ([\s\S]*?) →/m)?.[1].replace(/\s+/g, " ").trim() ?? "";

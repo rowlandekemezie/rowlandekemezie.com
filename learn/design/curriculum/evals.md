@@ -1169,14 +1169,14 @@ Deliverables:
 10. Report, at most 4 pages: what failed and how you found it; what each change bought, with
     intervals; what still fails; one claim you could not support.
 
-Rubric (each criterion scored 1–4; passing needs 3 or more on every criterion):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 Missing | 2 Developing | 3 Proficient | 4 Exceptional |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
-| Eval design | Items written ad hoc, or fewer than 200 | Items from logs, but no stratification, splits or leakage check | Items traced to failures and traffic, segments reported, dev/test split, leakage check passes | As 3, plus a refresh plan and a measured κ on a double-labelled subset |
-| Grader validity | Judge unvalidated or substring graders | Judge validated by accuracy or on its own few-shot examples | Code checks where possible; judge TPR and TNR with intervals on held-out labels; pass rate corrected | As 3, plus position and length bias measured and controlled |
-| Statistics | Bare numbers | Intervals, but unpaired or computed on the tuning set | Paired intervals on the held-out test set; sample size justified; comparisons counted and corrected | As 3, plus a power analysis done before collecting labels, and clustered errors where items share a source |
-| System quality | Retrieval and generation not separated | Component metrics reported without action | Retrieval, gold-context and end-to-end metrics, each change motivated by one of them; cost and latency within the stated budget | As 3, plus a cascade or caching change that cuts cost with a non-inferiority result |
-| Security | No injection testing | Suite run against a real model only | Trifecta analysed; controls in code; zero leaks under the obedient stub; benign completion reported | As 3, plus a found-and-fixed exfiltration channel documented with its trace |
-| Engineering | Not reproducible | Runs, but versions or traces missing | One command reproduces every number; versions in every trace; CI gate blocks the seeded regression | As 3, plus a nightly drift check on a pinned snapshot |
+| Eval design | Items written ad hoc, or fewer than 200 | Items from logs, but no stratification, splits or leakage check | Items traced to failures and traffic, segments reported, dev/test split, leakage check passes | As 2, plus a refresh plan and a measured κ on a double-labelled subset |
+| Grader validity | Judge unvalidated or substring graders | Judge validated by accuracy or on its own few-shot examples | Code checks where possible; judge TPR and TNR with intervals on held-out labels; pass rate corrected | As 2, plus position and length bias measured and controlled |
+| Statistics | Bare numbers | Intervals, but unpaired or computed on the tuning set | Paired intervals on the held-out test set; sample size justified; comparisons counted and corrected | As 2, plus a power analysis done before collecting labels, and clustered errors where items share a source |
+| System quality | Retrieval and generation not separated | Component metrics reported without action | Retrieval, gold-context and end-to-end metrics, each change motivated by one of them; cost and latency within the stated budget | As 2, plus a cascade or caching change that cuts cost with a non-inferiority result |
+| Security | No injection testing | Suite run against a real model only | Trifecta analysed; controls in code; zero leaks under the obedient stub; benign completion reported | As 2, plus a found-and-fixed exfiltration channel documented with its trace |
+| Engineering | Not reproducible | Runs, but versions or traces missing | One command reproduces every number; versions in every trace; CI gate blocks the seeded regression | As 2, plus a nightly drift check on a pinned snapshot |
 | Report | Missing or a feature list | Describes what was built | Failures, fixes and gains with intervals; remaining failures; one unsupported claim named | A reader could make the next decision from it without asking you |

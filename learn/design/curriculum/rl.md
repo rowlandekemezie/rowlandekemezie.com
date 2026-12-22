@@ -384,9 +384,9 @@ Compute budget: ≤ 8 GPU-hours on one 24 GB GPU. Logging the budget is part of 
 2. A report of at most four pages: the claim in one sentence, the baseline, the main result with confidence intervals over at least 3 seeds, one ablation, three failure cases with examples, and a compute log.
 3. A five-minute recorded or written walkthrough of one decision you changed your mind about, and the evidence that changed it.
 
-**Rubric** (each criterion scored 1–4; pass = no criterion below 2 and a total of at least 14 of 20):
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 1 | 2 | 3 | 4 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Correctness | Core math untested or wrong | Tests exist but miss a known failure (e.g. noise coefficient, ratio direction) | Unit tests plus at least one property test per core function | Also matches an independent reference implementation numerically on a fixed batch |
 | Measurement | Single run, no baseline | Baseline present, no variance reported | ≥ 3 seeds with intervals; baseline is fair (same compute, tuned) | Also reports a metric chosen to catch the obvious failure (blind baseline, held-out verifier set, prompt adherence) |

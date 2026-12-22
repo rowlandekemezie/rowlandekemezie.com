@@ -18,9 +18,10 @@ math. The pages need nothing outside this folder: fonts are in `fonts/`, KaTeX's
 `katex/`. `shots/` is in `.gitignore`.
 
 The curriculum changed while this was built (`evals.md` appeared, `tf.language-modeling` went,
-`tf.attention` Q1 was reworded). The pages follow the files as of the last build: 16 tracks, 169
-lessons (127 spine, 29 elite, 13 elective), about 353 hours in all and 293 on the spine with
-builds, 97 labs, 9 capstones. Rebuild to pick up later edits.
+`tf.attention` Q1 was reworded). The pages follow the files as of the last build: 18 tracks, 184
+lessons (131 spine, 29 elite, 24 elective), about 400 hours in all and 307 on the spine with
+builds, 85 lessons with a lab, 9 phase capstones and 2 track capstones. Rebuild to pick up later
+edits.
 
 ## Principles
 

@@ -1396,9 +1396,9 @@ trap). The model's job, its error costs and its deployment setting are given in 
    monitor after launch.
 7. Reproducibility: one command rebuilds every number from raw data with a fixed seed.
 
-**Rubric** (each criterion 0–3; pass = at least 2 on every criterion)
+**Rubric** (levels 0–3; complete at 2 or more on every criterion, `learning-system.md` §6.4):
 
-| Criterion | 0 | 1 | 2 | 3 |
+| Criterion | 0 Missing | 1 Partial | 2 Meets | 3 Exceeds |
 | --- | --- | --- | --- | --- |
 | Validation design | Random split regardless of structure | Right split type, poorly justified | Split matches deployment, justified | Also quantifies how much a naive split would have inflated the score |
 | Leakage | Leak present in final model | Leak found, not fully removed | All planted leaks found and removed | Also finds and documents an unplanted risk |
