@@ -24,6 +24,10 @@ main:has(> .realm-world) { padding-top: 0; }
 
 .realm-world p { position: relative; }
 
+/* The canvas mounts opaque and black: it stays out of sight while the state is 'loading', that is
+   until its first frame. `$='g'` and `scale` are the shortest way to say it: /writing/ is at its HTML byte budget. */
+[data-portal-state$='g'] canvas { scale: 0; }
+
 @media (min-width: 88rem) and (min-aspect-ratio: 6/5) {
   .realm-world {
     position: fixed;

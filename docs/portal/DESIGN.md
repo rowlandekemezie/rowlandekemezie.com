@@ -462,6 +462,8 @@ GATEWAY renders this inside `BaseLayout` with `layout="gateway"`, `title={site.t
 
 **Pause freezes the scene (19 Dec 2026).** The pause control remounts the engine with `still` (the reduced-motion still frames) instead of stopping at the poster; the stored value is still `rowland.motion = 'still'`. Stopping at the poster left an empty ring on the gateway and, in landscape, a blank 100lvh hub with four cards in a corner. Where the scene cannot run at all (`data-portal-state="static"`), the landscape hub now takes its content's height and the plaques run across the page.
 
+**No flash between realm pages (21 Dec 2026).** Two flashes showed in the realm band when moving between /writing/ and /projects/. Arriving: the canvas mounts opaque and black over the poster, so `realm-world.css` keeps it out of sight while the state is `loading`. Leaving: Chromium dropped the WebGL layer from the view transition's old-page picture in about one navigation in three, so `view.ts` hides the canvas on `pageswap` (the poster is captured instead) and shows it again on `pageshow`. Drawing a frame on `pageswap` was tried and did not help. The twelve posters were re-rendered after the 19 Dec lighting change.
+
 **Portrait** (`max-aspect-ratio: 1/1`)
 
 - `.gateway`: `min-height: 100svh`, `display: grid; align-content: space-between`. The name block is at the top and the actions at the bottom, leaving the band from 34% to 58% of the height clear for the ring.
