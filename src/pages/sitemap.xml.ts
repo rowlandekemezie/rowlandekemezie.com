@@ -38,6 +38,7 @@ export const GET: APIRoute = async ({ site: contextSite }) => {
     { path: '/contact/' },
     { path: '/privacy/' },
     { path: '/developers/' },
+    { path: '/ai-jobs/' },
     { path: '/tags/', lastmod: latestPostDate },
     { path: '/categories/', lastmod: latestPostDate },
     { path: '/series/', lastmod: latestPostDate },

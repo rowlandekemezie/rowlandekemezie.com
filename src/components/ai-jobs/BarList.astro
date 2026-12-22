@@ -1,0 +1,103 @@
+---
+import { formatValue, type BarRow, type Fmt } from '../../lib/ai-jobs/format';
+import SourceLinks from './SourceLinks.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  rows: BarRow[];
+  fmt: Fmt;
+  sources: string[];
+  note?: string;
+  /** Bars grow left and right from zero. */
+  diverging?: boolean;
+  valueLabel?: string;
+  /** Words under the two halves of a diverging list, e.g. ['Shrinking', 'Growing']. */
+  scaleLabels?: [string, string];
+}
+
+const { id, title, subtitle, rows, fmt, sources, note, diverging = false, valueLabel = 'Value', scaleLabels } = Astro.props;
+const extent = Math.max(...rows.map((row) => Math.abs(row.v))) || 1;
+const signed = (value: number) => (diverging && value > 0 ? `+${formatValue(value, fmt)}` : formatValue(value, fmt));
+const hasNotes = rows.some((row) => row.note);
+---
+
+<figure class:list={['viz', 'viz-barlist', { 'is-diverging': diverging }]} id={id}>
+  <header class="viz-head">
+    <h3 class="viz-title">{title}</h3>
+    {subtitle && <p class="viz-sub">{subtitle}</p>}
+  </header>
+  <ol class="bars" data-bar-list role="list">
+    {
+      rows.map((row) => {
+        const share = (Math.abs(row.v) / extent) * (diverging ? 36 : 100);
+        const tone = row.tone ?? (diverging ? (row.v < 0 ? 'neg' : 'pos') : 's1');
+        return (
+          <li
+            class:list={['bar-row', { 'is-negative': row.v < 0 }]}
+            style={`--share:${share.toFixed(2)}%`}
+            tabindex="0"
+            data-tip-title={row.label}
+            data-tip-value={signed(row.v)}
+            data-tip-label={row.note ?? valueLabel}
+            data-tip-tone={tone}
+          >
+            <span class="bar-label">
+              {row.label}
+              {row.sub && <span class="bar-sub">{row.sub}</span>}
+            </span>
+            <span class="bar-track" aria-hidden="true">
+              <span class={`bar-fill tone-${tone}`} />
+              <span class="bar-value">{signed(row.v)}</span>
+            </span>
+            <span class="visually-hidden">{`: ${signed(row.v)}`}</span>
+          </li>
+        );
+      })
+    }
+  </ol>
+  {
+    diverging && scaleLabels && (
+      <p class="bars-scale" aria-hidden="true">
+        <span />
+        <span>
+          <span>← {scaleLabels[0]}</span>
+          <span>{scaleLabels[1]} →</span>
+        </span>
+      </p>
+    )
+  }
+  <figcaption class="viz-caption">
+    {note && <p class="viz-note">{note}</p>}
+    <SourceLinks ids={sources} />
+  </figcaption>
+  {
+    hasNotes && (
+      <details class="viz-table">
+        <summary>Show the numbers</summary>
+        <div class="viz-table-scroll">
+          <table>
+            <caption class="visually-hidden">{title}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">{valueLabel}</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td>{signed(row.v)}</td>
+                  <td>{row.note ?? ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    )
+  }
+</figure>

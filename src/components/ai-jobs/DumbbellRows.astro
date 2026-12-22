@@ -1,0 +1,58 @@
+---
+import { formatValue, type Fmt } from '../../lib/ai-jobs/format';
+import type { DumbbellRow } from '../../lib/ai-jobs/format';
+
+interface Props {
+  rows: DumbbellRow[];
+  min: number;
+  max: number;
+  refValue?: number;
+  fmt: Fmt;
+  fromLabel: string;
+  toLabel: string;
+  changeAs?: 'relative' | 'points';
+}
+
+const { rows, min, max, refValue, fmt, fromLabel, toLabel, changeAs = 'relative' } = Astro.props;
+const pos = (value: number) => (((Math.min(max, Math.max(min, value)) - min) / (max - min)) * 100).toFixed(2);
+const change = (row: DumbbellRow) => {
+  if (changeAs === 'points') {
+    const diff = row.to - row.from;
+    return `${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} pts`;
+  }
+  const pct = ((row.to - row.from) / row.from) * 100;
+  return `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(0)}%`;
+};
+---
+
+<ol class="db-rows" data-bar-list role="list">
+  {
+    rows.map((row) => {
+      const low = Math.min(row.from, row.to);
+      const high = Math.max(row.from, row.to);
+      return (
+        <li
+          class={`db-row tone-${row.tone}`}
+          tabindex="0"
+          data-tip-title={row.label}
+          data-tip-value={`${formatValue(row.from, fmt)} → ${formatValue(row.to, fmt)}`}
+          data-tip-label={`${change(row)} from ${fromLabel}`}
+          data-tip-tone={row.tone}
+        >
+          <span class="db-label">{row.label}</span>
+          <span class="db-track" aria-hidden="true">
+            {refValue !== undefined && <span class="db-ref" style={`left:${pos(refValue)}%`} />}
+            <span class="db-span" style={`left:${pos(low)}%;width:${(Number(pos(high)) - Number(pos(low))).toFixed(2)}%`} />
+            <span class="db-from" style={`left:${pos(row.from)}%`} />
+            <span class="db-to" style={`left:${pos(row.to)}%`} />
+          </span>
+          <span class="db-value">
+            {formatValue(row.to, fmt)}
+            <span class="db-change">{change(row)}</span>
+          </span>
+          <span class="visually-hidden">{`: ${fromLabel} ${formatValue(row.from, fmt)}, ${toLabel} ${formatValue(row.to, fmt)}, ${change(row)}`}</span>
+        </li>
+      );
+    })
+  }
+</ol>
