@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
   const body = {
     title: 'The AI jobs ledger, 2025–2027',
     page: 'https://rowlandekemezie.com/ai-jobs/',
-    updated: '2026-12-16',
+    updated: '2026-12-22',
     notes: [
       'Indeed series are monthly means of Indeed Hiring Lab daily data (CC BY 4.0), rebuilt by scripts/ai-jobs/build-indeed-data.mjs.',
       'Sources with verification "excerpt" were captured from search results and are pending a check against the live page.',

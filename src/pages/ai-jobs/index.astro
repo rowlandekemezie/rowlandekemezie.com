@@ -71,8 +71,8 @@ import {
 import { formatPeriod } from '../../lib/ai-jobs/format';
 import '../../styles/ai-jobs.css';
 
-const updated = '2026-12-16';
-const updatedLabel = 'December 16, 2026';
+const updated = '2026-12-22';
+const updatedLabel = 'December 22, 2026';
 
 const pct = (value: number, digits = 1) => `${value.toFixed(digits)}%`;
 const int = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -80,6 +80,10 @@ const usLatest = usAiShare.latest;
 const usYearAgo = usAiShare.yearAgo ?? usAiShare.latest;
 const canada = countryLatest.find((entry) => entry.code === 'CA');
 const longDate = (date: string) => formatPeriod(date);
+const countingHigh = Math.max(...countingAiJobs.map((row) => row.v));
+const countingLow = Math.min(...countingAiJobs.map((row) => row.v));
+const FOLDS = ['', '', 'twofold', 'threefold', 'fourfold', 'fivefold', 'sixfold', 'sevenfold', 'eightfold', 'ninefold', 'tenfold'];
+const fold = (ratio: number) => FOLDS[Math.round(ratio)] ?? `${Math.round(ratio)} times`;
 
 // ---------- Exposure chart and job explorer ----------
 const MINUS = '\u2212';
@@ -644,7 +648,7 @@ const structuredData = {
           fmt="pct1"
           valueLabel="Share of postings"
           sources={['indeed-ai-tracker', 'lightcast-ai-index-2026', 'umd-linkup']}
-          note="Depending on the definition, the share runs from 1.1% to 7.8%, about sevenfold. The three figures come from different sources and periods, so quote the definition with the number."
+          note={`Depending on the definition, the share runs from ${pct(countingLow)} to ${pct(countingHigh)}, about ${fold(countingHigh / countingLow)}. The three figures come from different sources and periods, so quote the definition with the number.`}
         />
         <Dumbbell
           id="chart-occupations"

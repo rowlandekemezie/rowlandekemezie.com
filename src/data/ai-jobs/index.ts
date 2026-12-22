@@ -10,9 +10,9 @@ const sourceList: Source[] = [
     publisher: 'Indeed Hiring Lab',
     title: 'AI tracker: share of job postings mentioning AI or GenAI (daily, 9 countries)',
     url: 'https://github.com/hiring-lab/ai-tracker',
-    published: '2026-11-17',
+    published: '2026-12-16',
     verification: 'primary',
-    note: 'Downloaded Dec 16, 2026; latest observation Oct 31, 2026. Seven-day trailing average of postings whose text includes AI keywords. Indeed revises recent history between releases: this vintage gives 4.46% for Dec 31, 2025, against the 4.2% Hiring Lab reported in January 2026.',
+    note: 'Downloaded Dec 22, 2026; latest observation Nov 30, 2026. Seven-day trailing average of postings whose text includes AI keywords. Indeed revises recent history between releases: this vintage gives 4.50% for Dec 31, 2025, against the 4.2% Hiring Lab reported in January 2026.',
   },
   {
     id: 'indeed-postings',
@@ -21,7 +21,7 @@ const sourceList: Source[] = [
     url: 'https://github.com/hiring-lab/job_postings_tracker',
     published: '2026-12-11',
     verification: 'primary',
-    note: 'Downloaded Dec 16, 2026; latest observation Dec 4, 2026. Seven-day trailing average. The total is seasonally adjusted; the occupation indexes are not.',
+    note: 'Downloaded Dec 22, 2026; latest observation Dec 4, 2026. Seven-day trailing average. The total is seasonally adjusted; the occupation indexes are not.',
   },
   {
     id: 'hiringlab-jan-2026',
@@ -546,7 +546,7 @@ const sourceList: Source[] = [
     url: 'https://github.com/hiring-lab/job_postings_tracker',
     published: '2026-12-04',
     verification: 'primary',
-    note: 'Downloaded Dec 16, 2026; latest observation Dec 4, 2026. Category indexes are not seasonally adjusted, so the exposure chart compares the same four calendar weeks across years.',
+    note: 'Downloaded Dec 22, 2026; latest observation Dec 4, 2026. Category indexes are not seasonally adjusted, so the exposure chart compares the same four calendar weeks across years.',
   },
   {
     id: 'eloundou-gpts',

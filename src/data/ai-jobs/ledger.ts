@@ -1,7 +1,10 @@
 // Curated figures for /ai-jobs/ that do not come from Indeed's open data.
 // Each block names the source ids it rests on (see ./index.ts). Values are copied
 // as published; nothing here is interpolated or back-calculated unless a comment says so.
-import type { BarRow, ColumnChartSpec, DumbbellRow, LineChartSpec } from '../../lib/ai-jobs/format';
+// The one exception is the Indeed row in countingAiJobs, read from indeed.json so it
+// matches the rest of the page after a data refresh.
+import { formatPeriod, type BarRow, type ColumnChartSpec, type DumbbellRow, type LineChartSpec } from '../../lib/ai-jobs/format';
+import { usAiShare } from './demand';
 
 /* ---------- Hero figures ---------- */
 
@@ -35,7 +38,12 @@ export const kpis = [
 /* ---------- 01 Demand: three ways to count ---------- */
 
 export const countingAiJobs: BarRow[] = [
-  { label: 'Ads that mention AI anywhere', sub: 'Indeed, US, Oct 2026', v: 7.76, note: 'Keyword mentions in the posting text' },
+  {
+    label: 'Ads that mention AI anywhere',
+    sub: `Indeed, US, ${formatPeriod(usAiShare.latest.date.slice(0, 7))}`,
+    v: usAiShare.latest.v,
+    note: 'Keyword mentions in the posting text',
+  },
   { label: 'Ads that mention an AI skill', sub: 'Lightcast, US, 2025', v: 2.5, note: 'Mentions at least one AI skill' },
   { label: 'Ads that are AI jobs', sub: 'UMD-LinkUp, US, 2025', v: 1.13, note: 'Postings UMD-LinkUp classifies as AI jobs' },
 ];
