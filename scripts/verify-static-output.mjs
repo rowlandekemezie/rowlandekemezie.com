@@ -311,7 +311,7 @@ const assertions = [
   [
     'About page is published under /about/',
     about.includes(
-      'Engineering leader, systems builder, and product-minded technologist'
+      'Engineering leader building the harnesses that let AI agents ship'
     )
   ],
   [

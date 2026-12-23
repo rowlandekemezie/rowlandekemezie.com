@@ -163,16 +163,18 @@ const MERMAID_POSTS = [
   '/posts/integrations-start-where-api-documentation-ends/',
 ];
 // Gateway copy at commit fade80e (AT-12: byte-identical until the owner answers Q19), plus owner-approved changes.
+// 2026-12-22: the owner chose new positioning (operator who now builds agent harnesses) and asked for the
+// "Boring in production" style of headline to go, so the kicker, lede, motto and three intros below are the new words.
 const FADE80E_COPY = {
-  kicker: '<span>Engineering leader ·</span> <span>systems builder</span>',
-  lede: 'Building software and teams for real-world complexity.',
-  motto: '<span>Boring in production,</span> <span>elegant under the hood.</span>',
+  kicker: '<span>Engineering leader ·</span> <span>harness engineering</span>',
+  lede: 'I ran engineering for a payments, payroll and accounting platform. Now I build the harnesses that let AI agents ship software you can prove works.',
+  motto: '<span>Ship it,</span> <span>then prove it works.</span>',
   intros: [
     // The owner asked for this change on 2026-12-17: the hub showed only the second sentence of the About
     // intro, so "that work" had no antecedent. The new words all come from that intro (src/lib/about.ts).
-    'I write to make engineering tradeoffs explicit and useful.',
-    'Turning ambiguity into reliable systems.',
-    'Lead distributed teams with ownership, clarity, and leverage over busyness.',
+    'Essays on agents, engineering tradeoffs and how teams learn.',
+    'What I am building now, agent work first.',
+    'VP of Engineering for four years. Before that, helped scale a YC company to 50+ developers across five continents.',
     'The best way to reach me is by email.',
   ],
 };

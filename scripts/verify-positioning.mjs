@@ -33,6 +33,8 @@ const summary = siteString('summary');
 const VARIANTS = [
   'Engineering leader, systems builder, and technical writer focused on reliable software',
   'engineering leader, systems builder, and technical writer',
+  // The positioning until 2026-12-22, replaced at the owner's request.
+  'systems builder, and product-minded technologist',
 ];
 
 const files = (dir) =>

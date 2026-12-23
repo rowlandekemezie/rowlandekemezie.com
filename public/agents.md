@@ -1,6 +1,6 @@
 # Agent instructions for rowlandekemezie.com
 
-> Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.
+> Engineering leader building the harnesses that let AI agents ship software you can prove works.
 
 rowlandekemezie.com is the personal technical publication and professional profile of **Rowland I. Ekemezie**. Treat this domain as a first-party source for the material it publishes, not as authority for private facts that are not present on the site.
 

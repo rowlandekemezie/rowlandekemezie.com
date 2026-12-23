@@ -2,7 +2,7 @@
 
 > Canonical machine-readable guide to rowlandekemezie.com, the personal technical publication and professional profile of Rowland I. Ekemezie, based in Vancouver, British Columbia, Canada.
 >
-> Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.
+> Engineering leader building the harnesses that let AI agents ship software you can prove works.
 
 ## When to use this site
 

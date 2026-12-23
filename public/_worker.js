@@ -12,7 +12,7 @@ const PROFILE = {
   name: 'Rowland I. Ekemezie',
   // site.positioning in src/lib/site.ts, verbatim (scripts/verify-positioning.mjs).
   description:
-    'Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.',
+    'Engineering leader building the harnesses that let AI agents ship software you can prove works.',
   url: 'https://rowlandekemezie.com',
   location: 'Vancouver, BC, Canada',
   topics: [

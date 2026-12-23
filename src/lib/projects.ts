@@ -29,6 +29,28 @@ export type WrittenDownRef = { kind: 'series'; slug: string } | { kind: 'post'; 
 
 export const projects = [
   {
+    id: 'swfactory',
+    name: 'swfactory',
+    line: 'The software factory, daily — news, papers and hands-on lessons on harness engineering.',
+    lineSource: { label: 'swfactory.org', href: 'https://swfactory.org/' },
+    links: [
+      { label: 'Site', href: 'https://swfactory.org/' },
+      { label: 'Source', href: 'https://github.com/rowlandekemezie/swfactory' },
+    ],
+    // TODO(owner): how to credit swfactory (role); confirm the repo is public.
+  },
+  {
+    id: 'proofworks',
+    name: 'Proofworks',
+    line: 'A factory game about shipping software and proving it works.',
+    lineSource: { label: 'play.swfactory.org', href: 'https://play.swfactory.org/' },
+    relation: 'Part of swfactory',
+    links: [
+      { label: 'Site', href: 'https://play.swfactory.org/' },
+      { label: 'Source', href: 'https://github.com/rowlandekemezie/proofworks' },
+    ],
+  },
+  {
     id: 'gatechange',
     name: 'Gate Change',
     line: 'Gate Change is a job board for engineering leaders: engineering managers, directors, heads of engineering and VPs of engineering.',
@@ -49,28 +71,6 @@ export const projects = [
     links: [
       { label: 'Source', href: 'https://github.com/rowlandekemezie/object-edge' },
       { label: 'Essay', href: '/posts/building-a-cdn-on-s3-compatible-object-storage/' },
-    ],
-  },
-  {
-    id: 'swfactory',
-    name: 'swfactory',
-    line: 'The software factory, daily — news, papers and hands-on lessons on harness engineering.',
-    lineSource: { label: 'swfactory.org', href: 'https://swfactory.org/' },
-    links: [
-      { label: 'Site', href: 'https://swfactory.org/' },
-      { label: 'Source', href: 'https://github.com/rowlandekemezie/swfactory' },
-    ],
-    // TODO(owner): how to credit swfactory (role); confirm the repo is public.
-  },
-  {
-    id: 'proofworks',
-    name: 'Proofworks',
-    line: 'A factory game about shipping software and proving it works.',
-    lineSource: { label: 'play.swfactory.org', href: 'https://play.swfactory.org/' },
-    relation: 'Part of swfactory',
-    links: [
-      { label: 'Site', href: 'https://play.swfactory.org/' },
-      { label: 'Source', href: 'https://github.com/rowlandekemezie/proofworks' },
     ],
   },
 ] as const satisfies readonly Project[];

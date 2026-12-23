@@ -1,6 +1,6 @@
 # Rowland I. Ekemezie
 
-> Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.
+> Engineering leader building the harnesses that let AI agents ship software you can prove works.
 
 ## Writing
 

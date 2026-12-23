@@ -70,6 +70,20 @@ Why this owner, in their own words:
 
 This is `site.positioning` with its opening cut, under the kicker "Engineering leader · systems builder". The motto beside the ring is "Boring in production, elegant under the hood."
 
+**Superseded on 22 Dec 2026.** The owner said the copy did not reflect who they are, did not set up a move into agentic AI work, and that fragments like "Boring in production" should not be headlines. They chose this from three ranked options; the facts are from their CV and `src/lib/about.ts`, and the copy tables and markup below still show the old words.
+
+| Slot | Words now |
+| --- | --- |
+| Kicker | `Engineering leader · harness engineering` |
+| Lede | `I ran engineering for a payments, payroll and accounting platform. Now I build the harnesses that let AI agents ship software you can prove works.` |
+| Motto | `Ship it, then prove it works.` |
+| Writing intro | `Essays on agents, engineering tradeoffs and how teams learn.` |
+| Projects intro | `What I am building now, agent work first.` (the projects list now runs swfactory, Proofworks, Gate Change, object-edge) |
+| About intro | `VP of Engineering for four years. Before that, helped scale a YC company to 50+ developers across five continents.` |
+| `site.positioning` | `Engineering leader building the harnesses that let AI agents ship software you can prove works.` |
+
+`site.author.summary` and `site.description` were rewritten to say the same thing; the "How I work" bullets stay on the About page as a list.
+
 TODO(owner): approve dropping "product-minded technologist" from the home page. The full string stays on /about/ because a verify check asserts it there. Alternatives, all in the owner's words:
 
 - (a) the full `site.positioning`

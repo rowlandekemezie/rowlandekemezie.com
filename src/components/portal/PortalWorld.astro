@@ -32,11 +32,11 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
 
   <section class="gateway" id="gateway" aria-labelledby="gateway-heading">
     <div class="gateway-copy">
-      <p class="gateway-kicker"><span>Engineering leader ·</span> <span>systems builder</span></p>
+      <p class="gateway-kicker"><span>Engineering leader ·</span> <span>harness engineering</span></p>
       <h1 id="gateway-heading">{site.author.name}</h1>
-      <p class="gateway-lede">Building software and teams for real-world complexity.</p>
+      <p class="gateway-lede">I ran engineering for a payments, payroll and accounting platform. Now I build the harnesses that let AI agents ship software you can prove works.</p>
     </div>
-    <p class="gateway-motto"><span>Boring in production,</span> <span>elegant under the hood.</span></p>
+    <p class="gateway-motto"><span>Ship it,</span> <span>then prove it works.</span></p>
     <div class="gateway-actions">
       <a class="gateway-enter" href="#realms" data-portal-enter>Enter</a>
       <p class="gateway-latest">Latest: <a href={getPostPath(newest)}>{newest.data.title}</a></p>
@@ -51,7 +51,7 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
         id="writing"
         href="/writing/"
         label="Writing"
-        intro="I write to make engineering tradeoffs explicit and useful."
+        intro="Essays on agents, engineering tradeoffs and how teams learn."
         state={writingState}
         plates={plates}
         plateData={plateData(posts)}
@@ -60,14 +60,14 @@ const projectsState = `${projects.length} projects · ${projects.map((project) =
         id="projects"
         href="/projects/"
         label="Projects"
-        intro="Turning ambiguity into reliable systems."
+        intro="What I am building now, agent work first."
         state={projectsState}
       />
       <RealmPlaque
         id="about"
         href="/about/"
         label="About"
-        intro="Lead distributed teams with ownership, clarity, and leverage over busyness."
+        intro="VP of Engineering for four years. Before that, helped scale a YC company to 50+ developers across five continents."
         state={site.author.location}
       />
       <RealmPlaque
