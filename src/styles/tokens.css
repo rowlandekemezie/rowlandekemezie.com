@@ -1,0 +1,154 @@
+/*
+ * Design tokens (docs/portal/DESIGN.md, section 2).
+ * Light values sit under :root, dark values under :root[data-theme='dark'].
+ * The reading-surface tokens (2.1) are unchanged from the original BaseLayout block.
+ */
+:root {
+  color-scheme: light;
+
+  /* 2.1 Reading surfaces: light */
+  --bg: #f7f5ef;
+  --surface: #eeebe3;
+  --card: #fcfaf5;
+  --text: #25261d;
+  --heading: #171810;
+  --muted: #626456;
+  --line: #c9c5b7;
+  --accent: #9a5b24;
+  --accent-contrast: #f8f5ed;
+  --focus: #81501a;
+  --footer-bg: #2b2f23;
+  --footer-text: #f8f5ed;
+  --footer-muted: #d7d6c4;
+  --footer-line: #767968;
+  --theme-toggle-bg: #30342a;
+  --theme-toggle-ink: #d7d6c4;
+  --theme-knob-bg: #f8f5ed;
+  --theme-knob-ink: #25261d;
+  --code-bg: #26291f;
+  --code-ink: #f4f0e5;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --page-width: min(76rem, calc(100vw - 2rem));
+
+  /* 2.2 Shared: type */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  --text-h2: clamp(1.55rem, 3vw, 2.35rem);
+  --text-h1: clamp(2.15rem, 5.2vw, 4.2rem);
+  --text-display: clamp(2.75rem, 1.6rem + 5.6vw, 6.25rem);
+  --leading-display: 1.02;
+  --leading-heading: 1.12;
+  --leading-ui: 1.45;
+  --leading-prose: 1.78;
+  --tracking-display: -0.035em;
+  --tracking-label: 0.14em;
+
+  /* 2.2 Shared: space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  /* 2.2 Shared: radii */
+  --radius-hair: 2px;
+  --radius-1: 0.375rem;
+  --radius-2: 0.75rem;
+  --radius-pill: 999px;
+
+  /* 2.2 Shared: motion. Light comes on fast and never overshoots. */
+  --ease-settle: cubic-bezier(0.2, 0, 0, 1);
+  --ease-cross: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-depart: cubic-bezier(0.4, 0, 1, 1);
+  --ease-light: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-focus: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-instant: 80ms;
+  --dur-fast: 150ms;
+  --dur-fade: 200ms;
+  --dur-reveal: 320ms;
+  --dur-depart: 350ms;
+  --dur-theme: 400ms;
+  --dur-iris: 420ms;
+  --dur-focus: 600ms;
+
+  /* 2.2 Shared: focus and touch */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --tap: 2.75rem;
+
+  /* 2.3 World: light (white cyc) */
+  --world-void: #efede6;
+  --world-haze: #e6e3da;
+  --world-floor: #d2cec2;
+  --world-steel: #5b5e55;
+  --world-metal: #b9bbb1;
+  --world-bronze: #8c5a2b;
+  --world-glass: #cfcbc0;
+  --world-emissive: #9a5b24;
+  --world-emissive-core: #c88845;
+  --world-field: #e9dccb;
+  --world-key: #fff8ee;
+  --world-exposure: 1;
+  --world-text: #25261d;
+  --world-heading: #171810;
+  --world-muted: #545649;
+  --world-line: #8a8677;
+  --world-plaque: rgb(247 245 239 / 0.86);
+  --world-focus: #81501a;
+  --world-focus-halo: #f7f5ef;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* 2.1 Reading surfaces: dark */
+  --bg: #1b1e16;
+  --surface: #25291e;
+  --card: #202319;
+  --text: #f0eddd;
+  --heading: #fff9e8;
+  --muted: #b8baa6;
+  --line: #4b5040;
+  --accent: #d29a52;
+  --accent-contrast: #25261d;
+  --focus: #e7b66f;
+  --footer-bg: #12150e;
+  --footer-text: #f0eddd;
+  --footer-muted: #c7c8b6;
+  --footer-line: #666b58;
+  --theme-toggle-bg: #12150e;
+  --theme-toggle-ink: #c7c8b6;
+  --theme-knob-bg: #f0eddd;
+  --theme-knob-ink: #25261d;
+  --code-bg: #14170f;
+  --code-ink: #f0eddd;
+
+  /* 2.3 World: dark (black studio) */
+  --world-void: #0b0c0a;
+  --world-haze: #191b15;
+  --world-floor: #11130f;
+  --world-steel: #34372f;
+  --world-metal: #8a8d82;
+  --world-bronze: #8c5a2b;
+  --world-glass: #262922;
+  --world-emissive: #d29a52;
+  --world-emissive-core: #f2c88e;
+  --world-field: #2b2116;
+  --world-key: #fff1dc;
+  --world-exposure: 1;
+  --world-text: #f0eddd;
+  --world-heading: #fff9e8;
+  --world-muted: #b8baa6;
+  --world-line: #646c57;
+  --world-plaque: rgb(11 12 10 / 0.8);
+  --world-focus: #e7b66f;
+  --world-focus-halo: #0b0c0a;
+}

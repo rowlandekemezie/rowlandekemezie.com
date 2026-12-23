@@ -1,10 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
+import { chunksContaining, distFiles, distRelative, pageScripts } from './dist-modules.mjs';
 
 const distDir = resolve(process.cwd(), 'dist');
 
 const requiredFiles = [
   'index.html',
+  '404.html',
+  'writing/index.html',
+  'projects/index.html',
   'logos/logo-1024.png',
   'logos/logo-48.png',
   'social/card.png',
@@ -33,6 +37,8 @@ for (const relativePath of requiredFiles) {
 }
 
 const home = readFileSync(resolve(distDir, 'index.html'), 'utf8');
+const writing = readFileSync(resolve(distDir, 'writing', 'index.html'), 'utf8');
+const projects = readFileSync(resolve(distDir, 'projects', 'index.html'), 'utf8');
 const notFound = readFileSync(resolve(distDir, '404.html'), 'utf8');
 const cdnPost = readFileSync(
   resolve(distDir, 'posts', 'building-a-cdn-on-s3-compatible-object-storage', 'index.html'),
@@ -78,6 +84,8 @@ const robots = readFileSync(resolve(distDir, 'robots.txt'), 'utf8');
 const postSearch = readFileSync(resolve(distDir, 'post-search.json'), 'utf8');
 const builtOutput = [
   home,
+  writing,
+  projects,
   about,
   seriesIndex,
   aiSeries,
@@ -87,6 +95,109 @@ const builtOutput = [
   sitemap,
   robots
 ].join('\n');
+
+// The gateway at / and the realm pages (docs/portal/DESIGN.md 9.1 and 9.2).
+const homeMain = home.slice(home.indexOf('<main'), home.indexOf('</main>') + '</main>'.length);
+const startTags = (html) => html.match(/<[a-z][a-z0-9-]*\b[^>]*>/gi) ?? [];
+const hasAttribute = (tag, name) => new RegExp(`\\s${name}(?=[\\s=>])`).test(tag);
+const attributeValue = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+const realmLinkTags = startTags(home).filter(
+  (tag) => /^<a\s/.test(tag) && hasAttribute(tag, 'data-realm-link')
+);
+const realmLinkIds = realmLinkTags.map((tag) => attributeValue(tag, 'data-realm-link'));
+const realmLinkHrefs = realmLinkTags.map((tag) => attributeValue(tag, 'href'));
+const worldTag = startTags(home).find((tag) => hasAttribute(tag, 'data-world'));
+const enterTag = startTags(home).find((tag) => /^<a\s/.test(tag) && hasAttribute(tag, 'data-portal-enter'));
+const speculationRulesJson = home.match(/<script type="speculationrules">([\s\S]*?)<\/script>/)?.[1];
+let speculationRules = null;
+try {
+  speculationRules = speculationRulesJson ? JSON.parse(speculationRulesJson) : null;
+} catch {
+  speculationRules = null;
+}
+const prefetchUrls = (speculationRules?.prefetch ?? []).flatMap((rule) => rule.urls ?? []);
+
+const htmlFiles = distFiles(['.html']);
+const htmlByPath = new Map(htmlFiles.map((file) => [distRelative(file), readFileSync(file, 'utf8')]));
+const pagesWith = (predicate) =>
+  [...htmlByPath].filter(([, html]) => predicate(html)).map(([path]) => path).sort();
+
+// Chunks are found by the marker strings the portal modules carry (5.1).
+const bootChunks = chunksContaining('rowland-portal-boot');
+const engineChunks = chunksContaining('rowland-portal-engine');
+const portalChunkNames = [...bootChunks, ...engineChunks].map((file) => basename(file));
+const shipsPortal = (html, path) => {
+  const { files } = pageScripts(html, path);
+  return (
+    portalChunkNames.some((name) => html.includes(name)) ||
+    [...bootChunks, ...engineChunks].some((file) => files.has(file))
+  );
+};
+const homeModuleGraph = pageScripts(home, 'index.html').moduleFiles;
+// The engine ships only on the gateway and the two realm pages that carry the world in a column
+// or band (DESIGN-2.md 2.3 amendment 2 and 11.2). Every other page is checked.
+const portalPages = ['index.html', 'writing/index.html', 'projects/index.html'];
+const pagesShippingPortal = [...htmlByPath]
+  .filter(([path, html]) => !portalPages.includes(path) && shipsPortal(html, path))
+  .map(([path]) => path);
+// A realm page that carries the world markup must also load the boot chunk, or the world would
+// stay a poster for every visitor.
+const realmPagesMissingBoot = portalPages
+  .filter((path) => path !== 'index.html' && htmlByPath.has(path))
+  .filter((path) => /\sdata-world[\s>=]/.test(htmlByPath.get(path)))
+  .filter((path) => !bootChunks.every((file) => pageScripts(htmlByPath.get(path), path).moduleFiles.has(file)));
+
+// Search loads on intent: no page may reference the palette chunk statically (DESIGN-2.md 11.2).
+const paletteChunks = distFiles(['.js'], resolve(distDir, '_astro')).filter((file) =>
+  basename(file).startsWith('search-palette.')
+);
+const pagesReferencingPalette = [...htmlByPath]
+  .filter(([path, html]) => {
+    const { files } = pageScripts(html, path);
+    return paletteChunks.some((file) => files.has(file) || html.includes(basename(file)));
+  })
+  .map(([path]) => path);
+
+// Mermaid is loaded by the MermaidRenderer chunk, which only posts with a mermaid block may reference.
+const mermaidChunks = distFiles(['.js'], resolve(distDir, '_astro')).filter((file) =>
+  basename(file).startsWith('MermaidRenderer.')
+);
+const referencesMermaid = (html, path) => {
+  const { files } = pageScripts(html, path);
+  return mermaidChunks.some((file) => files.has(file) || html.includes(basename(file)));
+};
+const hasMermaidBlock = (html) =>
+  html.includes('data-language="mermaid"') || html.includes('class="language-mermaid');
+const mermaidPosts = [
+  'posts/building-a-cdn-on-s3-compatible-object-storage/index.html',
+  'posts/building-integration-systems-that-survive-reality/index.html',
+  'posts/integrations-start-where-api-documentation-ends/index.html'
+];
+const pagesReferencingMermaid = [...htmlByPath]
+  .filter(([path, html]) => referencesMermaid(html, path))
+  .map(([path]) => path)
+  .sort();
+const pagesWithMermaidBlocks = pagesWith(hasMermaidBlock);
+
+// The global stylesheet is the one every page links; the reduced-motion View Transition rule lives there.
+const linkedStylesheets = (html) =>
+  [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+const globalCss = linkedStylesheets(percy)
+  .filter((href) => linkedStylesheets(home).includes(href))
+  .map((href) => readFileSync(resolve(distDir, `.${href}`), 'utf8'))
+  .join('\n');
+
+// Public text outputs that must never carry an owner TODO.
+const textOutputs = distFiles(['.html', '.md', '.txt', '.xml', '.json']);
+const filesWithOwnerTodos = textOutputs
+  .filter((file) => readFileSync(file, 'utf8').includes('TODO(owner)'))
+  .map(distRelative);
+// Banned strings in any built text file, scripts included (DESIGN-2.md 0.2 and 11.2): the private
+// deployment host and the unconfirmed projects.
+const BANNED = /TODO\(owner\)|workers\.dev|instaxiv|marginalia|isomorphism\.xyz/i;
+const filesWithBannedStrings = distFiles(['.html', '.md', '.txt', '.xml', '.json', '.js', '.mjs', '.css', '.svg', '.webmanifest'])
+  .filter((file) => BANNED.test(readFileSync(file, 'utf8')))
+  .map(distRelative);
 
 const assertions = [
   [
@@ -106,20 +217,34 @@ const assertions = [
     !home.includes('src="./images/')
   ],
   [
-    'Home page includes generated Astro asset paths for cards',
-    home.includes('/_astro/')
+    'Home page loads hashed Astro assets',
+    home.includes('/_astro/') &&
+      bootChunks.length > 0 &&
+      bootChunks.every((file) => homeModuleGraph.has(file))
   ],
   [
-    'Home page leads with the writing index',
-    home.includes('<h1 id="writing-heading"') &&
-      home.includes('>Writing</h1>') &&
-      !home.includes('class="about-avatar"')
+    'Writing index leads with the writing heading',
+    writing.includes('<h1 id="writing-heading"') &&
+      writing.includes('>Writing</h1>') &&
+      !writing.includes('class="about-avatar"')
   ],
   [
-    'Home page includes client-side post search',
-    home.includes('data-post-search') &&
-      home.includes('>Search writing</summary>') &&
-      home.includes('placeholder="Search all essays"')
+    'Home page links every realm from its realm links',
+    ['/writing/', '/projects/', '/about/', '/contact/'].every((href) => realmLinkHrefs.includes(href))
+  ],
+  [
+    'Writing index includes client-side post search',
+    writing.includes('data-post-search') &&
+      writing.includes('>Search writing</summary>') &&
+      writing.includes('placeholder="Search all essays"')
+  ],
+  [
+    'Home page leaves post search to the writing index',
+    !home.includes('data-post-search')
+  ],
+  [
+    'Writing index does not repeat a read call to action for every post',
+    !writing.includes('class="post-card-read"') && !writing.includes('>Read...</a>')
   ],
   [
     'Home page does not repeat a read call to action for every post',
@@ -131,9 +256,9 @@ const assertions = [
       postSearch.includes('/posts/improving-your-visual-review-with-percy/')
   ],
   [
-    'Home page lists earlier writing in a year-grouped archive',
-    home.includes('id="post-archive-heading"') &&
-      home.includes('/posts/improving-your-visual-review-with-percy/')
+    'Writing index lists earlier writing in a year-grouped archive',
+    writing.includes('id="post-archive-heading"') &&
+      writing.includes('/posts/improving-your-visual-review-with-percy/')
   ],
   [
     'Paginated archive pages are no longer generated',
@@ -145,7 +270,10 @@ const assertions = [
   ],
   [
     'Primary navigation marks the current page',
-    home.includes('href="/" aria-current="page"') && about.includes('href="/about/" aria-current="page"')
+    writing.includes('href="/writing/" aria-current="page"') &&
+      projects.includes('href="/projects/" aria-current="page"') &&
+      about.includes('href="/about/" aria-current="page"') &&
+      home.includes('class="site-brand" href="/" aria-current="page"')
   ],
   [
     'Posts without their own image fall back to the branded social card',
@@ -183,7 +311,7 @@ const assertions = [
   [
     'About page is published under /about/',
     about.includes(
-      'Engineering leader, systems builder, and product-minded technologist'
+      'Engineering leader building the harnesses that let AI agents ship'
     )
   ],
   [
@@ -323,12 +451,126 @@ const assertions = [
   [
     'Build output contains no Google Analytics embed assets',
     !builtOutput.includes('google-analytics.com')
+  ],
+  [
+    'Home has no canvas in server HTML',
+    !home.includes('<canvas')
+  ],
+  [
+    'Home main has at least 3 essay links',
+    (homeMain.match(/href="\/posts\//g) ?? []).length >= 3
+  ],
+  [
+    'Home exposes the world contract',
+    Boolean(worldTag) &&
+      worldTag.includes('data-portal-state="poster"') &&
+      home.includes('id="gateway"') &&
+      home.includes('id="realms"') &&
+      home.includes('id="realms-heading"') &&
+      ['writing', 'projects', 'about', 'contact'].every((id) => realmLinkIds.includes(id)) &&
+      realmLinkIds.length === 4 &&
+      Boolean(enterTag) &&
+      attributeValue(enterTag, 'href') === '#realms'
+  ],
+  [
+    'Home prefetches realm pages',
+    home.includes('type="speculationrules"') &&
+      ['/writing/', '/projects/', '/about/'].every((url) => prefetchUrls.includes(url)) &&
+      !('prerender' in (speculationRules ?? {})) &&
+      pagesWith((html) => html.includes('type="speculationrules"')).join() === 'index.html'
+  ],
+  [
+    'Engine never ships on reading pages',
+    bootChunks.length > 0 &&
+      engineChunks.length > 0 &&
+      pagesShippingPortal.length === 0
+  ],
+  [
+    'Realm pages with a world load the boot chunk',
+    realmPagesMissingBoot.length === 0
+  ],
+  [
+    'Search palette loads on intent only',
+    paletteChunks.length <= 1 && pagesReferencingPalette.length === 0
+  ],
+  [
+    'No banned strings shipped',
+    filesWithBannedStrings.length === 0
+  ],
+  [
+    'Mermaid loads only where needed',
+    mermaidChunks.length === 1 &&
+      mermaidPosts.every((path) => pagesReferencingMermaid.includes(path)) &&
+      !pagesReferencingMermaid.includes('index.html') &&
+      !pagesReferencingMermaid.includes('posts/improving-your-visual-review-with-percy/index.html') &&
+      pagesReferencingMermaid.join() === pagesWithMermaidBlocks.join()
+  ],
+  [
+    'Post chrome kept',
+    percy.includes('data-scroll-progress') &&
+      percy.includes('data-scroll-top') &&
+      percy.includes('class="skip-link"') &&
+      percy.includes('data-theme-toggle') &&
+      percy.includes('data-subscribe-form')
+  ],
+  [
+    'No owner TODOs shipped',
+    filesWithOwnerTodos.length === 0
+  ],
+  [
+    'Sitemap lists the realm pages',
+    sitemap.split('<loc>https://rowlandekemezie.com/writing/</loc>').length === 2 &&
+      sitemap.split('<loc>https://rowlandekemezie.com/projects/</loc>').length === 2
+  ],
+  [
+    '404 links the writing index',
+    notFound.includes('<a href="/writing/">Writing index</a>') &&
+      !notFound.includes('<a href="/">Writing index</a>')
+  ],
+  [
+    'Projects page lists confirmed projects only',
+    projects.includes('id="object-edge"') &&
+      projects.includes('id="swfactory"') &&
+      projects.includes('id="proofworks"') &&
+      !/instaxiv|marginalia|isomorphism/i.test(projects) &&
+      projects.includes('id="written-heading"')
+  ],
+  [
+    'Reduced-motion paths exist',
+    bootChunks.length > 0 &&
+      bootChunks.every((file) => {
+        const source = readFileSync(file, 'utf8');
+        return (
+          source.includes('prefers-reduced-motion') &&
+          source.includes('saveData') &&
+          source.includes('deviceMemory')
+        );
+      }) &&
+      // The opt-in is inline in <head> on every page; Chromium drops it at random from external CSS.
+      requiredFiles
+        .filter((file) => file.endsWith('.html'))
+        .every((file) => {
+          const html = readFileSync(resolve(distDir, file), 'utf8');
+          if (html.includes('http-equiv="refresh"')) return true; // redirect stub, no layout
+          return html.split('</head>')[0].includes('<style>@view-transition{navigation:auto}</style>');
+        }) &&
+      /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^@]*?::view-transition-group\(\*\)\s*\{\s*animation:\s*none\s*[;}]/.test(globalCss)
   ]
 ];
 
 for (const [description, passed] of assertions) {
   if (!passed) {
-    throw new Error(`Static output verification failed: ${description}`);
+    const detail = {
+      'Mermaid loads only where needed': `pages referencing the MermaidRenderer chunk: ${pagesReferencingMermaid.join(', ') || 'none'}; pages with a mermaid block: ${pagesWithMermaidBlocks.join(', ') || 'none'}`,
+      'No owner TODOs shipped': `files: ${filesWithOwnerTodos.join(', ')}`,
+      'Home prefetches realm pages': `pages with speculation rules: ${pagesWith((html) => html.includes('type="speculationrules"')).join(', ')}`,
+      'Home exposes the world contract': `realm links: ${realmLinkIds.join(', ')}`,
+      'Engine never ships on reading pages': `pages: ${pagesShippingPortal.join(', ')}`,
+      'Realm pages with a world load the boot chunk': `pages: ${realmPagesMissingBoot.join(', ')}`,
+      'Search palette loads on intent only': `pages: ${pagesReferencingPalette.join(', ')}`,
+      'No banned strings shipped': `files: ${filesWithBannedStrings.join(', ')}`
+    }[description];
+    throw new Error(`Static output verification failed: ${description}${detail ? ` (${detail})` : ''}`);
   }
 }
 

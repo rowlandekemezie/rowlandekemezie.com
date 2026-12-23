@@ -27,15 +27,15 @@ export const site = {
     location: 'Vancouver, BC, Canada',
     name: 'Rowland I. Ekemezie',
     summary:
-      'Software engineer, writer, and systems thinker focused on reliable product systems, technical clarity, and high-leverage team practices.',
+      'I ran engineering for a payments, payroll and accounting platform. Now I work on harness engineering for AI agents, and write about both.',
     twitter: 'rowlandekemezie',
   },
   description:
-    "Hi, I'm Rowland. I build reliable software systems, write about engineering practice, and care deeply about the human systems that shape strong teams.",
+    "Hi, I'm Rowland. I lead engineering teams, build harnesses for AI agents, and write about the tradeoffs behind both.",
   logo: '/logos/logo-1024.png',
   socialCard: '/social/card.png',
   positioning:
-    'Engineering leader, systems builder, and product-minded technologist building software and teams for real-world complexity.',
+    'Engineering leader building the harnesses that let AI agents ship software you can prove works.',
   title: 'Rowland I. Ekemezie',
   url: 'https://rowlandekemezie.com',
 };

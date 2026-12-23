@@ -1,3 +1,11 @@
+---
+// The subscribe script loads on intent (DESIGN-2.md F15): on the first focusin or pointerdown inside the
+// form. A submit before it arrives is held and replayed once it has run, so the email never reaches the
+// URL. Minified by hand to stay within rawBudgetBytes.subscribeLoader (500 B).
+const loader =
+  '{let f=document.querySelector("[data-subscribe-form]"),s,r,q,l=()=>{s||(s=document.createElement("script"),s.src="/scripts/subscribe-form.js",s.onload=()=>{r=1;q&&f.requestSubmit()},document.head.append(s))};f&&(f.addEventListener("focusin",l),f.onpointerdown=l,f.onsubmit=e=>{r||(e.preventDefault(),q=1,l())})}';
+---
+
 <section class="subscribe-card" aria-labelledby="subscribe-title">
   <form class="subscribe-form" data-subscribe-form novalidate>
     <h2 id="subscribe-title" class="subscribe-header">Want more articles? Subscribe to my newsletter</h2>
@@ -24,7 +32,7 @@
   </form>
 </section>
 
-<script is:inline src="/scripts/subscribe-form.js" defer></script>
+<script is:inline set:html={loader}></script>
 
 <style is:global>
   .subscribe-card {

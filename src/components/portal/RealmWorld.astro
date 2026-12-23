@@ -1,0 +1,62 @@
+---
+// The realm world on /writing/ and /projects/ (DESIGN-2.md F1, F2): a column beside the page on
+// wide screens, a band under the header otherwise. It is decorative (aria-hidden): the page's own
+// links stay the accessible list. The slot is the page; on /writing/ each essay's row link in it
+// gets data-plate, the index of that essay's plate in the stack (plates.ts), so a row and its
+// plate can find each other. The engine view (WORLD) reads these attributes after idle.
+import { getPostPath, type PostEntry } from '../../lib/content';
+import { plateData, platePosts } from '../../lib/plates';
+import './realm-world.css';
+
+interface Props {
+  view: 'writing' | 'projects';
+  /** /writing/: every published post (getPublishedPosts). */
+  posts?: readonly PostEntry[];
+}
+
+const { view, posts = [] } = Astro.props;
+const plates = platePosts(posts);
+const plateOf = new Map(plates.map((post, index) => [getPostPath(post), index]));
+const page = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+// A row is a post card's title link or an archive entry's link (PostCard, PostArchive); other
+// links to an essay, such as the reading summary's, stay as they are.
+const rows = page.replace(
+  /(<(?:h2 class="post-card-title"|li data-article-path="[^"]*")[^>]*>\s*)<a href="(\/posts\/[^"]+)"/g,
+  (link, row: string, href: string) => {
+    const index = plateOf.get(href);
+    if (index === undefined) return link;
+    plateOf.delete(href);
+    return `${row}<a data-plate="${index}" href="${href}"`;
+  }
+);
+// Every plate needs its row, or a plate could never be selected from the page: fail the build.
+if (plateOf.size > 0) throw new Error(`RealmWorld: no row link for ${[...plateOf.keys()].join(', ')}.`);
+---
+
+<aside
+  class="realm-world"
+  data-world
+  data-world-view={view}
+  data-portal-state="poster"
+  data-realm-plates={plates.length || undefined}
+  data-plate-data={plates.length ? plateData(posts).join(',') : undefined}
+  aria-hidden="true"
+>
+  <div class="realm-world-stage" data-world-stage>
+    <div class="realm-world-poster" data-world-poster></div>
+    <img class="realm-world-handoff" data-world-handoff alt="" hidden decoding="sync" />
+  </div>
+  <p class="realm-world-caption" data-world-caption></p>
+</aside>
+<script is:inline>
+  try{var s=sessionStorage,h=s.getItem('portal:handoff');s.removeItem('portal:handoff');h=JSON.parse(h);if(h&&h.v===1&&h.path===location.pathname&&Date.now()-h.t<1e4){var i=document.querySelector('[data-world-handoff]');i.src=h.src;i.hidden=false;i.previousElementSibling.hidden=true}}catch(e){}
+</script>
+<Fragment set:html={rows} />
+
+<script>
+  import { bootPortal } from '../../scripts/portal/boot';
+
+  // bootPortal(world, { view }) is the realm contract (DESIGN-2.md 3.6).
+  const world = document.querySelector<HTMLElement>('[data-world]');
+  if (world) bootPortal(world, { view: world.dataset.worldView as 'writing' | 'projects' });
+</script>

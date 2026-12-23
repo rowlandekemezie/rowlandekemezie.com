@@ -9,19 +9,12 @@ export interface PostSearchCatalog {
   posts: SearchPost[];
 }
 
+const FIELDS = ['date', 'href', 'text', 'title'] as const;
+
+// Each field present and a string: the same test as `'date' in value && typeof value.date ===
+// 'string'` for every field, in fewer bytes of the /writing/ page script (JS before idle).
 function isSearchPost(value: unknown): value is SearchPost {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'date' in value &&
-    typeof value.date === 'string' &&
-    'href' in value &&
-    typeof value.href === 'string' &&
-    'text' in value &&
-    typeof value.text === 'string' &&
-    'title' in value &&
-    typeof value.title === 'string'
-  );
+  return typeof value === 'object' && value !== null && FIELDS.every((key) => typeof (value as Record<string, unknown>)[key] === 'string');
 }
 
 export function parsePostSearchCatalog(value: unknown): PostSearchCatalog {

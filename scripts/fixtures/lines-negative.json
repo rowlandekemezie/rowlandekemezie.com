@@ -1,0 +1,38 @@
+[
+  {
+    "expect": "not-found",
+    "line": { "id": "fixture-not-found", "post": "the-alignment-tax", "text": "Five days of engineering work can take a week to reach a customer.", "uses": [] }
+  },
+  {
+    "expect": "archived",
+    "line": { "id": "fixture-archived", "post": "improving-your-visual-review-with-percy", "text": "Next up is to add a project to your organization.", "uses": [] }
+  },
+  {
+    "expect": "not-sentence-start",
+    "line": { "id": "fixture-not-sentence-start", "post": "the-alignment-tax", "text": "days of engineering work can take a month to reach a customer.", "uses": [] }
+  },
+  {
+    "expect": "not-sentence-end",
+    "line": { "id": "fixture-not-sentence-end", "post": "the-alignment-tax", "text": "Five days of engineering work can take a month", "uses": [] }
+  },
+  {
+    "expect": "not-unique",
+    "line": { "id": "fixture-not-unique", "post": "how-classroom-education-almost-ruined-my-learning", "text": "Certainly not.", "uses": [] }
+  },
+  {
+    "expect": "wrong-post",
+    "line": { "id": "fixture-wrong-post", "post": "you-will-be-fired", "text": "Five days of engineering work can take a month to reach a customer.", "uses": [] }
+  },
+  {
+    "expect": "typography",
+    "line": { "id": "fixture-typography", "post": "top-30-things-i-learnt-at-gitstart", "text": "I've bootstrapped distributed Engineering teams and managed developer growth.", "uses": [] }
+  },
+  {
+    "expect": "ambiguous-fragment",
+    "line": { "id": "fixture-ambiguous-fragment", "post": "building-integration-systems-that-survive-reality", "text": "The provider has a workflow, so your UI reflects that workflow.", "uses": [] }
+  },
+  {
+    "expect": "hub-too-long",
+    "line": { "id": "fixture-hub-too-long", "post": "the-alignment-tax", "text": "Engineering teams are good at tracking effort and bad at tracking elapsed time.", "uses": ["hub"] }
+  }
+]
