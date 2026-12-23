@@ -168,7 +168,7 @@ const MERMAID_POSTS = [
 const FADE80E_COPY = {
   kicker: '<span>Engineering leader ·</span> <span>harness engineering</span>',
   lede: 'I ran engineering for a payments, payroll and accounting platform. Now I build the harnesses that let AI agents ship software you can prove works.',
-  motto: '<span>Ship it,</span> <span>then prove it works.</span>',
+  motto: '<span>Prove it works,</span> <span>then ship it.</span>',
   intros: [
     // The owner asked for this change on 2026-12-17: the hub showed only the second sentence of the About
     // intro, so "that work" had no antecedent. The new words all come from that intro (src/lib/about.ts).
