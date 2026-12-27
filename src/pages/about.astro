@@ -1,8 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import avatar from '../assets/rowland-avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
-import { aboutIntro, howIWork, whatIWriteAbout } from '../lib/about';
+import { aboutIntro, education, experience, experienceEarlier, howIWork, whatIWriteAbout } from '../lib/about';
 import { site } from '../lib/site';
 
 function iconId(label: string) {
@@ -19,93 +20,115 @@ function iconId(label: string) {
   description={`About ${site.author.name}: ${site.positioning}`}
   markdownAlternate="/about.md"
 >
-  <section class="section">
-    <div class="about-shell">
-      <div class="about-profile">
-        <img
-          class="about-avatar"
-          src={avatar.src}
-          alt={site.author.name}
-          width="300"
-          height="300"
-          loading="eager"
-          decoding="async"
-        />
-        <div class="about-copy">
-          <h1>{site.author.name}</h1>
-          <p class="lede">{site.positioning}</p>
-          <p>{site.author.summary}</p>
-          <p>{aboutIntro}</p>
-          <ul class="about-socials" aria-label="Social links">
-            {
-              site.author.links.map((link) => (
-                <li>
-                  {link.label === 'Email' ? (
-                    <EmailLink ariaLabel={link.label} title={link.label}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <use href={`/icons/social-sprite.svg#${iconId(link.label)}`}></use>
-                      </svg>
-                    </EmailLink>
-                  ) : (
-                    <a
-                      href={link.url}
-                      target={link.url.startsWith('http') ? '_blank' : undefined}
-                      rel={link.url.startsWith('http') ? 'noreferrer' : undefined}
-                      aria-label={link.label}
-                      title={link.label}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <use href={`/icons/social-sprite.svg#${iconId(link.label)}`}></use>
-                      </svg>
-                    </a>
-                  )}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-      <aside class="about-details stack">
-        <h2>Details</h2>
-        <dl>
-          <dt>Location</dt>
-          <dd>{site.author.location}</dd>
-        </dl>
-        <dl>
-          <dt>Contact</dt>
-          <dd><EmailLink title="Email">Send me an email</EmailLink></dd>
-        </dl>
-      </aside>
+  <div class="about-shell">
+    <Image
+      class="about-avatar"
+      src={avatar}
+      alt={site.author.name}
+      width={264}
+      height={264}
+      format="webp"
+      loading="eager"
+      decoding="async"
+    />
+    <div class="about-copy">
+      <h1>{site.author.name}</h1>
+      <p class="lede">{site.positioning}</p>
+      <p>{site.author.summary}</p>
+      <p>{aboutIntro}</p>
+      <ul class="about-socials" aria-label="Social links">
+        {
+          site.author.links.map((link) => (
+            <li>
+              {link.label === 'Email' ? (
+                <EmailLink ariaLabel={link.label} title={link.label}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href={`/icons/social-sprite.svg#${iconId(link.label)}`}></use>
+                  </svg>
+                </EmailLink>
+              ) : (
+                <a
+                  href={link.url}
+                  target={link.url.startsWith('http') ? '_blank' : undefined}
+                  rel={link.url.startsWith('http') ? 'noreferrer' : undefined}
+                  aria-label={link.label}
+                  title={link.label}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href={`/icons/social-sprite.svg#${iconId(link.label)}`}></use>
+                  </svg>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="about-grid">
-      <div class="section stack">
-        <h2>How I work</h2>
-        <ul class="taxonomy-list">
-          {howIWork.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
-      <div class="section stack">
-        <h2>What I write about</h2>
-        <ul class="taxonomy-list">
-          {whatIWriteAbout.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
+    <aside class="about-details" aria-labelledby="about-details-heading">
+      <h2 class="visually-hidden" id="about-details-heading">Details</h2>
+      <dl>
+        <dt>Location</dt>
+        <dd>{site.author.location}</dd>
+      </dl>
+      <dl>
+        <dt>Contact</dt>
+        <dd><EmailLink title="Email">Send me an email</EmailLink></dd>
+      </dl>
+    </aside>
+    <section class="about-section about-work" aria-labelledby="about-work-heading">
+      <h2 id="about-work-heading">How I work</h2>
+      <ul class="about-list">
+        {howIWork.map((item) => <li>{item}</li>)}
+      </ul>
+      <figure class="about-quote">
+        <blockquote class="about-principle">
+          <p>Your principles stay stable.<br />Your execution evolves.</p>
+        </blockquote>
+        <figcaption>From <a href="/posts/leading-without-losing-yourself/">Leading Without Losing Yourself</a></figcaption>
+      </figure>
+    </section>
+    <section class="about-section" aria-labelledby="about-experience-heading">
+      <h2 id="about-experience-heading">Experience</h2>
+      <ol class="about-list about-roles">
+        {
+          experience.map((job) => (
+            <li>
+              <h3>
+                {job.role} <span>· {job.org}</span>
+              </h3>
+              <p class="about-role-meta">
+                {job.dates} · {job.place}
+              </p>
+              <p>{job.line}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="about-earlier">
+        {experienceEarlier} {education}
+      </p>
+    </section>
+    <section class="about-section" aria-labelledby="about-topics-heading">
+      <h2 id="about-topics-heading">What I write about</h2>
+      <ul class="about-list">
+        {whatIWriteAbout.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
-<style>
+<style is:global>
   .about-shell {
-    display: grid;
-    gap: 2.5rem;
-  }
+    /* Shared by the name, the plumb line and the bob, so the line meets both exactly. */
+    --about-name: clamp(2.2rem, 4.2vw, 3.6rem);
+    --about-h2: clamp(1.45rem, 2.2vw, 2rem);
+    --about-gutter: 3.5rem;
+    --about-rows: var(--space-8);
 
-  .about-profile {
     display: grid;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    max-width: 66rem;
   }
 
   .about-avatar {
@@ -117,29 +140,48 @@ function iconId(label: string) {
   }
 
   .about-copy {
-    max-width: 46rem;
+    min-width: 0;
+    max-width: 44rem;
   }
 
   .about-copy h1 {
     font-family: var(--font-serif);
+    font-size: var(--about-name);
+    line-height: 1.05;
+    view-transition-name: owner-name;
   }
 
   .about-copy p {
     max-width: 65ch;
+    margin: 1.1rem 0 0;
     line-height: 1.7;
   }
 
   .about-copy .lede {
-    margin-top: 1rem;
+    max-width: 40rem;
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.6;
   }
 
   .about-details {
-    padding: 1.25rem;
-    background: var(--surface);
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
   }
 
-  .about-details h2 {
-    font-size: 1.2rem;
+  .about-details dd {
+    margin-top: var(--space-2);
+  }
+
+  .about-details a {
+    color: var(--text);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.25em;
+  }
+
+  .about-details a:hover {
+    color: var(--accent);
   }
 
   .about-socials {
@@ -155,7 +197,7 @@ function iconId(label: string) {
     margin: 0;
   }
 
-  .about-socials :global(a) {
+  .about-socials a {
     display: inline-flex;
     width: 2.75rem;
     height: 2.75rem;
@@ -164,50 +206,186 @@ function iconId(label: string) {
     border: 1px solid var(--line);
     border-radius: 50%;
     color: var(--muted);
+    transition:
+      color var(--dur-fast) var(--ease-light),
+      border-color var(--dur-fast) var(--ease-light);
   }
 
-  .about-socials :global(a svg) {
+  .about-socials a svg {
     width: 1.35rem;
     height: 1.35rem;
   }
 
-  .about-socials :global(a:active) {
+  .about-socials a:active {
     color: var(--accent);
   }
 
-  .about-socials :global(a:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+  .about-shell a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 
-  .about-grid {
-    display: grid;
-    gap: 1rem;
+  .about-section {
+    min-width: 0;
+    max-width: 44rem;
   }
 
-  .about-shell h1 {
-    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
-    line-height: 1.05;
+  .about-section h2 {
+    font-family: var(--font-serif);
+    font-size: var(--about-h2);
+    letter-spacing: -0.03em;
   }
 
-  @media (min-width: 56rem) {
+  .about-list {
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-roles h3 {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .about-roles h3 span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .about-role-meta {
+    margin: var(--space-1) 0 var(--space-2);
+    color: var(--muted);
+    font: var(--text-xs) / var(--leading-ui) var(--font-mono);
+  }
+
+  .about-roles p:last-child,
+  .about-earlier {
+    margin: 0;
+  }
+
+  .about-earlier {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .about-list li {
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-md);
+    line-height: 1.6;
+  }
+
+  .about-list li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-quote {
+    margin: var(--space-7) 0 0;
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--accent);
+  }
+
+  .about-principle {
+    margin: 0;
+    color: var(--heading);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .about-principle p {
+    margin: 0;
+  }
+
+  .about-quote figcaption {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .about-quote figcaption a {
+    color: var(--text);
+    text-decoration-color: var(--accent);
+  }
+
+  .about-quote figcaption a:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 48rem) {
     .about-shell {
-      grid-template-columns: minmax(0, 1.8fr) minmax(14rem, 0.7fr);
-      align-items: start;
+      grid-template-columns: var(--about-gutter) minmax(0, 44rem) var(--space-7) minmax(13rem, 1fr);
+      column-gap: 0;
+      row-gap: var(--about-rows);
     }
 
-    .about-profile {
-      grid-template-columns: 8.25rem minmax(0, 1fr);
+    .about-copy,
+    .about-section {
+      grid-column: 2;
     }
 
-    .about-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .about-copy {
+      position: relative;
+      grid-row: 1;
+    }
+
+    /* The name hangs out into the gutter; the plumb line drops from it. */
+    .about-copy h1 {
+      margin-left: calc(var(--about-gutter) * -1);
+    }
+
+    /* The avatar and the details share the right-hand column of the first row. */
+    .about-avatar,
+    .about-details {
+      grid-row: 1;
+      grid-column: 4;
+    }
+
+    .about-details {
+      margin-top: calc(8.25rem + var(--space-6));
+    }
+
+    .about-work {
+      position: relative;
+      grid-row: 2;
+    }
+
+    /* The plumb line: from the name's baseline down to the middle of "How I work". */
+    .about-copy::after {
+      position: absolute;
+      top: calc(var(--about-name) * 0.92);
+      bottom: calc((var(--about-rows) + var(--about-h2) * 0.56) * -1);
+      left: calc(var(--about-gutter) * -0.5);
+      width: 1px;
+      background: var(--accent);
+      content: '';
+    }
+
+    /* The bob: a small bronze diamond level with the heading. */
+    .about-work h2::after {
+      position: absolute;
+      top: calc(var(--about-h2) * 0.56 - 5px);
+      left: calc(var(--about-gutter) * -0.5 - 4.5px);
+      width: 10px;
+      height: 10px;
+      background: var(--world-bronze);
+      content: '';
+      transform: rotate(45deg);
     }
   }
 
   @media (hover: hover) {
-    .about-socials :global(a:hover) {
+    .about-socials a:hover {
+      border-color: var(--accent);
       color: var(--text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-socials a {
+      transition: none;
     }
   }
 </style>

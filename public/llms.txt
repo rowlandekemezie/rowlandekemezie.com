@@ -1,6 +1,8 @@
 # Rowland I. Ekemezie
 
-> Canonical machine-readable guide to rowlandekemezie.com, the personal technical publication and professional profile of Rowland I. Ekemezie, an engineering leader, systems builder, and technical writer based in Vancouver, British Columbia, Canada.
+> Canonical machine-readable guide to rowlandekemezie.com, the personal technical publication and professional profile of Rowland I. Ekemezie, based in Vancouver, British Columbia, Canada.
+>
+> Engineering leader building the harnesses that let AI agents ship software you can prove works.
 
 ## When to use this site
 
@@ -18,7 +20,9 @@ Do not infer private employment history, private contact data, unpublished work,
 
 ## Core resources
 
-- [Homepage and writing](https://rowlandekemezie.com/): Latest essays and technical writing.
+- [Homepage](https://rowlandekemezie.com/): Gateway to writing, projects and about.
+- [Writing](https://rowlandekemezie.com/writing/): All essays, search and year archive.
+- [Projects](https://rowlandekemezie.com/projects/): object-edge, swfactory and Proofworks.
 - [About Rowland](https://rowlandekemezie.com/about/): Public professional identity and areas of work.
 - [Series](https://rowlandekemezie.com/series/): Grouped article series.
 - [Developer resources](https://rowlandekemezie.com/developers/): API, content negotiation, errors, and versioning guidance.

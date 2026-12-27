@@ -1,0 +1,25 @@
+---
+// One hub plaque (DESIGN.md 4.1). The link is stretched over the whole plaque in world.css, and
+// in tracked mode the engine moves the <li> with a transform; the markup never changes.
+import type { RealmId } from '../../scripts/portal/types';
+
+interface Props {
+  id: RealmId;
+  href: string;
+  label: string;
+  intro: string;
+  state: string;
+  /** Writing only: one plate per published essay, compiled into the scene as PLATES. */
+  plates?: number;
+  /** Writing only: per plate, 1 for a series essay plus 4 for an archived one (plates.ts). */
+  plateData?: readonly number[];
+}
+
+const { id, href, label, intro, state, plates, plateData } = Astro.props;
+---
+
+<li class="realm" data-realm-plaque={id}>
+  <a class="realm-link" href={href} data-realm-link={id} data-realm-plates={plates} data-plate-data={plateData?.join(',')}>{label}</a>
+  <p class="realm-intro">{intro}</p>
+  <p class="realm-state">{state}</p>
+</li>

@@ -5,6 +5,13 @@ on:
   push:
     branches:
       - develop
+  # Runs the paused browser matrix on demand (Actions → Astro CI → Run workflow).
+  workflow_dispatch:
+
+# A new push supersedes the run in flight on the same branch or pull request.
+concurrency:
+  group: astro-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -40,6 +47,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Verify reading experience
+        run: pnpm verify:reading-experience
+
       - name: Verify generated output
         run: pnpm verify:dist
 
@@ -48,3 +58,131 @@ jobs:
 
       - name: Verify launch gates
         run: pnpm verify:launch-gates
+
+      - name: Verify lines
+        run: pnpm verify:lines
+
+      - name: Verify positioning
+        run: pnpm verify:positioning
+
+      # The browser and Lighthouse jobs test exactly this build.
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 3
+
+  # Boundary II acceptance tests in three engines (docs/portal/DESIGN-2.md F17 and section 10).
+  # Paused on push and pull requests to save Actions minutes (19 Dec 2026, the owner's call): it
+  # runs only when started by hand. Run the same tests locally with check-world.mjs.
+  browsers:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.22.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      # Playwright is a devDependency pinned to 1.63.0; install only this job's browser.
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      # AT-1. check:world runs it too, so the chromium run below skips AT-1, and AT-74 (Lighthouse),
+      # which the lighthouse job runs on stable Chrome.
+      - name: Check the portal
+        if: matrix.browser == 'chromium'
+        run: pnpm check:portal
+
+      - name: Check the world (Chromium)
+        # Runs even when check:portal fails, so both reports reach the log.
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
+        run: pnpm check:world --browser chromium --skip AT-1,AT-74 --json check-world-chromium.json
+
+      - name: Check the world (WebKit)
+        if: matrix.browser == 'webkit'
+        run: pnpm check:world --browser webkit --json check-world-webkit.json
+
+      # Firefox renders WebGL only headed, on software GL, under a virtual display (rule H8).
+      - name: Check the world (Firefox)
+        if: matrix.browser == 'firefox'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" pnpm check:world --browser firefox --json check-world-firefox.json
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-world-${{ matrix.browser }}
+          path: check-world-${{ matrix.browser }}.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # AT-74: real Lighthouse on stable Chrome, simulated mobile throttling, median of 3 runs.
+  lighthouse:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.22.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Setup Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Lighthouse
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node scripts/run-lighthouse.mjs --ci

@@ -1,38 +1,11 @@
+---
+// Behaviour lives in src/scripts/chrome.ts, which BaseLayout bundles with the reading experience.
+---
+
 <button type="button" class="scroll-top-button" data-scroll-top hidden>
   <span class="scroll-top-icon" aria-hidden="true">↑</span>
   <span class="scroll-top-label">Scroll to top</span>
 </button>
-
-<script is:inline>
-  (() => {
-    const init = () => {
-      const button = document.querySelector('[data-scroll-top]');
-      if (!(button instanceof HTMLButtonElement)) return;
-
-      const sync = () => {
-        button.hidden = window.scrollY < 560;
-      };
-
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      button.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-        // Move keyboard focus with the scroll, so the next Tab starts at the top of the content.
-        const main = document.getElementById('main');
-        if (main instanceof HTMLElement) main.focus({ preventScroll: true });
-      });
-
-      window.addEventListener('scroll', sync, { passive: true });
-      sync();
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init, { once: true });
-    } else {
-      init();
-    }
-  })();
-</script>
 
 <style>
   .scroll-top-button {

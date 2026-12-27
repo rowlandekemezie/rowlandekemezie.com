@@ -34,6 +34,8 @@ export const GET: APIRoute = async ({ site: contextSite }) => {
   // rather than claiming they changed with the latest post.
   const entries: { path: string; lastmod?: Date }[] = [
     { path: '/', lastmod: latestPostDate },
+    { path: '/writing/', lastmod: latestPostDate },
+    { path: '/projects/' },
     { path: '/about/' },
     { path: '/contact/' },
     { path: '/privacy/' },

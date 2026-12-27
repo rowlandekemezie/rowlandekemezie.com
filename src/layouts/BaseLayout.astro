@@ -5,6 +5,7 @@ import ScrollProgress from '../components/ScrollProgress.astro';
 import ScrollTopButton from '../components/ScrollTopButton.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../lib/site';
+import '../styles/tokens.css';
 
 interface Props {
   canonical?: string;
@@ -13,7 +14,10 @@ interface Props {
   hideFooter?: boolean;
   image?: string;
   imageAlt?: string;
-  layout?: 'default' | 'home' | 'article';
+  /** 'gateway' is the full-bleed home world: the header floats over it and the post chrome is left out. */
+  layout?: 'default' | 'home' | 'article' | 'gateway';
+  /** Only the posts that contain a Mermaid block load the renderer. */
+  loadMermaid?: boolean;
   markdownAlternate?: string;
   noindex?: boolean;
   publishedTime?: string;
@@ -31,6 +35,7 @@ const {
   image,
   imageAlt,
   layout = 'default',
+  loadMermaid = false,
   markdownAlternate,
   noindex = false,
   publishedTime,
@@ -50,13 +55,17 @@ const socialImageAlt = hasOwnImage ? (imageAlt ?? title) : site.title;
 // Link previews already show og:site_name, so the shared title can omit it.
 const sharedTitle = socialTitle ?? title;
 
+// Series, Tags and Categories are reached from the /writing/ sub-nav, so they count as Writing here.
+const writingPaths = ['/writing/', '/posts/', '/series/', '/tags/', '/categories/'];
 const navItems = [
-  { href: '/', label: 'Writing', match: (path: string) => path === '/' || path.startsWith('/posts/') },
-  { href: '/series/', label: 'Series', match: (path: string) => path.startsWith('/series/') },
+  { href: '/writing/', label: 'Writing', match: (path: string) => writingPaths.some((prefix) => path.startsWith(prefix)) },
+  { href: '/projects/', label: 'Projects', match: (path: string) => path.startsWith('/projects/') },
   { href: '/about/', label: 'About', match: (path: string) => path.startsWith('/about/') },
-  { href: '/tags/', label: 'Tags', match: (path: string) => path.startsWith('/tags/') || path.startsWith('/categories/') },
 ];
 const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isGateway = layout === 'gateway';
+// The realm pages carry the world in a band under the header on narrow screens (DESIGN-2.md F1).
+const isRealm = currentPath === '/writing/' || currentPath === '/projects/';
 
 const defaultStructuredData = [
   {
@@ -72,7 +81,7 @@ const defaultStructuredData = [
     '@type': 'Person',
     '@id': `${site.url}/#person`,
     name: site.author.name,
-    description: site.author.summary,
+    description: site.positioning,
     url: site.url,
     sameAs: site.author.links.map((link) => link.url).filter((url) => url.startsWith('http')),
   },
@@ -81,12 +90,25 @@ const defaultStructuredData = [
 const jsonLd = JSON.stringify(
   structuredData ? [...defaultStructuredData, ...[structuredData].flat()] : defaultStructuredData
 );
-const emailLinkScript =
-  '(()=>{const i=()=>document.querySelectorAll("[data-email-link]").forEach((n)=>{if(!(n instanceof HTMLAnchorElement))return;const{eh,es,eu}=n.dataset;if(!eu||!eh)return;n.href="mai"+"lto:"+eu+"@"+eh+(es?"?subject="+es:"")});document.readyState==="loading"?document.addEventListener("DOMContentLoaded",i,{once:true}):i()})();';
-const readingHistoryInitScript =
-  "(()=>{try{for(let i=0;i<localStorage.length;i++){if((localStorage.key(i)||'').startsWith('rowland.reading.v1:article:')){document.documentElement.dataset.readingHistory='true';return}}}catch{}})()";
-const themeInitScript =
-  "(()=>{let t;try{t=localStorage.getItem('rowland.theme')}catch{}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()";
+// Before first paint: the theme (stored, else the system's), and whether this browser has any
+// reading history (reading progress UI is hidden until it does).
+const headInitScript =
+  '{let d=document.documentElement.dataset,t;try{t=localStorage["rowland.theme"];Object.keys(localStorage).some(k=>k.startsWith("rowland.reading.v1:article:"))&&(d.readingHistory="true")}catch{}d.theme=t=="dark"||t=="light"?t:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}';
+// View-transition types (DESIGN-2.md F1, F3; DESIGN.md 6.5). `pageswap` on the old page decides the
+// type and stores it in sessionStorage['portal:vt'] as "type,time[,flight]"; `pagereveal` on the new
+// page reads and deletes it, ignores it after 10 s, and adds the type:
+//   flight   `/` after a crossing flight (data-portal-flight="<id>@<x>,<y>") to writing or projects;
+//   iris-at  the same flight to about or contact, with --iris-x/--iris-y on <html> in % of the viewport;
+//   ring     `/` outside the hub to a realm page (writing, projects, about, contact), or a push from a
+//            realm page back to `/`: html.ring-on names the gateway ring and the header glyph
+//            `portal-ring` (until the transition finishes on the new page; a bfcache restore clears it);
+//   portal   any other navigation from `/` (the iris).
+// Only `/` has `.world`. Storage that throws (blocked cookies) just means no types. On the new page,
+// `finished.then(remove, C.add(O))` adds ring-on while building the call: a byte-saving idiom, as
+// `finished` never rejects for a cross-document transition.
+// Minified by hand to stay within rawBudgetBytes.headVtScript (700 B).
+const viewTransitionScript =
+  '{let K="portal:vt",O="ring-on",D=document.documentElement,C=D.classList,S;try{S=sessionStorage}catch{}onpageswap=({activation:a})=>{try{let t=new URL(a.entry.url).pathname,w=D.querySelector(".world")?.dataset,f=w?.portalFlight,k=f?f>"o"?"flight":"iris-at":/^\\/(w|pro|a|co)/.test(w?t:location.pathname)&&(w?w.portalPhase!="hub":t=="/"&&a.navigationType<"q")?"ring":w&&"portal";k>"q"&&C.add(O);k&&(S[K]=[k,+new Date,f])}catch{}};onpagereveal=({viewTransition:T})=>{C.remove(O);try{let[k,t,,x,y]=S[K].split(/[,@]/);delete S[K];new Date-t<1e4&&(T.types.add(k),k>"q"&&T.finished.then(()=>C.remove(O),C.add(O)),x&&(D.style.cssText+=`--iris-x:${x/innerWidth*100}%;--iris-y:${y/innerHeight*100}%`))}catch{}}}';
 ---
 
 <!doctype html>
@@ -94,6 +116,12 @@ const themeInitScript =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* The cross-document view-transition opt-in is inline: Chromium decides a new page's opt-in before external stylesheets apply, so in the shared CSS it drops transitions at random. */}
+    <style is:inline>@view-transition{navigation:auto}</style>
+    {/* A crossing morphs the realm label into this heading (DESIGN.md 6.5). On a slow device the new page painted before the parser reached it, and the morph fell back to a fade: hold the first frame until the heading is parsed. */}
+    {/* Field diagnostics: ?gl=why prints why the world is or is not running (public/scripts/portal-why.js). */}
+    {(isGateway || isRealm) && <script is:inline set:html={"/[?&]gl=[^&]*why/.test(location.search)&&document.head.append(Object.assign(document.createElement('script'),{src:'/scripts/portal-why.js'}))"} />}
+    {isRealm && <link rel="expect" href={currentPath === '/writing/' ? '#writing-heading' : '#projects-heading'} blocking="render" />}
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
@@ -115,62 +143,12 @@ const themeInitScript =
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={socialImageAlt} />
     <script is:inline type="application/ld+json" set:html={jsonLd}></script>
-    <script is:inline set:html={emailLinkScript}></script>
     <script is:inline src="/scripts/pwa-cache-reset.js" defer></script>
     <title>{title}</title>
-    <script is:inline set:html={themeInitScript}></script>
-    <script is:inline set:html={readingHistoryInitScript}></script>
+    <script is:inline set:html={headInitScript}></script>
+    <script is:inline set:html={viewTransitionScript}></script>
     <style is:global>
       /* Hallmark · genre: editorial · tone: quiet · palette anchor: umber · macrostructure: Index-First · nav: N9 · footer: Ft7 · pre-emit critique: P5 H5 E5 S5 R5 V5 · contrast: pass (40–41) · slop: pass (42–45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (34, 49–57) · icons: pass (30) */
-      :root {
-        color-scheme: light;
-        --bg: #f7f5ef;
-        --surface: #eeebe3;
-        --card: #fcfaf5;
-        --text: #25261d;
-        --heading: #171810;
-        --muted: #626456;
-        --line: #c9c5b7;
-        --accent: #9a5b24;
-        --accent-contrast: #f8f5ed;
-        --focus: #81501a;
-        --footer-bg: #2b2f23;
-        --footer-text: #f8f5ed;
-        --footer-muted: #d7d6c4;
-        --footer-line: #767968;
-        --theme-toggle-bg: #30342a;
-        --theme-toggle-ink: #d7d6c4;
-        --theme-knob-bg: #f8f5ed;
-        --theme-knob-ink: #25261d;
-        --code-bg: #26291f;
-        --code-ink: #f4f0e5;
-        --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-        --page-width: min(76rem, calc(100vw - 2rem));
-      }
-      :root[data-theme='dark'] {
-        color-scheme: dark;
-        --bg: #1b1e16;
-        --surface: #25291e;
-        --card: #202319;
-        --text: #f0eddd;
-        --heading: #fff9e8;
-        --muted: #b8baa6;
-        --line: #4b5040;
-        --accent: #d29a52;
-        --accent-contrast: #25261d;
-        --focus: #e7b66f;
-        --footer-bg: #12150e;
-        --footer-text: #f0eddd;
-        --footer-muted: #c7c8b6;
-        --footer-line: #666b58;
-        --theme-toggle-bg: #12150e;
-        --theme-toggle-ink: #c7c8b6;
-        --theme-knob-bg: #f0eddd;
-        --theme-knob-ink: #25261d;
-        --code-bg: #14170f;
-        --code-ink: #f0eddd;
-      }
       * { box-sizing: border-box; }
       html {
         background: var(--bg);
@@ -207,6 +185,7 @@ const themeInitScript =
         display: inline-flex;
         min-height: 2.75rem;
         align-items: center;
+        gap: 0.5em;
         color: var(--heading);
         font-family: var(--font-serif);
         font-size: 1.1rem;
@@ -214,6 +193,26 @@ const themeInitScript =
         letter-spacing: -0.025em;
         line-height: 1;
         text-decoration: none;
+        view-transition-name: brand;
+      }
+      /* The portal ring in miniature: an umber ring lit from inside. A span, not ::before, so it can
+         carry the portal-ring view-transition name (DESIGN-2.md F3). */
+      .brand-ring {
+        flex: none;
+        width: 0.9em;
+        height: 0.9em;
+        border: 0.11em solid var(--accent);
+        border-radius: 50%;
+        box-shadow: inset 0 0 0.28em var(--world-emissive-core);
+        transition: box-shadow var(--dur-fast) var(--ease-light);
+      }
+      html.ring-on .brand-ring { view-transition-name: portal-ring; }
+      html.ring-on .site-header[data-over-world] .brand-ring { view-transition-name: none; }
+      .site-brand:hover .brand-ring,
+      .site-brand:focus-visible .brand-ring {
+        box-shadow:
+          inset 0 0 0.36em var(--world-emissive-core),
+          0 0 0.4em color-mix(in oklab, var(--world-emissive) 40%, transparent);
       }
       .site-brand:hover,
       .site-brand:focus-visible { color: var(--accent); }
@@ -235,14 +234,51 @@ const themeInitScript =
         font-size: 0.9rem;
         text-decoration: none;
       }
+      /* Search sits beside the theme toggle at 48rem and up; the script unhides it there (F7). */
+      .site-search {
+        min-height: 2.75rem;
+        padding: 0 0.15rem;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .site-search:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+      }
       .site-nav a:hover,
       .site-nav a:focus-visible,
+      .site-search:hover,
       .site-nav a[aria-current='page'] { color: var(--text); }
       .site-nav a[aria-current='page'] {
         text-decoration: underline;
         text-decoration-color: var(--accent);
         text-decoration-thickness: 2px;
         text-underline-offset: 0.4em;
+      }
+      /* Gateway: the header floats over the world. Text over the scene never takes the accent colour. */
+      .site-header[data-over-world] {
+        position: absolute;
+        z-index: 5;
+        top: 0;
+        inset-inline: 0;
+        background: transparent;
+      }
+      .site-header[data-over-world] .site-brand,
+      .site-header[data-over-world] :is(.site-nav a, .site-search) { color: var(--world-heading); }
+      .site-header[data-over-world] .site-brand:hover,
+      .site-header[data-over-world] :is(.site-nav a, .site-search):hover {
+        text-decoration: underline 1px var(--world-emissive);
+        text-underline-offset: 0.4em;
+      }
+      .site-header[data-over-world] .site-brand:focus-visible,
+      .site-header[data-over-world] :is(.site-nav a, .site-search):focus-visible {
+        outline: var(--focus-width) solid var(--world-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 6px var(--world-focus-halo);
       }
       .skip-link {
         position: absolute;
@@ -265,6 +301,22 @@ const themeInitScript =
       .site-main {
         flex: 1 0 auto;
         padding: 2rem 0 4rem;
+      }
+      main.site-main[data-layout='gateway'] {
+        width: 100%;
+        max-width: none;
+        padding: 0;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
       }
       .home-layout {
         display: grid;
@@ -460,6 +512,7 @@ const themeInitScript =
         letter-spacing: 0.16em;
         text-transform: uppercase;
       }
+      .article-head .eyebrow::before { content: "Writing · "; }
       .lede {
         max-width: 36rem;
         font-size: clamp(1.05rem, 1.6vw, 1.2rem);
@@ -621,29 +674,12 @@ const themeInitScript =
         border: 1px solid var(--line);
         border-top: 1px solid var(--line);
       }
-      .prose .mermaid-diagram {
-        margin: 1.6rem 0;
-        padding: 1rem;
-        overflow-x: auto;
-        /*background: rgba(255, 252, 247, 0.72);
-        border: 1px solid rgba(20, 17, 15, 0.1);*/
-        border-radius: 0.5rem;
-      }
       .prose .mermaid-diagram svg {
         display: block;
         max-width: 100%;
         height: auto;
         margin: 0 auto;
       }
-      .prose .mermaid-diagram[data-mermaid-error="true"] {
-        white-space: pre;
-        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-        font-size: 0.9rem;
-      }
-      /*body.dark .prose .mermaid-diagram {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.12);
-      }*/
       .prose .mermaid-diagram {
         display: grid;
         place-items: center;
@@ -652,13 +688,6 @@ const themeInitScript =
         margin: 1.6rem 0;
         padding: clamp(1rem, 2vw, 1.5rem);
         border-radius: 0.5rem;
-      }
-      /*body.dark .prose .mermaid-diagram {
-        background: rgba(255, 255, 255, 0.06);
-      }*/
-      .prose .mermaid-diagram svg {
-        max-width: 100%;
-        height: auto;
       }
       .prose .mermaid-diagram[data-mermaid-error='true'] {
         display: block;
@@ -672,6 +701,33 @@ const themeInitScript =
       .reveal-delay-2 { animation-delay: 180ms; }
       @keyframes reveal-up { from { transform: translateY(18px); } to { transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { animation: none; } .theme-knob { transition: none; } }
+      /* Cross-document View Transitions (DESIGN.md 6.5). Leaving the gateway irises open; everything else crossfades.
+         The @view-transition opt-in itself is inline at the top of <head> (see there). */
+      ::view-transition-old(root),
+      ::view-transition-new(root) { animation-duration: var(--vt-root, var(--dur-fade)); }
+      /* After a crossing flight (F1) the root crossfades in 260 ms while the realm label morphs. */
+      html:active-view-transition-type(flight) { --vt-root: 260ms; }
+      html:active-view-transition-type(portal, iris-at)::view-transition-old(root) { animation: none; }
+      html:active-view-transition-type(portal, iris-at)::view-transition-new(root) {
+        animation: portal-iris var(--dur-iris) var(--ease-settle) both;
+      }
+      /* iris-at opens the page from the object's screen point (About and Contact after a flight). */
+      html:active-view-transition-type(iris-at)::view-transition-new(root) { animation-name: portal-iris-at; }
+      @keyframes portal-iris {
+        from { clip-path: circle(0% at 50% 50%); }
+        to { clip-path: circle(150% at 50% 50%); }
+      }
+      @keyframes portal-iris-at {
+        from { clip-path: circle(0% at var(--iris-x) var(--iris-y)); }
+        to { clip-path: circle(150% at var(--iris-x) var(--iris-y)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*) { animation: none; }
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation-duration: 150ms; }
+        html:active-view-transition-type(portal, iris-at)::view-transition-new(root) { animation: none; }
+        .brand-ring { transition: none; }
+      }
       .dev-mode .reveal {
         animation: none;
       }
@@ -695,15 +751,36 @@ const themeInitScript =
         .section {
           padding: 1rem;
         }
+        /* The realm pages keep the gateway's one-row header (world.css), so a realm header has the
+           gateway header's block size and the band lands where the crossing left it (DESIGN-2.md F1). */
+        .site-header[data-compact] .site-header-bar { flex-direction: row; align-items: center; }
+        .site-header[data-compact] .site-brand { min-width: 2rem; }
+        .site-header[data-compact] .site-brand-name {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .site-header[data-compact] .site-nav { width: auto; }
+      }
+      /* The narrowest phones: the theme switch keeps its 2.75rem target but drops the track, so a
+         one-row header stays one row under WCAG 1.4.12 text spacing (DESIGN-2.md F16h). */
+      @media (max-width: 22rem) {
+        .theme-toggle { width: 2.75rem; }
+        .theme-toggle::after { display: none; }
+        .theme-knob { transform: none; }
+        .site-header[data-compact] .site-nav { gap: 0.5rem; }
       }
     </style>
   </head>
   <body class:list={{ 'dev-mode': import.meta.env.DEV }}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <ScrollProgress />
-    <header class="site-header">
+    {!isGateway && <ScrollProgress />}
+    <header class="site-header" data-over-world={isGateway ? '' : undefined} data-compact={isGateway || isRealm ? '' : undefined}>
       <div class="site-header-bar">
-        <a class="site-brand" href="/">{site.title}</a>
+        <a class="site-brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}><span class="brand-ring" aria-hidden="true"></span><span class="site-brand-name">{site.title}</span></a>
         <nav class="site-nav" aria-label="Primary">
           {
             navItems.map((item) => (
@@ -712,6 +789,7 @@ const themeInitScript =
               </a>
             ))
           }
+          <button class="site-search" type="button" data-search-open hidden aria-haspopup="dialog">Search</button>
           <button class="theme-toggle" type="button" role="switch" aria-label="Dark theme" aria-checked="false" data-theme-toggle>
             <span class="theme-knob" aria-hidden="true"></span>
           </button>
@@ -722,12 +800,52 @@ const themeInitScript =
       <slot />
     </main>
     {!hideFooter && <SiteFooter variant={footerVariant} />}
-    <ScrollTopButton />
-    <MermaidRenderer />
+    {!isGateway && <ScrollTopButton />}
+    {loadMermaid && <MermaidRenderer />}
     <CloudflareAnalytics />
     <script is:inline src="/scripts/theme-toggle.js" defer></script>
     <script>
+      import '../scripts/chrome';
       import '../scripts/reading-experience';
+
+      // Email links carry their parts in data attributes; the mailto href is assembled here.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-email-link]')) {
+        const { eh, es, eu } = link.dataset;
+        if (eu && eh) link.href = `${'mai'}${'lto'}:${eu}@${eh}${es ? `?subject=${es}` : ''}`;
+      }
+
+      // Search (DESIGN-2.md F7). The palette and its index load on intent only: a lone Control or
+      // Meta keydown, or hover or focus on the button, warms the module; Ctrl+K (Cmd+K on a Mac),
+      // or the button, opens it. No single-key shortcut.
+      type Palette = typeof import('../scripts/search-palette');
+      let palette: Promise<Palette> | undefined;
+      const warm = () => (palette ??= import('../scripts/search-palette'));
+      const openSearch = (opener: Element | null) => void warm().then((module) => module.openSearch(opener));
+      const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform;
+      const mac = (platform ?? navigator.platform).startsWith('Mac');
+      addEventListener('keydown', (event) => {
+        if (event.key === 'Control' || event.key === 'Meta') {
+          void warm();
+          return;
+        }
+        const k = event.key === 'k' || event.key === 'K' || event.code === 'KeyK';
+        const mod = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+        if (!k || !mod || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        openSearch(document.activeElement);
+      });
+      const button = document.querySelector<HTMLButtonElement>('[data-search-open]');
+      if (button) {
+        const wide = matchMedia('(min-width: 48rem)');
+        const sync = () => {
+          button.hidden = !wide.matches;
+        };
+        wide.addEventListener('change', sync);
+        sync();
+        button.addEventListener('pointerenter', warm);
+        button.addEventListener('focus', warm);
+        button.addEventListener('click', () => openSearch(button));
+      }
     </script>
   </body>
 </html>

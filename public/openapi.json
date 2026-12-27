@@ -148,11 +148,12 @@
       "ResourceLinks": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["website", "about", "writing", "series", "developers", "openapi", "llms", "agentInstructions"],
+        "required": ["website", "about", "writing", "projects", "series", "developers", "openapi", "llms", "agentInstructions"],
         "properties": {
           "website": { "type": "string", "format": "uri" },
           "about": { "type": "string", "format": "uri" },
           "writing": { "type": "string", "format": "uri" },
+          "projects": { "type": "string", "format": "uri" },
           "series": { "type": "string", "format": "uri" },
           "developers": { "type": "string", "format": "uri" },
           "openapi": { "type": "string", "format": "uri" },

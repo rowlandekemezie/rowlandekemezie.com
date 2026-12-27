@@ -27,6 +27,8 @@ function visibleText(html) {
 }
 
 const home = read('index.html');
+const writing = read('writing/index.html');
+const projects = read('projects/index.html');
 const notFoundHtml = read('404.html');
 const about = read('about/index.html');
 const contact = read('contact/index.html');
@@ -46,11 +48,16 @@ const sitemap = read('sitemap.xml');
 const workerSource = read('_worker.js');
 const headers = read('_headers');
 
-assert('homepage contains at least 500 visible characters', visibleText(home).length >= 500);
+// The gateway's own <main> must carry the text; the footer no longer counts.
+const homeMain = home.slice(home.indexOf('<main'), home.indexOf('</main>') + '</main>'.length);
+assert('homepage contains at least 500 visible characters', home.includes('<main') && visibleText(homeMain).length >= 500);
 assert('homepage has one clear H1', (home.match(/<h1\b/gi) ?? []).length === 1);
+assert('homepage H1 is the gateway name', home.includes('<h1 id="gateway-heading">Rowland I. Ekemezie</h1>'));
 assert(
-  'homepage H1 identifies the writing index',
-  home.includes('<h1 id="writing-heading"') && home.includes('>Writing</h1>')
+  'writing index H1',
+  writing.includes('<h1 id="writing-heading"') &&
+    writing.includes('>Writing</h1>') &&
+    (writing.match(/<h1\b/gi) ?? []).length === 1
 );
 assert('homepage declares lang=en', home.includes('<html lang="en">'));
 assert(
@@ -65,6 +72,17 @@ assert(
 assert('homepage exposes Organization JSON-LD', home.includes('"@type":"Organization"'));
 assert('Organization schema has contactPoint', home.includes('"contactPoint"'));
 assert('Organization schema has PostalAddress', home.includes('"@type":"PostalAddress"'));
+for (const [name, html] of [
+  ['writing', writing],
+  ['projects', projects],
+  ['about', about],
+  ['contact', contact]
+]) {
+  assert(
+    `Organization JSON-LD stays on the homepage, not on ${name}`,
+    !html.includes('"@type":"Organization"') && !html.includes('"contactPoint"')
+  );
+}
 assert('homepage links developer resources', home.includes('href="/developers/"'));
 assert('homepage links canonical about page', home.includes('href="/about/"'));
 assert(
@@ -134,6 +152,19 @@ assert('agent instructions use Markdown heading', agents.startsWith('# Agent ins
 assert('agent instructions describe public API', agents.includes('GET /api/v1/profile'));
 assert('Markdown homepage has meaningful content', markdownHome.length >= 500);
 assert('Markdown homepage starts with a clear H1', markdownHome.startsWith('# Rowland I. Ekemezie'));
+assert(
+  'Markdown homepage links the writing and projects pages',
+  markdownHome.includes('https://rowlandekemezie.com/writing/') &&
+    markdownHome.includes('https://rowlandekemezie.com/projects/')
+);
+assert(
+  'llms.txt links the writing and projects pages',
+  llms.includes('https://rowlandekemezie.com/writing/') && llms.includes('https://rowlandekemezie.com/projects/')
+);
+// _agent/home.md is static, so every essay it lists must still be a built page.
+for (const [, path] of markdownHome.matchAll(/\(https:\/\/rowlandekemezie\.com(\/posts\/[^)\s]+\/)\)/g)) {
+  assert(`Markdown homepage essay link ${path} resolves to a built page`, existsSync(resolve(distDir, `.${path}index.html`)));
+}
 
 for (const userAgent of [
   'ChatGPT-User',
@@ -369,6 +400,8 @@ assert(
 assert('agent 404 points to sitemap', agentNotFound.includes('[Sitemap](https://rowlandekemezie.com/sitemap.xml)'));
 assert('agent 404 points to llms.txt', agentNotFound.includes('[llms.txt](https://rowlandekemezie.com/llms.txt)'));
 assert('agent 404 points to developer resources', agentNotFound.includes('[Developer resources](https://rowlandekemezie.com/developers/)'));
+assert('agent 404 points to the writing index', agentNotFound.includes('[Writing](https://rowlandekemezie.com/writing/)'));
+assert('agent 404 points to projects', agentNotFound.includes('[Projects](https://rowlandekemezie.com/projects/)'));
 
 const wildcardNotFoundResponse = await worker.fetch(
   new Request('https://rowlandekemezie.com/another-missing-path', {
@@ -396,6 +429,14 @@ const profile = await profileResponse.json();
 assert('profile API returns 200 JSON', profileResponse.status === 200 && profile.name === 'Rowland I. Ekemezie');
 assert('profile API returns RateLimit-Limit', profileResponse.headers.get('RateLimit-Limit') === '120');
 assert('profile API returns RateLimit-Policy', profileResponse.headers.get('RateLimit-Policy') === '120;w=60');
+assert('profile API points writing at the writing index', profile.resources?.writing === 'https://rowlandekemezie.com/writing/');
+assert('profile API links the projects page', profile.resources?.projects === 'https://rowlandekemezie.com/projects/');
+const resourceSchema = openapi.components?.schemas?.ResourceLinks;
+assert(
+  'profile API resources match the OpenAPI ResourceLinks schema',
+  Object.keys(profile.resources ?? {}).every((key) => key in (resourceSchema?.properties ?? {})) &&
+    (resourceSchema?.required ?? []).every((key) => typeof profile.resources?.[key] === 'string')
+);
 
 const methodErrorResponse = await worker.fetch(
   new Request('https://rowlandekemezie.com/api/v1/profile', { method: 'POST' }),
@@ -456,7 +497,7 @@ assert('newsletter API creates subscribers as inactive for double opt-in', worke
 
 for (const [from, to] of [
   ['https://www.rowlandekemezie.com/about/', 'https://rowlandekemezie.com/about/'],
-  ['https://rowlandekemezie.com/page/2/', 'https://rowlandekemezie.com/'],
+  ['https://rowlandekemezie.com/page/2/', 'https://rowlandekemezie.com/writing/'],
   ['https://rowlandekemezie.com/tag/react/', 'https://rowlandekemezie.com/tags/web-development/'],
   ['https://rowlandekemezie.com/tag/react/page/2/', 'https://rowlandekemezie.com/tags/web-development/'],
   ['https://rowlandekemezie.com/category/software/', 'https://rowlandekemezie.com/categories/software/']

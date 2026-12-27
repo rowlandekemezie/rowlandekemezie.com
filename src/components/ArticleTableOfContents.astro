@@ -23,7 +23,10 @@ const shouldRender = tableOfContents.length >= 2;
 {
   shouldRender && (
     <aside class="article-toc" data-article-toc>
-      <details open>
+      {/* Closed in the HTML: the script opens it on wide screens, where it has its own column.
+          Opened in the HTML and closed by the script, a phone's first paint showed the whole
+          list, then the article jumped up by its height (CLS ~0.2, AT-74). */}
+      <details>
         <summary>On this page</summary>
         <nav aria-label="On this page">
           <ol class="toc-list">

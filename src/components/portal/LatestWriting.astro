@@ -1,0 +1,28 @@
+---
+// The three newest essays, below the world on a reading surface (DESIGN.md 1.3 and 4.1).
+import { formatPostDate, getPostPath, parsePostDate, type PostEntry } from '../../lib/content';
+
+interface Props {
+  /** Newest first; the caller passes exactly the three to show. */
+  posts: readonly PostEntry[];
+  total: number;
+}
+
+const { posts, total } = Astro.props;
+---
+
+<section class="hub-latest" aria-labelledby="latest-heading">
+  <h2 id="latest-heading">Latest writing</h2>
+  <ol class="latest-list">
+    {
+      posts.map((post) => (
+        <li class="latest-item">
+          <a href={getPostPath(post)}>{post.data.title}</a>
+          <time datetime={parsePostDate(post.data.date).toISOString()}>{formatPostDate(post.data.date)}</time>
+          {post.data.description && <p>{post.data.description}</p>}
+        </li>
+      ))
+    }
+  </ol>
+  <a class="latest-all" href="/writing/">All {total} essays</a>
+</section>

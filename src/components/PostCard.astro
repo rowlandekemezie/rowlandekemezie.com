@@ -33,9 +33,37 @@ const series = getSeriesForPost(post);
 </article>
 
 <style>
+  /* The top rule lights from left to right on hover or focus. The base rule is painted as a
+     background under a transparent border, so the row keeps its exact geometry. */
   .post-card {
     padding: 1.4rem 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid transparent;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 0 / 0 1px no-repeat border-box,
+      linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat border-box;
+    transition: background-size var(--dur-reveal) var(--ease-settle);
+  }
+
+  .post-card:focus-within {
+    background-size: 100% 1px, 100% 1px;
+  }
+
+  @media (hover: hover) {
+    .post-card:hover {
+      background-size: 100% 1px, 100% 1px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .post-card {
+      border-top-color: CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-card {
+      transition: none;
+    }
   }
 
   .post-card-case-study {

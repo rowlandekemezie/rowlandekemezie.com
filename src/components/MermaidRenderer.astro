@@ -1,8 +1,17 @@
 <script>
+  // Diagrams render on approach, never before the page has loaded and gone quiet (DESIGN-2.md F13):
+  // a text fragment's scroll lands first, posts stop paying for diagrams nobody reaches, and each
+  // diagram renders once (again only when the theme changes). Until its SVG is ready the source
+  // block keeps its place; each swap keeps the first visible block where it was on screen.
   type RequestFlowStep = {
     edgeId: string;
     label: string;
   };
+
+  const SOURCE_SELECTOR = 'pre[data-language="mermaid"], [data-mermaid-source]';
+  const ANCHOR_SELECTOR = 'p, li, h2, h3, h4, blockquote, pre, table';
+  const QUIET_MS = 300;
+  const POLL_MS = 50;
 
   const requestFlowPattern = /^%%\s*request-flow:\s*(.+)$/m;
   const getMermaidTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default');
@@ -25,88 +34,42 @@
     return steps;
   };
 
-  const collectMermaidBlocks = () => {
-    const selectors = [
-      'pre[data-language="mermaid"]',
-      '.astro-code[data-language="mermaid"]',
-      'pre:has(code.language-mermaid)',
-      '.astro-code:has(code.language-mermaid)',
-    ];
-    const blocks = new Set<Element>();
+  // Screen readers get the diagram type plus the section it illustrates,
+  // e.g. "Sequence diagram: Freshness comes from object metadata".
+  const diagramKinds: Record<string, string> = {
+    flowchart: 'Flowchart',
+    graph: 'Flowchart',
+    sequenceDiagram: 'Sequence diagram',
+    stateDiagram: 'State diagram',
+    'stateDiagram-v2': 'State diagram',
+    classDiagram: 'Class diagram',
+    erDiagram: 'Entity relationship diagram',
+    gantt: 'Timeline chart',
+    pie: 'Pie chart',
+    timeline: 'Timeline',
+    mindmap: 'Mind map',
+    architecture: 'Architecture diagram',
+    'architecture-beta': 'Architecture diagram',
+  };
 
-    selectors.forEach((selector) => {
-      try {
-        document.querySelectorAll(selector).forEach((block) => blocks.add(block));
-      } catch {
-        // Some older browsers do not support :has(). The data-language selectors above cover Astro output.
-      }
-    });
+  const describeDiagram = (block: Element, source: string, animated: boolean) => {
+    const keyword = source.split(/\s/, 1)[0] ?? '';
+    const kind = animated ? 'Animated request flow diagram' : (diagramKinds[keyword] ?? 'Diagram');
+    let node: Element | null = block;
 
-    // Screen readers get the diagram type plus the section it illustrates,
-    // e.g. "Sequence diagram: Freshness comes from object metadata".
-    const diagramKinds: Record<string, string> = {
-      flowchart: 'Flowchart',
-      graph: 'Flowchart',
-      sequenceDiagram: 'Sequence diagram',
-      stateDiagram: 'State diagram',
-      'stateDiagram-v2': 'State diagram',
-      classDiagram: 'Class diagram',
-      erDiagram: 'Entity relationship diagram',
-      gantt: 'Timeline chart',
-      pie: 'Pie chart',
-      timeline: 'Timeline',
-      mindmap: 'Mind map',
-      architecture: 'Architecture diagram',
-      'architecture-beta': 'Architecture diagram',
-    };
-
-    const describeDiagram = (block: HTMLElement, source: string, animated: boolean) => {
-      const keyword = source.split(/\s/, 1)[0] ?? '';
-      const kind = animated ? 'Animated request flow diagram' : (diagramKinds[keyword] ?? 'Diagram');
-      let node: Element | null = block;
-
-      while (node) {
-        let sibling = node.previousElementSibling;
-        while (sibling) {
-          if (/^H[2-4]$/.test(sibling.tagName)) {
-            const heading = sibling.textContent?.replace(/#\s*$/, '').trim();
-            return heading ? `${kind}: ${heading}` : kind;
-          }
-          sibling = sibling.previousElementSibling;
+    while (node) {
+      let sibling = node.previousElementSibling;
+      while (sibling) {
+        if (/^H[2-4]$/.test(sibling.tagName)) {
+          const heading = sibling.textContent?.replace(/#\s*$/, '').trim();
+          return heading ? `${kind}: ${heading}` : kind;
         }
-        node = node.parentElement?.closest('.prose') ? node.parentElement : null;
+        sibling = sibling.previousElementSibling;
       }
+      node = node.parentElement?.closest('.prose') ? node.parentElement : null;
+    }
 
-      return kind;
-    };
-
-    blocks.forEach((block) => {
-      if (!(block instanceof HTMLElement)) return;
-
-      const code = block.querySelector('code.language-mermaid, code');
-      const source = code?.textContent?.trim();
-
-      if (!source) return;
-
-      const diagram = document.createElement('div');
-      const requestFlowSteps = parseRequestFlowSteps(source);
-
-      diagram.className = 'mermaid-diagram';
-      diagram.dataset.mermaidSource = source;
-      diagram.setAttribute('role', 'img');
-      diagram.setAttribute('aria-label', describeDiagram(block, source, requestFlowSteps.length > 0));
-
-      if (requestFlowSteps.length === 0) {
-        block.replaceWith(diagram);
-        return;
-      }
-
-      const figure = document.createElement('figure');
-      figure.className = 'mermaid-figure';
-      diagram.dataset.requestFlow = JSON.stringify(requestFlowSteps);
-      figure.append(diagram);
-      block.replaceWith(figure);
-    });
+    return kind;
   };
 
   const getFlowchartPaths = (diagram: HTMLElement): Array<SVGPathElement> => {
@@ -210,75 +173,155 @@
     else diagram.removeAttribute('tabindex');
   };
 
-  const fitAllDiagrams = () => {
-    document.querySelectorAll('.mermaid-diagram').forEach((diagram) => {
-      if (diagram instanceof HTMLElement) fitDiagram(diagram);
-    });
-  };
-
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(fitAllDiagrams);
+    resizeFrame = requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>('.mermaid-diagram').forEach(fitDiagram);
+    });
   });
 
+  // Swaps run one at a time, so each keeps its own anchor.
+  let queue: Promise<void> = Promise.resolve();
+  const enqueue = (task: () => Promise<void>) => {
+    queue = queue.then(task, task);
+  };
+
+  // The first block in the article whose top is on or below the viewport top stays where it is
+  // on screen: WebKit has no scroll anchoring, and no engine anchors during a smooth scroll.
+  const keepPlace = (replaced: Element, mutate: () => Element) => {
+    let anchor: Element | undefined;
+    let top = 0;
+
+    for (const element of (document.querySelector('article') ?? document.body).querySelectorAll(ANCHOR_SELECTOR)) {
+      top = element.getBoundingClientRect().top;
+      if (top >= 0) {
+        anchor = element;
+        break;
+      }
+    }
+
+    const replacement = mutate();
+    const target = anchor === replaced ? replacement : anchor;
+    if (!target?.isConnected) return;
+    const delta = target.getBoundingClientRect().top - top;
+    if (Math.abs(delta) >= 0.5) window.scrollBy({ top: delta, behavior: 'instant' });
+  };
+
+  let mermaidModulePromise: Promise<typeof import('mermaid')> | undefined;
+  let mermaidTheme = '';
   let renderIndex = 0;
-  let mermaidModulePromise;
+  const renderedTheme = new WeakMap<Element, string>();
 
-  const loadMermaid = () => {
-    mermaidModulePromise ??= import('mermaid');
-    return mermaidModulePromise;
+  const renderSvg = async (source: string) => {
+    const theme = getMermaidTheme();
+    const { default: mermaid } = await (mermaidModulePromise ??= import('mermaid'));
+
+    if (mermaidTheme !== theme) {
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme });
+      mermaidTheme = theme;
+    }
+
+    const id = `mermaid-${Date.now()}-${renderIndex}`;
+    renderIndex += 1;
+
+    try {
+      return { theme, ...(await mermaid.render(id, source)) };
+    } catch (error) {
+      console.error('Failed to render Mermaid diagram', error);
+      return { theme, svg: undefined, bindFunctions: undefined };
+    }
   };
 
-  const renderMermaid = async () => {
-    collectMermaidBlocks();
+  const fill = (diagram: HTMLElement, source: string, result: Awaited<ReturnType<typeof renderSvg>>) => {
+    if (result.svg === undefined) {
+      diagram.closest('.mermaid-figure')?.querySelector('.mermaid-flow-controls')?.remove();
+      diagram.dataset.mermaidError = 'true';
+      diagram.textContent = source;
+      return;
+    }
 
-    const diagrams = Array.from(document.querySelectorAll('[data-mermaid-source]')).filter(
-      (diagram) => diagram instanceof HTMLElement
-    );
+    diagram.innerHTML = result.svg;
+    result.bindFunctions?.(diagram);
+    diagram.removeAttribute('data-mermaid-error');
+    fitDiagram(diagram);
+    addRequestFlowControls(diagram);
+    renderedTheme.set(diagram, result.theme);
+  };
 
-    if (diagrams.length === 0) return;
+  // First render: the source block is replaced by the finished diagram in one step.
+  const renderBlock = async (block: HTMLElement) => {
+    const source = block.querySelector('code')?.textContent?.trim();
+    if (!source || !block.isConnected) return;
 
-    const { default: mermaid } = await loadMermaid();
+    const requestFlowSteps = parseRequestFlowSteps(source);
+    const label = describeDiagram(block, source, requestFlowSteps.length > 0);
+    const result = await renderSvg(source);
 
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      theme: getMermaidTheme(),
+    keepPlace(block, () => {
+      const diagram = document.createElement('div');
+      diagram.className = 'mermaid-diagram';
+      diagram.dataset.mermaidSource = source;
+      diagram.setAttribute('role', 'img');
+      diagram.setAttribute('aria-label', label);
+
+      let replacement: HTMLElement = diagram;
+      if (requestFlowSteps.length > 0) {
+        replacement = document.createElement('figure');
+        replacement.className = 'mermaid-figure';
+        diagram.dataset.requestFlow = JSON.stringify(requestFlowSteps);
+        replacement.append(diagram);
+      }
+
+      block.replaceWith(replacement);
+      fill(diagram, source, result);
+      return replacement;
     });
-
-    await Promise.all(
-      diagrams.map(async (diagram) => {
-        const source = diagram.dataset.mermaidSource;
-        if (!source) return;
-
-        const id = `mermaid-${Date.now()}-${renderIndex}`;
-        renderIndex += 1;
-
-        try {
-          const { svg, bindFunctions } = await mermaid.render(id, source);
-          diagram.innerHTML = svg;
-          bindFunctions?.(diagram);
-          diagram.removeAttribute('data-mermaid-error');
-          fitDiagram(diagram);
-          addRequestFlowControls(diagram);
-        } catch (error) {
-          diagram.closest('.mermaid-figure')?.querySelector('.mermaid-flow-controls')?.remove();
-          diagram.dataset.mermaidError = 'true';
-          diagram.textContent = source;
-          console.error('Failed to render Mermaid diagram', error);
-        }
-      })
-    );
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderMermaid, { once: true });
-  } else {
-    renderMermaid();
-  }
+  // Theme change: only diagrams already drawn in another theme render again.
+  const rerender = async (diagram: HTMLElement) => {
+    const source = diagram.dataset.mermaidSource;
+    if (!source || !diagram.isConnected || renderedTheme.get(diagram) === getMermaidTheme()) return;
+    const result = await renderSvg(source);
+    keepPlace(diagram, () => {
+      fill(diagram, source, result);
+      return diagram;
+    });
+  };
 
-  window.addEventListener('rowland:theme-change', renderMermaid);
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
+        const block = entry.target;
+        observer.unobserve(block);
+        if (block.matches('pre')) enqueue(() => renderBlock(block));
+      }
+    },
+    { rootMargin: '25% 0px' }
+  );
+
+  let lastScroll = performance.now();
+  window.addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true });
+
+  const startWhenQuiet = () => {
+    lastScroll = Math.max(lastScroll, performance.now());
+    const poll = window.setInterval(() => {
+      if (performance.now() - lastScroll < QUIET_MS) return;
+      window.clearInterval(poll);
+      document.querySelectorAll(SOURCE_SELECTOR).forEach((block) => observer.observe(block));
+    }, POLL_MS);
+  };
+
+  if (document.readyState === 'complete') startWhenQuiet();
+  else window.addEventListener('load', startWhenQuiet, { once: true });
+
+  window.addEventListener('rowland:theme-change', () => {
+    document.querySelectorAll<HTMLElement>('[data-mermaid-source]').forEach((diagram) => {
+      if (renderedTheme.has(diagram)) enqueue(() => rerender(diagram));
+    });
+  });
 </script>
 
 <style is:global>

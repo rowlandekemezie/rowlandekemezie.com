@@ -5,6 +5,7 @@ import ArticleTableOfContents from '../../components/ArticleTableOfContents.astr
 import EmailLink from '../../components/EmailLink.astro';
 import PostTags from '../../components/PostTags.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { cardFor } from '../../lib/cards';
 import {
   formatPostDate,
   getPostExcerpt,
@@ -53,6 +54,8 @@ const socialImagePath = post.data.image
   : undefined;
 const socialImage = socialImagePath ? new URL(socialImagePath, site.url).toString() : undefined;
 const description = post.data.description ?? getPostExcerpt(post);
+// Only posts with a Mermaid fence load the renderer (DESIGN.md 6.4).
+const loadMermaid = /^[ \t]*(?:`{3,}|~{3,})[ \t]*mermaid\b/m.test(post.body ?? '');
 const articleStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -90,8 +93,10 @@ const articleStructuredData = {
   title={title}
   description={description}
   canonical={canonical}
-  image={socialImage}
+  image={socialImage ?? cardFor(getPostPath(post))}
+  imageAlt={socialImage ? undefined : post.data.title}
   layout="article"
+  loadMermaid={loadMermaid}
   markdownAlternate={getPostMarkdownPath(post)}
   socialTitle={post.data.title}
   socialType="article"
@@ -236,6 +241,13 @@ const articleStructuredData = {
 
 <style>
   /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 */
+  /* A sentence reached through a text fragment (a ledger link) is tinted with the world's
+     emissive colour (DESIGN-2.md F13). It lives here, not in the shared sheet. */
+  :global(::target-text) {
+    background: color-mix(in oklab, var(--world-emissive) 30%, transparent);
+    color: inherit;
+  }
+
   .article-main {
     min-width: 0;
   }

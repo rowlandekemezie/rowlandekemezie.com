@@ -132,7 +132,10 @@ try {
     'unrelated keys are outside reset scope'
   );
 
+  // The reading index moved from / to /writing/ (docs/portal/DESIGN.md 9.1); the gateway
+  // at / carries no reading summary.
   const home = readFileSync(resolve('dist', 'index.html'), 'utf8');
+  const writing = readFileSync(resolve('dist', 'writing', 'index.html'), 'utf8');
   const article = readFileSync(
     resolve(
       'dist',
@@ -143,32 +146,40 @@ try {
     'utf8'
   );
   assert(
-    home.includes('data-reading-summary'),
-    'home includes the enhanced reading summary'
+    !home.includes('data-reading-summary'),
+    'home does not include the reading summary'
   );
   assert(
-    home.indexOf('data-reading-summary') < home.indexOf('class="home-feed'),
+    writing.includes('data-reading-summary'),
+    'writing index includes the enhanced reading summary'
+  );
+  assert(
+    writing.indexOf('data-reading-summary') < writing.indexOf('class="home-feed'),
     'reading summary sits below the writing introduction before the article feed'
   );
   assert(
-    home.includes('data-reading-count') &&
-      home.includes('data-reading-progress'),
+    writing.includes('data-reading-count') &&
+      writing.includes('data-reading-progress'),
     'reading summary includes compact completion progress'
   );
   assert(
-    home.includes('data-reading-catalog') &&
-      home.includes('data-article-path='),
-    'home has a safe canonical reading catalog'
+    writing.includes('data-reading-catalog') &&
+      writing.includes('data-article-path='),
+    'writing index has a safe canonical reading catalog'
   );
-  assert(
-    !home.includes('data-reading-toggle'),
-    'feed rows do not include manual reading controls'
-  );
-  assert(
-    !home.includes('class="post-card-read"') &&
-      !home.includes('>Read...</a>'),
-    'feed rows rely on linked titles instead of repeated read calls to action'
-  );
+  for (const [name, html] of [
+    ['writing index', writing],
+    ['home', home]
+  ]) {
+    assert(
+      !html.includes('data-reading-toggle'),
+      `${name} feed rows do not include manual reading controls`
+    );
+    assert(
+      !html.includes('class="post-card-read"') && !html.includes('>Read...</a>'),
+      `${name} feed rows rely on linked titles instead of repeated read calls to action`
+    );
+  }
   assert(
     article.includes('data-reading-article') &&
       article.includes('data-reading-prose'),
