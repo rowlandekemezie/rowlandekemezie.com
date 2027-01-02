@@ -29,6 +29,16 @@ export type WrittenDownRef = { kind: 'series'; slug: string } | { kind: 'post'; 
 
 export const projects = [
   {
+    id: 'derive',
+    name: 'Derive',
+    line: 'A free, open-source school for AI, from the first vector to the engineering and research behind current language models. Every lesson asks you a question before it explains anything.',
+    lineSource: { label: "Derive's README", href: 'https://github.com/rowlandekemezie/derive#readme' },
+    links: [
+      { label: 'Site', href: 'https://derive.rowlandekemezie.com/' },
+      { label: 'Source', href: 'https://github.com/rowlandekemezie/derive' },
+    ],
+  },
+  {
     id: 'swfactory',
     name: 'swfactory',
     line: 'The software factory, daily — news, papers and hands-on lessons on harness engineering.',
