@@ -7,7 +7,7 @@
 // Cloudflare serves it compressed), runs Lighthouse's default mobile config with simulated
 // throttling N times (default 3) on /, /writing/, /projects/, /about/, the Percy post and the CDN
 // post, and gates the medians: performance >= 0.98, LCP <= 2,000 ms (<= 1,200 ms on /, where the
-// LCP element must be #gateway-heading), TBT <= 50 ms, CLS <= 0.01. It needs Chrome: CHROME_PATH,
+// LCP element must be #gateway-heading or .gateway-lede), TBT <= 50 ms, CLS <= 0.01. It needs Chrome: CHROME_PATH,
 // or Chrome in the usual places. Exit 1 on any miss.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -134,7 +134,10 @@ async function ci(argv) {
           tbt: report.audits['total-blocking-time'].numericValue,
           cls: report.audits['cumulative-layout-shift'].numericValue,
           // Lighthouse 13 reports the LCP node in lcp-breakdown-insight; older versions in largest-contentful-paint-element.
-          heading: JSON.stringify((report.audits['lcp-breakdown-insight'] ?? report.audits['largest-contentful-paint-element'])?.details ?? {}).includes('gateway-heading'),
+          // The H1 or the lede (2 Jan 2027, the owner's choice): the two-sentence lede of 22 Dec 2026 covers
+          // more of a 412 px phone than the name (28,345 vs 20,644 px²), so Chrome can pick it. Both are
+          // text in the server-rendered HTML with no image or script behind them, which is what the rule guards.
+          heading: /gateway-(heading|lede)/.test(JSON.stringify((report.audits['lcp-breakdown-insight'] ?? report.audits['largest-contentful-paint-element'])?.details ?? {})),
           why: lcpEvidence(report),
         });
       }
@@ -150,7 +153,7 @@ async function ci(argv) {
         result.lcp > lcpGate && `LCP ${Math.round(result.lcp)} ms > ${lcpGate}`,
         result.tbt > CI_GATES.tbt && `TBT ${Math.round(result.tbt)} ms > ${CI_GATES.tbt}`,
         result.cls > CI_GATES.cls && `CLS ${result.cls.toFixed(3)} > ${CI_GATES.cls}`,
-        path === '/' && !samples.every((sample) => sample.heading) && 'LCP element is not #gateway-heading in every run',
+        path === '/' && !samples.every((sample) => sample.heading) && 'LCP element is not #gateway-heading or .gateway-lede in every run',
       ].filter(Boolean);
       console.log(
         `${misses.length ? 'FAIL' : 'PASS'} ${path}: median of ${runs}: performance ${result.performance}, ` +

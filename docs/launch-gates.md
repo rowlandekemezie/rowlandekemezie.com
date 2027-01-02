@@ -21,7 +21,7 @@ its feature ships.
 |---|---|---|---|
 | `sizeBudgetBytes.home` (`/` raw HTML) | 18,000 | 12,013 | hub line, About inscription, pass control, plate data add about 1.3 KB |
 | `sizeBudgetBytes.writing` (`/writing/`) | 31,000 | 28,827 | realm world markup, the handoff script and `data-plate` add about 1.3 KB |
-| `sizeBudgetBytes.projects` (`/projects/`) | 19,000 (16,000 until 19 Dec 2026) | 13,962 | realm world and the proof line add about 1.4 KB; preview cards, a fourth project and the inlined poster rules add about 2.9 KB more |
+| `sizeBudgetBytes.projects` (`/projects/`) | 20,000 (16,000 until 19 Dec 2026; 19,000 until 2 Jan 2027) | 13,962 | realm world and the proof line add about 1.4 KB; preview cards, a fourth project and the inlined poster rules add about 2.9 KB more; a fifth project, Derive, about 0.9 KB |
 | `sizeBudgetBytes.about`, `percy`, `topThirty`, `searchCatalog` | 17,000; 34,000; 47,000; 10,000 | 14,373; 33,138; 44,877; 8,571 | `srcset` adds about 300 B to a post |
 | `gzipBudgetBytes.homeJsBeforeIdle` (every first-party script `/` references plus static imports) | 7,500 | 7,235 | subscribe on intent frees about 665; the Search trigger (+232) and the pass control (+103) use it |
 | `gzipBudgetBytes.portalPageChunk` (the module containing `rowland-portal-boot`) | 1,800 | 1,392 (+928 preload helper, counted in JS before idle) | the pass control and the `view` option fit |
@@ -62,7 +62,7 @@ budget is raised beyond the table without a new owner-visible line in DESIGN-2.m
 | Reading images | `verify-reading-speed.mjs` AT-72 | as stated in DESIGN-2.md AT-72 |
 | Reading transfer | `check:world` AT-73 | CDN ≤ 40,960 B, Percy ≤ 61,440 B before scroll |
 | Share cards | `verify-cards.mjs` AT-66 | ≤ 61,440 B each |
-| Lighthouse | CI AT-74 (`node scripts/run-lighthouse.mjs --ci`) | median of 3, mobile, simulated throttling: performance ≥ 0.98, LCP ≤ 2,000 ms (≤ 1,200 ms on `/`, element `#gateway-heading`), TBT ≤ 50 ms, CLS ≤ 0.01 |
+| Lighthouse | CI AT-74 (`node scripts/run-lighthouse.mjs --ci`) | median of 3, mobile, simulated throttling: performance ≥ 0.98, LCP ≤ 2,000 ms (≤ 1,200 ms on `/`, element `#gateway-heading` or `.gateway-lede`), TBT ≤ 50 ms, CLS ≤ 0.01 |
 | Rest memory | `check:world` AT-38 | rest target released 10 s after `done` |
 
 ## Route and content parity
@@ -114,8 +114,10 @@ same three in the `browsers` job on every pull request, plus `check:portal`.
 
 Lighthouse: `pnpm lighthouse:ci` (`node scripts/run-lighthouse.mjs --ci`) serves `dist/` gzipped and
 gates the median of three mobile runs on `/`, `/writing/`, `/projects/`, `/about/`, Percy and the CDN
-post (see the table above), and requires `#gateway-heading` as the LCP element on `/` (Lighthouse 13
-reports it in `lcp-breakdown-insight`). CI runs it in the `lighthouse` job on stable Chrome. `pnpm
+post (see the table above), and requires `#gateway-heading` or `.gateway-lede` as the LCP element on `/` (Lighthouse 13
+reports it in `lcp-breakdown-insight`). The lede joined on 2 Jan 2027, at the owner's choice: the two-sentence
+lede of 22 Dec 2026 covers more of a 412 px phone than the name (28,345 vs 20,644 px²), and both are text in the
+server-rendered HTML with no image or script behind them. CI runs it in the `lighthouse` job on stable Chrome. `pnpm
 lighthouse:local` still runs a single by-hand audit of a URL.
 
 ## Article replies

@@ -32,7 +32,8 @@ const sizeBudgetBytes = {
   // 19 Dec 2026: +1,500 B for a 2:1 preview card per project (picture markup, srcset), then
   // +1,000 B for a fourth project, Gate Change; both asked for by the owner. Then +500 B for the
   // rendered posters' rules, which Astro inlines into this page (measured 18,739 B).
-  projects: 19_000,
+  // 2 Jan 2027: +1,000 B for a fifth project, Derive, asked for by the owner (measured 19,773 B).
+  projects: 20_000,
   searchCatalog: 10_000,
   // Top 30's thirty items are h2 sections, so its table of contents lists all of them.
   topThirty: 47_000,

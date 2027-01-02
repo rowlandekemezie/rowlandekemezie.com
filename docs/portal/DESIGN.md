@@ -78,7 +78,7 @@ This is `site.positioning` with its opening cut, under the kicker "Engineering l
 | Lede | `I ran engineering for a payments, payroll and accounting platform. Now I build the harnesses that let AI agents ship software you can prove works.` |
 | Motto | `Prove it works, then ship it.` (first written as "Ship it, then prove it works."; the owner pointed out the order was backwards) |
 | Writing intro | `Essays on agents, engineering tradeoffs and how teams learn.` |
-| Projects intro | `What I am building now, agent work first.` (the projects list now runs swfactory, Proofworks, Gate Change, object-edge) |
+| Projects intro | `What I am building now, agent work first.` (the projects list now runs Derive, swfactory, Proofworks, Gate Change, object-edge; Derive added on 2 Jan 2027) |
 | About intro | `VP of Engineering for four years. Before that, helped scale a YC company to 50+ developers across five continents.` |
 | `site.positioning` | `Engineering leader building the harnesses that let AI agents ship software you can prove works.` |
 
@@ -1569,7 +1569,7 @@ It runs against `dist/` over a local static server, with `chromium.launch()` and
 
 Lighthouse (the existing `pnpm lighthouse:local`, run manually) on mobile `/`:
 
-- LCP element is `#gateway-heading`, LCP ≤ 1.2 s
+- LCP element is `#gateway-heading`, LCP ≤ 1.2 s (since 2 Jan 2027 `#gateway-heading` or `.gateway-lede`: the two-sentence lede covers more of a phone than the name; both are server-rendered text)
 - TBT ≤ 150 ms
 - CLS ≤ 0.02
 
