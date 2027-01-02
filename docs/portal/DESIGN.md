@@ -1569,7 +1569,7 @@ It runs against `dist/` over a local static server, with `chromium.launch()` and
 
 Lighthouse (the existing `pnpm lighthouse:local`, run manually) on mobile `/`:
 
-- LCP element is `#gateway-heading`, LCP ≤ 1.2 s
+- LCP element is `#gateway-heading`, LCP ≤ 1.2 s (since 2 Jan 2027 `#gateway-heading` or `.gateway-lede`: the two-sentence lede covers more of a phone than the name; both are server-rendered text)
 - TBT ≤ 150 ms
 - CLS ≤ 0.02
 
